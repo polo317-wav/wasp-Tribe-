@@ -45,7 +45,6 @@ for (const f of readdirSync(join(ROOT, "site/lib"))) copyFileSync(join(ROOT, "si
 writeFileSync(join(docs, "index.html"), `<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Wasptribe</title>
-<meta name="claude:search" content="Webseite von Wasptribe, einer Firmware für die Korg Electribe 2 Sampler: spielbarer Emulator mit 16 Pads, Step-Sequencer, Filtern und 303-Acid, ein Sample-Packer, der eigene Samples in eine e2sSample.all packt, ein geführtes Tutorial, Update News und die Anleitung zum Aufspielen. Schwarz und gelb, mit Wespenkopf in Pixelgrafik.">
 <meta name="description" content="Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE. Emulator, Sample-Packer und Tutorial im Browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>

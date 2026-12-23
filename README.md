@@ -167,6 +167,8 @@ Vor dem Aufspielen: [docs/flashen.md](docs/flashen.md).
 
 AGPL-3.0, Herkunft der Teile in [NOTICE](NOTICE). Kein Produkt von Korg, Nutzung auf eigene Gefahr.
 
+Beim Programmieren wurde Claude, eine KI von Anthropic, als Werkzeug benutzt.
+
 ## Mehr von mir
 
 [WASP CHOPPER](https://github.com/polo317-wav/wasp-chopper): Firmware für den M-VAVE FM-1, aktuell Version 0.9.0.9.
