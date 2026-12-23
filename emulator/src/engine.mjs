@@ -152,10 +152,10 @@ class Voice {
   constructor(sr) {
     this.sr = sr; this.ph = 0; this.ph2 = 0; this.ph3 = 0; this.nf = new Svf(); this.svf = new Svf(); this.lad = new Ladder(); this.ifx = new Ifx(sr);
     this.note = 48; this.to = 48; this.amp = 0; this.eg = 0; this.gate = 0; this.rise = 0; this.lfo = 0; this.sh = 0; this.pos = -1; this.vel = 0;
-    this.cut = 60; this.lfsr = 1; this.noi = 0; this.acc = 0; this.first = true; this.peak = 0; this.lvl = 0; this.n = 0; this.g = 0; this.sliding = false; this.edit = 0; this.dt = 0; this.speed = 0; this.vca = 0; this.up = 0; this.slice = -1; this.owner = -1; this.relK = 0; this.decK = 0; this.pitch = 48;
+    this.cut = 60; this.lfsr = 1; this.noi = 0; this.acc = 0; this.first = true; this.peak = 0; this.lvl = 0; this.n = 0; this.g = 0; this.sliding = false; this.edit = 0; this.dt = 0; this.speed = 0; this.vca = 0; this.up = 0; this.last = 0; this.res = 0; this.cut = false; this.fade = Math.exp(-1 / (sr * 0.002)); this.gl = 1; this.gr = 1; this.tl = 1; this.tr = 1; this.snd = 1; this.slice = -1; this.owner = -1; this.relK = 0; this.decK = 0; this.pitch = 48;
   }
   on(note, vel, gate, slide, accent, part) {
-    this.to = note;
+    this.to = note; if (!slide) this.cut = true;
     if (!slide || this.first) { this.note = note; this.rise = 1; this.eg = 1; this.pos = 0; this.first = false; if (this.amp < 1e-3) { this.ph = 0; this.ph2 = 0; } }
     this.n = 0; this.sliding = slide; this.vel = vel / 127; this.gate = gate; this.acc = accent;
     if (MODS[part.mod].w === "sh") this.sh = Math.random() * 2 - 1;
@@ -187,8 +187,15 @@ class Voice {
     this.vca = (0.35 + 0.65 * this.vel) * (mod.to === "amp" ? 1 + mv * 0.9 : 1) * (this.acc ? 1 + part.accent * 0.1 : 1);
     if (part.ifxOn && this.ifx.fx) this.ifx.control(part.ifxEdit);
   }
-  /** One sample. */
+  /** One sample. Where the sound is cut (new note, end of a sample, another oscillator or filter) the jump fades out in 2 ms. */
   run(part, osc, sample) {
+    const y = this.raw(part, osc, sample);
+    if (this.cut) { this.cut = false; this.res = this.last - y; }
+    this.last = y + this.res; this.res *= this.fade; if (this.res < 1e-5 && this.res > -1e-5) this.res = 0;
+    return this.last;
+  }
+  get silent() { return this.amp === 0 && !this.rise && this.res === 0 && !this.cut; }
+  raw(part, osc, sample) {
     if ((this.n++ & 15) === 0) this.control(part);
     if (this.gate > 0) this.gate -= 1;
     if (this.rise) { this.amp += this.up; if (this.amp >= 1) { this.amp = 1; this.rise = 0; } }
@@ -228,10 +235,10 @@ class Voice {
     } else if (sample && this.pos >= 0) {
       const all = sample.data.length; let start = part.sStart / 127 * all, end = Math.max(start + 32, part.sEnd / 127 * all);
       if (part.sSlice && this.slice >= 0) { const n = (end - start) / 16; start += n * this.slice; end = start + n; }
-      const from = start + edit * 0.95 * (end - start), at2 = from + this.pos, i = at2 | 0;
-      if (part.sLoop && at2 >= end - 2) this.pos = 0;
+      const from = start + edit * 0.95 * (end - start), wrap = part.sLoop && from + this.pos >= end - 2; if (wrap) { this.pos = 0; this.cut = true; }
+      const at2 = from + this.pos, i = at2 | 0;
       if (i + 1 < all && at2 < end) { const f = at2 - i; x = (sample.data[i] * (1 - f) + sample.data[i + 1] * f) * (part.sGain ? 2 : 1); this.pos += sample.rate * this.speed; }
-      else { this.pos = -1; this.amp = 0; this.rise = 0; }
+      else { this.pos = -1; this.amp = 0; this.rise = 0; this.cut = true; }
     }
     const type = FILTER_TYPES[part.filter];                    // the part's filter
     if (part.filter) {
@@ -250,13 +257,13 @@ class Master {
     this.sr = sr; this.len = Math.ceil(sr * 2.2); this.d = [new Float32Array(this.len), new Float32Array(this.len)]; this.w = 0; this.mix = 0; this.lp = [0, 0];
     this.comb = [1557, 1617, 1491, 1422, 1277, 1356].map(n => ({ b: new Float32Array(Math.round(n * sr / 44100 * 1.6)), i: 0, s: 0 }));
     this.all = [225, 556, 441, 341].map(n => ({ b: new Float32Array(Math.round(n * sr / 44100)), i: 0 }));
-    this.f = [new Svf(), new Svf()]; this.time = sr / 4; this.x = 0.5; this.y = 0.4; this.rep = -1; this.start = 0; this.g = 0.1; this.ap = [[0, 0, 0, 0], [0, 0, 0, 0]]; this.fb = [0, 0]; this.p = 0; this.hold = [0, 0]; this.cnt = 0; this.pos = 0;
+    this.f = [new Svf(), new Svf()]; this.time = sr / 4; this.x = 0.5; this.y = 0.4; this.rep = -1; this.rlen = 1; this.loops = 0; this.start = 0; this.g = 0.1; this.ap = [[0, 0, 0, 0], [0, 0, 0, 0]]; this.fb = [0, 0]; this.p = 0; this.hold = [0, 0]; this.cnt = 0; this.pos = 0; this.last = [0, 0]; this.res = [0, 0]; this.fade = Math.exp(-1 / (sr * 0.003)); this.cut = false; this.type = -1;
   }
   run(l, r, p, out) {
     this.x += (p.x - this.x) * 0.002; this.y += (p.y - this.y) * 0.002;
     this.mix += ((p.mfxOn ? 1 : 0) - this.mix) * 0.002;
     const X = this.x, Y = this.y, m = this.mix, i = this.w, n = this.len, d = this.d, beat = this.sr * 60 / p.tempo;
-    let a = l, b = r;
+    let a = l, b = r; if (this.type !== p.mfx) { this.type = p.mfx; this.cut = true; }
     if (p.mfx === 1) {
       const t = beat * [0.25, 0.5, 0.75, 1, 1.5][Math.min(4, X * 5 | 0)];
       this.time += (Math.min(t, n - 2) - this.time) * 0.0004;
@@ -269,8 +276,8 @@ class Master {
       d[0][i] = l; d[1][i] = r;
       if (p.mfx === 2) {
         const in1 = (l + r) * 0.06 * m, fb = 0.7 + X * 0.285; let sl = 0, sr2 = 0;
-        this.comb.forEach((c, j) => { const y = c.b[c.i]; c.s += (y - c.s) * 0.55; c.b[c.i] = in1 + c.s * fb; if (++c.i >= c.b.length) c.i = 0; if (j & 1) sl += y; else sr2 += y; });
-        let s = sl; this.all.forEach((c, j) => { if (j === 2) { sl = s; s = sr2; } const y = c.b[c.i]; c.b[c.i] = s + y * 0.5; s = y - s; if (++c.i >= c.b.length) c.i = 0; });
+        for (let j = 0; j < 6; j++) { const c = this.comb[j], y = c.b[c.i]; c.s += (y - c.s) * 0.55; c.b[c.i] = in1 + c.s * fb; if (++c.i >= c.b.length) c.i = 0; if (j & 1) sl += y; else sr2 += y; }
+        let s = sl; for (let j = 0; j < 4; j++) { const c = this.all[j]; if (j === 2) { sl = s; s = sr2; } const y = c.b[c.i]; c.b[c.i] = s + y * 0.5; s = y - s; if (++c.i >= c.b.length) c.i = 0; }
         a = l + sl * Y * 2.2; b = r + s * Y * 2.2;
       } else if (p.mfx === 3) {
         const low = X < 0.5, k = 2 - Y * 1.9; if ((i & 15) === 0) this.g = Math.tan(Math.PI * Math.min(hz(low ? 20 + X * 214 : (X - 0.5) * 220), this.sr * 0.45) / this.sr); const g = this.g;
@@ -278,9 +285,9 @@ class Master {
         a = l + (fl - l) * m; b = r + (fr - r) * m;
       } else if (p.mfx === 4) {
         const len = Math.max(64, beat * [0.5, 0.25, 0.125, 0.0625][Math.min(3, X * 4 | 0)] | 0);
-        if (p.mfxOn && this.rep < 0) { this.rep = 0; this.start = i; }
-        if (!p.mfxOn) this.rep = -1;
-        if (this.rep >= 0 && this.rep < n - len) { const q = (this.start - len + this.rep % len + n * 2) % n; a = l * (1 - m) + d[0][q] * m; b = r * (1 - m) + d[1][q] * m; this.rep++; if (this.rep >= n - len * 2) this.rep = -1; }
+        if (p.mfxOn && this.rep < 0) { this.rep = 0; this.start = i; this.rlen = len; this.cut = true; }
+        if (!p.mfxOn && this.rep >= 0) { this.rep = -1; this.cut = true; }
+        if (this.rep >= 0) { if (this.rep >= this.rlen) { this.rep = 0; this.rlen = len; this.cut = true; if (++this.loops * this.rlen > n / 2) { this.loops = 0; this.start = i; } } const q = (this.start - this.rlen + this.rep + n * 2) % n; a = l * (1 - m) + d[0][q] * m; b = r * (1 - m) + d[1][q] * m; this.rep++; }
       } else if (p.mfx === 6 || p.mfx === 7 || p.mfx === 11) {
         this.p += (p.mfx === 11 ? 30 * 2 ** (X * 7) : 0.05 + X * X * 6) / this.sr; if (this.p >= 1) this.p -= 1; const o = Math.sin(this.p * 6.283185307);
         if (p.mfx === 11) { a = l * (1 - m * Y) + l * o * m * Y * 1.3; b = r * (1 - m * Y) + r * o * m * Y * 1.3; }
@@ -290,17 +297,20 @@ class Master {
         if (++this.cnt > X * X * 70) { this.cnt = 0; const q = 2 ** (9 - Y * 7); this.hold[0] = Math.round(l * q) / q; this.hold[1] = Math.round(r * q) / q; }
         a = l + (this.hold[0] - l) * m; b = r + (this.hold[1] - r) * m;
       } else if (p.mfx === 9 || p.mfx === 10) {
-        if (!p.mfxOn) this.rep = -1; else if (this.rep < 0) { this.rep = 0; this.start = i; this.pos = 0; }
+        const len = Math.max(64, Math.min(n / 2, beat * [2, 1, 0.5, 0.25][Math.min(3, X * 4 | 0)]) | 0);
+        if (!p.mfxOn) { if (this.rep >= 0) { this.rep = -1; this.cut = true; } } else if (this.rep < 0) { this.rep = 0; this.start = i; this.pos = 0; this.rlen = len; this.cut = true; }
         if (this.rep >= 0) {
-          const len = beat * [2, 1, 0.5, 0.25][Math.min(3, X * 4 | 0)]; this.rep++; let q;
-          if (p.mfx === 9) { this.pos += Math.max(0, 1 - this.rep / (this.sr * (0.2 + (1 - X) * 1.6))); q = (this.start + this.pos) % n; }
-          else { if (this.rep % (len | 0) === 0) this.start = i; q = (this.start - 1 - this.rep % (len | 0) + n * 2) % n; }
-          const k = q | 0, g = m * (p.mfx === 9 ? 1 : 0.3 + Y * 0.7); a = l * (1 - m) + d[0][k] * g; b = r * (1 - m) + d[1][k] * g;
+          this.rep++; let q, still = 1;
+          if (p.mfx === 9) { const speed = Math.max(0, 1 - this.rep / (this.sr * (0.2 + (1 - X) * 1.6))); this.pos += speed; still = Math.min(1, speed * 6); q = (this.start + this.pos) % n; }
+          else { if (this.rep >= this.rlen) { this.rep = 0; this.start = i; this.rlen = len; this.cut = true; } q = (this.start - 1 - this.rep + n * 2) % n; }
+          const k = q | 0, g = m * (p.mfx === 9 ? still : 0.3 + Y * 0.7); a = l * (1 - m) + d[0][k] * g; b = r * (1 - m) + d[1][k] * g;
         }
       } else if (p.mfx === 5) { const g = 1 + X * 14, v = (0.4 + Y * 0.6) / (1 + X * 1.2); a = l + (tanh(l * g + 0.12 * X) * v - l) * m; b = r + (tanh(r * g + 0.12 * X) * v - r) * m; }
     }
+    if (this.cut) { this.cut = false; this.res[0] = this.last[0] - a; this.res[1] = this.last[1] - b; }
+    a += this.res[0]; b += this.res[1]; this.res[0] *= this.fade; this.res[1] *= this.fade; if (Math.abs(this.res[0]) + Math.abs(this.res[1]) < 1e-5) this.res[0] = this.res[1] = 0;
     if (++this.w >= n) this.w = 0;
-    out[0] = a; out[1] = b;
+    out[0] = this.last[0] = a; out[1] = this.last[1] = b;
   }
 }
 
@@ -335,33 +345,34 @@ export class Engine {
     this.sr = sr; this.effects = effects; this.samples = new Map(); this.playing = false; this.step = -1; this.total = -1; this.left = 0; this.report = () => {};
     this.voices = Array.from({ length: 16 }, () => new Voice(sr)); this.extra = Array.from({ length: 8 }, () => new Voice(sr)); this.master = new Master(sr); this.out = [0, 0]; this.fxOf = new Array(16).fill(0);
     this.oscs = new Map(OSCS.map(o => [o.slot, o])); this.click = 0; this.clickP = 0; this.late = []; this.next = null; this.stay = -1; this.arpLeft = 0; this.arpN = 0;
+    this.each = [...this.voices, ...this.extra]; this.vol = -1; this.tube = 0; this.near = 1 - Math.exp(-1 / (sr * 0.004));
     this.pattern = null; this.load(newPattern());
   }
-  load(p) { this.pattern = copy(p); this.base = this.pattern.parts.map(q => ({ ...q })); this.fxOf.fill(-1); this.bind(); }
+  load(p, own = false) { this.pattern = own ? p : copy(p); this.base = this.pattern.parts.map(q => ({ ...q })); this.fxOf.fill(-1); this.bind(); for (const v of this.each) v.cut = v.amp > 0; }
   /** The next pattern: it starts where this one ends. */
-  queue(p) { this.next = p; if (p && !this.playing) { this.load(p); this.next = null; } }
+  queue(p) { if (!p || this.playing) this.next = p && copy(p); else this.load(p); }
   bind() { this.pattern.parts.forEach((p, i) => { if (this.fxOf[i] !== p.ifx) { this.fxOf[i] = p.ifx; this.voices[i].ifx.set(this.effects[p.ifx - 1] ?? null); } }); }
   set(part, key, value) {
     if (part < 0) { this.pattern[key] = value; return; }
     this.pattern.parts[part][key] = value; this.base[part][key] = value;
-    if (key === "ifx") this.bind(); if (key === "motion" || key === "mot") this.still(part);
+    if (key === "ifx") this.bind(); if (key === "osc" || key === "filter" || key === "ifx" || key === "ifxOn") { this.voices[part].cut = true; for (const v of this.extra) if (v.owner === part) v.cut = true; } if (key === "motion" || key === "mot") this.still(part);
   }
   setStep(part, i, s) { this.pattern.parts[part].steps[i] = { ...s }; }
   sample(slot, rate, data) { if (data) this.samples.set(slot, { rate, data }); else this.samples.delete(slot); }
   /** The values without the motion sequence. */
   still(part) { const p = this.pattern.parts[part]; for (const k in p.mot ?? {}) p[k] = this.base[part][k]; }
   play() { this.playing = true; this.step = this.total = -1; this.left = 0; this.stay = -1; }
-  stop() { this.playing = false; this.step = this.total = -1; this.late = []; this.stay = -1; for (const v of [...this.voices, ...this.extra]) v.gate = 0; for (let i = 0; i < 16; i++) this.still(i); if (this.next) { this.load(this.next); this.next = null; this.report({ step: -1, loaded: true }); } else this.report({ step: -1 }); }
+  stop() { this.playing = false; this.step = this.total = -1; this.late = []; this.stay = -1; for (const v of [...this.voices, ...this.extra]) v.gate = 0; for (let i = 0; i < 16; i++) this.still(i); if (this.next) { this.load(this.next, true); this.next = null; this.report({ step: -1, loaded: true }); } else this.report({ step: -1 }); }
   /** STEP JUMP: goes to a step and stays on it until jump(-1). */
   jump(n) { this.stay = n; if (n < 0) return; this.total = n - 1; if (this.playing) this.left = 0; }
   spare(part) {
-    const v = this.extra.find(q => q.amp === 0 && !q.rise) ?? this.extra.reduce((a, b) => (a.amp < b.amp ? a : b)), p = this.pattern.parts[part];
+    const v = this.extra.find(q => q.silent) ?? this.extra.reduce((a, b) => (a.amp < b.amp ? a : b)), p = this.pattern.parts[part];
     v.owner = part; v.first = true; v.lvl = p.level / 127; const fx = this.effects[p.ifx - 1] ?? null; if (v.ifx.fx !== fx) v.ifx.set(fx); return v;
   }
   /** One note or a chord. POLY parts leave the notes before ringing. */
   sound(part, notes, vel, gate, slide = false, accent = false, slice = -1) {
     const p = this.pattern, q = p.parts[part], main = this.voices[part];
-    for (const [on, a, b] of [[p.alt1314, 12, 13], [p.alt1516, 14, 15]]) if (on && (part === a || part === b)) { const o = part === a ? b : a; for (const v of [this.voices[o], ...this.extra.filter(e => e.owner === o)]) { v.gate = 0; v.amp *= 0.05; v.rise = 0; } }
+    for (const [on, a, b] of [[p.alt1314, 12, 13], [p.alt1516, 14, 15]]) if (on && (part === a || part === b)) { const o = part === a ? b : a; for (const v of [this.voices[o], ...this.extra.filter(e => e.owner === o)]) { v.gate = 0; v.amp = 0; v.rise = 0; v.cut = true; } }
     notes.forEach((n, k) => { const v = k || (q.voice > 1 && !slide && (main.amp > 0.01 || main.rise)) ? this.spare(part) : main; v.slice = slice; v.on(n, vel, gate, k ? false : slide, accent, q); });
   }
   trigger(part, note, vel, hold = 0.25) { this.sound(part, Array.isArray(note) ? note : [note], vel, this.sr * hold); }
@@ -370,7 +381,7 @@ export class Engine {
   advance() {
     if (this.stay >= 0) this.total = this.stay - 1;
     let p = this.pattern, count = p.bars * 16, loaded = false;
-    if (this.next && this.total >= 0 && (this.total + 1) % count === 0) { this.load(this.next); this.next = null; this.total = -1; p = this.pattern; count = p.bars * 16; loaded = true; }
+    if (this.next && this.total >= 0 && (this.total + 1) % count === 0) { this.load(this.next, true); this.next = null; this.total = -1; p = this.pattern; count = p.bars * 16; loaded = true; }
     this.total++; this.step = this.total % count;
     const len = this.stepLength(this.step);
     this.left += len;
@@ -394,24 +405,26 @@ export class Engine {
     this.arpLeft += len; this.sound(p.arpPart, [p.arpNote + add], 104, len * (0.1 + p.arpY * 0.85));
   }
   process(L, R) {
-    const p0 = this.pattern, n = L.length, each = [...this.voices, ...this.extra], tube = p0.tube;
+    const n = L.length, each = this.each, near = this.near;
     for (let i = 0; i < n; i++) {
       if (this.playing) { if (this.left <= 0) this.advance(); this.left -= 1; }
-      if (this.late.length) { for (const q of this.late) if ((q[0] -= 1) <= 0) q[1](); this.late = this.late.filter(q => q[0] > 0); }
+      if (this.late.length) { for (let j = this.late.length - 1; j >= 0; j--) if ((this.late[j][0] -= 1) <= 0) { const go = this.late[j][1]; this.late.splice(j, 1); go(); } }
       const p = this.pattern;
       if (p.arpOn) { if (this.arpLeft <= 0) this.arp(); this.arpLeft -= 1; } else if (this.arpLeft) { this.arpLeft = 0; this.arpN = 0; }
       let l = 0, r = 0, dl = 0, dr = 0;
       for (let k = 0; k < 24; k++) {
-        const v = each[k]; if (v.amp === 0 && !v.rise) continue;
+        const v = each[k]; if (v.amp === 0 && !v.rise && v.res === 0 && !v.cut) continue;
         const part = p.parts[k < 16 ? k : v.owner], osc = this.oscs.get(part.osc);
         const g = part.mute ? 0 : part.level / 127; v.lvl += (g - v.lvl) * 0.01;
         const x = v.run(part, osc, osc ? null : this.samples.get(part.osc)) * v.lvl;
-        const a = (part.pan / 63 + 1) * 0.5, y = x * Math.SQRT2 * Math.sqrt(1 - a), z = x * Math.SQRT2 * Math.sqrt(a);
-        if (part.send) { l += y; r += z; } else { dl += y; dr += z; }
+        if ((v.n & 15) === 1) { const a = (part.pan / 63 + 1) * 0.5; v.tl = Math.sqrt(2 - 2 * a); v.tr = Math.sqrt(2 * a); }
+        v.gl += (v.tl - v.gl) * near; v.gr += (v.tr - v.gr) * near; v.snd += (part.send - v.snd) * near;
+        const y = x * v.gl, z = x * v.gr, w = v.snd; l += y * w; r += z * w; dl += y * (1 - w); dr += z * (1 - w);
       }
       this.master.run(l * 0.5, r * 0.5, p, this.out);
-      const vol = p.level / 127 * 1.3; let a = (this.out[0] + dl * 0.5) * vol, b = (this.out[1] + dr * 0.5) * vol;
-      if (tube) { const g = 1 + tube * 0.4, o = 0.02 * tube; a = (tanh(a * g + o) - tanh(o)) / (1 + tube * 0.12); b = (tanh(b * g + o) - tanh(o)) / (1 + tube * 0.12); }
+      this.vol = this.vol < 0 ? p.level : this.vol + (p.level - this.vol) * near; this.tube += (p.tube - this.tube) * near;
+      const vol = this.vol / 127 * 1.3, tube = this.tube; let a = (this.out[0] + dl * 0.5) * vol, b = (this.out[1] + dr * 0.5) * vol;
+      if (tube > 0.001) { const g = 1 + tube * 0.4, o = 0.02 * tube; a = (tanh(a * g + o) - tanh(o)) / (1 + tube * 0.12); b = (tanh(b * g + o) - tanh(o)) / (1 + tube * 0.12); }
       if (this.click > 0.001) { this.click *= 0.9985; this.clickT = (this.clickT || 0) + this.clickP / this.sr; const c = Math.sin(this.clickT * 6.283185307) * this.click * 0.25; a += c; b += c; }
       L[i] = tanh(a); R[i] = tanh(b);
     }

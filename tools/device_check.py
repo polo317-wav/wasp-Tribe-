@@ -2,6 +2,7 @@
 """End to end in the firmware emulator, on a built SYSTEM.VSB: own samples from slot 501, the menu row WASP 303, the dancing wasp,
 the yellow light, and that a card BLECHTRIBE was used with (its plugins) goes on working.
     .upstream/tools/emu/.venv/bin/python tools/device_check.py dist/SYSTEM.VSB samples.all e2sPlugin.all [PICTURES]"""
+import json
 import struct
 import sys
 from pathlib import Path
@@ -60,10 +61,10 @@ mc.goto_top(dev, 0)
 check("the menu is called WASP", mc.tab(dev).strip() == "WASP", mc.tab(dev))
 picture(dev, "menu")
 rows = []
-for _ in range(7):
+for _ in range(8):
     rows.append(mc.texts_of(dev)[0].upper())
     mc.press(dev, "edit_next")
-check("the menu has BLECHTRIBE's rows and WASP 303", rows[:5] == ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "TOOLS"] and rows[5].startswith("WASPTRIBE"), rows)
+check("the menu has BLECHTRIBE's rows and WASP 303", rows[:6] == ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "WELLENFORM", "TOOLS"] and rows[6].startswith("WASPTRIBE"), rows)
 mc.goto_plugin(dev)
 check("the card's plugin is loaded", mc.texts_of(dev)[0].upper() == "CARD TOOL", mc.texts_of(dev))
 
@@ -141,16 +142,40 @@ mc.press(dev, "exit", wait=0.6)
 knob(9, 200)
 check("303 off again: OSC EDIT is back", (byte(OSC_EDIT), byte(GLIDE)) == (100, glide), (byte(OSC_EDIT), byte(GLIDE)))
 
+# the waveform page: the highest peaks of the part's sample, taken from the file, against the columns on the display
+columns = lambda: [sum(dev.fb()[(y // 8) * 128 + x] >> (y % 8) & 1 for y in range(11, 62)) for x in range(128)]
+box.set_sample(500)
+mc.goto_top(dev, 4)
+mc.press(dev, "menu", wait=1.2)
+picture(dev, "wave_sample")
+at = struct.unpack_from("<I", samples, 16 + 4 * 500)[0]
+wav = samples[at:]
+data = wav.index(b"data")
+pcm = struct.unpack_from(f"<{struct.unpack_from('<I', wav, data + 4)[0] // 2}h", wav, data + 8)
+want_columns = [max(abs(v) for v in pcm[len(pcm) * c // 128:max(len(pcm) * c // 128 + 64, len(pcm) * (c + 1) // 128)]) >> 8 for c in range(128)]
+seen = [(v - 1) / 2 * max(want_columns) / 25 for v in columns()]
+worst = max(abs(a - b) for a, b in zip(seen, want_columns))
+check("the waveform is the sample's", worst < max(want_columns) * 0.2, (round(worst, 1), max(want_columns)))
+mc.press(dev, "edit_next", wait=2)
+picture(dev, "wave_track")
+check("page 2 draws the level of the whole track", sum(v > 0 for v in columns()) > 30, sum(v > 0 for v in columns()))
+mc.press(dev, "exit", wait=0.8)
+box.set_sample(1)
+mc.goto_top(dev, 4)
+mc.press(dev, "menu", wait=1.2)
+picture(dev, "wave_osc")
+check("an oscillator is drawn as a sketch", all(columns()), columns()[:8])
+mc.press(dev, "exit", wait=0.8)
+
 mc.goto_blechy(dev)
 dev.run(1.5)
 shots = set()
-for i in range(8):
-    dev.run(0.17)
+for i in range(12):
+    dev.run(0.12)
     if dev.fb() not in shots:
         shots.add(dev.fb())
-        picture(dev, f"wave{len(shots)}")
-picture(dev, "wasp")
-check("the wasp waves on the last page", len(shots) == 2, len(shots))
+        picture(dev, f"wasp{len(shots)}")
+check("the wasp dances on the last page, also while nothing plays", len(shots) == 4, len(shots))
 mc.press(dev, KEYS["play"], wait=0.3)
 shots = set()
 for i in range(30):
@@ -160,5 +185,25 @@ for i in range(30):
         picture(dev, f"dance{len(shots)}")
 check("and dances while the pattern plays", len(shots) == 4, len(shots))
 mc.press(dev, KEYS["stop"], wait=0.3)
+NUMBER = 0xC06B2420
+screen()
+mc.press(dev, KEYS["stop"], wait=0.2)
+was = dev.u32(NUMBER)
+for d in (1, 1, 1, -1):
+    dev.turn(d, wait=0.3)
+check("the dial in WASP 303 leaves the pattern alone", dev.u32(NUMBER) == was, (was, dev.u32(NUMBER)))
+mc.press(dev, "exit", wait=0.8)
+dev.turn(1, wait=0.5)
+check("and chooses patterns again outside", dev.u32(NUMBER) != was, dev.u32(NUMBER))
 check("still no assertion", not dev.m.asserts, dev.m.asserts)
+off = mc.boot(payload, adapter=False, seconds=3)              # on batteries, the power key ends it
+off.m.send([6, 1, 0, 0, 0])
+bye = json.loads((ROOT / "firmware/power-off.json").read_text())["changes"][1]["bytes"]
+seen = []
+for i in range(60):
+    off.run(0.02)
+    if off.fb() not in seen:
+        seen.append(off.fb())
+        picture(off, f"off{len(seen):02d}")
+check("switching off: the wasp says goodbye", bytes.fromhex(bye) in seen, len(seen))
 sys.exit(1 if failed else 0)

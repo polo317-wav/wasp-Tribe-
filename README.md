@@ -14,10 +14,16 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha 0.0.3. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
+> **Alpha 0.0.4. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 ## Update News
+
+**0.0.4** (23. Dezember 2026)
+- Behoben: Im Reiter WASP 303 wechselte das Hauptrad nebenbei das Pattern, und beim Blättern durch die Patterns konnten Accent-Werte im Part stehen bleiben
+- Neuer Reiter Wellenform: Seite 1 zeigt das Sample des gewählten Parts, Seite 2 den Pegel des ganzen Tracks
+- Die Wespe tanzt jetzt immer auf der letzten Menüseite. Beim Ausschalten winkt sie und sagt Hauste rinn meen Akhi
+- Emulator: Knackser bei Loops, Patternwechsel und Effekten behoben
 
 **0.0.3** (23. Dezember 2026)
 - Eigener Kartenordner `KORG/wasptribe`
@@ -55,7 +61,8 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 | 16 Filter auf LPF, HPF, BPF: electribe, MS20, MG, P5, OB, Acid | Hacktribe | Basis |
 | **17 weitere Filter** als Insert-Effekt, Platz 75 bis 91: LPF mit 12, 18, 24 und 48 dB, HPF 12 und 24, BPF, Acid und verzerrte | neu | im Satz |
 | **WASP 303**, eigener Reiter im Menü: OSC EDIT als Glide, Slides, Accents, Acid-Linien | neu | im Emulator geprüft |
-| Tanzende Wespe statt Blechy | neu | im Emulator geprüft |
+| Tanzende Wespe statt Blechy, winkt beim Ausschalten | neu | im Emulator geprüft |
+| **Wellenform** vom Sample des Parts und vom ganzen Track | neu | im Emulator geprüft |
 | **Gelbes Displaylicht** ab dem Einschalten statt weiß, weiter einstellbar unter MENU, WASP, CUSTOMIZATION, DISPLAY | neu | im Emulator geprüft |
 | Startbild und Version | neu | im Satz |
 
@@ -83,7 +90,14 @@ Im Menü WASP steht hinter CUSTOMIZATION der Reiter **WASP 303**, ENTER öffnet 
 
 **TAP** wechselt auf die Steps: Pads setzen Slides, nach einem Dreh am Hauptrad Accents. EDIT blättert durch die Takte. EXIT
 schließt, Modus, Part und Accent bleiben auf der Karte. Slide ist im Pattern ein TIE, Accent eine Velocity ab 120: WRITE
-speichert beides mit. Von Karten-Plugins mit eigenem Bildschirm passen 11 statt 12 ins Menü, einen Platz braucht WASP 303.
+speichert beides mit. Von Karten-Plugins mit eigenem Bildschirm passen 10 statt 12 ins Menü, zwei Plätze brauchen WASP 303 und die Wellenform.
+
+### Wellenform
+
+Im Menü WASP hinter WASP 303. **Seite 1** zeigt das ganze Sample des gewählten Parts, leise Samples werden auf volle Höhe gezogen. Ein
+Pad wählt einen anderen Part. Oszillatoren erscheinen als Skizze, ihr Klang entsteht im DSP und ist für die Firmware unsichtbar.
+**Seite 2** (EDIT) zeichnet den Pegel des ganzen Tracks mit, links oben, rechts unten, mit einem Strich je Viertel.
+Das Laden der Samples dauert dafür beim Einschalten etwas länger, bei voller Karte geschätzt eine halbe Sekunde.
 
 ### Zu den Filtern
 

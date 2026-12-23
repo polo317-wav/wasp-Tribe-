@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /** npm run setup: holt BLECHTRIBE im festgelegten Stand nach .upstream und richtet dessen Emulator ein. */
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { PIN, UPSTREAM } from "./lib.mjs";
+import { PIN, ROOT, UPSTREAM } from "./lib.mjs";
 
 const run = (cmd, args, cwd) => {
   const r = spawnSync(cmd, args, { cwd, stdio: "inherit", shell: process.platform === "win32" && cmd === "npm" });
@@ -31,14 +31,14 @@ const W = "WASP ";   // as long as BLECH, so no address behind it moves
 export const EDITS = [
   ["tools/patch/script_menu.s", [
     ["SPLASH_NAME_AT, 19", "SPLASH_NAME_AT, 18", 1],
-    ['"max 12 apps"', '"max 11 apps"', 1],
+    ['"max 12 apps"', '"max 10 apps"', 1],
     ['.asciz "BLECH"', `.asciz "${W}"`, 2],
     // the display lights yellow (red 0x08 and green 0x10) where BLECHTRIBE has the stock white
     ["mov r0, #0x38\n    str r0, [r4, #M_BL_ON]", "mov r0, #0x18\n    str r0, [r4, #M_BL_ON]", 1],
     // WASP 303 behind CUSTOMIZATION
-    ["    beq menu_kind_done\n    bl menu_page_count          ; VERSION", "    beq menu_kind_done\n    cmp r5, #3\n    moveq r0, #15\n    moveq r1, #1\n    beq menu_kind_done\n    bl menu_page_count          ; VERSION", 1],
-    ["    sub r5, r5, #3\n    mov r0, #0\n    bl app_count", "    sub r5, r5, #4\n    mov r0, #0\n    bl app_count", 1],
-    ["    mov r4, #4                  ; FEATURES", "    mov r4, #5                  ; WASP 303, FEATURES", 1],
+    ["    beq menu_kind_done\n    bl menu_page_count          ; VERSION", "    beq menu_kind_done\n    cmp r5, #3\n    moveq r0, #15\n    moveq r1, #1\n    beq menu_kind_done\n    cmp r5, #4\n    moveq r0, #15\n    moveq r1, #2\n    beq menu_kind_done\n    bl menu_page_count          ; VERSION", 1],
+    ["    sub r5, r5, #3\n    mov r0, #0\n    bl app_count", "    sub r5, r5, #5\n    mov r0, #0\n    bl app_count", 1],
+    ["    mov r4, #4                  ; FEATURES", "    mov r4, #6                  ; WASP 303, WELLENFORM, FEATURES", 1],
     ["moveq r7, #15\n    moveq r8, #15", "moveq r7, #15\n    moveq r8, #0", 1],
   ]],
   ["tools/patch/script_boot_light.s", [
@@ -51,15 +51,23 @@ export const EDITS = [
   ]],
   // WASP 303, the second app built into the image: behind Blechy's block, record 1 of the app table, a row of its own in the menu
   ["data/script/contract.mjs", [
-    // the app table keeps its 13 places, all RAM behind it is taken: 2 built in, 11 from the card (12 with BLECHTRIBE)
-    ["  max: 12,\n  builtin: 1,\n  slots: 12 + 1,", "  max: 11,\n  builtin: 2,\n  slots: 11 + 2,", 1],
+    // the app table keeps its 13 places, all RAM behind it is taken: 3 built in, 10 from the card (12 with BLECHTRIBE)
+    ['int("file", 0, 99)', 'int("file", 0, 101)', 1],                     // 100 and 101 are the waveform's (firmware/wasp_wave.s)
+    ["  max: 12,\n  builtin: 1,\n  slots: 12 + 1,", "  max: 10,\n  builtin: 3,\n  slots: 10 + 3,", 1],
   ]],
   ["tools/patch/script_hooks.py", [
     ["/ 'blechy-block.hex'", "/ 'wespe-block.hex'", 1],   // our dancing wasp in Blechy's place
     ["    block=blechy_block() if blechy is None else blechy\n", `    block=blechy_block() if blechy is None else blechy
     blechy_size=len(block)
-    block+=bytes.fromhex(BLECHY_FILE.with_name('wasp303-block.hex').read_text())\n`, 1],
-    [".equ BLECHY_SIZE, {len(block)}\\n", ".equ BLECHY_SIZE, {blechy_size}\\n.equ WASP_BLOCK, {BLECHY_BLOCK+blechy_size}\\n.equ WASP_SIZE, {len(block)-blechy_size}\\n", 1],
+    block+=bytes.fromhex(BLECHY_FILE.with_name('wasp303-block.hex').read_text())
+    wave_at=len(block)
+    block+=bytes.fromhex(BLECHY_FILE.with_name('welle-block.hex').read_text())\n`, 1],
+    // the overview of the samples, made while they load (firmware/wasp_wave.s)
+    ["SITES = (", "SITES = ((0xC003631C,0xEB006301,'wave_load_a'),(0xC00363E0,0xEB0062D0,'wave_load_b'),\n         ", 1],
+    ["'script_timer.s','script_led.s']", "'script_timer.s','script_led.s']+([] if build == 'synth' else ['wasp_wave.s'])", 1],
+    ["            ('script_save_hook',", "            ('wave_load_a','wave_note_end','Die Uebersicht der Samples fuer die Wellenform: zwei Schreibaufrufe des Laders gehen erst durch diese Schleife, die alle Register erhaelt.'),\n            ('script_save_hook',", 1],
+    ["            area(MENU_STATE,0x200,", "            area(0xC3F00000,0x40000,'overview of the samples for the waveform page, one byte per 128 bytes','firmware/wasp_wave.s:WAVE_MAP'),\n            area(MENU_STATE,0x200,", 1],
+    [".equ BLECHY_SIZE, {len(block)}\\n", ".equ BLECHY_SIZE, {blechy_size}\\n.equ WASP_BLOCK, {BLECHY_BLOCK+blechy_size}\\n.equ WASP_SIZE, {wave_at-blechy_size}\\n.equ WAVE_BLOCK, {BLECHY_BLOCK+wave_at}\\n.equ WAVE_SIZE, {len(block)-wave_at}\\n", 1],
   ]],
   ["tools/patch/script_builtin.s", [
     ["    b boot_out\nboot_failed:", `    mov r0, r4
@@ -88,17 +96,63 @@ export const EDITS = [
     ldr r3, =HOOK_INPUT
     ldr r12, =VM_SCRIPT_RUN_EVENT
     blx r12
+    mov r0, r4
+    ldr r1, =WAVE_BLOCK
+    ldr r2, =WAVE_SIZE
+    mov r3, #1
+    ldr r12, =VM_SCRIPT_LOAD_BLOCK_EX
+    blx r12
+    cmp r0, #0
+    movne r0, #1
+    bne boot_out
+    mov r5, r1
+    ldr r2, =APP_STATE
+    add r0, r2, #SCRIPT_APPS_TABLE+24
+    str r5, [r0, #SCRIPT_APP_ENTRY]
+    ldr r1, [r5, #SCRIPT_ENTRY_BLOB]
+    add r1, r1, #HDR_NAME
+    str r1, [r0, #SCRIPT_APP_NAME]
+    mov r1, #SCRIPT_APPS_BUILTIN_GROUP
+    str r1, [r0, #SCRIPT_APP_GROUP]
+    mov r1, #3
+    str r1, [r2, #SCRIPT_APPS_COUNT]
+    mov r0, r4
+    mov r1, r5
+    mov r2, #EV_START
+    ldr r3, =HOOK_INPUT
+    ldr r12, =VM_SCRIPT_RUN_EVENT
+    blx r12
     mov r0, #1
     b boot_out
 boot_failed:`, 1],
     ["    ldr r2, [r1, #SCRIPT_ENTRY_BLOB]\n    ldr r3, =HOOK_POOL", "    ldr r2, [r1, #SCRIPT_ENTRY_BLOB]\n    ldr r3, =WASP_BLOCK", 1],
   ]],
   // what is a plugin's right is WASP 303's too: its screen, the LEDs, its kept values
-  ["tools/patch/script_hooks.s", [["    ldr r3, =HOOK_POOL\n    cmp r2, r3\n    blo frame_app_ok", "    ldr r3, =WASP_BLOCK\n    cmp r2, r3\n    blo frame_app_ok", 1]]],
+  ["tools/patch/script_hooks.s", [
+    ["    ldr r3, =HOOK_POOL\n    cmp r2, r3\n    blo frame_app_ok", "    ldr r3, =WASP_BLOCK\n    cmp r2, r3\n    blo frame_app_ok", 1],
+    // the main dial belongs to WASP 303 while its screen is open; the firmware would choose another pattern with it
+    ["input_mask_app:\n    orr r1, r1, #1\n", `input_mask_app:
+    orr r1, r1, #1
+    cmp r6, #1
+    bne input_mask_go
+    ldrb r0, [r5, #0x0d]
+    cmp r0, #0
+    bne input_mask_go
+    ldr r2, [r2, #SCRIPT_ENTRY_BLOB]
+    ldr r3, =WASP_BLOCK
+    cmp r2, r3
+    orreq r1, r1, #2
+`, 1],
+  ]],
   ["tools/patch/script_hw.s", [["    ldr r3, =HOOK_POOL\n    cmp r2, r3\n    bxhs lr", "    ldr r3, =WASP_BLOCK\n    cmp r2, r3\n    bxhs lr", 1]]],
   ["tools/patch/script_store.s", [["    ldr r0, =HOOK_POOL\n    cmp r11, r0", "    ldr r0, =WASP_BLOCK\n    cmp r11, r0", 1]]],
+  // the browser model answers the waveform's two calls too: a made-up sample, a level
+  ["src/script/sim.mjs", [['        "korg.file.frame": (slots, file, index) => {\n', `        "korg.file.frame": (slots, file, index) => {
+          if (file === 101) return 80 * 256 + 60;
+          if (file === 100) { if (index & 1) return 0; for (let i = 0; i < 128; i++) slots[i] = 127 - i; slots[128] = 0; slots[129] = slots[130] = 9000; return 1; }
+`, 1]]],
   // the card folder is KORG/wasptribe; a card with KORG/blechtribe (or hacktribe, electribe sampler) is asked about at the first start
-  ["tools/patch/script_file.s", [["GIF_PATH_DIGITS, 26", "GIF_PATH_DIGITS, 25", 1]]],
+  ["tools/patch/script_file.s", [["GIF_PATH_DIGITS, 26", "GIF_PATH_DIGITS, 25", 1], ["script_file_frame_glue:\n", "script_file_frame_glue:\n    cmp r1, #100\n    bhs wave_glue\n", 1]]],
   ["tools/patch/script_migrate.s", [
     [".equ MG_LATER_WAIT", ".equ MG_BLECH, 0xC2C             ; 1: choice 0 is KORG/blechtribe, not KORG/hacktribe\n.equ MG_LATER_WAIT", 1],
     ["    ldr r1, =mg_hack_samples\n    bl mg_exists\n", `    ldr r1, =mg_blech_samples
@@ -149,7 +203,7 @@ mg_hack_samples:
   ]],
   // the emulator's cases expect the same
   ["tools/emu/menu_cases.py", [
-    ['LIST_PAGES = ["FEATURES", "PLUGINS", "CUSTOMIZATION"]', 'LIST_PAGES = ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303"]', 1],
+    ['LIST_PAGES = ["FEATURES", "PLUGINS", "CUSTOMIZATION"]', 'LIST_PAGES = ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "WELLENFORM"]', 1],
     ['"BLECH"', `"${W}"`, 9], ['r"BLECH \\d', 'r"WASPTRIBE \\d', 1],
     ['stock[0] == {"R": 1.0, "G": 1.0, "B": 1.0}', 'stock[0] == {"R": 1.0, "G": 1.0, "B": 0}', 1],
     ['lights["stock"] == [255, 255, 255]', 'lights["stock"] == [255, 255, 0]', 1],
@@ -167,6 +221,7 @@ for (const [file, edits] of EDITS) {
   writeFileSync(path, text);
 }
 
+copyFileSync(join(ROOT, "firmware/wasp_wave.s"), join(UPSTREAM, "tools/patch/wasp_wave.s"));
 run("npm", ["ci", "--no-audit", "--no-fund"], UPSTREAM);
 run("npm", ["run", "setup:emu"], UPSTREAM);
 console.log("\nFertig. Weiter mit: npm run firmware -- SYSTEM.VSB");

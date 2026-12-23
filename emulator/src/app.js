@@ -74,9 +74,16 @@ function demo() {
   let n = 7; const seeded = () => (n = n * 16807 % 2147483647) / 2147483647;
   acid(8, seeded); part = 8;
 }
+// A saved or imported pattern may hold anything: every number goes back into its range, or to its first value.
+const RANGES = { tempo: [20, 300], swing: [-48, 48], bars: [1, 4], level: [0, 127], mfx: [0, MFX.length - 1], beat: [0, 4], key: [0, 11], scale: [0, 24], chord: [0, 5], chainTo: [-1, 249], chainRepeat: [1, 64], arp: [0, 4], x: [0, 1], y: [0, 1], tube: [0, 7], arpPart: [0, 15],
+  osc: [1, 999], filter: [0, 16], mod: [0, MODS.length - 1], egInt: [-63, 63], pan: [-63, 63], pitch: [-63, 63], ifx: [0, FX.length], lastStep: [0, 15], voice: [0, 3], motion: [0, 2], groove: [0, GROOVES.length - 1], accent: [0, 4], note: [0, 127], vel: [1, 127], gate: [0, 127] };
+const FLAGS = new Set(["on", "mute", "send", "ifxOn", "ampEg", "scaleMode", "sLoop", "sGain", "sSlice", "mfxOn", "arpOn", "metro", "alt1314", "alt1516", "acid"]);
+const sane = (o, first) => { for (const k in o) if (typeof first[k] === "number" || FLAGS.has(k)) { const [lo, hi] = FLAGS.has(k) ? [0, 1] : RANGES[k] ?? [0, 127]; o[k] = Number.isFinite(o[k]) ? clamp(o[k], lo, hi) : first[k] ?? 0; if (k !== "x" && k !== "y" && !k.startsWith("arp")) o[k] = Math.round(o[k]); } return o; };
 function loadPattern(text) {
   try { const q = JSON.parse(text); if (!Array.isArray(q.parts) || q.parts.length !== 16) return false;
-    P = Object.assign(newPattern(), q); P.parts = q.parts.map(a => { const f = { ...newPart(), ...a }; f.steps = Array.from({ length: 64 }, (_, i) => ({ ...newStep(), ...(a.steps?.[i]) })); return f; }); return true;
+    P = sane(Object.assign(newPattern(), q), newPattern()); P.name = String(P.name).slice(0, 15); P.mfxOn = P.arpOn = P.metro = 0;
+    P.parts = q.parts.map(a => { const f = sane({ ...newPart(), ...a }, newPart()); f.steps = Array.from({ length: 64 }, (_, i) => { const s = sane({ ...newStep(), ...(a.steps?.[i]) }, newStep()); if (s.more) s.more = Array.isArray(s.more) ? s.more.filter(Number.isFinite).slice(0, 3).map(n => clamp(Math.round(n), 0, 127)) : []; return s; });
+      const mot = {}; for (const k in f.mot ?? {}) if (KNOBS.some(x => x[0] === k) && Array.isArray(f.mot[k])) { const [, , lo, hi] = KNOBS.find(x => x[0] === k); mot[k] = Array.from({ length: 64 }, (_, i) => (Number.isFinite(f.mot[k][i]) ? clamp(f.mot[k][i], lo, hi) : null)); } f.mot = Object.keys(mot).length ? mot : null; return f; }); return true;
   } catch { return false; }
 }
 
@@ -188,8 +195,11 @@ async function padDown(i) {
   else { const n = bar * 16 + i, s = P.parts[part].steps[n]; remember(); cursor = n; setStep(n, { ...s, on: s.on ? 0 : 1 }); }
   draw();
 }
+const fingers = new Set();
 const padUp = () => { if (mode === "KEYBOARD" || mode === "CHORD") tell({ off: part }); if (mode === "STEP JUMP") tell({ jump: -1 }); };
-for (let i = 0; i < 16; i++) { const e = $(`pad${i}`); e.onpointerdown = ev => { ev.preventDefault(); padDown(i); }; e.onpointerup = e.onpointercancel = padUp; e.onclick = ev => { if (ev.detail === 0) { padDown(i); setTimeout(padUp, 200); } }; }
+for (let i = 0; i < 16; i++) { const e = $(`pad${i}`); e.onpointerdown = ev => { ev.preventDefault(); fingers.add(ev.pointerId); padDown(i); }; e.onclick = ev => { if (ev.detail === 0) { padDown(i); setTimeout(padUp, 200); } }; }
+// a finger or the mouse may leave the pad before it lets go
+for (const t of ["pointerup", "pointercancel"]) addEventListener(t, ev => { if (fingers.delete(ev.pointerId)) padUp(); });
 const click = (id, f) => { $(id).onclick = () => { f(); draw(); }; };
 MODES.forEach(m => click(`m-${idOf(m)}`, () => { if (mode === m && m === "KEYBOARD") { octave = octave >= 72 ? 24 : octave + 12; show("Oktave", noteName(octave)); } mode = m; }));
 [0, 1, 2, 3].forEach(i => click(`bar${i}`, () => { bar = i; cursor = i * 16 + cursor % 16; }));

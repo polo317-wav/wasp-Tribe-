@@ -119,3 +119,19 @@ test("the further inserts and master effects stay finite and below the ceiling",
   INSERTS.forEach((f, i) => { for (const edit of [0, 64, 127]) { const r = rig((p, a) => { Object.assign(a, { ifx: FILTERS.length + 1 + i, ifxOn: 1, ifxEdit: edit, voice: 3 }); all(a); }); r.e.play(); const m = r.run(0.25); assert.ok(m > 0.01 && m <= 1, `${f.name} ${edit}: ${m}`); } });
   MFX.forEach((name, i) => { const r = rig((p, a) => { Object.assign(p, { mfx: i, mfxOn: 1, x: 0.9, y: 0.95, tube: 7, metro: 1 }); all(a); }); r.e.play(); const m = r.run(0.6); assert.ok(m > 0.01 && m <= 1, `${name}: ${m}`); });
 });
+
+test("nothing clicks: cuts, loops, switches and pattern changes leave no jump in a plain sine", () => {
+  const tone = new Float32Array(SR * 2).map((_, i) => 0.8 * Math.sin(i * 2 * Math.PI * 110 / SR));
+  const jump = (set, act) => {
+    const e = new Engine(SR, [...FILTERS, ...INSERTS]), p = newPattern(), out = new Float32Array(SR); e.sample(600, SR, tone); Object.assign(p.parts[0], { osc: 4, decay: 127, level: 100 }); set(p, p.parts[0]); e.load(p); e.trigger(0, 45, 100, 5);
+    let done = false; for (let i = 0; i + 128 <= SR; i += 128) { if (i > SR / 2 && !done) { done = true; act?.(e); } e.process(out.subarray(i, i + 128), new Float32Array(128)); }
+    let m = 0; for (let i = 2; i < SR; i++) m = Math.max(m, Math.abs(out[i] - 2 * out[i - 1] + out[i - 2])); return m;
+  };
+  const wav = { osc: 600, ampEg: 0 };
+  const cases = {
+    loop: [(p, a) => Object.assign(a, wav, { sEnd: 11, sLoop: 1 })], end: [(p, a) => Object.assign(a, wav, { sEnd: 30 })], again: [() => {}, e => e.trigger(0, 45, 100, 1)], pattern: [() => {}, e => { const q = newPattern(); q.parts[0].osc = 4; q.level = 20; e.load(q); }],
+    level: [() => {}, e => e.set(-1, "level", 10)], pan: [() => {}, e => e.set(0, "pan", 63)], filter: [(p, a) => { a.cutoff = 70; }, e => e.set(0, "filter", 3)],
+    ...Object.fromEntries([4, 9, 10].map(m => [MFX[m], [p => { p.mfx = m; p.x = 0.3; }, e => e.set(-1, "mfxOn", 1)]])),
+  };
+  for (const [name, [set, act]] of Object.entries(cases)) { const m = jump(set, act); assert.ok(m < 0.012, `${name}: ${m.toFixed(3)}`); }
+});

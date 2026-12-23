@@ -18,7 +18,6 @@ let held = 0;
 let seed = 1;
 // Was der Part ohne 303 hat, und was wir zuletzt geschrieben haben
 let taken = 0;
-let from = 0;
 let glide = 0;
 let eg = 0;
 let decay = 0;
@@ -34,19 +33,20 @@ function rnd(n) {
   return (seed >> 8) % n;
 }
 
-// Eigene Werte merken; dreht jemand am Regler, zaehlt der neue Wert
+// Eigene Werte merken; dreht jemand am Regler oder kommt ein anderes Pattern, zaehlt der neue Wert
 function take() {
   let g = korg.parts[part].glide;
   let e = korg.parts[part].egInt;
   let d = korg.parts[part].decay;
   let l = korg.parts[part].level;
+  // zwei Werte auf einmal anders: ein neues Pattern, dann gilt alles, was darin steht
+  if ((g != wGlide) + (e != wEg) + (d != wDecay) + (l != wLevel) > 1) taken = 0;
   if (taken == 0 || g != wGlide) glide = g;
   if (taken == 0 || e != wEg) eg = e;
   if (taken == 0 || d != wDecay) decay = d;
   if (taken == 0 || l != wLevel) level = l;
   wGlide = g; wEg = e; wDecay = d; wLevel = l;
   taken = 1;
-  from = korg.selectedPattern;
 }
 
 function put(g, e, d, l) {
@@ -60,7 +60,7 @@ function put(g, e, d, l) {
 }
 
 function give() {
-  if (taken == 1 && from == korg.selectedPattern) { take(); put(glide, eg, decay, level); }
+  if (taken == 1) { take(); put(glide, eg, decay, level); }
   taken = 0;
 }
 
@@ -89,7 +89,6 @@ function after(s) {
 function next() {
   if (on == 0 || korg.transport == 0 || korg.transport == 2) return;
   if (rest > 0) { rest -= 1; return; }
-  if (taken == 1 && from != korg.selectedPattern) taken = 0;
   let now = korg.read.step(part);
   let s = after(now);
   if (korg.seq.getOn(part, s) == 0) return;
@@ -278,4 +277,4 @@ korg.onEvent("knob", (index, value) => {
 korg.onEvent("step", () => { if (on == 1) korg.after(20, next); });
 korg.onEvent("partChange", () => { hold(); });
 korg.onEvent("stop", () => { give(); });
-korg.onEvent("patternChange", () => { taken = 0; hold(); });
+korg.onEvent("patternChange", () => { hold(); });

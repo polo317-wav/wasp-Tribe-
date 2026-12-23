@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the dancing wasp (6 poses, 52 x 64, 1 bit) and writes firmware/wespe-frames.json. Needs Pillow. Own drawing. White is a lit dot."""
+"""Draws the dancing wasp (4 dancing, 2 waving, 52 x 64, 1 bit) and writes firmware/wespe-frames.json. Needs Pillow. Own drawing. White is a lit dot."""
 import json
 import sys
 from pathlib import Path
@@ -48,10 +48,9 @@ def pose(lean, drop, left, right, step, wing):
     return im
 
 
-POSES = [(0, 0, -.5, -.5, 0, 0),             # stands
-         (0, 0, -.5, 1, 0, 2),               # waves
-         (4, 0, 1, -.5, -1, 2), (0, 3, 1, 1, 0, 0), (-4, 0, -.5, 1, 1, 2), (0, 3, -.5, -.5, 0, 3)]
-frames = [pose(*p) for p in POSES]
+DANCE = [(4, 0, 1, -.5, -1, 2), (0, 3, 1, 1, 0, 0), (-4, 0, -.5, 1, 1, 2), (0, 3, -.5, -.5, 0, 3)]
+WAVE = [(0, 0, -.5, 1, 0, 1), (0, 0, -.5, .45, 0, 1)]     # goodbye, only the hand moves
+frames = [pose(*p) for p in DANCE + WAVE]
 rows = [[sum(1 << b for b in range(8) if f.getpixel((x, y * 8 + b))) for y in range(H // 8) for x in range(W)] for f in frames]
 (ROOT / "firmware/wespe-frames.json").write_text(json.dumps({"width": W, "frames": rows}) + "\n")
 if len(sys.argv) > 1:

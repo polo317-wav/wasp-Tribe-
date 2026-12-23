@@ -1,5 +1,5 @@
 /** The set of patches Wasptribe is made of, and the files it brings for the card. */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
@@ -35,29 +35,32 @@ export function ourFolder(patch) {
 /** BLECHTRIBE's own set, with our start image and version in place of its own, plus the filter pack. */
 export async function wasptribePatches() {
   await buildApps();
-  const made = spawnSync(process.execPath, ["tools/patch/ensure-runtime.mjs"], { cwd: UPSTREAM, encoding: "utf8" });
-  if (made.status !== 0) throw new Error(made.stderr || made.stdout);
+  for (const build of ["hacktribe", "stock"]) {              // the red Electribe only
+    const made = spawnSync(process.execPath, ["tools/patch/ensure-runtime.mjs", "--build", build], { cwd: UPSTREAM, encoding: "utf8" });
+    if (made.status !== 0) throw new Error(made.stderr || made.stdout);
+  }
   const set = json(join(UPSTREAM, "data/patches/blech.json")).patches;
-  const swap = { "assets/blechy/splash.json": json(join(ROOT, "firmware/splash.json")), "data/patches/blech-version.json": versionPatch() };
+  const swap = { "assets/blechy/splash.json": json(join(ROOT, "firmware/splash.json")), "data/patches/blech-version.json": versionPatch(), "data/patches/power-off.json": json(join(ROOT, "firmware/power-off.json")) };
   for (const path of Object.keys(swap)) if (!set.includes(path)) throw new Error(`${path} fehlt im Satz von BLECHTRIBE`);
   const patches = set.map(path => ourFolder(swap[path] ?? json(join(UPSTREAM, path))));
   patches.push(filterPatch(json(join(UPSTREAM, "data/units.json"))));
   return patches;
 }
 
-/** The two apps built into the firmware: [name, source, file the runtime's builder reads (tools/setup.mjs, EDITS)]. */
+/** The three apps built into the firmware: [name, source, file the runtime's builder reads (tools/setup.mjs, EDITS)]. */
 export function apps() {
   const { width, frames } = json(join(ROOT, "firmware/wespe-frames.json"));
-  const pictures = [`const W = ${width};`, ...frames.map((f, i) => `const w${i} = [${f}];`)].join("\n");
+  const pictures = [`const W = ${width};`, ...frames.slice(0, 4).map((f, i) => `const w${i} = [${f}];`)].join("\n");
   const source = name => readFileSync(join(ROOT, "firmware", name), "utf8");
-  return [["Wespe", source("wespe.js").replace("// @@FRAMES@@", () => pictures), "wespe-block.hex"], ["WASP 303", source("wasp303.js"), "wasp303-block.hex"]];
+  return [["Wespe", source("wespe.js").replace("// @@FRAMES@@", () => pictures), "wespe-block.hex"], ["WASP 303", source("wasp303.js"), "wasp303-block.hex"], ["WELLENFORM", source("welle.js"), "welle-block.hex"]];
 }
 
-/** Compiles both, runs them in the browser model and puts their blocks where the builder reads them. */
+/** Compiles them, runs them in the browser model and puts their blocks where the builder reads them. */
 export async function buildApps() {
   const { compile } = await import(upstream("src/script/compiler.mjs"));
   const { markProbed } = await import(upstream("src/script/blob.mjs"));
   const { SimDevice } = await import(upstream("src/script/sim.mjs"));
+  copyFileSync(join(ROOT, "firmware/wasp_wave.s"), join(UPSTREAM, "tools/patch/wasp_wave.s"));
   const blocks = [];
   for (const [name, source, file] of apps()) {
     const built = compile(source, { name });
