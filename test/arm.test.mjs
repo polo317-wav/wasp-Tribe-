@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { Card } from "../emulator/arm/card.mjs";
-import { isSampler } from "../emulator/arm/worker.mjs";
+import { checkSampler, isSampler } from "../emulator/arm/worker.mjs";
 import { Live } from "../emulator/src/live.mjs";
 
 test("a small program runs: loop, stack, long multiply, flags", async () => {
@@ -23,7 +23,11 @@ test("the card is FAT32 and holds the file under its long name", () => {
   let dir = list(chain(2)); for (const n of ["KORG", "wasptribe", "Sample"]) dir = list(chain(dir[n][0]));
   const [first, size] = dir["e2sSample.all"]; assert.equal(size, 5000); assert.deepEqual(chain(first).slice(0, size), data);
 });
-test("only a firmware of the red Sampler is taken", () => { assert.equal(isSampler(new Uint8Array(0x200100)), false); assert.equal(isSampler(new Uint8Array(5)), false); });
+test("only a firmware of the red Sampler is taken", () => { assert.equal(isSampler(new Uint8Array(0x200100)), false); assert.equal(isSampler(new Uint8Array(5)), false); assert.throws(() => checkSampler(new Uint8Array(5)), /keine SYSTEM\.VSB/); });
+test("an effect place that does not exist leaves the sound running", () => {
+  const live = new Live(48000), L = new Float32Array(9600);
+  live.message({ events: Float64Array.from([100, 7, 33, 8, 0, 0, 100, 8, 34, 3, 1, 0]), now: 145, heads: new Uint8Array(816) }); live.process(L, new Float32Array(9600)); assert.equal(live.queue.length, 0);
+});
 test("a note of the firmware sounds, follows its level and stops", () => {
   const live = new Live(48000), heads = new Uint8Array(816), ev = (...e) => Float64Array.from(e.flat()); let peaks = [];
   live.message({ events: ev([100, 5, 0, 0x5f, 0.7, 0], [100, 5, 0, 0x60, 0.7, 0], [100, 5, 0, 0x23, 0.135, 0], [100, 1, 0, 0, 0.0461, 60], [300, 5, 0, 0x23, 0, 0], [302, 0, 0, 0, 0, 0]), now: 145, heads });

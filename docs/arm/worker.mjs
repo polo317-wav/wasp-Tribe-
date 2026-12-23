@@ -14,10 +14,12 @@ const u32 = o => view.getUint32(m.at_ram() + o, true);
 const fresh = () => { if (mem.buffer !== m.memory.buffer || !view || view.buffer !== m.memory.buffer) { mem = new Uint8Array(m.memory.buffer); view = new DataView(m.memory.buffer); } };
 export const isSampler = b => b.length === 0x200100 && String.fromCharCode(...b.subarray(0, 16)) === "KORG SYSTEM FILE" && WORDS.every((w, i) => new DataView(b.buffer, b.byteOffset).getUint32(PLACES[i] - RAM + 0x100, true) === w);
 const WORDS = [0xe92d40f0, 0xe92d4800, 0xe92d4800, 0xe2477001];
+/** The page asks this as well, before it replaces the firmware it keeps. */
+export function checkSampler(b) { if (!isSampler(b)) throw new Error("Das ist keine SYSTEM.VSB 2.02 der roten Electribe 2 Sampler (Korg, Hacktribe, BLECHTRIBE oder Wasptribe)."); }
 
 const text = (at, n) => String.fromCharCode(...mem.subarray(at, at + n));
 async function boot({ wasm, vsb, files, flash, program }) {
-  if (!isSampler(vsb)) throw new Error("Das ist keine SYSTEM.VSB 2.02 der roten Electribe 2 Sampler (Korg, Hacktribe, BLECHTRIBE oder Wasptribe).");
+  checkSampler(vsb);
   card = Card.with(files); first = program;
   const host = { card_read: (lba, to) => { const s = card.read(lba); if (s) mem.set(s, to); else mem.fill(0, to, to + 512); }, card_write: (lba, from) => card.write(lba, mem.slice(from, from + 512)) };
   m = (await WebAssembly.instantiate(wasm, { host })).instance.exports; mem = new Uint8Array(m.memory.buffer); view = new DataView(m.memory.buffer);

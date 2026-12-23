@@ -1,8 +1,7 @@
 // Wasptribe, AGPL-3.0-only: emulator/src/engine.mjs and live.mjs
 /**
- * The sound engine of the Wasptribe browser emulator: 16 mono parts, step sequencer, filters, insert and master effects.
- * It runs in an AudioWorklet, in a ScriptProcessor or in Node (tests). It is a model written by ear and textbook, not a
- * copy of the DSP: Korg's DSP code is not in here and was not measured for it.
+ * The sound models of the Wasptribe browser emulator: oscillators, filters, insert and master effects, played by live.mjs in an
+ * AudioWorklet. Written by ear and textbook, not a copy of the DSP: Korg's DSP code is not in here and was not measured for it.
  */
 // Slots and names as on the device with Hacktribe: 1 to 18 Korg's own (without the two audio inputs), 19 to 274 Hacktribe's.
 const FOUR = [["saw", "SAW", "SAW"], ["squ", "SQU", "SQUARE"], ["tri", "TRI", "TRI"], ["sin", "SINE", "SINE"]];
@@ -34,14 +33,6 @@ const FILTER_TYPES = [
   { name: "GABBER HPF", k: "svf", m: "hp", d: 3 }, { name: "TRIBE HPF", k: "lad", m: "hp4", d: 0.6 }, { name: "FRENCH HPF", k: "lad", m: "hp3", d: 1.8 },
   { name: "GABBER BPF", k: "svf", m: "bp", d: 3 }, { name: "TRIBE BPF", k: "lad", m: "bp4", d: 0.6 }, { name: "FRENCH BPF", k: "lad", m: "bp2", d: 1.8 },
 ];
-/** What the LPF, HPF and BPF keys make of a type: the table of the synth-filters patch, 0 LPF, 1 HPF, 2 BPF. */
-function nextFilter(key, now) {
-  const first = [1, 7, 12], last = [6, 11, 16], make = [0, 0, 1, 2, 3, 4, 5, 0, 1, 3, 4, 5, 0, 1, 3, 4, 5];
-  const of = [[1, 2, 3, 4, 5, 6], [7, 8, 7, 9, 10, 11], [12, 13, 12, 14, 15, 16]];
-  if (now === 0) return first[key];
-  const family = now <= 6 ? 0 : now <= 11 ? 1 : 2;
-  return family === key ? (now === last[key] ? 0 : now + 1) : of[key][make[now]];
-}
 const MODS = [
   { name: "OFF" }, { name: "LFO TRI FILTER", w: "tri", to: "cut" }, { name: "LFO SAW FILTER", w: "saw", to: "cut" }, { name: "LFO SQU FILTER", w: "squ", to: "cut" },
   { name: "S&H FILTER", w: "sh", to: "cut" }, { name: "LFO TRI PITCH", w: "tri", to: "pit" }, { name: "LFO SQU PITCH", w: "squ", to: "pit" }, { name: "S&H PITCH", w: "sh", to: "pit" },
@@ -50,12 +41,6 @@ const MODS = [
 const MFX = ["OFF", "Tap Delay Sync", "Big Hall", "XY Filter", "Beat Repeat", "Tube Drive", "Flanger", "Phaser", "Decimator", "Vinyl Break", "Reverse", "Ring Mod"];
 /** The insert effects of the model. EDIT turns the amount or the rate. */
 const INSERTS = ["Punch", "Overdrive", "Wave Folder", "Bit Crusher", "Decimator", "Ring Mod", "Chorus", "Flanger", "Phaser", "Short Delay", "Slicer", "Tilt EQ"].map((name, kind) => ({ name, group: "MEHR", kind }));
-const BEATS = [["16", 15], ["32", 7.5], ["8 Tri", 20], ["16 Tri", 10], ["8", 30]];
-/** Groove templates: how late a step comes (parts of a step) and how loud it is. */
-const GROOVES = [
-  { name: "OFF" }, { name: "Shuffle", t: [0, .33], v: [1, .8] }, { name: "Hard Swing", t: [0, .5], v: [1, .7] }, { name: "Laid Back", t: [0, .12, .18, .12], v: [1, .85, .95, .85] },
-  { name: "Offbeat", t: [0], v: [.7, .6, 1.15, .6] }, { name: "Tribe Roll", t: [0, .1, 0, .2], v: [1.1, .55, .8, .65] }, { name: "Human", t: [0, .07, .03, .11, .02, .05, .08, .04], v: [1, .8, .93, .74, .97, .84, .9, .78] },
-];
 const TAP = { lp1: [0, 1, 0, 0, 0], lp2: [0, 0, 1, 0, 0], lp3: [0, 0, 0, 1, 0], lp4: [0, 0, 0, 0, 1], bp2: [0, 2, -2, 0, 0], bp4: [0, 0, 4, -8, 4], hp2: [1, -2, 1, 0, 0], hp3: [1, -3, 3, -1, 0], hp4: [1, -4, 6, -4, 1] };
 const OUTS = ["lp4", "lp3", "lp2", "bp2", "hp2"];                      // the five outputs of I_filter
 const hz = v => 18 * 2 ** (Math.max(0, Math.min(127, v)) / 127 * 9.9);
@@ -242,7 +227,7 @@ class Voice {
       if (part.sSlice && this.slice >= 0) { const n = (end - start) / 16; start += n * this.slice; end = start + n; }
       const from = start + edit * 0.95 * (end - start), wrap = part.sLoop && from + this.pos >= end - 2; if (wrap) { this.pos = sample.loop ?? 0; this.cut = true; }
       const at2 = from + this.pos, i = at2 | 0;
-      if (i + 1 < all && at2 < end) { const f = at2 - i; x = (sample.data[i] * (1 - f) + sample.data[i + 1] * f) * (part.sGain ? 2 : 1); this.pos += sample.rate * this.speed; }
+      if (i + 1 < all && at2 < end) { const f = at2 - i; x = (sample.data[i] * (1 - f) + sample.data[i + 1] * f) * (part.sGain ? 2 : 1) * (sample.scale ?? 1); this.pos += sample.rate * this.speed; }
       else { this.pos = -1; this.amp = 0; this.rise = 0; this.cut = true; }
     }
     const type = FILTER_TYPES[part.filter];                    // the part's filter
@@ -319,123 +304,6 @@ class Master {
   }
 }
 
-/** Drums of our own for slots 501 to 516, made by formula. */
-function drumKit(sr = 48000) {
-  let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 1073741823.5 - 1;
-  const make = (s, f) => { const d = new Float32Array(Math.round(sr * s)); let ph = 0; for (let i = 0; i < d.length; i++) d[i] = f(i / sr, dp => (ph += dp / sr, Math.sin(ph * 6.283185307)), i); return d; };
-  const fade = (d) => { const n = Math.min(400, d.length); for (let i = 0; i < n; i++) d[d.length - 1 - i] *= i / n; let m = 0; for (const v of d) m = Math.max(m, Math.abs(v)); for (let i = 0; i < d.length; i++) d[i] *= 0.95 / m; return d; };
-  const hp = () => { let a = 0; return (x, c) => { a += (x - a) * c; return x - a; }; };
-  const metal = (s, dec) => { const h = hp(), h2 = hp(); return make(s, t => { let x = 0; for (const f of [2050, 3073, 3690, 4431, 5400, 8010]) x += (t * f) % 1 < 0.5 ? 1 : -1; return h2(h(x / 6 + rnd() * 0.5, 0.75), 0.6) * Math.exp(-t / dec); }); };
-  const kits = [
-    ["W-KICK HARD", make(0.45, (t, o) => tanh(o(48 + 330 * Math.exp(-t * 38)) * 4.5 * Math.exp(-t * 5)) + rnd() * 0.3 * Math.exp(-t * 400))],
-    ["W-KICK DEEP", make(0.6, (t, o) => o(43 + 130 * Math.exp(-t * 26)) * Math.exp(-t * 5.5))],
-    ["W-KICK GABBER", make(0.5, (t, o) => tanh(o(52 + 520 * Math.exp(-t * 30)) * 14 * Math.exp(-t * 2.2)) * Math.min(1, (0.5 - t) * 12))],
-    ["W-SNARE", (() => { const h = hp(); return make(0.3, (t, o) => o(185 + 90 * Math.exp(-t * 60)) * 0.6 * Math.exp(-t * 22) + h(rnd(), 0.25) * Math.exp(-t * 15)); })()],
-    ["W-SNARE TEK", (() => { const h = hp(); return make(0.22, (t, o) => tanh((o(240 + 200 * Math.exp(-t * 90)) + h(rnd(), 0.4) * 1.4) * 2.5 * Math.exp(-t * 20))); })()],
-    ["W-CLAP", (() => { const h = hp(); return make(0.35, t => h(rnd(), 0.12) * (t < 0.03 ? Math.exp(-(t % 0.01) * 260) : Math.exp(-(t - 0.03) * 17))); })()],
-    ["W-HAT CLOSED", metal(0.09, 0.02)], ["W-HAT OPEN", metal(0.45, 0.13)], ["W-RIDE", metal(0.9, 0.3)],
-    ["W-RIM", make(0.06, (t, o) => o(1720) * Math.exp(-t * 90))],
-    ["W-TOM LOW", make(0.4, (t, o) => o(80 + 60 * Math.exp(-t * 20)) * Math.exp(-t * 8))], ["W-TOM HIGH", make(0.32, (t, o) => o(150 + 90 * Math.exp(-t * 20)) * Math.exp(-t * 10))],
-    ["W-COWBELL", make(0.3, t => ((t * 562) % 1 < 0.5 ? 0.5 : -0.5) + ((t * 845) % 1 < 0.5 ? 0.5 : -0.5)).map((v, i) => v * Math.exp(-i / sr * 12))],
-    ["W-NOISE HIT", make(0.5, t => rnd() * Math.exp(-t * 7))],
-    ["W-ZAP", make(0.25, (t, o) => o(90 + 3800 * Math.exp(-t * 28)) * Math.exp(-t * 12))],
-    ["W-HORN STAB", make(0.7, t => { let x = 0; for (const f of [220, 261.6, 329.6, 440]) x += (t * f * 1.003) % 1 + (t * f * 0.996) % 1 - 1; return tanh(x) * Math.exp(-t * 4.5); })],
-  ];
-  return kits.map(([name, d], i) => ({ slot: 501 + i, name, rate: sr, data: fade(d) }));
-}
-
-const copy = o => JSON.parse(JSON.stringify(o));
-class Engine {
-  constructor(sr, effects = []) {
-    this.sr = sr; this.effects = effects; this.samples = new Map(); this.playing = false; this.step = -1; this.total = -1; this.left = 0; this.report = () => {};
-    this.voices = Array.from({ length: 16 }, () => new Voice(sr)); this.extra = Array.from({ length: 8 }, () => new Voice(sr)); this.master = new Master(sr); this.out = [0, 0]; this.fxOf = new Array(16).fill(0);
-    this.oscs = new Map(OSCS.map(o => [o.slot, o])); this.click = 0; this.clickP = 0; this.late = []; this.next = null; this.stay = -1; this.arpLeft = 0; this.arpN = 0;
-    this.each = [...this.voices, ...this.extra]; this.vol = -1; this.tube = 0; this.near = 1 - Math.exp(-1 / (sr * 0.004));
-    this.pattern = null; this.load(newPattern());
-  }
-  load(p, own = false) { this.pattern = own ? p : copy(p); this.base = this.pattern.parts.map(q => ({ ...q })); this.fxOf.fill(-1); this.bind(); for (const v of this.each) v.cut = v.amp > 0; }
-  /** The next pattern: it starts where this one ends. */
-  queue(p) { if (!p || this.playing) this.next = p && copy(p); else this.load(p); }
-  bind() { this.pattern.parts.forEach((p, i) => { if (this.fxOf[i] !== p.ifx) { this.fxOf[i] = p.ifx; this.voices[i].ifx.set(this.effects[p.ifx - 1] ?? null); } }); }
-  set(part, key, value) {
-    if (part < 0) { this.pattern[key] = value; return; }
-    this.pattern.parts[part][key] = value; this.base[part][key] = value;
-    if (key === "ifx") this.bind(); if (key === "osc" || key === "filter" || key === "ifx" || key === "ifxOn") { this.voices[part].cut = true; for (const v of this.extra) if (v.owner === part) v.cut = true; } if (key === "motion" || key === "mot") this.still(part);
-  }
-  setStep(part, i, s) { this.pattern.parts[part].steps[i] = { ...s }; }
-  sample(slot, rate, data) { if (data) this.samples.set(slot, { rate, data }); else this.samples.delete(slot); }
-  /** The values without the motion sequence. */
-  still(part) { const p = this.pattern.parts[part]; for (const k in p.mot ?? {}) p[k] = this.base[part][k]; }
-  play() { this.playing = true; this.step = this.total = -1; this.left = 0; this.stay = -1; }
-  stop() { this.playing = false; this.step = this.total = -1; this.late = []; this.stay = -1; for (const v of [...this.voices, ...this.extra]) v.gate = 0; for (let i = 0; i < 16; i++) this.still(i); if (this.next) { this.load(this.next, true); this.next = null; this.report({ step: -1, loaded: true }); } else this.report({ step: -1 }); }
-  /** STEP JUMP: goes to a step and stays on it until jump(-1). */
-  jump(n) { this.stay = n; if (n < 0) return; this.total = n - 1; if (this.playing) this.left = 0; }
-  spare(part) {
-    const v = this.extra.find(q => q.silent) ?? this.extra.reduce((a, b) => (a.amp < b.amp ? a : b)), p = this.pattern.parts[part];
-    v.owner = part; v.first = true; v.lvl = p.level / 127; const fx = this.effects[p.ifx - 1] ?? null; if (v.ifx.fx !== fx) v.ifx.set(fx); return v;
-  }
-  /** One note or a chord. POLY parts leave the notes before ringing. */
-  sound(part, notes, vel, gate, slide = false, accent = false, slice = -1) {
-    const p = this.pattern, q = p.parts[part], main = this.voices[part];
-    for (const [on, a, b] of [[p.alt1314, 12, 13], [p.alt1516, 14, 15]]) if (on && (part === a || part === b)) { const o = part === a ? b : a; for (const v of [this.voices[o], ...this.extra.filter(e => e.owner === o)]) { v.gate = 0; v.amp = 0; v.rise = 0; v.cut = true; } }
-    notes.forEach((n, k) => { const v = k || (q.voice > 1 && !slide && (main.amp > 0.01 || main.rise)) ? this.spare(part) : main; v.slice = slice; v.on(n, vel, gate, k ? false : slide, accent, q); });
-  }
-  trigger(part, note, vel, hold = 0.25) { this.sound(part, Array.isArray(note) ? note : [note], vel, this.sr * hold); }
-  release(part) { this.voices[part].gate = 0; for (const v of this.extra) if (v.owner === part) v.gate = 0; }
-  stepLength(i) { const s = this.sr * BEATS[this.pattern.beat][1] / this.pattern.tempo, w = this.pattern.swing / 100; return s * (i % 2 ? 1 - w : 1 + w); }
-  advance() {
-    if (this.stay >= 0) this.total = this.stay - 1;
-    let p = this.pattern, count = p.bars * 16, loaded = false;
-    if (this.next && this.total >= 0 && (this.total + 1) % count === 0) { this.load(this.next, true); this.next = null; this.total = -1; p = this.pattern; count = p.bars * 16; loaded = true; }
-    this.total++; this.step = this.total % count;
-    const len = this.stepLength(this.step);
-    this.left += len;
-    if (p.metro && this.step % 4 === 0) { this.click = 1; this.clickP = this.step % 16 ? 1100 : 1700; }
-    p.parts.forEach((part, i) => {
-      const own = part.lastStep ? (p.bars - 1) * 16 + part.lastStep : count, at = this.total % own, s = part.steps[at];
-      if (part.motion && part.mot) for (const k in part.mot) { const v = part.mot[k][at]; if (v !== null && v !== undefined && (part.motion === 1 || s.on)) part[k] = v; }
-      if (!s.on || part.mute) return;
-      const before = part.steps[(at + own - 1) % own], tied = before.on && before.gate > 96, g = GROOVES[part.groove], d = part.grooveDepth / 127, up = part.scaleMode ? p.key : 0;
-      const vel = g.v ? Math.max(1, Math.min(127, s.vel * (1 + (g.v[at % g.v.length] - 1) * d))) : s.vel, wait = g.t ? g.t[at % g.t.length] * d * len : 0;
-      // TIE holds into the next step; a tied step slides, velocity above 96 is an accent (as in WASP 303)
-      const go = () => this.sound(i, [s.note + up, ...(s.more ?? []).map(n => n + up)], vel, s.gate > 96 ? len * 1.05 : len * Math.max(4, s.gate) / 96, tied && this.voices[i].amp > 0.001, !!part.acid && s.vel > 96, at % 16);
-      if (wait >= 1) this.late.push([wait, go]); else go();
-    });
-    this.report({ step: this.step, loaded });
-  }
-  /** GATE ARP: the part plays as long as the finger is on the pad, X the speed, Y the length. */
-  arp() {
-    const p = this.pattern, len = this.sr * 60 / p.tempo * [1, 0.5, 1 / 3, 0.25, 1 / 6, 0.125][Math.min(5, p.arpX * 6 | 0)], n = this.arpN++;
-    const add = [0, n % 2 * 12, [0, 12, 24, 12][n % 4], [0, 7, 12, 19][n % 4], [0, 12, -12, 0, 24][Math.random() * 5 | 0]][p.arp];
-    this.arpLeft += len; this.sound(p.arpPart, [p.arpNote + add], 104, len * (0.1 + p.arpY * 0.85));
-  }
-  process(L, R) {
-    const n = L.length, each = this.each, near = this.near;
-    for (let i = 0; i < n; i++) {
-      if (this.playing) { if (this.left <= 0) this.advance(); this.left -= 1; }
-      if (this.late.length) { for (let j = this.late.length - 1; j >= 0; j--) if ((this.late[j][0] -= 1) <= 0) { const go = this.late[j][1]; this.late.splice(j, 1); go(); } }
-      const p = this.pattern;
-      if (p.arpOn) { if (this.arpLeft <= 0) this.arp(); this.arpLeft -= 1; } else if (this.arpLeft) { this.arpLeft = 0; this.arpN = 0; }
-      let l = 0, r = 0, dl = 0, dr = 0;
-      for (let k = 0; k < 24; k++) {
-        const v = each[k]; if (v.amp === 0 && !v.rise && v.res === 0 && !v.cut) continue;
-        const part = p.parts[k < 16 ? k : v.owner], osc = this.oscs.get(part.osc);
-        const g = part.mute ? 0 : part.level / 127; v.lvl += (g - v.lvl) * 0.01;
-        const x = v.run(part, osc, osc ? null : this.samples.get(part.osc)) * v.lvl;
-        if ((v.n & 15) === 1) { const a = (part.pan / 63 + 1) * 0.5; v.tl = Math.sqrt(2 - 2 * a); v.tr = Math.sqrt(2 * a); }
-        v.gl += (v.tl - v.gl) * near; v.gr += (v.tr - v.gr) * near; v.snd += (part.send - v.snd) * near;
-        const y = x * v.gl, z = x * v.gr, w = v.snd; l += y * w; r += z * w; dl += y * (1 - w); dr += z * (1 - w);
-      }
-      this.master.run(l * 0.5, r * 0.5, p, this.out);
-      this.vol = this.vol < 0 ? p.level : this.vol + (p.level - this.vol) * near; this.tube += (p.tube - this.tube) * near;
-      const vol = this.vol / 127 * 1.3, tube = this.tube; let a = (this.out[0] + dl * 0.5) * vol, b = (this.out[1] + dr * 0.5) * vol;
-      if (tube > 0.001) { const g = 1 + tube * 0.4, o = 0.02 * tube; a = (tanh(a * g + o) - tanh(o)) / (1 + tube * 0.12); b = (tanh(b * g + o) - tanh(o)) / (1 + tube * 0.12); }
-      if (this.click > 0.001) { this.click *= 0.9985; this.clickT = (this.clickT || 0) + this.clickP / this.sr; const c = Math.sin(this.clickT * 6.283185307) * this.click * 0.25; a += c; b += c; }
-      L[i] = tanh(a); R[i] = tanh(b);
-    }
-  }
-}
-
 /**
  * The sound of the emulator that runs the real firmware. The firmware starts every note itself and moves pitch, envelope, filter, modulation
  * and motion as on the device; what it tells its DSP arrives here as events (emulator/arm/machine.c). Korg's DSP program does not run:
@@ -451,16 +319,15 @@ const soft = x => (x > 3 ? 1 : x < -3 ? -1 : x * (27 + x * x) / (27 + 9 * x * x)
 
 class Live {
   constructor(sr) {
-    this.sr = sr; const e = new Engine(sr, INSERTS); this.oscs = new Map(OSCS.map(o => [o.slot, o])); this.samples = new Map(); this.master = e.master; this.sources = e.each;
-    const spare = [new Engine(sr, INSERTS), new Engine(sr, INSERTS)];              // their voices bring the insert effects, two for each part
-    this.inserts = Array.from({ length: 32 }, (_, i) => spare[i >> 4].voices[i & 15].ifx);
-    this.voice = this.sources.map(v => { const neutral = { ...newPart(), osc: 0, attack: 0, decay: 100, ampEg: 0, filter: 0, sEnd: 127 }; v.ifx = null; return { v, neutral, part: 0, osc: null, sample: null, vel: 0, bend: 0, on: false }; });
+    this.sr = sr; this.oscs = new Map(OSCS.map(o => [o.slot, o])); this.samples = new Map(); this.master = new Master(sr);
+    this.inserts = Array.from({ length: 32 }, () => new Ifx(sr));                  // two for each part
+    this.voice = Array.from({ length: 24 }, () => { const v = new Voice(sr); const neutral = { ...newPart(), osc: 0, attack: 0, decay: 100, ampEg: 0, filter: 0, sEnd: 127 }; return { v, neutral, part: 0, osc: null, sample: null, vel: 0, bend: 0, on: false }; });
     this.part = Array.from({ length: 16 }, () => ({ osc: 501, type: 0, edit: 0, ifxEdit: 100, level: 0, want: 0, c: 0.96, g: 1, r: 0, left: 0.7, right: 0.7, gl: 0.7, gr: 0.7, ifx: 0, send: 0, svf: new Svf(), lad: new Ladder(), sum: 0, busy: 0 }));
     this.unit = new Array(33).fill(0); this.fx = Array.from({ length: 33 }, () => new Float32Array(32)); this.p = { ...newPattern(), mfx: 1, mfxOn: 0 };
     this.queue = []; this.clock = -1; this.out = [0, 0]; this.vol = 1; this.peak = [0, 0]; this.n = 0; this.report = () => {};
   }
   message(d) {
-    if (d.sample) { const s = d.sample, n = s.stereo ? s.pcm.length >> 1 : s.pcm.length, data = new Float32Array(n); for (let i = 0; i < n; i++) data[i] = (s.stereo ? (s.pcm[2 * i] + s.pcm[2 * i + 1]) / 2 : s.pcm[i]) / 32768 * s.gain; this.samples.set(s.slot, { rate: s.rate, data, ...(s.loop >= 0 ? { loop: s.stereo ? s.loop >> 1 : s.loop } : {}) }); return; }
+    if (d.sample) { const s = d.sample; let data = s.pcm; if (s.stereo) { data = new Int16Array(s.pcm.length >> 1); for (let i = 0; i < data.length; i++) data[i] = (s.pcm[2 * i] + s.pcm[2 * i + 1]) / 2; } this.samples.set(s.slot, { rate: s.rate, data, scale: s.gain / 32768, ...(s.loop >= 0 ? { loop: s.stereo ? s.loop >> 1 : s.loop } : {}) }); return; }
     if (d.reset) { this.queue = []; this.clock = -1; for (const v of this.voice) { v.on = false; v.v.gate = 0; } return; }
     if (d.heads) this.heads(d.heads);
     const e = d.events; for (let i = 0; i < e.length; i += 6) this.queue.push(e.subarray(i, i + 6));
@@ -473,6 +340,7 @@ class Live {
   }
   event(e) {
     const a = e[2], b = e[3], v = this.voice[a];
+    if ((e[1] === KIND.LOAD || e[1] === KIND.FX) && a > 32) return;               // 0 to 31 the inserts, 32 the master effect, no more
     switch (e[1]) {
       case KIND.GATE: {
         const p = this.part[b]; v.part = b; v.osc = this.oscs.get(p.osc) ?? null; v.sample = v.osc ? null : this.samples.get(p.osc) ?? null; v.vel = e[4] / (v.osc ? 0.0461 : 0.5); v.on = true;   // full velocity as the firmware sends it for its two kinds of voice
