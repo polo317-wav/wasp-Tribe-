@@ -6,6 +6,7 @@
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { build } from "esbuild";
+import { kuhler } from "./kuhler.mjs";
 import { ROOT, VERSION } from "./lib.mjs";
 import { FONT } from "../emulator/src/font.mjs";
 import { TUTORIAL } from "../emulator/src/tutorial.mjs";
@@ -36,7 +37,7 @@ writeFileSync(join(docs, "index.html"), `<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Wasptribe</title>
 <meta name="claude:search" content="Webseite von Wasptribe, einer Firmware für die Korg Electribe 2 Sampler: spielbarer Emulator mit 16 Pads, Step-Sequencer, Filtern und 303-Acid, ein Sample-Packer, der eigene Samples in eine e2sSample.all packt, ein geführtes Tutorial, Update News und die Anleitung zum Aufspielen. Schwarz und gelb, mit Wespenkopf in Pixelgrafik und 3D-Groovebox.">
-<meta name="description" content="Mehr Filter, Acid und eigene Samples ab Platz 19 für die Electribe 2 Sampler. Emulator, Sample-Packer und Tutorial im Browser.">
+<meta name="description" content="Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE. Emulator, Sample-Packer und Tutorial im Browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 ${read("site/style.css")}
@@ -57,4 +58,5 @@ writeFileSync(join(docs, "tutorial.md"), `# Tutorial
 Zehn Schritte, im Emulator und am Gerät. Auf der [Webseite](index.html#tutorial) führt dich der Emulator durch.
 
 ${TUTORIAL.map((t, i) => `## ${i + 1}. ${t.title}\n\n**Im Emulator:** ${t.here}\n\n**Am Gerät:** ${t.device}\n`).join("\n")}`);
+kuhler();
 console.log(`docs/ gebaut (Wasptribe ${VERSION})`);

@@ -2,16 +2,19 @@
  * e2sSample.all, the sample file of the sampler: 4096 byte header with 1020 offsets, then one RIFF/WAVE with a "korg"
  * chunk per sample. The record layout is the one BLECHTRIBE measured (src/sample-file.mjs there, AGPL-3.0).
  *
- * Slots (as the device shows them): 1-18 oscillators, 19-421 free for own samples on Korg's base, 422-500 Hacktribe's
- * oscillators, 501-999 own samples. On a Hacktribe base only 501-999.
+ * Own samples lie on 501 to 999 as with Hacktribe; its oscillators take the places in front.
  */
-export const RANGES = { korg: [[19, 421], [501, 999]], hacktribe: [[501, 999]] };
-export const allowed = (slot, base = "korg") => RANGES[base].some(([a, b]) => slot >= a && slot <= b);
+export const allowed = slot => slot >= 501 && slot <= 999;
 /** The first allowed slot from `from` that is not in `taken`, or null. */
-export function nextSlot(taken, from = 19, base = "korg") {
-  for (let s = from; s <= 999; s++) if (allowed(s, base) && !taken.has(s)) return s;
+export function nextSlot(taken, from = 501) {
+  for (let s = Math.max(from, 501); s <= 999; s++) if (!taken.has(s)) return s;
   return null;
 }
+/**
+ * The import number of a slot: counted from 0, plus 50. The firmware stores the audio under the number its own table has
+ * for the slot, then copies the record over the table (0xC004EDF0): with another number the slot plays some other sample.
+ */
+export const importNumber = slot => slot - 1 + 50;
 const HEADER = 4096, ESLI = 1172;
 export const MEMORY = 25 * 1024 * 1024;
 
@@ -61,7 +64,7 @@ function entry(slot, name, rate, channels) {
   ascii(out, at, "korg"); v.setUint32(at + 4, 8 + ESLI, true); ascii(out, at + 8, "esli"); v.setUint32(at + 12, ESLI, true);
   at += 16;
   const zero = slot - 1, bytes16 = frames * 2;
-  v.setUint16(at, zero, true); ascii(out, at + 2, name); v.setUint16(at + 18, 2, true); v.setUint16(at + 20, 0x226 + zero % 100, true);
+  v.setUint16(at, zero, true); ascii(out, at + 2, name); v.setUint16(at + 18, 2, true); v.setUint16(at + 20, importNumber(slot), true);
   out[at + 25] = 0x7f; out[at + 27] = 1; v.setUint16(at + 34, 0x42e6, true); v.setUint16(at + 36, 0xffff, true);
   v.setUint32(at + 44, bytes16 - 2, true); v.setUint32(at + 48, bytes16 - 2, true); out[at + 52] = 1; v.setUint32(at + 60, bytes16, true);
   out[at + 64] = 1; if (n === 2) out[at + 65] = 1; out[at + 67] = 1; v.setUint16(at + 68, 0x04b0, true); v.setUint32(at + 72, rate, true);
@@ -101,7 +104,7 @@ function record(raw) {
 /** An entry as it was, on another slot or with another name. */
 function moved(raw, slot, name) {
   const out = raw.slice(), at = record(out).esli, v = new DataView(out.buffer);
-  v.setUint16(at, slot - 1, true); v.setUint16(at + 78, slot - 1, true);
+  v.setUint16(at, slot - 1, true); v.setUint16(at + 78, slot - 1, true); v.setUint16(at + 20, importNumber(slot), true);
   out.fill(0, at + 2, at + 18); ascii(out, at + 2, name);
   return out;
 }
@@ -109,11 +112,11 @@ function moved(raw, slot, name) {
 export const audioBytes = s => (s.raw ? s.frames * s.count : s.channels[0].length * s.channels.length) * 2;
 
 /** Builds the file from [{ slot, name, rate, channels } or { slot, name, raw, ... }]; slots are the numbers on the display. */
-export function buildSampleFile(samples, base = "korg") {
+export function buildSampleFile(samples) {
   const seen = new Set();
   let audio = 0;
   const parts = [...samples].sort((a, b) => a.slot - b.slot).map(s => {
-    if (!allowed(s.slot, base)) throw new Error(`Platz ${s.slot} ist nicht für Samples`);
+    if (!allowed(s.slot)) throw new Error(`Platz ${s.slot} liegt nicht zwischen 501 und 999`);
     if (seen.has(s.slot)) throw new Error(`Platz ${s.slot} ist doppelt belegt`);
     seen.add(s.slot);
     audio += audioBytes(s);

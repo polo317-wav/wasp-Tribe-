@@ -8,9 +8,9 @@
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
-import { dirname, join, resolve } from "node:path";
-import { ROOT, UPSTREAM, VERSION, upstream } from "./lib.mjs";
-import { cardFiles, wasptribePatches } from "./patches.mjs";
+import { join, resolve } from "node:path";
+import { PIN, ROOT, UPSTREAM, VERSION, upstream } from "./lib.mjs";
+import { applyWasptribe } from "./patches.mjs";
 
 const args = process.argv.slice(2);
 const full = args.includes("--full");
@@ -19,7 +19,6 @@ if (!input || !existsSync(input)) {
   console.error("Aufruf: npm run firmware -- /pfad/SYSTEM.VSB [--full]\nDie SYSTEM.VSB kommt aus Korgs Paket 'electribe sampler System v2.02' oder von deiner Karte.");
   process.exit(2);
 }
-const { applyPatches } = await import(upstream("src/patch.mjs"));
 const { identifyBase } = await import(upstream("src/firmware.mjs"));
 
 const vsbPath = resolve(input);
@@ -29,9 +28,20 @@ if (!base.ok || base.build === "synth") {
   console.error(base.ok ? "Das ist die Firmware der blauen Electribe 2. Wasptribe ist für den roten Sampler." : base.reasons.join("\n"));
   process.exit(1);
 }
-console.log(`Basis: ${base.build === "stock" ? "Korg Original 2.02 (Samples ab Platz 19)" : "Hacktribe 2.02 (Samples ab Platz 501)"}`);
+// The base is Hacktribe 2.02: from Korg's file it is made with Hacktribe's own patch, fetched from its repository.
+let hacktribe = vsb;
+if (base.build === "stock") {
+  const { convertStock } = await import(upstream("src/patcher.mjs"));
+  const url = `https://raw.githubusercontent.com/bangcorrupt/hacktribe/${PIN.hacktribe}/patch/hacktribe-2.patch`;
+  const answer = await fetch(url);
+  if (!answer.ok) { console.error(`Hacktribes Patch lässt sich nicht laden (${answer.status}): ${url}`); process.exit(1); }
+  const made = await convertStock(vsb, new Uint8Array(await answer.arrayBuffer()));
+  if (!made.ok) { console.error(`Hacktribe lässt sich nicht bauen: ${made.reason}`); process.exit(1); }
+  hacktribe = made.bytes;
+  console.log("Korg 2.02 zu Hacktribe 2.02 umgewandelt, Prüfsumme stimmt.");
+}
 
-const result = await applyPatches(vsb, await wasptribePatches());
+const result = await applyWasptribe(hacktribe);
 if (!result.ok) { console.error(`Nicht gebaut:\n  ${result.reasons.join("\n  ")}`); process.exit(1); }
 
 const dist = join(ROOT, "dist");
@@ -39,13 +49,16 @@ rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 const untested = join(dist, "UNGEPRUEFT.tmp");
 writeFileSync(untested, result.bytes);
+const basePath = join(dist, "basis.tmp");
+writeFileSync(basePath, hacktribe);
 
 const python = join(UPSTREAM, process.platform === "win32" ? "tools/emu/.venv/Scripts/python.exe" : "tools/emu/.venv/bin/python");
 const spans = (list, flag) => list.flatMap(([at, n]) => [flag, `0x${at.toString(16)}:${n}`]);
-const check = extra => spawnSync(python, ["tools/emu/check.py", "--base", vsbPath, "--patched", untested,
-  ...spans(result.allow, "--allow"), ...spans(result.allowCode, "--allow-code"), ...extra], { cwd: UPSTREAM, stdio: "inherit" }).status === 0;
+const check = extra => spawnSync(python, ["tools/emu/check.py", "--base", basePath, "--patched", untested,
+  ...spans(result.allow, "--allow"), ...spans(result.allowCode, "--allow-code"), ...extra], { cwd: UPSTREAM, stdio: args.includes("--verbose") ? "inherit" : "ignore" }).status === 0;
 console.log(`Prüfung im Emulator (${full ? "alles, kann Stunden dauern" : "kurz, einige Minuten"}) ...`);
 const passed = full ? check([]) : check(["--quick"]);
+rmSync(basePath, { force: true });
 if (!passed) {
   rmSync(untested, { force: true });
   console.error("\nPrüfung NICHT bestanden. Es gibt keine Datei zum Aufspielen.");
@@ -53,9 +66,4 @@ if (!passed) {
 }
 const out = join(dist, "SYSTEM.VSB");
 renameSync(untested, out);
-for (const [path, bytes] of await cardFiles()) {
-  const file = join(dist, "card", path);
-  mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, bytes);
-}
-console.log(`\nWasptribe ${VERSION} liegt in dist/SYSTEM.VSB, das Plugin in dist/card. Vor dem Aufspielen: docs/flashen.md lesen.`);
+console.log(`\nWasptribe ${VERSION} liegt in dist/SYSTEM.VSB. Vor dem Aufspielen: docs/flashen.md lesen.`);

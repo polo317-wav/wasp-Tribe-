@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { UPSTREAM, upstream } from "../tools/lib.mjs";
-import { wasptribePatches, versionPatch, cardFiles } from "../tools/patches.mjs";
+import { loadingAnimation, wasptribePatches, versionPatch } from "../tools/patches.mjs";
 import { FILTERS, filterPatch } from "../firmware/filters.mjs";
 
 const get = path => import(upstream(path));
@@ -91,15 +91,17 @@ test("start image and version are Wasptribe's", () => {
   assert.equal(Buffer.from(versionPatch("0.0.1").changes[0].bytes, "hex").toString("latin1").replace(/\0+$/, ""), "WASPTRIBE 0.0.1");
 });
 
-test("the card gets a valid plugin file", async () => {
-  const { parseAll } = await get("src/script/archive.mjs");
-  const [[path, bytes]] = await cardFiles();
-  assert.equal(path, "KORG/blechtribe/Plugin/e2sPlugin.all");
-  assert.equal(parseAll(bytes).ok, true);
-});
-
 test("the display lights yellow from the start on, a colour of the user still counts (ARM code in Unicorn)", () => {
   const python = join(UPSTREAM, process.platform === "win32" ? "tools/emu/.venv/Scripts/python.exe" : "tools/emu/.venv/bin/python");
   const r = spawnSync(python, [fileURLToPath(new URL("display_light.py", import.meta.url)), UPSTREAM], { cwd: UPSTREAM, encoding: "utf8" });
   assert.equal(r.status, 0, r.stderr);
+});
+
+test("the loading animation is one the firmware takes: the head and the percent", async () => {
+  const { decodeAnimation, validateAnimation } = await get("src/loading-anim.mjs");
+  const bytes = await loadingAnimation();
+  assert.equal(validateAnimation(bytes), null);
+  const { progress } = decodeAnimation(bytes);
+  assert.equal(progress.length, 101);
+  assert.deepEqual(progress[0].slice(0, 896), progress[100].slice(0, 896), "only the last line changes");
 });

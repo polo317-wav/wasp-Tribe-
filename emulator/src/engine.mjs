@@ -3,15 +3,21 @@
  * It runs in an AudioWorklet, in a ScriptProcessor or in Node (tests). It is a model written by ear and textbook, not a
  * copy of the DSP: Korg's DSP code is not in here and was not measured for it.
  */
+// Slots and names as on the device with Hacktribe: 1 to 18 Korg's own (without the two audio inputs), 19 to 274 Hacktribe's.
+const FOUR = [["saw", "SAW", "SAW"], ["squ", "SQU", "SQUARE"], ["tri", "TRI", "TRI"], ["sin", "SINE", "SINE"]];
+const X_STEPS = [-24, -20, -16, -12, -11, -10, -9, -8, -7, -6, -5, -2, -1, 0, 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24];
+const VPM_STEPS = [0.5, ...Array.from({ length: 32 }, (_, i) => i + 1)];
+const bank = (first, prefix, mode) => FOUR.map(([w, n], i) => ({ name: `${prefix}-${n}`, slot: first + i, w, mode }));
 export const OSCS = [
-  { name: "SAW", slot: 1, w: "saw" }, { name: "SQUARE", slot: 2, w: "squ" }, { name: "TRIANGLE", slot: 3, w: "tri" }, { name: "SINE", slot: 4, w: "sin" },
-  ...["SAW", "SQU", "TRI", "SINE"].map((n, i) => ({ name: `DUAL-${n}`, slot: 422 + i, w: ["saw", "squ", "tri", "sin"][i], mode: "dual" })),
-  ...["SAW", "SQU", "TRI", "SINE"].map((n, i) => ({ name: `OCT-${n}`, slot: 426 + i, w: ["saw", "squ", "tri", "sin"][i], mode: "oct" })),
-  { name: "CHIP-TRI 1", slot: 430, w: "tri", mode: "chip", bits: 4 }, { name: "CHIP-TRI 2", slot: 431, w: "tri", mode: "chip", bits: 3 },
-  { name: "CHIP-PULSE", slot: 432, w: "pul", mode: "chip", bits: 4 }, { name: "CHIP-NOISE", slot: 433, w: "noi", mode: "chip", bits: 4 },
-  ...["SAW", "SQU", "TRI", "SINE"].map((n, i) => ({ name: `RING-${n}`, slot: 434 + i, w: ["saw", "squ", "tri", "sin"][i], mode: "ring" })),
-  ...["SAW", "SQUARE", "TRI", "SINE"].flatMap((n, i) => [-24, -12, -7, 0, 7, 12, 24].map((s, k) => ({ name: `X-${n} ${s > 0 ? "+" : ""}${s}`, slot: 438 + i * 7 + k, w: ["saw", "squ", "tri", "sin"][i], mode: "x", ratio: 2 ** (s / 12) }))),
-  ...["SAW", "SQUARE", "TRI", "SINE"].flatMap((n, i) => [0.5, 1, 2, 3, 4, 8, 16, 32].map((r, k) => ({ name: `VPM-${n} ${r}`, slot: 466 + i * 8 + k, w: ["saw", "squ", "tri", "sin"][i], mode: "vpm", ratio: r }))),
+  { name: "SAW", slot: 1, w: "saw" }, { name: "PULSE", slot: 2, w: "squ" }, { name: "TRIANGLE", slot: 3, w: "tri" }, { name: "SINE", slot: 4, w: "sin" },
+  ...bank(5, "UNI", "uni"), ...bank(9, "SYNC", "sync"),
+  ...["HPF NOISE", "LPF NOISE", "LOFI NOISE", "REZ NOISE"].map((name, i) => ({ name, slot: 13 + i, w: "noi", mode: "noise", kind: i })),
+  ...bank(19, "DUAL", "dual"), ...bank(23, "OCT", "oct"),
+  { name: "CHIP-TRI 1", slot: 27, w: "tri", mode: "chip", bits: 4 }, { name: "CHIP-TRI 2", slot: 28, w: "tri", mode: "chip", bits: 3 },
+  { name: "CHIP-PULSE", slot: 29, w: "pul", mode: "chip", bits: 4 }, { name: "CHIP-NOISE", slot: 30, w: "noi", mode: "chip", bits: 4 },
+  ...bank(31, "RING", "ring"),
+  ...FOUR.flatMap(([w, , n], i) => X_STEPS.map((s, k) => ({ name: `X-${n} ${s > 0 ? "+" : ""}${s}`, slot: 35 + i * 27 + k, w, mode: "x", ratio: 2 ** (s / 12) }))),
+  ...FOUR.flatMap(([w, , n], i) => VPM_STEPS.map((r, k) => ({ name: `VPM-${n} ${r}`, slot: 143 + i * 33 + k, w, mode: "vpm", ratio: r }))),
 ];
 // The 16 part filters in the firmware's order (type 1 to 16). m = the tap of the model, d = drive in the loop.
 export const FILTER_TYPES = [
@@ -114,7 +120,7 @@ class Ifx {
 
 class Voice {
   constructor(sr) {
-    this.sr = sr; this.ph = 0; this.ph2 = 0; this.svf = new Svf(); this.lad = new Ladder(); this.ifx = new Ifx(sr);
+    this.sr = sr; this.ph = 0; this.ph2 = 0; this.ph3 = 0; this.nf = new Svf(); this.svf = new Svf(); this.lad = new Ladder(); this.ifx = new Ifx(sr);
     this.note = 48; this.to = 48; this.amp = 0; this.eg = 0; this.gate = 0; this.rise = 0; this.lfo = 0; this.sh = 0; this.pos = -1; this.vel = 0;
     this.cut = 60; this.lfsr = 1; this.noi = 0; this.acc = 0; this.first = true; this.peak = 0; this.lvl = 0; this.n = 0; this.g = 0; this.sliding = false; this.edit = 0; this.dt = 0; this.speed = 0; this.vca = 0; this.up = 0; this.relK = 0; this.decK = 0; this.pitch = 48;
   }
@@ -175,6 +181,16 @@ class Voice {
       } else if (osc.mode === "vpm") {
         this.ph2 += dt * osc.ratio; this.ph2 -= Math.floor(this.ph2);
         x = wave(w, p + Math.sin(this.ph2 * 6.283185307) * edit * 1.2 * (0.3 + 0.7 * this.eg), dt);
+      } else if (osc.mode === "uni") {
+        this.ph2 += dt * (1 + edit * 0.012 + 0.002); this.ph2 -= Math.floor(this.ph2); this.ph3 += dt * (1 - edit * 0.012 - 0.0017); this.ph3 -= Math.floor(this.ph3);
+        x = (wave(w, p, dt) + wave(w, this.ph2, dt) + wave(w, this.ph3, dt)) * 0.42;
+      } else if (osc.mode === "sync") {
+        x = wave(w, p * (1 + edit * 4), dt * (1 + edit * 4)) * 0.8;
+      } else if (osc.mode === "noise") {
+        const n = Math.random() * 2 - 1, c = 0.01 + edit * edit * 0.6, k = osc.kind;
+        if (k === 2) { this.ph2 += c; if (this.ph2 >= 1) { this.ph2 -= 1; this.noi = n; } x = this.noi * 0.7; }
+        else if (k === 3) x = this.nf.run(n, 0.02 + edit * 0.5, 0.08, "bp", 1) * 0.5;
+        else { this.noi += (n - this.noi) * c; x = k ? this.noi * (1 + 1.2 / Math.sqrt(c) * 0.3) * 0.5 : (n - this.noi) * 0.6; }
       } else if (osc.mode === "chip") {
         if (w === "noi") { this.acc2 = (this.acc2 || 0) + dt * 16; while (this.acc2 >= 1) { this.acc2 -= 1; const b = (this.lfsr ^ this.lfsr >> (edit > 0.5 ? 6 : 1)) & 1; this.lfsr = this.lfsr >> 1 | b << 14; this.noi = this.lfsr & 1 ? 0.8 : -0.8; } x = this.noi; }
         else { const q = 2 ** (osc.bits - 1); x = Math.round(wave(w, p, dt, 0.5 - edit * 0.44) * q) / q; }
@@ -239,7 +255,7 @@ class Master {
   }
 }
 
-/** Drums of our own for slots 19 to 34, made by formula. */
+/** Drums of our own for slots 501 to 516, made by formula. */
 export function drumKit(sr = 48000) {
   let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 1073741823.5 - 1;
   const make = (s, f) => { const d = new Float32Array(Math.round(sr * s)); let ph = 0; for (let i = 0; i < d.length; i++) d[i] = f(i / sr, dp => (ph += dp / sr, Math.sin(ph * 6.283185307)), i); return d; };
@@ -261,7 +277,7 @@ export function drumKit(sr = 48000) {
     ["W-ZAP", make(0.25, (t, o) => o(90 + 3800 * Math.exp(-t * 28)) * Math.exp(-t * 12))],
     ["W-HORN STAB", make(0.7, t => { let x = 0; for (const f of [220, 261.6, 329.6, 440]) x += (t * f * 1.003) % 1 + (t * f * 0.996) % 1 - 1; return tanh(x) * Math.exp(-t * 4.5); })],
   ];
-  return kits.map(([name, d], i) => ({ slot: 19 + i, name, rate: sr, data: fade(d) }));
+  return kits.map(([name, d], i) => ({ slot: 501 + i, name, rate: sr, data: fade(d) }));
 }
 
 export class Engine {

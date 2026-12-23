@@ -1,5 +1,5 @@
 /** The set of patches Wasptribe is made of, and the files it brings for the card. */
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
@@ -23,6 +23,7 @@ export function versionPatch(version = VERSION) {
 
 /** BLECHTRIBE's own set, with our start image and version in place of its own, plus the filter pack. */
 export async function wasptribePatches() {
+  await buildApps();
   const made = spawnSync(process.execPath, ["tools/patch/ensure-runtime.mjs"], { cwd: UPSTREAM, encoding: "utf8" });
   if (made.status !== 0) throw new Error(made.stderr || made.stdout);
   const set = json(join(UPSTREAM, "data/patches/blech.json")).patches;
@@ -33,21 +34,53 @@ export async function wasptribePatches() {
   return patches;
 }
 
-/** The plugin WASP 303 as e2sPlugin.all: [path on the card, bytes]. */
-export async function cardFiles() {
+/** The two apps built into the firmware: [name, source, file the runtime's builder reads (tools/setup.mjs, EDITS)]. */
+export function apps() {
+  const { width, frames } = json(join(ROOT, "firmware/wespe-frames.json"));
+  const pictures = [`const W = ${width};`, ...frames.map((f, i) => `const w${i} = [${f}];`)].join("\n");
+  const source = name => readFileSync(join(ROOT, "firmware", name), "utf8");
+  return [["Wespe", source("wespe.js").replace("// @@FRAMES@@", () => pictures), "wespe-block.hex"], ["WASP 303", source("wasp303.js"), "wasp303-block.hex"]];
+}
+
+/** Compiles both, runs them in the browser model and puts their blocks where the builder reads them. */
+export async function buildApps() {
   const { compile } = await import(upstream("src/script/compiler.mjs"));
-  const { packAll } = await import(upstream("src/script/archive.mjs"));
   const { markProbed } = await import(upstream("src/script/blob.mjs"));
   const { SimDevice } = await import(upstream("src/script/sim.mjs"));
-  const built = compile(readFileSync(join(ROOT, "firmware/wasp303.js"), "utf8"), { name: "WASP 303" });
-  if (!built.ok) throw new Error(JSON.stringify(built.errors));
-  // ready kommt vor dem Öffnen, wie am Gerät; probe() von BLECHTRIBE öffnet die App schon vor dem ersten Rahmen
-  const device = new SimDevice();
-  const loaded = device.load(built.blob);
-  const faults = loaded.ok ? [...device.run(5), ...(device.openApp(device.apps[0].id) ? device.run(50) : [1])] : [loaded.error];
-  if (faults.length) throw new Error(`WASP 303 besteht die Probe nicht: ${JSON.stringify(faults)}`);
-  const pack = packAll([markProbed(built.blob)]);
-  if (!pack.ok) throw new Error(pack.error.message);
-  const files = [["KORG/blechtribe/Plugin/e2sPlugin.all", pack.bytes]];
-  return files;
+  const blocks = [];
+  for (const [name, source, file] of apps()) {
+    const built = compile(source, { name });
+    if (!built.ok) throw new Error(`${name}: ${JSON.stringify(built.errors)}`);
+    const device = new SimDevice();
+    const loaded = device.load(built.blob);
+    const faults = loaded.ok ? [...device.run(5), ...(device.openApp(device.apps[0].id) ? device.run(50) : [1])] : [loaded.error];
+    if (faults.length) throw new Error(`${name} besteht die Probe nicht: ${JSON.stringify(faults)}`);
+    const block = Buffer.from(markProbed(built.blob)), hex = block.toString("hex"), path = join(UPSTREAM, "data/script", file);
+    if (!existsSync(path) || readFileSync(path, "utf8") !== hex) writeFileSync(path, hex);
+    blocks.push(block);
+  }
+  return blocks;
+}
+
+/** While the samples load: the wasp's head and the percent, in place of BLECHTRIBE's animation. One picture per percent. */
+export async function loadingAnimation() {
+  const { encodeAnimation } = await import(upstream("src/loading-anim.mjs"));
+  const { FONT } = await import(upstream("data/script/font.mjs"));
+  const splash = Buffer.from(json(join(ROOT, "firmware/splash.json")).changes[0].bytes, "hex");
+  // the start image: bit 7 on top, a set bit dark; here bit 0 on top, a set bit lit
+  const head = Uint8Array.from(splash, b => { let r = 0; for (let i = 0; i < 8; i++) if (!(b & 0x80 >> i)) r |= 1 << i; return r; });
+  const progress = Array.from({ length: 101 }, (_, n) => {
+    const f = head.slice(), text = `${n}%`;
+    [...text].forEach((c, i) => f.set(FONT[c.charCodeAt(0) - 32], 7 * 128 + 126 - 6 * text.length + 6 * i));
+    return f;
+  });
+  return encodeAnimation({ progress }).bytes;
+}
+
+/** The whole of it on a copy of the user's SYSTEM.VSB: what applyPatches returns. */
+export async function applyWasptribe(vsb) {
+  const { applyPatches } = await import(upstream("src/patch.mjs"));
+  const { withLoadingAnim } = await import(upstream("src/patcher.mjs"));
+  const res = await applyPatches(vsb, await wasptribePatches());
+  return res.ok ? withLoadingAnim(res, await loadingAnimation()) : res;
 }

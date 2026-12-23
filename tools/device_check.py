@@ -1,0 +1,164 @@
+#!/usr/bin/env python3
+"""End to end in the firmware emulator, on a built SYSTEM.VSB: own samples from slot 501, the menu row WASP 303, the dancing wasp,
+the yellow light, and that a card BLECHTRIBE was used with (its plugins) goes on working.
+    .upstream/tools/emu/.venv/bin/python tools/device_check.py dist/SYSTEM.VSB samples.all e2sPlugin.all [PICTURES]"""
+import struct
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / ".upstream/tools/emu"), str(ROOT / ".upstream/tools/patch")]
+import ht_osc_cases as osc  # noqa: E402
+import menu_cases as mc  # noqa: E402
+
+payload = Path(sys.argv[1]).read_bytes()[0x100:]
+samples, plugin = (Path(p).read_bytes() for p in sys.argv[2:4])
+pictures = Path(sys.argv[4]) if len(sys.argv) > 4 else None
+failed = []
+
+
+def check(name, ok, seen=""):
+    print("ok  " if ok else "FAIL", name, seen, flush=True)
+    if not ok:
+        failed.append(name)
+
+
+def picture(dev, name):
+    if not pictures:
+        return
+    fb = dev.fb()
+    rows = bytearray()
+    for y in range(64):
+        for x in range(128):
+            rows += b"\xff\xd4\x00" if (fb[(y // 8) * 128 + x] >> (y % 8)) & 1 else b"\x1a\x15\x03"
+    (pictures / f"{name}.ppm").write_bytes(b"P6 128 64 255\n" + bytes(rows))
+
+
+mc.for_build(payload)
+box = osc.Box(payload, None, data=samples, extra={"KORG/blechtribe/Plugin/e2sPlugin.all": plugin}, seconds=45 if len(samples) > 2000000 or samples[16 + 4 * 900:16 + 4 * 901] != bytes(4) else 12)
+dev = box.dev
+want = {}
+for slot in range(1020):
+    at = struct.unpack_from("<I", samples, 16 + 4 * slot)[0]
+    if at:
+        size = struct.unpack_from("<I", samples, at + 4)[0]
+        want[slot] = samples[at:at + 8 + size][-1172 + 2:-1172 + 18].split(b"\0")[0].decode("latin-1")
+got = {slot: box.name(slot) for slot in want}
+check(f"{len(want)} own samples load, the first on slot {min(want) + 1}", got == want, {s + 1: got[s] for s in want if got[s] != want[s]})
+check("Hacktribe's oscillators are on 19 to 274", (box.name(18), box.name(47), box.name(273)) == ("DUAL-SAW", "X-SAW 0", "VPM-SINE 32"), box.name(18))
+check("no assertion, light is red and green: yellow", not dev.m.asserts and mc.pins(dev) == 0x18, f"{mc.pins(dev):#x}")
+picture(dev, "main")
+number = lambda slot: struct.unpack_from("<H", box.entry(slot), 0x12)[0]
+wrong = [slot + 1 for slot in want if number(slot) != slot + 50]
+check("every sample points at its own audio", not wrong and len({number(s) for s in want}) == len(want), wrong[:8])
+first = sorted(want)[:12]
+walked = box.walk(273, 1, len(first))
+check("the OSC dial stops on the own samples from slot 501 on", walked == first, [s + 1 for s in walked])
+box.set_sample(500)
+picture(dev, "slot501")
+mc.goto_top(dev, 0)
+check("the menu is called WASP", mc.tab(dev).strip() == "WASP", mc.tab(dev))
+picture(dev, "menu")
+rows = []
+for _ in range(7):
+    rows.append(mc.texts_of(dev)[0].upper())
+    mc.press(dev, "edit_next")
+check("the menu has BLECHTRIBE's rows and WASP 303", rows[:5] == ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "TOOLS"] and rows[5].startswith("WASPTRIBE"), rows)
+mc.goto_plugin(dev)
+check("the card's plugin is loaded", mc.texts_of(dev)[0].upper() == "CARD TOOL", mc.texts_of(dev))
+
+part = box.record(0)
+byte = lambda o: dev.read(part + o, 1)[0]
+step = lambda s: dev.read(part + 48 + 12 * s, 4)
+KEYS = {"play": 2, "stop": 1, "tap": 3}
+EG, DECAY, LEVEL, GLIDE, OSC_EDIT = 15, 21, 24, 37, 11
+
+
+def knob(index, raw):
+    dev.m.send([2, index, 0, raw, 0])
+    dev.run(0.3)
+
+
+def pad(n):
+    dev.m.send([4, n, 0, 100, 1])
+    dev.run(0.1)
+    dev.m.send([4, n, 0, 0, 0])
+    dev.run(0.2)
+
+
+def screen(row=0):
+    mc.goto_top(dev, 3)
+    mc.press(dev, "menu", wait=0.8)
+    for _ in range(row):
+        mc.press(dev, "edit_next", wait=0.12)
+
+
+knob(9, 80)
+check("303 off: OSC EDIT is OSC EDIT", (byte(OSC_EDIT), byte(GLIDE)) == (40, 0), (byte(OSC_EDIT), byte(GLIDE)))
+screen()
+picture(dev, "wasp303")
+dev.turn(1, wait=0.2)
+picture(dev, "wasp303_on")
+mc.press(dev, "exit", wait=0.6)
+knob(9, 121)
+picture(dev, "glide")
+check("303 on: OSC EDIT turns Glide, OSC EDIT stays", (byte(OSC_EDIT), byte(GLIDE)) == (40, 60), (byte(OSC_EDIT), byte(GLIDE)))
+screen(4)
+dev.turn(1, wait=0.3)
+check("SOUND sets SAW and the Acid LPF", (box.sample(), byte(12)) == (0, 6), (box.sample(), byte(12)))
+mc.press(dev, "edit_next", wait=0.12)
+dev.turn(1, wait=0.6)
+picture(dev, "wasp303_line")
+check("NEW LINE writes steps", 6 <= sum(step(s)[0] for s in range(16)) <= 16, [tuple(step(s)[:3]) for s in range(16)])
+mc.press(dev, KEYS["tap"], wait=0.3)
+picture(dev, "steps")
+first = step(0)[1]
+pad(0)
+check("a pad switches the slide of its step", (step(0)[1] > 96) != (first > 96), (first, step(0)[1]))
+dev.turn(1, wait=0.2)
+first = step(0)[2]
+pad(0)
+check("and the accent", (step(0)[2] > 119) != (first > 119), (first, step(0)[2]))
+picture(dev, "steps_after")
+mc.press(dev, "exit", wait=0.6)
+# a plain pattern: every step on, slide on 3 and 7, accent on 5
+for s in range(16):
+    dev.m.uc.mem_write(dev.a(part + 48 + 12 * s), bytes([1, 127 if s in (3, 7) else 72, 127 if s == 5 else 84, 1, 49, 0, 0, 0]))
+stopped = tuple(byte(o) for o in (EG, DECAY, LEVEL, GLIDE))
+mc.press(dev, KEYS["play"], wait=0.2)
+seen = set()
+for _ in range(220):
+    dev.run(0.01)
+    seen.add(tuple(byte(o) for o in (EG, DECAY, LEVEL, GLIDE)))
+eg, decay, level, glide = stopped
+check("while it plays: glide only at the slides, accent only at the accent", {(eg, decay, level, 0), (eg, decay, level, glide), (eg + 18, decay - 12, level + 18, 0)} <= seen
+      and {v[3] for v in seen} == {0, glide} and {v[0] for v in seen} == {eg, eg + 18}, (stopped, sorted(seen)))
+mc.press(dev, KEYS["stop"], wait=0.4)
+check("STOP gives the part its own values back", tuple(byte(o) for o in (EG, DECAY, LEVEL, GLIDE)) == stopped, tuple(byte(o) for o in (EG, DECAY, LEVEL, GLIDE)))
+screen()
+dev.turn(-1, wait=0.2)
+mc.press(dev, "exit", wait=0.6)
+knob(9, 200)
+check("303 off again: OSC EDIT is back", (byte(OSC_EDIT), byte(GLIDE)) == (100, glide), (byte(OSC_EDIT), byte(GLIDE)))
+
+mc.goto_blechy(dev)
+dev.run(1.5)
+shots = set()
+for i in range(8):
+    dev.run(0.17)
+    if dev.fb() not in shots:
+        shots.add(dev.fb())
+        picture(dev, f"wave{len(shots)}")
+picture(dev, "wasp")
+check("the wasp waves on the last page", len(shots) == 2, len(shots))
+mc.press(dev, KEYS["play"], wait=0.3)
+shots = set()
+for i in range(30):
+    dev.run(0.06)
+    if dev.fb() not in shots:
+        shots.add(dev.fb())
+        picture(dev, f"dance{len(shots)}")
+check("and dances while the pattern plays", len(shots) == 4, len(shots))
+mc.press(dev, KEYS["stop"], wait=0.3)
+check("still no assertion", not dev.m.asserts, dev.m.asserts)
+sys.exit(1 if failed else 0)

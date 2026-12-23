@@ -48,7 +48,7 @@ Zehn Schritte, im Emulator und am Gerät. Auf der [Webseite](index.html#tutorial
 
 **Im Emulator:** Drück Neue Linie. Jeder Druck würfelt eine andere Acid-Linie.
 
-**Am Gerät:** MENU, im Menü mit EDIT zu WASP, dort TOOLS und WASP 303 öffnen. TAP würfelt, Pad 1 wechselt SAW und SQUARE, Pad 2 Accent, Pad 3 Slide.
+**Am Gerät:** MENU, im Menü mit EDIT zu WASP, dort den Reiter WASP 303 öffnen. Jede Raste auf NEW LINE würfelt eine Linie. TAP zeigt die Steps, die Pads setzen Slide und Accent.
 
 ## 9. Effekt mit dem Finger
 
@@ -60,4 +60,4 @@ Zehn Schritte, im Emulator und am Gerät. Auf der [Webseite](index.html#tutorial
 
 **Im Emulator:** Pack im Sample-Packer deine Samples in eine e2sSample.all. Den Knopf drücken, wenn du dort bist.
 
-**Am Gerät:** Datei nach KORG/blechtribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 19 findest du am Rad SAMPLE/OSC.
+**Am Gerät:** Datei nach KORG/blechtribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 501 findest du am Rad SAMPLE/OSC.

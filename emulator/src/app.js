@@ -41,7 +41,7 @@ function audio() {
 /* ---------- state */
 let saver = 0;
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
-const keep = () => { clearTimeout(saver); saver = setTimeout(() => store("wasptribe.pattern", JSON.stringify(P)), 400); };
+const keep = () => { clearTimeout(saver); saver = setTimeout(() => store("wasptribe.pattern2", JSON.stringify(P)), 400); };
 const remember = () => { undo.push(JSON.stringify(P)); if (undo.length > 40) undo.shift(); };
 function set(key, value, who = part) { if (who < 0) P[key] = value; else P.parts[who][key] = value; tell({ set: [who, key, value] }); keep(); }
 function setStep(i, s, who = part) { P.parts[who].steps[i] = s; tell({ step: [who, i, s] }); keep(); }
@@ -60,13 +60,13 @@ function acid(who = part, seed = Math.random) {
 function demo() {
   P = newPattern(); P.name = "Wespennest"; P.tempo = 156; P.bars = 2; P.mfx = 1; P.x = 0.5; P.y = 0.45;
   const put = (i, osc, steps, o = {}) => { Object.assign(P.parts[i], { osc, ampEg: 0, ...o }); for (let s = 0; s < 64; s++) if (steps.includes(s % 16)) P.parts[i].steps[s] = { ...newStep(), on: 1, note: 48 }; };
-  put(0, 19, [0, 4, 8, 12], { level: 118, send: 0 }); put(1, 20, []); put(2, 24, [4, 12], { level: 116 }); put(3, 22, []);
-  put(4, 25, [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15], { level: 66, pan: 14 }); put(5, 26, [2, 6, 10, 14], { level: 90, pan: -10 }); put(6, 28, [3, 11, 14], { level: 96, pan: 24 }); put(7, 31, [], { level: 60 });
-  put(9, 422, [2, 6, 10, 14], { level: 118, ampEg: 1, decay: 34, filter: 3, cutoff: 46, reso: 40, egInt: 20, oscEdit: 50, send: 0 });
+  put(0, 501, [0, 4, 8, 12], { level: 118, send: 0 }); put(1, 502, []); put(2, 506, [4, 12], { level: 116 }); put(3, 504, []);
+  put(4, 507, [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15], { level: 66, pan: 14 }); put(5, 508, [2, 6, 10, 14], { level: 90, pan: -10 }); put(6, 510, [3, 11, 14], { level: 96, pan: 24 }); put(7, 513, [], { level: 60 });
+  put(9, 19, [2, 6, 10, 14], { level: 118, ampEg: 1, decay: 34, filter: 3, cutoff: 46, reso: 40, egInt: 20, oscEdit: 50, send: 0 });
   P.parts[9].steps.forEach(s => { s.note = 36; });
-  put(10, 34, [], { level: 60 }); put(11, 474, [0, 6], { level: 100, ampEg: 1, decay: 74, filter: 13, cutoff: 78, reso: 70, egInt: 18, oscEdit: 40, mod: 1, modSpeed: 14, modDepth: 40 });
+  put(10, 516, [], { level: 60 }); put(11, 176, [0, 6], { level: 100, ampEg: 1, decay: 74, filter: 13, cutoff: 78, reso: 70, egInt: 18, oscEdit: 40, mod: 1, modSpeed: 14, modDepth: 40 });
   P.parts[11].steps.forEach((s, i) => { s.note = i % 16 ? 63 : 60; if (i >= 16 && i % 16 === 6) s.on = 0; });
-  [[1, 20], [3, 22], [7, 31], [10, 34], [12, 438], [13, 433], [14, 466], [15, 30]].forEach(([i, o]) => { P.parts[i].osc = o; });
+  [[1, 502], [3, 504], [7, 513], [10, 516], [12, 35], [13, 30], [14, 143], [15, 512]].forEach(([i, o]) => { P.parts[i].osc = o; });
   let n = 7; const seeded = () => (n = n * 16807 % 2147483647) / 2147483647;
   acid(8, seeded); part = 8;
 }
@@ -115,7 +115,7 @@ $("ifx").innerHTML = `<option value="0">OFF</option>` + ["LPF", "HPF", "BPF", "A
 function oscList() {
   const s = $("osc"); s.textContent = "";
   const add = (label, list) => { const g = document.createElement("optgroup"); g.label = label; for (const [v, n] of list) { const o = document.createElement("option"); o.value = v; o.textContent = `${v} ${n}`; g.append(o); } s.append(g); };
-  add("Oszillatoren", OSCS.slice(0, 4).map(o => [o.slot, o.name])); add("Samples", [...samples.values()].sort((a, b) => a.slot - b.slot).map(o => [o.slot, o.name])); add("Hacktribe-Oszillatoren", OSCS.slice(4).map(o => [o.slot, o.name]));
+  add("Oszillatoren", OSCS.slice(0, 16).map(o => [o.slot, o.name])); add("Samples", [...samples.values()].sort((a, b) => a.slot - b.slot).map(o => [o.slot, o.name])); add("Hacktribe-Oszillatoren", OSCS.slice(16).map(o => [o.slot, o.name]));
 }
 const pressed = (id, on) => $(id).setAttribute("aria-pressed", on ? "true" : "false");
 function draw() {
@@ -127,7 +127,7 @@ function draw() {
   MODES.forEach(m => pressed(`m-${m}`, m === mode)); [0, 1, 2, 3].forEach(i => { pressed(`bar${i}`, i === bar); $(`bar${i}`).disabled = i >= P.bars; $(`bar${i}`).style.opacity = i >= P.bars ? 0.35 : 1; });
   const s = a.steps[cursor]; $("stepedit").style.display = mode === "SEQUENCER" ? "" : "none";
   $("stepname").textContent = `Step ${cursor + 1}`; $("note").textContent = noteName(s.note); pressed("acc", s.vel > 96); pressed("tie", s.gate > 96);
-  $("awave").textContent = a.osc === 2 ? "SQUARE" : "SAW"; $("aacc").textContent = `Accent ${accent}`; $("aifx").textContent = tb ? "TB Acid an" : "TB Acid aus"; pressed("aifx", tb);
+  $("awave").textContent = a.osc === 2 ? "PULSE" : "SAW"; $("aacc").textContent = `Accent ${accent}`; $("aifx").textContent = tb ? "TB Acid an" : "TB Acid aus"; pressed("aifx", tb);
   pressed("rec", rec); $("play").classList.toggle("go", playing); $("undo").disabled = !undo.length;
   const d = $("touch").firstChild; d.style.left = P.x * 100 + "%"; d.style.top = (1 - P.y) * 100 + "%"; dirty = true;
 }
@@ -162,7 +162,7 @@ for (const [k, , lo, hi] of KNOBS) {
 async function padDown(i) {
   await audio();
   const record = (who, note) => { if (rec && playing && step >= 0) setStep(step, { on: 1, note, vel: 96, gate: 60 }, who); };
-  if (mode === "TRIGGER") { part = i; tell({ trig: [i, P.parts[i].osc >= 19 && P.parts[i].osc < 422 ? 48 : P.parts[i].acid ? 36 : 48, 100, 0.2] }); record(i, 48); }
+  if (mode === "TRIGGER") { part = i; tell({ trig: [i, P.parts[i].acid ? 36 : 48, 100, 0.2] }); record(i, 48); }
   else if (mode === "MUTE") { set("mute", P.parts[i].mute ? 0 : 1, i); show(`Part ${i + 1}`, P.parts[i].mute ? "MUTE" : "ON"); }
   else if (mode === "KEYBOARD") { const n = octave + i; tell({ trig: [part, n, 100, 8] }); record(part, n); if (!playing) setStep(cursor, { ...P.parts[part].steps[cursor], note: n }); }
   else { const n = bar * 16 + i, s = P.parts[part].steps[n]; remember(); cursor = n; setStep(n, { ...s, on: s.on ? 0 : 1 }); }
@@ -174,7 +174,7 @@ const click = (id, f) => { $(id).onclick = () => { f(); draw(); }; };
 MODES.forEach(m => click(`m-${m}`, () => { if (mode === m && m === "KEYBOARD") { octave = octave >= 72 ? 24 : octave + 12; show("Oktave", noteName(octave)); } mode = m; }));
 [0, 1, 2, 3].forEach(i => click(`bar${i}`, () => { bar = i; cursor = i * 16 + cursor % 16; }));
 [0, 1, 2].forEach(i => click(`k${i}`, () => { set("filter", nextFilter(i, P.parts[part].filter)); show("Filter", FILTER_TYPES[P.parts[part].filter].name); }));
-$("osc").onchange = e => { set("osc", +e.target.value); set("ampEg", +e.target.value >= 19 && +e.target.value < 422 || +e.target.value > 500 ? 0 : 1); show(`OSC ${e.target.value}`, oscName(+e.target.value)); draw(); };
+$("osc").onchange = e => { set("osc", +e.target.value); set("ampEg", +e.target.value > 500 ? 0 : 1); show(`OSC ${e.target.value}`, oscName(+e.target.value)); draw(); };
 $("mod").onchange = e => { set("mod", +e.target.value); if (!P.parts[part].modDepth) set("modDepth", 60); show("Mod Type", MODS[+e.target.value].name); draw(); };
 $("ifx").onchange = e => { const v = +e.target.value; if (v) set("ifx", v); set("ifxOn", v ? 1 : 0); show("IFX Type", v ? FILTERS[v - 1].name : "OFF"); draw(); };
 $("mfx").onchange = e => { set("mfx", +e.target.value, -1); show("MFX Type", MFX[P.mfx]); draw(); };
@@ -190,7 +190,7 @@ click("aifx", () => { tb = !tb; if (P.parts[part].acid) { set("ifx", 14); set("i
 click("undo", () => { const q = undo.pop(); if (q) { loadPattern(q); tell({ load: P }); keep(); } });
 click("demo", () => { remember(); demo(); tell({ load: P }); keep(); bar = 0; cursor = 0; });
 click("clearpart", () => { remember(); P.parts[part].steps = Array.from({ length: 64 }, newStep); tell({ load: P }); keep(); show(`Part ${part + 1}`, "leer"); });
-click("clearall", () => { remember(); const n = newPattern(); n.parts.forEach((q, i) => { q.osc = i < 9 ? 19 + i : [1, 422, 426, 434, 466, 474, 482][i - 9]; q.ampEg = i < 9 ? 0 : 1; }); P = n; tell({ load: P }); keep(); part = 0; });
+click("clearall", () => { remember(); const n = newPattern(); n.parts.forEach((q, i) => { q.osc = i < 9 ? 501 + i : [1, 19, 23, 31, 143, 176, 209][i - 9]; q.ampEg = i < 9 ? 0 : 1; }); P = n; tell({ load: P }); keep(); part = 0; });
 async function play() { await audio(); playing = true; tell({ play: 1 }); draw(); }
 function stop() { playing = false; rec = false; tell({ stop: 1 }); step = -1; draw(); }
 $("play").onclick = play; $("stop").onclick = stop; click("rec", () => { rec = !rec; if (rec && !playing) play(); });
@@ -217,7 +217,7 @@ function addSamples(list) {
 }
 $("wav").onchange = async ev => {
   const list = [], bad = [], taken = new Set(samples.keys());
-  for (const f of ev.target.files) try { const slot = nextSlot(taken, 35); taken.add(slot); list.push({ slot, name: f.name.replace(/\.\w+$/, ""), ...await decode(f) }); } catch (e) { bad.push(`${f.name}: ${e.message}`); }
+  for (const f of ev.target.files) try { const slot = nextSlot(taken, 517); taken.add(slot); list.push({ slot, name: f.name.replace(/\.\w+$/, ""), ...await decode(f) }); } catch (e) { bad.push(`${f.name}: ${e.message}`); }
   ev.target.value = ""; addSamples(list); say(`${list.length} geladen${list.length ? `, Part ${part + 1} spielt ${cleanName(list[0].name)}` : ""}.${bad.length ? " " + bad.join(", ") : ""}`);
 };
 
@@ -227,7 +227,7 @@ addEventListener("keydown", ev => { if (/INPUT|SELECT|BUTTON/.test(ev.target.tag
 addEventListener("keyup", ev => { if (KEYS.includes(ev.code)) padUp(); });
 
 const hot = window.claude?.hot;
-if (!loadPattern(hot?.data?.pattern ?? store("wasptribe.pattern") ?? "")) demo();
+if (!loadPattern(hot?.data?.pattern ?? store("wasptribe.pattern2") ?? "")) demo();
 hot?.snapshot?.(() => ({ pattern: JSON.stringify(P) }));
 oscList(); draw(); requestAnimationFrame(frame);
 window.wasp = {

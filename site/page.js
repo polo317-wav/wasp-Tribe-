@@ -10,19 +10,19 @@ const $ = id => document.getElementById(id);
     svg.innerHTML = [0, -20, -40, -60].map(d => `<path d="M40 ${y(d)}H${w - 56}" stroke="#3a382f"/><text x="2" y="${y(d) + 5}">${d}</text>`).join("") + [100, 1000].map(f => `<text x="${x(f) - 16}" y="${h - 8}">${f < 1000 ? f + " Hz" : "1 kHz"}</text>`).join("") +
       lines.map(([n, k, o]) => { let p = "", last = 50; for (let f = 50; f < 4200; f *= 1.04) { const d = at(f, k); if (d < -60) break; p += `${p ? "L" : "M"}${x(f).toFixed(1)} ${y(d).toFixed(1)}`; last = f; } return `<path d="${p}" fill="none" stroke="#fbd200" stroke-width="4" opacity="${o}"/><text x="${Math.min(x(last) + 6, w - 50)}" y="${Math.min(y(at(last, k)), h - 40) - (k === 8 ? 0 : k === 4 ? 0 : 6)}">${n}</text>`; }).join(""); };
   const ro = new ResizeObserver(draw); ro.observe(svg); }
-$("slotmap").innerHTML = [["Hacktribe", [["osc", 500, "Oszillatoren"], ["own", 499, "deine Samples"]]], ["Wasptribe", [["osc", 45, ""], ["own", 403, "deine Samples"], ["osc", 79, "Osz."], ["own", 499, "deine Samples"]]]].map(([n, p]) => `<div><b>${n}</b><span>${p.map(([c, w, t]) => `<i class="${c}" style="flex:${w}">${t}</i>`).join("")}</span></div>`).join("");
+$("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "Hacktribe"], ["none", 226, ""], ["own", 499, "deine Samples"]]]].map(([n, p]) => `<div><b>${n}</b><span>${p.map(([c, w, t]) => `<i class="${c}" style="flex:${w}">${t}</i>`).join("")}</span></div>`).join("");
 
 /* sample packer */
 { let list = [], player = null;
-  const KEY = { korg: "ab 19", hacktribe: "ab 501" }, size = n => (n / 1048576).toLocaleString("de", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-  const say = t => { $("pmsg").textContent = t; }, base = () => $("pbase").value, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
-  const wrong = s => !allowed(s.slot, base()) || list.some(o => o !== s && o.slot === s.slot);
+  const size = n => (n / 1048576).toLocaleString("de", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  const say = t => { $("pmsg").textContent = t; }, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+  const wrong = s => !allowed(s.slot) || list.some(o => o !== s && o.slot === s.slot);
   function sound(s) { return s.channels ? s : { ...s, ...readWav(s.raw) }; }
   function draw() {
     const ul = $("plist"); ul.textContent = ""; list.sort((a, b) => a.slot - b.slot);
     for (const s of list) {
       const li = el("li", wrong(s) ? "bad" : ""), n = el("input"), t = el("input"), hear = el("button", "btn", "Hören"), off = el("button", "btn", "Weg");
-      n.type = "number"; n.min = 19; n.max = 999; n.value = s.slot; n.setAttribute("aria-label", `Platz von ${s.name}`); n.onchange = () => { s.slot = Math.round(+n.value) || s.slot; draw(); };
+      n.type = "number"; n.min = 501; n.max = 999; n.value = s.slot; n.setAttribute("aria-label", `Platz von ${s.name}`); n.onchange = () => { s.slot = Math.round(+n.value) || s.slot; draw(); };
       t.value = s.name; t.maxLength = 15; t.setAttribute("aria-label", `Name auf Platz ${s.slot}`); t.onchange = () => { s.name = t.value = cleanName(t.value); };
       const secs = (s.raw ? s.frames : s.channels[0].length) / s.rate;
       hear.onclick = () => { player ??= new (window.AudioContext || window.webkitAudioContext)(); player.resume(); const w = sound(s), b = player.createBuffer(w.channels.length, w.channels[0].length, w.rate); w.channels.forEach((c, i) => b.copyToChannel(c, i)); draw.src?.stop(); draw.src = player.createBufferSource(); draw.src.buffer = b; draw.src.connect(player.destination); draw.src.start(); };
@@ -41,7 +41,7 @@ $("slotmap").innerHTML = [["Hacktribe", [["osc", 500, "Oszillatoren"], ["own", 4
       say(`Lese ${++i} von ${files.length}: ${f.name}`);
       try {
         if (/\.all$/i.test(f.name)) { const r = readSampleFile(new Uint8Array(await f.arrayBuffer())); for (const s of r.list) { list.push(s); n++; } if (r.bad.length) failed.push(`${r.bad.length} Einträge aus ${f.name} sind kaputt`); continue; }
-        const w = await decode(f), slot = nextSlot(new Set(list.map(s => s.slot)), Math.max(+$("pfrom").value || 19, 19), base());
+        const w = await decode(f), slot = nextSlot(new Set(list.map(s => s.slot)), +$("pfrom").value || 501);
         if (slot === null) { failed.push("alle Plätze sind voll"); break; }
         if ($("pmono").value === "mono" && w.channels.length > 1) w.channels = [w.channels[0].map((v, k) => (v + w.channels[1][k]) / 2)];
         list.push({ slot, name: cleanName(f.name.replace(/\.\w+$/, "")), ...w }); n++;
@@ -52,13 +52,12 @@ $("slotmap").innerHTML = [["Hacktribe", [["osc", 500, "Oszillatoren"], ["own", 4
   $("pfiles").onchange = async e => { await take(e.target.files); e.target.value = ""; };
   const drop = $("drop"); drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); }; drop.ondragleave = () => drop.classList.remove("over");
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer.files); };
-  $("pbase").onchange = () => { $("pfrom").value = base() === "korg" ? 19 : 501; draw(); };
-  $("prenum").onclick = () => { const seen = new Set(); let from = Math.max(+$("pfrom").value || 19, 19), rest = 0; for (const s of list) { const slot = nextSlot(seen, from, base()); if (slot === null) { rest++; continue; } s.slot = slot; seen.add(slot); from = slot; } draw(); say(rest ? `${rest} Samples passen nicht mehr.` : "Neu nummeriert. Alte Patterns zeigen jetzt vielleicht auf andere Samples."); };
+  $("prenum").onclick = () => { const seen = new Set(); let from = +$("pfrom").value || 501, rest = 0; for (const s of list) { const slot = nextSlot(seen, from); if (slot === null) { rest++; continue; } s.slot = slot; seen.add(slot); from = slot; } draw(); say(rest ? `${rest} Samples passen nicht mehr.` : "Neu nummeriert. Alte Patterns zeigen jetzt vielleicht auf andere Samples."); };
   $("pclear").onclick = () => { list = []; draw(); say(""); };
-  $("pemu").onclick = () => { try { wasp.add(list.filter(s => allowed(s.slot, "korg")).map(sound)); say("Im Emulator. Der gewählte Part spielt das erste Sample, die anderen stehen in der Liste OSC / Sample."); } catch (e) { say(e.message); } };
+  $("pemu").onclick = () => { try { wasp.add(list.filter(s => allowed(s.slot)).map(sound)); say("Im Emulator. Der gewählte Part spielt das erste Sample, die anderen stehen in der Liste OSC / Sample."); } catch (e) { say(e.message); } };
   $("psave").onclick = async () => {
     try {
-      const data = new Blob([buildSampleFile(list, base())], { type: "application/octet-stream" }), done = `Gespeichert. Datei nach KORG/${base() === "korg" ? "blechtribe" : "hacktribe"}/Sample/ auf die Karte legen, die alte vorher sichern, neu einschalten.`;
+      const data = new Blob([buildSampleFile(list)], { type: "application/octet-stream" }), done = `Gespeichert. Datei nach KORG/blechtribe/Sample/ auf die Karte legen, die alte vorher sichern, neu einschalten.`;
       const d = window.claude?.use ? await window.claude.use("downloads") : null;
       if (d) await d.save({ filename: "e2sSample.all", data });
       else { const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = "e2sSample.all"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); }

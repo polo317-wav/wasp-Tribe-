@@ -14,16 +14,26 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha 0.0.1. Noch auf keinem Gerät gelaufen.** Der Bau mit einer echten `SYSTEM.VSB` und die Prüfung im
-> Firmware-Emulator stehen noch aus. `npm run firmware` gibt nur eine Datei heraus, wenn diese Prüfung besteht.
+> **Alpha 0.0.2. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
+> heraus, wenn die Prüfung im Emulator besteht.
 
 ## Update News
+
+**0.0.2** (23. Dezember 2026)
+- Basis ist jetzt Hacktribe: alle seine Oszillatoren, Grooves, Skalen und Menüs, eigene Samples wie dort auf 501 bis 999
+- Zum ersten Mal mit Korgs echter Firmware gebaut und im Firmware-Emulator gestartet
+- Sample-Packer: Samples ab Platz 601 spielten falsche Töne, behoben
+- Der Wespenkopf bleibt auch beim Laden der Samples stehen, mit Prozentanzeige
+- Das Display ist vom ersten Moment an gelb
+- WASP 303 ist fest eingebaut und hat einen eigenen Reiter im Menü: OSC EDIT wird Glide, Slides und Accents je Step
+- Statt Blechy tanzt eine Wespe auf der letzten Menüseite
+- Alles andere bleibt wie bei Hacktribe + BLECHTRIBE: Einstellungen, Plugins, Patterns und Samples der Karte laufen weiter
+- Kuhler Buhlers Emulator ist auf der Webseite, das 3D-Gerät ist schwarz
 
 **0.0.1** (23. Dezember 2026)
 - Alle Funktionen von BLECHTRIBE 1.4.11, dazu Hacktribes Oszillatoren, Inserts und Master-Effekte
 - 17 neue Filter als Insert-Effekt
 - WASP 303: Plugin für Acid-Linien mit Accent und Slide
-- Eigene Samples ab Platz 19 statt 501
 - Das Display leuchtet gelb statt weiß
 - Startbild: ein Wespenkopf in Pixelgrafik
 - Webseite mit Emulator, Sample-Packer und geführtem Tutorial
@@ -33,30 +43,38 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 | | Woher | Stand |
 |---|---|---|
 | Alles aus BLECHTRIBE 1.4.11: Plugins, zweiter Master-Effekt, Sync-Gruppen, Notenassistent, Würfeln, Farben, 128 Effektplätze ... | BLECHTRIBE | im Satz |
-| 76 Hacktribe-Oszillatoren (Platz 422 bis 497), 11 Inserts, 4 Master-Effekte | Hacktribe, Nachbau von BLECHTRIBE | im Satz |
-| 16 Filter auf LPF, HPF, BPF: electribe, MS20, MG, P5, OB, Acid | BLECHTRIBE | im Satz |
+| Alles aus Hacktribe 2.02: 256 Oszillatoren (Platz 19 bis 274), Grooves, Skalen, Import-Menüs, SysEx | Hacktribe | Basis |
+| 16 Filter auf LPF, HPF, BPF: electribe, MS20, MG, P5, OB, Acid | Hacktribe | Basis |
 | **17 weitere Filter** als Insert-Effekt, Platz 75 bis 91: LPF mit 12, 18, 24 und 48 dB, HPF 12 und 24, BPF, Acid und verzerrte | neu | im Satz |
-| **WASP 303**, Plugin mit Acid-Linien, Accent und Slide | neu | übersetzt, im Browsermodell geprüft |
-| **Samples ab Platz 19** statt 501 | neu, `npm run samples` | Datei geprüft |
-| **Gelbes Displaylicht** ab dem Einschalten statt weiß, weiter einstellbar unter MENU, WASP, CUSTOMIZATION, DISPLAY | neu | ARM-Code getestet |
+| **WASP 303**, eigener Reiter im Menü: OSC EDIT als Glide, Slides, Accents, Acid-Linien | neu | im Emulator geprüft |
+| Tanzende Wespe statt Blechy | neu | im Emulator geprüft |
+| **Gelbes Displaylicht** ab dem Einschalten statt weiß, weiter einstellbar unter MENU, WASP, CUSTOMIZATION, DISPLAY | neu | im Emulator geprüft |
 | Startbild und Version | neu | im Satz |
 
-### Samples ab 19: die Basis entscheidet
+### Samples
 
-Hacktribe legt seine Oszillatoren auf die Werksplätze, darum beginnen eigene Samples dort erst bei 501. Wasptribe nimmt
-**Korgs Original 2.02** als Basis und setzt die Oszillatoren auf die freien Plätze dahinter:
+Eigene Samples liegen auf 501 bis 999, wie bei Hacktribe, zusammen höchstens 25 MB. Werks-Samples gibt es dort nicht: Wer sie
+behalten will, exportiert sie vorher mit Korgs Firmware (DATA UTILITY, EXPORT ALL SAMPLE), lädt die Datei in den
+Sample-Packer und drückt "Neu nummerieren".
 
-| Platz | Korg-Basis (empfohlen) | Hacktribe-Basis |
-|---|---|---|
-| 1 bis 18 | Korgs Oszillatoren | Korgs Oszillatoren |
-| 19 bis 421 | Werks-Samples oder **eigene** | Oszillatoren |
-| 422 bis 500 | Hacktribe-Oszillatoren | frei, nicht genutzt |
-| 501 bis 999 | eigene | eigene |
+### WASP 303
 
-Was auf der Korg-Basis fehlt: Hacktribes zusätzliche Grooves und Skalen, seine Menüs für FX- und Groove-Import und der
-Hacktribe-Editor über SysEx. Auf der Hacktribe-Basis ist das alles da, dafür bleibt es bei 501. Beides zusammen ist offen.
+![Die tanzende Wespe](docs/lib/wespe.gif) ![Reiter WASP 303](docs/lib/303.png)
 
-Es bleiben 25 MB Ton für eigene Samples, egal auf welchen Plätzen.
+Im Menü WASP steht hinter CUSTOMIZATION der Reiter **WASP 303**, ENTER öffnet ihn. EDIT wählt die Zeile, das Hauptrad ändert sie.
+
+| Zeile | Wirkung |
+|---|---|
+| 303 MODE | ON: für den 303-Part ist OSC EDIT jetzt Glide, und er spielt Slides und Accents. OFF: alles wie bei BLECHTRIBE |
+| PART | der 303-Part, 1 bis 16 |
+| GLIDE | wie lange ein Slide gleitet, derselbe Wert wie OSC EDIT |
+| ACCENT | 0 bis 4: mehr EG INT, kürzeres DECAY, lauter |
+| SOUND | stellt den Part auf SAW oder PULSE mit Acid LPF |
+| NEW LINE | jede Raste würfelt eine neue Linie und überschreibt die Steps des Parts |
+
+**TAP** wechselt auf die Steps: Pads setzen Slides, nach einem Dreh am Hauptrad Accents. EDIT blättert durch die Takte. EXIT
+schließt, Modus, Part und Accent bleiben auf der Karte. Slide ist im Pattern ein TIE, Accent eine Velocity ab 120: WRITE
+speichert beides mit. Von Karten-Plugins mit eigenem Bildschirm passen 11 statt 12 ins Menü, einen Platz braucht WASP 303.
 
 ### Zu den Filtern
 
@@ -88,20 +106,20 @@ Gebraucht werden Node.js 20, Python 3.10 und git.
 npm install                                 # nur für die Webseite und die Tests
 npm run setup                               # holt BLECHTRIBE 1.4.11, einmalig
 npm run firmware -- /pfad/SYSTEM.VSB        # baut, prüft im Emulator, legt dist/SYSTEM.VSB an
-npm run samples -- MeineWavs                # e2sSample.all ab Platz 19
+npm run samples -- MeineWavs                # e2sSample.all ab Platz 501
 npm run emulator                            # baut die Webseite docs/ neu
 npm test
 ```
+
+`npm run firmware` macht aus Korgs Datei zuerst Hacktribe 2.02 (die Patchdatei lädt es aus Hacktribes Repo) und setzt Wasptribe
+darauf. Eine fertige Hacktribe-Datei geht auch.
 
 Die `SYSTEM.VSB` kommt aus Korgs Paket "electribe sampler System Updater v2.02". Sie gehört Korg und nie in dieses Repo.
 Vor dem Aufspielen: [docs/flashen.md](docs/flashen.md).
 
 ## Offen
 
-- Bau und Prüfung mit einer echten `SYSTEM.VSB`, danach ein Test am Gerät
-- Klang und Pegel der 17 Filter und der 303 am Gerät
-- Hacktribes Grooves und Skalen auf der Korg-Basis
-- Ob IMPORT SAMPLE am Gerät selbst auf 19 bis 421 schreibt (über die Datei geht es)
+- Test am Gerät: Klang und Pegel der 17 Filter, WASP 303, Displaylicht
 - Weitere Filtertypen direkt auf LPF, HPF und BPF: Korgs Firmware hat vier unbenutzte Filterarten
 
 ## Lizenz

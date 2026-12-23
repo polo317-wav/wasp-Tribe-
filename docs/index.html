@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8">
 <title>Wasptribe</title>
 <meta name="claude:search" content="Webseite von Wasptribe, einer Firmware für die Korg Electribe 2 Sampler: spielbarer Emulator mit 16 Pads, Step-Sequencer, Filtern und 303-Acid, ein Sample-Packer, der eigene Samples in eine e2sSample.all packt, ein geführtes Tutorial, Update News und die Anleitung zum Aufspielen. Schwarz und gelb, mit Wespenkopf in Pixelgrafik und 3D-Groovebox.">
-<meta name="description" content="Mehr Filter, Acid und eigene Samples ab Platz 19 für die Electribe 2 Sampler. Emulator, Sample-Packer und Tutorial im Browser.">
+<meta name="description" content="Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE. Emulator, Sample-Packer und Tutorial im Browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 @font-face{font-family:"Dela Gothic One";src:url(lib/dela-gothic-one-latin-400-normal.woff2) format("woff2");font-display:swap}
@@ -34,7 +34,7 @@ p{margin:0 0 16px;max-width:64ch}a{color:inherit;text-underline-offset:3px;text-
 #box{display:none}
 .copy{position:relative;max-width:620px}
 h1{color:var(--y);font-size:clamp(44px,6.4vw,100px);line-height:.95;margin:0 0 14px}
-.copy p{font-size:clamp(18px,1.7vw,22px);line-height:1.35;margin-bottom:20px}
+.copy p{max-width:min(100%,34em);font-size:clamp(18px,1.7vw,22px);line-height:1.35;margin-bottom:20px}
 .steps{list-style:none;margin:0;padding:48px 0 32px;display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 .steps h2{font-size:clamp(30px,4.4vw,60px);margin-bottom:10px}.steps p{max-width:30ch;margin:0;font-size:18px}
 .has3d .tour{height:520svh}.has3d .stage{position:sticky;top:0;height:100svh;padding:0}
@@ -79,6 +79,12 @@ code{font-size:.92em;overflow-wrap:anywhere}pre{overflow-x:auto;background:#0d0c
 footer{padding:40px max(20px,calc((100% - 1160px)/2)) 60px;color:var(--t2);font-size:15px}
 @keyframes aim{to{outline-offset:9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#kimg{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:24px}
+.cream h3{margin:40px 0 6px;font-size:22px}
+.slots .none{background:#1d1c19}
+@media(min-width:821px){.has3d .copy{max-width:38vw}}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:32px 0}.shots img{display:block;width:100%;height:auto;border-radius:8px;image-rendering:pixelated}
+@media(max-width:820px){.shots{grid-template-columns:1fr}}
 
 .emu {
 --y:#fbd200;--b:#15130d;--b2:#2a261a;--p:#f5efdd;--r:#e2401b;font-size:16px;line-height:1.5;
@@ -123,13 +129,13 @@ nav #play.go{background:var(--y);color:#000}nav #rec[aria-pressed=true]{backgrou
 }
 </style></head>
 <body>
-<div class="top"><b><a href="#start">WASPTRIBE</a></b><nav aria-label="Seite"><a href="#emulator">Emulator</a><a href="#packer">Sample-Packer</a><a href="#tutorial">Tutorial</a><a href="#news">Update News</a><a href="#funktionen">Funktionen</a><a href="#aufspielen">Aufspielen</a></nav></div>
+<div class="top"><b><a href="#start">WASPTRIBE</a></b><nav aria-label="Seite"><a href="#emulator">Emulator</a><a href="#kuhler">Echte Firmware</a><a href="#packer">Sample-Packer</a><a href="#tutorial">Tutorial</a><a href="#news">Update News</a><a href="#funktionen">Funktionen</a><a href="#aufspielen">Aufspielen</a></nav></div>
 <main>
 <section class="tour" id="start">
   <div class="stage">
     <canvas id="head" width="128" height="64" role="img" aria-label="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
     <canvas id="box" aria-hidden="true"></canvas>
-    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter, Acid und eigene Samples ab Platz 19 für die Electribe 2 Sampler.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div>
+    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div>
   <ol class="steps" id="steps">
     <li><h2>PLAY drücken</h2><p>16 Parts, 16 Pads, bis zu 64 Schritte. Das Demo-Pattern läuft sofort.</p></li>
     <li><h2>Filter drehen</h2><p>16 Filter auf den drei Tasten, dazu 17 neue als Insert-Effekt.</p></li>
@@ -170,7 +176,7 @@ nav #play.go{background:var(--y);color:#000}nav #rec[aria-pressed=true]{backgrou
 <section class="y two">
   <div>
     <h3>WASP 303</h3>
-    <p>Macht aus dem gewählten Part eine Acid-Stimme: Acid LPF, Resonanz, Accent und Slide. Dasselbe tut am Gerät das Plugin WASP 303.</p>
+    <p>Macht aus dem gewählten Part eine Acid-Stimme: Acid LPF, Resonanz, Accent und Slide. Am Gerät ist das der Reiter WASP 303 im Menü.</p>
     <div class="keys wrap"><button id="a303" class="main">Neue Linie</button><button id="awave">SAW</button><button id="aacc">Accent 2</button><button id="aifx">TB Acid an</button></div>
   </div>
   <div>
@@ -202,14 +208,22 @@ nav #play.go{background:var(--y);color:#000}nav #rec[aria-pressed=true]{backgrou
 </div>
 <div id="guide" role="status" hidden><h3></h3><p></p><p class="dev"></p><div class="cta"><button class="btn go" id="gnext">Weiter</button><button class="btn" id="gend">Beenden</button></div></div></section>
 
+<section class="band" id="kuhler">
+  <h2>Die echte Firmware</h2>
+  <p class="lead">Das ist der Emulator von Kuhler Buhler aus BLECHTRIBE. Auf dem Bild läuft Wasptribe 0.0.2. Er führt den Code deiner <code>SYSTEM.VSB</code> wirklich aus, mit Display, Tasten und Karte, aber ohne Ton. Rechnen muss dein eigener Rechner: Starte dort den Dienst, dann geht das Gerät an.</p>
+  <img id="kimg" src="lib/kuhler.png" width="1180" height="700" loading="lazy" alt="Kuhler Buhlers Emulator mit Wasptribe 0.0.2: gelbes Display mit Init Pattern, Pad 1 leuchtet blau">
+  <pre>npm run setup
+npm run emulator:firmware</pre>
+  <p>Der Befehl nennt dir einen Link, der <a href="kuhler/site/emulator.html">sein Emulator-Fenster</a> verbunden öffnet. Am Handy geht das nicht. Lieber ohne Befehle: Der Emulator steckt auch in <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe/releases/latest">Kuhlers App GELUMPE</a> für Mac, Windows und Linux.</p>
+</section>
+
 <section class="band dark" id="packer">
   <h2>Sample-Packer</h2>
   <p class="lead">Zieh deine Samples rein, vergib Plätze und Namen, speicher die <code>e2sSample.all</code> für die Karte. Alles passiert in deinem Browser, nichts wird hochgeladen.</p>
   <div class="pack">
     <label class="drop" id="drop"><strong>Samples hierher ziehen oder antippen</strong><span>WAV, MP3, FLAC, OGG, M4A, auch viele auf einmal. Eine vorhandene e2sSample.all geht auch, dann bleiben deine alten Samples drin.</span><input id="pfiles" type="file" multiple accept="audio/*,.wav,.all" aria-label="Samples oder e2sSample.all wählen"></label>
     <div class="opts">
-      <label>Firmware auf dem Gerät<select id="pbase"><option value="korg">Wasptribe oder Korg (ab 19)</option><option value="hacktribe">Hacktribe (ab 501)</option></select></label>
-      <label>Neue Samples ab Platz<input id="pfrom" type="number" min="19" max="999" value="19" inputmode="numeric"></label>
+      <label>Neue Samples ab Platz<input id="pfrom" type="number" min="501" max="999" value="501" inputmode="numeric"></label>
       <label>Kanäle<select id="pmono"><option value="keep">so lassen</option><option value="mono">in Mono wandeln, halber Platz</option></select></label>
     </div>
     <div><div class="mem"><i id="pbar"></i></div><p id="pmem" style="margin:6px 0 0"></p></div>
@@ -228,21 +242,24 @@ nav #play.go{background:var(--y);color:#000}nav #rec[aria-pressed=true]{backgrou
 
 <section class="band cream" id="news">
   <h2>Update News</h2>
-  <div class="new"><div><b>0.0.1</b><span>23. Dezember 2026, Alpha</span></div>
-  <ul><li>Alle Funktionen von BLECHTRIBE 1.4.11, dazu Hacktribes Oszillatoren, Inserts und Master-Effekte</li><li>17 neue Filter als Insert-Effekt</li><li>WASP 303: Plugin für Acid-Linien mit Accent und Slide</li><li>Eigene Samples ab Platz 19 statt 501</li><li>Das Display leuchtet gelb statt weiß</li><li>Startbild: ein Wespenkopf in Pixelgrafik</li><li>Diese Webseite mit Emulator, Sample-Packer und Tutorial</li></ul></div>
+  <div class="new"><div><b>0.0.2</b><span>23. Dezember 2026, Alpha</span></div>
+  <ul><li>Basis ist jetzt Hacktribe: alle seine Oszillatoren, Grooves, Skalen und Menüs sind dabei, eigene Samples liegen wie dort auf 501 bis 999</li><li>Zum ersten Mal mit Korgs echter Firmware gebaut und im Firmware-Emulator gestartet</li><li>Sample-Packer: Samples ab Platz 601 spielten falsche Töne, behoben</li><li>Der Wespenkopf bleibt auch beim Laden der Samples stehen, mit Prozentanzeige</li><li>Das Display ist vom ersten Moment an gelb</li><li>Der Emulator von Kuhler Buhler ist auf der Seite</li><li>WASP 303 hat einen eigenen Reiter im Menü: OSC EDIT wird Glide, Slides und Accents setzt du mit den Pads</li><li>Statt Blechy tanzt eine Wespe auf der letzten Menüseite</li><li>Kommst du von Hacktribe mit BLECHTRIBE, laufen Einstellungen, Plugins, Patterns und Samples weiter</li><li>Das 3D-Gerät ist schwarz, mit Waben als Pads und Wespenstreifen</li></ul></div>
+  <div class="shots"><img src="lib/wespe.gif" width="512" height="256" loading="lazy" alt="Die Wespe winkt und sagt Hauste rinn meen Akhi, dann tanzt sie und sagt Altaa, dit schiebt ja richtsch meen Freund"><img src="lib/303.png" width="512" height="256" loading="lazy" alt="Reiter WASP 303 mit Mode, Part, Glide, Accent, Sound und New Line"><img src="lib/303-steps.png" width="512" height="256" loading="lazy" alt="Step-Seite von WASP 303 mit Slides und Accents"></div>
+  <h3>0.0.1</h3>
+  <p>17 neue Filter, WASP 303, gelbes Display, Wespenkopf als Startbild, diese Webseite mit Emulator, Sample-Packer und Tutorial.</p>
 </section>
 
 <section class="band" id="funktionen">
   <h2>Was Wasptribe dazupackt</h2>
   <div class="feat"><svg id="curves" role="img" aria-label="Flankensteilheit der neuen Tiefpässe: 12, 18, 24 und 48 dB je Oktave"></svg><div><h3>17 Filter mehr</h3><p>Tiefpass mit 12, 18, 24 und 48 dB, Hochpass mit 12 und 24, vier Bandpässe und vier verzerrte. Links siehst du, wie steil die Tiefpässe schneiden.</p><p>Sie sitzen auf den Insert-Plätzen 75 bis 91 und laufen hinter dem Filter des Parts. IFX EDIT dreht den Cutoff.</p></div></div>
-  <div class="feat"><div class="slots" id="slotmap"></div><div><h3>Samples ab 19</h3><p>Hacktribe legt seine Oszillatoren auf die Plätze der Werks-Samples, deine eigenen fangen erst bei 501 an. Wasptribe schiebt die Oszillatoren nach hinten. So werden aus 499 Plätzen 902.</p></div></div>
+  <div class="feat"><div class="slots" id="slotmap"></div><div><h3>Samples wie bei Hacktribe</h3><p>Vorne liegen Korgs und Hacktribes Oszillatoren, deine eigenen Samples auf 501 bis 999. Deine Hacktribe-Patterns und deine Sample-Datei passen damit weiter.</p></div></div>
   <div class="scroll"><table><caption>Im Vergleich</caption><thead><tr><th></th><th>Hacktribe</th><th>BLECHTRIBE</th><th>Wasptribe</th></tr></thead><tbody>
-  <tr><th>Filter auf den Tasten</th><td>16</td><td>16</td><td>16</td></tr><tr><th>Filter als Insert</th><td>6</td><td>6</td><td>23</td></tr><tr><th>Samples ab</th><td>501</td><td>501, die Datei nimmt auch 19</td><td>19</td></tr><tr><th>Plugins, zweiter Master-Effekt</th><td>nein</td><td>ja</td><td>ja</td></tr><tr><th>Extra Grooves und Skalen</th><td>ja</td><td>mit Hacktribe</td><td>noch nicht</td></tr><tr><th>Displaylicht</th><td>weiß</td><td>weiß, einstellbar</td><td>gelb, einstellbar</td></tr></tbody></table></div>
+  <tr><th>Filter auf den Tasten</th><td>16</td><td>16</td><td>16</td></tr><tr><th>Filter als Insert</th><td>6</td><td>6</td><td>23</td></tr><tr><th>Oszillatoren</th><td>256 extra</td><td>76 extra, mit Hacktribe 256</td><td>256 extra</td></tr><tr><th>Extra Grooves und Skalen</th><td>ja</td><td>mit Hacktribe</td><td>ja</td></tr><tr><th>Plugins, zweiter Master-Effekt</th><td>nein</td><td>ja</td><td>ja</td></tr><tr><th>Displaylicht</th><td>weiß</td><td>weiß, einstellbar</td><td>gelb, einstellbar</td></tr></tbody></table></div>
 </section>
 
 <section class="band yellow" id="aufspielen">
   <h2>Aufs Gerät</h2>
-  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.0.1 lief noch auf keinem Gerät. Das Projekt baut dir eine Datei erst, wenn sie die Prüfung im Firmware-Emulator besteht. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
+  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.0.2 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Das Projekt baut dir eine Datei erst, wenn sie die Prüfung im Firmware-Emulator besteht. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
   <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Das Projekt von <a href="https://github.com/polo317-wav/wasp-Tribe-">GitHub</a> laden und am Rechner bauen, siehe unten.</li><li><code>dist/SYSTEM.VSB</code> in den System-Ordner der Karte legen, den Inhalt von <code>dist/card</code> daneben.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <pre>npm run setup
 npm run firmware -- /pfad/SYSTEM.VSB</pre>
@@ -258,15 +275,21 @@ function engineModule() {
  * It runs in an AudioWorklet, in a ScriptProcessor or in Node (tests). It is a model written by ear and textbook, not a
  * copy of the DSP: Korg's DSP code is not in here and was not measured for it.
  */
+// Slots and names as on the device with Hacktribe: 1 to 18 Korg's own (without the two audio inputs), 19 to 274 Hacktribe's.
+const FOUR = [["saw", "SAW", "SAW"], ["squ", "SQU", "SQUARE"], ["tri", "TRI", "TRI"], ["sin", "SINE", "SINE"]];
+const X_STEPS = [-24, -20, -16, -12, -11, -10, -9, -8, -7, -6, -5, -2, -1, 0, 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 16, 20, 24];
+const VPM_STEPS = [0.5, ...Array.from({ length: 32 }, (_, i) => i + 1)];
+const bank = (first, prefix, mode) => FOUR.map(([w, n], i) => ({ name: `${prefix}-${n}`, slot: first + i, w, mode }));
 const OSCS = [
-  { name: "SAW", slot: 1, w: "saw" }, { name: "SQUARE", slot: 2, w: "squ" }, { name: "TRIANGLE", slot: 3, w: "tri" }, { name: "SINE", slot: 4, w: "sin" },
-  ...["SAW", "SQU", "TRI", "SINE"].map((n, i) => ({ name: `DUAL-${n}`, slot: 422 + i, w: ["saw", "squ", "tri", "sin"][i], mode: "dual" })),
-  ...["SAW", "SQU", "TRI", "SINE"].map((n, i) => ({ name: `OCT-${n}`, slot: 426 + i, w: ["saw", "squ", "tri", "sin"][i], mode: "oct" })),
-  { name: "CHIP-TRI 1", slot: 430, w: "tri", mode: "chip", bits: 4 }, { name: "CHIP-TRI 2", slot: 431, w: "tri", mode: "chip", bits: 3 },
-  { name: "CHIP-PULSE", slot: 432, w: "pul", mode: "chip", bits: 4 }, { name: "CHIP-NOISE", slot: 433, w: "noi", mode: "chip", bits: 4 },
-  ...["SAW", "SQU", "TRI", "SINE"].map((n, i) => ({ name: `RING-${n}`, slot: 434 + i, w: ["saw", "squ", "tri", "sin"][i], mode: "ring" })),
-  ...["SAW", "SQUARE", "TRI", "SINE"].flatMap((n, i) => [-24, -12, -7, 0, 7, 12, 24].map((s, k) => ({ name: `X-${n} ${s > 0 ? "+" : ""}${s}`, slot: 438 + i * 7 + k, w: ["saw", "squ", "tri", "sin"][i], mode: "x", ratio: 2 ** (s / 12) }))),
-  ...["SAW", "SQUARE", "TRI", "SINE"].flatMap((n, i) => [0.5, 1, 2, 3, 4, 8, 16, 32].map((r, k) => ({ name: `VPM-${n} ${r}`, slot: 466 + i * 8 + k, w: ["saw", "squ", "tri", "sin"][i], mode: "vpm", ratio: r }))),
+  { name: "SAW", slot: 1, w: "saw" }, { name: "PULSE", slot: 2, w: "squ" }, { name: "TRIANGLE", slot: 3, w: "tri" }, { name: "SINE", slot: 4, w: "sin" },
+  ...bank(5, "UNI", "uni"), ...bank(9, "SYNC", "sync"),
+  ...["HPF NOISE", "LPF NOISE", "LOFI NOISE", "REZ NOISE"].map((name, i) => ({ name, slot: 13 + i, w: "noi", mode: "noise", kind: i })),
+  ...bank(19, "DUAL", "dual"), ...bank(23, "OCT", "oct"),
+  { name: "CHIP-TRI 1", slot: 27, w: "tri", mode: "chip", bits: 4 }, { name: "CHIP-TRI 2", slot: 28, w: "tri", mode: "chip", bits: 3 },
+  { name: "CHIP-PULSE", slot: 29, w: "pul", mode: "chip", bits: 4 }, { name: "CHIP-NOISE", slot: 30, w: "noi", mode: "chip", bits: 4 },
+  ...bank(31, "RING", "ring"),
+  ...FOUR.flatMap(([w, , n], i) => X_STEPS.map((s, k) => ({ name: `X-${n} ${s > 0 ? "+" : ""}${s}`, slot: 35 + i * 27 + k, w, mode: "x", ratio: 2 ** (s / 12) }))),
+  ...FOUR.flatMap(([w, , n], i) => VPM_STEPS.map((r, k) => ({ name: `VPM-${n} ${r}`, slot: 143 + i * 33 + k, w, mode: "vpm", ratio: r }))),
 ];
 // The 16 part filters in the firmware's order (type 1 to 16). m = the tap of the model, d = drive in the loop.
 const FILTER_TYPES = [
@@ -369,7 +392,7 @@ class Ifx {
 
 class Voice {
   constructor(sr) {
-    this.sr = sr; this.ph = 0; this.ph2 = 0; this.svf = new Svf(); this.lad = new Ladder(); this.ifx = new Ifx(sr);
+    this.sr = sr; this.ph = 0; this.ph2 = 0; this.ph3 = 0; this.nf = new Svf(); this.svf = new Svf(); this.lad = new Ladder(); this.ifx = new Ifx(sr);
     this.note = 48; this.to = 48; this.amp = 0; this.eg = 0; this.gate = 0; this.rise = 0; this.lfo = 0; this.sh = 0; this.pos = -1; this.vel = 0;
     this.cut = 60; this.lfsr = 1; this.noi = 0; this.acc = 0; this.first = true; this.peak = 0; this.lvl = 0; this.n = 0; this.g = 0; this.sliding = false; this.edit = 0; this.dt = 0; this.speed = 0; this.vca = 0; this.up = 0; this.relK = 0; this.decK = 0; this.pitch = 48;
   }
@@ -430,6 +453,16 @@ class Voice {
       } else if (osc.mode === "vpm") {
         this.ph2 += dt * osc.ratio; this.ph2 -= Math.floor(this.ph2);
         x = wave(w, p + Math.sin(this.ph2 * 6.283185307) * edit * 1.2 * (0.3 + 0.7 * this.eg), dt);
+      } else if (osc.mode === "uni") {
+        this.ph2 += dt * (1 + edit * 0.012 + 0.002); this.ph2 -= Math.floor(this.ph2); this.ph3 += dt * (1 - edit * 0.012 - 0.0017); this.ph3 -= Math.floor(this.ph3);
+        x = (wave(w, p, dt) + wave(w, this.ph2, dt) + wave(w, this.ph3, dt)) * 0.42;
+      } else if (osc.mode === "sync") {
+        x = wave(w, p * (1 + edit * 4), dt * (1 + edit * 4)) * 0.8;
+      } else if (osc.mode === "noise") {
+        const n = Math.random() * 2 - 1, c = 0.01 + edit * edit * 0.6, k = osc.kind;
+        if (k === 2) { this.ph2 += c; if (this.ph2 >= 1) { this.ph2 -= 1; this.noi = n; } x = this.noi * 0.7; }
+        else if (k === 3) x = this.nf.run(n, 0.02 + edit * 0.5, 0.08, "bp", 1) * 0.5;
+        else { this.noi += (n - this.noi) * c; x = k ? this.noi * (1 + 1.2 / Math.sqrt(c) * 0.3) * 0.5 : (n - this.noi) * 0.6; }
       } else if (osc.mode === "chip") {
         if (w === "noi") { this.acc2 = (this.acc2 || 0) + dt * 16; while (this.acc2 >= 1) { this.acc2 -= 1; const b = (this.lfsr ^ this.lfsr >> (edit > 0.5 ? 6 : 1)) & 1; this.lfsr = this.lfsr >> 1 | b << 14; this.noi = this.lfsr & 1 ? 0.8 : -0.8; } x = this.noi; }
         else { const q = 2 ** (osc.bits - 1); x = Math.round(wave(w, p, dt, 0.5 - edit * 0.44) * q) / q; }
@@ -494,7 +527,7 @@ class Master {
   }
 }
 
-/** Drums of our own for slots 19 to 34, made by formula. */
+/** Drums of our own for slots 501 to 516, made by formula. */
 function drumKit(sr = 48000) {
   let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 1073741823.5 - 1;
   const make = (s, f) => { const d = new Float32Array(Math.round(sr * s)); let ph = 0; for (let i = 0; i < d.length; i++) d[i] = f(i / sr, dp => (ph += dp / sr, Math.sin(ph * 6.283185307)), i); return d; };
@@ -516,7 +549,7 @@ function drumKit(sr = 48000) {
     ["W-ZAP", make(0.25, (t, o) => o(90 + 3800 * Math.exp(-t * 28)) * Math.exp(-t * 12))],
     ["W-HORN STAB", make(0.7, t => { let x = 0; for (const f of [220, 261.6, 329.6, 440]) x += (t * f * 1.003) % 1 + (t * f * 0.996) % 1 - 1; return tanh(x) * Math.exp(-t * 4.5); })],
   ];
-  return kits.map(([name, d], i) => ({ slot: 19 + i, name, rate: sr, data: fade(d) }));
+  return kits.map(([name, d], i) => ({ slot: 501 + i, name, rate: sr, data: fade(d) }));
 }
 
 class Engine {
@@ -575,16 +608,19 @@ const E = engineModule();
  * e2sSample.all, the sample file of the sampler: 4096 byte header with 1020 offsets, then one RIFF/WAVE with a "korg"
  * chunk per sample. The record layout is the one BLECHTRIBE measured (src/sample-file.mjs there, AGPL-3.0).
  *
- * Slots (as the device shows them): 1-18 oscillators, 19-421 free for own samples on Korg's base, 422-500 Hacktribe's
- * oscillators, 501-999 own samples. On a Hacktribe base only 501-999.
+ * Own samples lie on 501 to 999 as with Hacktribe; its oscillators take the places in front.
  */
-const RANGES = { korg: [[19, 421], [501, 999]], hacktribe: [[501, 999]] };
-const allowed = (slot, base = "korg") => RANGES[base].some(([a, b]) => slot >= a && slot <= b);
+const allowed = slot => slot >= 501 && slot <= 999;
 /** The first allowed slot from `from` that is not in `taken`, or null. */
-function nextSlot(taken, from = 19, base = "korg") {
-  for (let s = from; s <= 999; s++) if (allowed(s, base) && !taken.has(s)) return s;
+function nextSlot(taken, from = 501) {
+  for (let s = Math.max(from, 501); s <= 999; s++) if (!taken.has(s)) return s;
   return null;
 }
+/**
+ * The import number of a slot: counted from 0, plus 50. The firmware stores the audio under the number its own table has
+ * for the slot, then copies the record over the table (0xC004EDF0): with another number the slot plays some other sample.
+ */
+const importNumber = slot => slot - 1 + 50;
 const HEADER = 4096, ESLI = 1172;
 const MEMORY = 25 * 1024 * 1024;
 
@@ -634,7 +670,7 @@ function entry(slot, name, rate, channels) {
   ascii(out, at, "korg"); v.setUint32(at + 4, 8 + ESLI, true); ascii(out, at + 8, "esli"); v.setUint32(at + 12, ESLI, true);
   at += 16;
   const zero = slot - 1, bytes16 = frames * 2;
-  v.setUint16(at, zero, true); ascii(out, at + 2, name); v.setUint16(at + 18, 2, true); v.setUint16(at + 20, 0x226 + zero % 100, true);
+  v.setUint16(at, zero, true); ascii(out, at + 2, name); v.setUint16(at + 18, 2, true); v.setUint16(at + 20, importNumber(slot), true);
   out[at + 25] = 0x7f; out[at + 27] = 1; v.setUint16(at + 34, 0x42e6, true); v.setUint16(at + 36, 0xffff, true);
   v.setUint32(at + 44, bytes16 - 2, true); v.setUint32(at + 48, bytes16 - 2, true); out[at + 52] = 1; v.setUint32(at + 60, bytes16, true);
   out[at + 64] = 1; if (n === 2) out[at + 65] = 1; out[at + 67] = 1; v.setUint16(at + 68, 0x04b0, true); v.setUint32(at + 72, rate, true);
@@ -674,7 +710,7 @@ function record(raw) {
 /** An entry as it was, on another slot or with another name. */
 function moved(raw, slot, name) {
   const out = raw.slice(), at = record(out).esli, v = new DataView(out.buffer);
-  v.setUint16(at, slot - 1, true); v.setUint16(at + 78, slot - 1, true);
+  v.setUint16(at, slot - 1, true); v.setUint16(at + 78, slot - 1, true); v.setUint16(at + 20, importNumber(slot), true);
   out.fill(0, at + 2, at + 18); ascii(out, at + 2, name);
   return out;
 }
@@ -682,11 +718,11 @@ function moved(raw, slot, name) {
 const audioBytes = s => (s.raw ? s.frames * s.count : s.channels[0].length * s.channels.length) * 2;
 
 /** Builds the file from [{ slot, name, rate, channels } or { slot, name, raw, ... }]; slots are the numbers on the display. */
-function buildSampleFile(samples, base = "korg") {
+function buildSampleFile(samples) {
   const seen = new Set();
   let audio = 0;
   const parts = [...samples].sort((a, b) => a.slot - b.slot).map(s => {
-    if (!allowed(s.slot, base)) throw new Error(`Platz ${s.slot} ist nicht für Samples`);
+    if (!allowed(s.slot)) throw new Error(`Platz ${s.slot} liegt nicht zwischen 501 und 999`);
     if (seen.has(s.slot)) throw new Error(`Platz ${s.slot} ist doppelt belegt`);
     seen.add(s.slot);
     audio += audioBytes(s);
@@ -722,9 +758,9 @@ const TUTORIAL = [
   { title: "Filter wechseln", here: "Drück LPF, HPF oder BPF. Jeder weitere Druck nimmt den nächsten Filter: MS20, MG, P5, OB, Acid.", aim: "#filterkeys", when: (s, a) => s.filter !== a.filter, device: "Die Tasten LPF, HPF und BPF tun genau dasselbe." },
   { title: "Cutoff drehen", here: "Zieh den Regler Cutoff nach oben und unten.", aim: "#kn-cutoff", when: (s, a) => Math.abs(s.cutoff - a.cutoff) > 8, device: "Encoder CUTOFF, daneben RESONANCE und EG INT." },
   { title: "Ein Filter obendrauf", here: "Such bei Insert-Effekt einen Filter aus, der mit W anfängt. IFX Edit dreht seinen Cutoff.", aim: "#ifx", when: (s, a) => s.ifx !== a.ifx && s.ifx > 0, device: "IFX TYPE drehen bis Platz 75 bis 91. IFX ON schaltet ihn ein, IFX EDIT dreht." },
-  { title: "WASP 303", here: "Drück Neue Linie. Jeder Druck würfelt eine andere Acid-Linie.", aim: "#a303", when: (s, a) => s.steps !== a.steps, device: "MENU, im Menü mit EDIT zu WASP, dort TOOLS und WASP 303 öffnen. TAP würfelt, Pad 1 wechselt SAW und SQUARE, Pad 2 Accent, Pad 3 Slide." },
+  { title: "WASP 303", here: "Drück Neue Linie. Jeder Druck würfelt eine andere Acid-Linie.", aim: "#a303", when: (s, a) => s.steps !== a.steps, device: "MENU, im Menü mit EDIT zu WASP, dort den Reiter WASP 303 öffnen. Jede Raste auf NEW LINE würfelt eine Linie. TAP zeigt die Steps, die Pads setzen Slide und Accent." },
   { title: "Effekt mit dem Finger", here: "Halt den Finger auf das Touchpad und zieh ihn herum.", aim: "#touch", when: (s, a) => s.x !== a.x, device: "Taste MASTER FX, dann das Touchpad. MFX HOLD hält den Effekt." },
-  { title: "Eigene Samples", here: "Pack im Sample-Packer deine Samples in eine e2sSample.all. Den Knopf drücken, wenn du dort bist.", aim: "#packer", device: "Datei nach KORG/blechtribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 19 findest du am Rad SAMPLE/OSC." },
+  { title: "Eigene Samples", here: "Pack im Sample-Packer deine Samples in eine e2sSample.all. Den Knopf drücken, wenn du dort bist.", aim: "#packer", device: "Datei nach KORG/blechtribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 501 findest du am Rad SAMPLE/OSC." },
 ];
 
 {
@@ -770,7 +806,7 @@ function audio() {
 /* ---------- state */
 let saver = 0;
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
-const keep = () => { clearTimeout(saver); saver = setTimeout(() => store("wasptribe.pattern", JSON.stringify(P)), 400); };
+const keep = () => { clearTimeout(saver); saver = setTimeout(() => store("wasptribe.pattern2", JSON.stringify(P)), 400); };
 const remember = () => { undo.push(JSON.stringify(P)); if (undo.length > 40) undo.shift(); };
 function set(key, value, who = part) { if (who < 0) P[key] = value; else P.parts[who][key] = value; tell({ set: [who, key, value] }); keep(); }
 function setStep(i, s, who = part) { P.parts[who].steps[i] = s; tell({ step: [who, i, s] }); keep(); }
@@ -789,13 +825,13 @@ function acid(who = part, seed = Math.random) {
 function demo() {
   P = newPattern(); P.name = "Wespennest"; P.tempo = 156; P.bars = 2; P.mfx = 1; P.x = 0.5; P.y = 0.45;
   const put = (i, osc, steps, o = {}) => { Object.assign(P.parts[i], { osc, ampEg: 0, ...o }); for (let s = 0; s < 64; s++) if (steps.includes(s % 16)) P.parts[i].steps[s] = { ...newStep(), on: 1, note: 48 }; };
-  put(0, 19, [0, 4, 8, 12], { level: 118, send: 0 }); put(1, 20, []); put(2, 24, [4, 12], { level: 116 }); put(3, 22, []);
-  put(4, 25, [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15], { level: 66, pan: 14 }); put(5, 26, [2, 6, 10, 14], { level: 90, pan: -10 }); put(6, 28, [3, 11, 14], { level: 96, pan: 24 }); put(7, 31, [], { level: 60 });
-  put(9, 422, [2, 6, 10, 14], { level: 118, ampEg: 1, decay: 34, filter: 3, cutoff: 46, reso: 40, egInt: 20, oscEdit: 50, send: 0 });
+  put(0, 501, [0, 4, 8, 12], { level: 118, send: 0 }); put(1, 502, []); put(2, 506, [4, 12], { level: 116 }); put(3, 504, []);
+  put(4, 507, [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15], { level: 66, pan: 14 }); put(5, 508, [2, 6, 10, 14], { level: 90, pan: -10 }); put(6, 510, [3, 11, 14], { level: 96, pan: 24 }); put(7, 513, [], { level: 60 });
+  put(9, 19, [2, 6, 10, 14], { level: 118, ampEg: 1, decay: 34, filter: 3, cutoff: 46, reso: 40, egInt: 20, oscEdit: 50, send: 0 });
   P.parts[9].steps.forEach(s => { s.note = 36; });
-  put(10, 34, [], { level: 60 }); put(11, 474, [0, 6], { level: 100, ampEg: 1, decay: 74, filter: 13, cutoff: 78, reso: 70, egInt: 18, oscEdit: 40, mod: 1, modSpeed: 14, modDepth: 40 });
+  put(10, 516, [], { level: 60 }); put(11, 176, [0, 6], { level: 100, ampEg: 1, decay: 74, filter: 13, cutoff: 78, reso: 70, egInt: 18, oscEdit: 40, mod: 1, modSpeed: 14, modDepth: 40 });
   P.parts[11].steps.forEach((s, i) => { s.note = i % 16 ? 63 : 60; if (i >= 16 && i % 16 === 6) s.on = 0; });
-  [[1, 20], [3, 22], [7, 31], [10, 34], [12, 438], [13, 433], [14, 466], [15, 30]].forEach(([i, o]) => { P.parts[i].osc = o; });
+  [[1, 502], [3, 504], [7, 513], [10, 516], [12, 35], [13, 30], [14, 143], [15, 512]].forEach(([i, o]) => { P.parts[i].osc = o; });
   let n = 7; const seeded = () => (n = n * 16807 % 2147483647) / 2147483647;
   acid(8, seeded); part = 8;
 }
@@ -844,7 +880,7 @@ $("ifx").innerHTML = `<option value="0">OFF</option>` + ["LPF", "HPF", "BPF", "A
 function oscList() {
   const s = $("osc"); s.textContent = "";
   const add = (label, list) => { const g = document.createElement("optgroup"); g.label = label; for (const [v, n] of list) { const o = document.createElement("option"); o.value = v; o.textContent = `${v} ${n}`; g.append(o); } s.append(g); };
-  add("Oszillatoren", OSCS.slice(0, 4).map(o => [o.slot, o.name])); add("Samples", [...samples.values()].sort((a, b) => a.slot - b.slot).map(o => [o.slot, o.name])); add("Hacktribe-Oszillatoren", OSCS.slice(4).map(o => [o.slot, o.name]));
+  add("Oszillatoren", OSCS.slice(0, 16).map(o => [o.slot, o.name])); add("Samples", [...samples.values()].sort((a, b) => a.slot - b.slot).map(o => [o.slot, o.name])); add("Hacktribe-Oszillatoren", OSCS.slice(16).map(o => [o.slot, o.name]));
 }
 const pressed = (id, on) => $(id).setAttribute("aria-pressed", on ? "true" : "false");
 function draw() {
@@ -856,7 +892,7 @@ function draw() {
   MODES.forEach(m => pressed(`m-${m}`, m === mode)); [0, 1, 2, 3].forEach(i => { pressed(`bar${i}`, i === bar); $(`bar${i}`).disabled = i >= P.bars; $(`bar${i}`).style.opacity = i >= P.bars ? 0.35 : 1; });
   const s = a.steps[cursor]; $("stepedit").style.display = mode === "SEQUENCER" ? "" : "none";
   $("stepname").textContent = `Step ${cursor + 1}`; $("note").textContent = noteName(s.note); pressed("acc", s.vel > 96); pressed("tie", s.gate > 96);
-  $("awave").textContent = a.osc === 2 ? "SQUARE" : "SAW"; $("aacc").textContent = `Accent ${accent}`; $("aifx").textContent = tb ? "TB Acid an" : "TB Acid aus"; pressed("aifx", tb);
+  $("awave").textContent = a.osc === 2 ? "PULSE" : "SAW"; $("aacc").textContent = `Accent ${accent}`; $("aifx").textContent = tb ? "TB Acid an" : "TB Acid aus"; pressed("aifx", tb);
   pressed("rec", rec); $("play").classList.toggle("go", playing); $("undo").disabled = !undo.length;
   const d = $("touch").firstChild; d.style.left = P.x * 100 + "%"; d.style.top = (1 - P.y) * 100 + "%"; dirty = true;
 }
@@ -891,7 +927,7 @@ for (const [k, , lo, hi] of KNOBS) {
 async function padDown(i) {
   await audio();
   const record = (who, note) => { if (rec && playing && step >= 0) setStep(step, { on: 1, note, vel: 96, gate: 60 }, who); };
-  if (mode === "TRIGGER") { part = i; tell({ trig: [i, P.parts[i].osc >= 19 && P.parts[i].osc < 422 ? 48 : P.parts[i].acid ? 36 : 48, 100, 0.2] }); record(i, 48); }
+  if (mode === "TRIGGER") { part = i; tell({ trig: [i, P.parts[i].acid ? 36 : 48, 100, 0.2] }); record(i, 48); }
   else if (mode === "MUTE") { set("mute", P.parts[i].mute ? 0 : 1, i); show(`Part ${i + 1}`, P.parts[i].mute ? "MUTE" : "ON"); }
   else if (mode === "KEYBOARD") { const n = octave + i; tell({ trig: [part, n, 100, 8] }); record(part, n); if (!playing) setStep(cursor, { ...P.parts[part].steps[cursor], note: n }); }
   else { const n = bar * 16 + i, s = P.parts[part].steps[n]; remember(); cursor = n; setStep(n, { ...s, on: s.on ? 0 : 1 }); }
@@ -903,7 +939,7 @@ const click = (id, f) => { $(id).onclick = () => { f(); draw(); }; };
 MODES.forEach(m => click(`m-${m}`, () => { if (mode === m && m === "KEYBOARD") { octave = octave >= 72 ? 24 : octave + 12; show("Oktave", noteName(octave)); } mode = m; }));
 [0, 1, 2, 3].forEach(i => click(`bar${i}`, () => { bar = i; cursor = i * 16 + cursor % 16; }));
 [0, 1, 2].forEach(i => click(`k${i}`, () => { set("filter", nextFilter(i, P.parts[part].filter)); show("Filter", FILTER_TYPES[P.parts[part].filter].name); }));
-$("osc").onchange = e => { set("osc", +e.target.value); set("ampEg", +e.target.value >= 19 && +e.target.value < 422 || +e.target.value > 500 ? 0 : 1); show(`OSC ${e.target.value}`, oscName(+e.target.value)); draw(); };
+$("osc").onchange = e => { set("osc", +e.target.value); set("ampEg", +e.target.value > 500 ? 0 : 1); show(`OSC ${e.target.value}`, oscName(+e.target.value)); draw(); };
 $("mod").onchange = e => { set("mod", +e.target.value); if (!P.parts[part].modDepth) set("modDepth", 60); show("Mod Type", MODS[+e.target.value].name); draw(); };
 $("ifx").onchange = e => { const v = +e.target.value; if (v) set("ifx", v); set("ifxOn", v ? 1 : 0); show("IFX Type", v ? FILTERS[v - 1].name : "OFF"); draw(); };
 $("mfx").onchange = e => { set("mfx", +e.target.value, -1); show("MFX Type", MFX[P.mfx]); draw(); };
@@ -919,7 +955,7 @@ click("aifx", () => { tb = !tb; if (P.parts[part].acid) { set("ifx", 14); set("i
 click("undo", () => { const q = undo.pop(); if (q) { loadPattern(q); tell({ load: P }); keep(); } });
 click("demo", () => { remember(); demo(); tell({ load: P }); keep(); bar = 0; cursor = 0; });
 click("clearpart", () => { remember(); P.parts[part].steps = Array.from({ length: 64 }, newStep); tell({ load: P }); keep(); show(`Part ${part + 1}`, "leer"); });
-click("clearall", () => { remember(); const n = newPattern(); n.parts.forEach((q, i) => { q.osc = i < 9 ? 19 + i : [1, 422, 426, 434, 466, 474, 482][i - 9]; q.ampEg = i < 9 ? 0 : 1; }); P = n; tell({ load: P }); keep(); part = 0; });
+click("clearall", () => { remember(); const n = newPattern(); n.parts.forEach((q, i) => { q.osc = i < 9 ? 501 + i : [1, 19, 23, 31, 143, 176, 209][i - 9]; q.ampEg = i < 9 ? 0 : 1; }); P = n; tell({ load: P }); keep(); part = 0; });
 async function play() { await audio(); playing = true; tell({ play: 1 }); draw(); }
 function stop() { playing = false; rec = false; tell({ stop: 1 }); step = -1; draw(); }
 $("play").onclick = play; $("stop").onclick = stop; click("rec", () => { rec = !rec; if (rec && !playing) play(); });
@@ -946,7 +982,7 @@ function addSamples(list) {
 }
 $("wav").onchange = async ev => {
   const list = [], bad = [], taken = new Set(samples.keys());
-  for (const f of ev.target.files) try { const slot = nextSlot(taken, 35); taken.add(slot); list.push({ slot, name: f.name.replace(/\.\w+$/, ""), ...await decode(f) }); } catch (e) { bad.push(`${f.name}: ${e.message}`); }
+  for (const f of ev.target.files) try { const slot = nextSlot(taken, 517); taken.add(slot); list.push({ slot, name: f.name.replace(/\.\w+$/, ""), ...await decode(f) }); } catch (e) { bad.push(`${f.name}: ${e.message}`); }
   ev.target.value = ""; addSamples(list); say(`${list.length} geladen${list.length ? `, Part ${part + 1} spielt ${cleanName(list[0].name)}` : ""}.${bad.length ? " " + bad.join(", ") : ""}`);
 };
 
@@ -956,7 +992,7 @@ addEventListener("keydown", ev => { if (/INPUT|SELECT|BUTTON/.test(ev.target.tag
 addEventListener("keyup", ev => { if (KEYS.includes(ev.code)) padUp(); });
 
 const hot = window.claude?.hot;
-if (!loadPattern(hot?.data?.pattern ?? store("wasptribe.pattern") ?? "")) demo();
+if (!loadPattern(hot?.data?.pattern ?? store("wasptribe.pattern2") ?? "")) demo();
 hot?.snapshot?.(() => ({ pattern: JSON.stringify(P) }));
 oscList(); draw(); requestAnimationFrame(frame);
 window.wasp = {
@@ -977,19 +1013,19 @@ const $ = id => document.getElementById(id);
     svg.innerHTML = [0, -20, -40, -60].map(d => `<path d="M40 ${y(d)}H${w - 56}" stroke="#3a382f"/><text x="2" y="${y(d) + 5}">${d}</text>`).join("") + [100, 1000].map(f => `<text x="${x(f) - 16}" y="${h - 8}">${f < 1000 ? f + " Hz" : "1 kHz"}</text>`).join("") +
       lines.map(([n, k, o]) => { let p = "", last = 50; for (let f = 50; f < 4200; f *= 1.04) { const d = at(f, k); if (d < -60) break; p += `${p ? "L" : "M"}${x(f).toFixed(1)} ${y(d).toFixed(1)}`; last = f; } return `<path d="${p}" fill="none" stroke="#fbd200" stroke-width="4" opacity="${o}"/><text x="${Math.min(x(last) + 6, w - 50)}" y="${Math.min(y(at(last, k)), h - 40) - (k === 8 ? 0 : k === 4 ? 0 : 6)}">${n}</text>`; }).join(""); };
   const ro = new ResizeObserver(draw); ro.observe(svg); }
-$("slotmap").innerHTML = [["Hacktribe", [["osc", 500, "Oszillatoren"], ["own", 499, "deine Samples"]]], ["Wasptribe", [["osc", 45, ""], ["own", 403, "deine Samples"], ["osc", 79, "Osz."], ["own", 499, "deine Samples"]]]].map(([n, p]) => `<div><b>${n}</b><span>${p.map(([c, w, t]) => `<i class="${c}" style="flex:${w}">${t}</i>`).join("")}</span></div>`).join("");
+$("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "Hacktribe"], ["none", 226, ""], ["own", 499, "deine Samples"]]]].map(([n, p]) => `<div><b>${n}</b><span>${p.map(([c, w, t]) => `<i class="${c}" style="flex:${w}">${t}</i>`).join("")}</span></div>`).join("");
 
 /* sample packer */
 { let list = [], player = null;
-  const KEY = { korg: "ab 19", hacktribe: "ab 501" }, size = n => (n / 1048576).toLocaleString("de", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-  const say = t => { $("pmsg").textContent = t; }, base = () => $("pbase").value, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
-  const wrong = s => !allowed(s.slot, base()) || list.some(o => o !== s && o.slot === s.slot);
+  const size = n => (n / 1048576).toLocaleString("de", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+  const say = t => { $("pmsg").textContent = t; }, el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+  const wrong = s => !allowed(s.slot) || list.some(o => o !== s && o.slot === s.slot);
   function sound(s) { return s.channels ? s : { ...s, ...readWav(s.raw) }; }
   function draw() {
     const ul = $("plist"); ul.textContent = ""; list.sort((a, b) => a.slot - b.slot);
     for (const s of list) {
       const li = el("li", wrong(s) ? "bad" : ""), n = el("input"), t = el("input"), hear = el("button", "btn", "Hören"), off = el("button", "btn", "Weg");
-      n.type = "number"; n.min = 19; n.max = 999; n.value = s.slot; n.setAttribute("aria-label", `Platz von ${s.name}`); n.onchange = () => { s.slot = Math.round(+n.value) || s.slot; draw(); };
+      n.type = "number"; n.min = 501; n.max = 999; n.value = s.slot; n.setAttribute("aria-label", `Platz von ${s.name}`); n.onchange = () => { s.slot = Math.round(+n.value) || s.slot; draw(); };
       t.value = s.name; t.maxLength = 15; t.setAttribute("aria-label", `Name auf Platz ${s.slot}`); t.onchange = () => { s.name = t.value = cleanName(t.value); };
       const secs = (s.raw ? s.frames : s.channels[0].length) / s.rate;
       hear.onclick = () => { player ??= new (window.AudioContext || window.webkitAudioContext)(); player.resume(); const w = sound(s), b = player.createBuffer(w.channels.length, w.channels[0].length, w.rate); w.channels.forEach((c, i) => b.copyToChannel(c, i)); draw.src?.stop(); draw.src = player.createBufferSource(); draw.src.buffer = b; draw.src.connect(player.destination); draw.src.start(); };
@@ -1008,7 +1044,7 @@ $("slotmap").innerHTML = [["Hacktribe", [["osc", 500, "Oszillatoren"], ["own", 4
       say(`Lese ${++i} von ${files.length}: ${f.name}`);
       try {
         if (/\.all$/i.test(f.name)) { const r = readSampleFile(new Uint8Array(await f.arrayBuffer())); for (const s of r.list) { list.push(s); n++; } if (r.bad.length) failed.push(`${r.bad.length} Einträge aus ${f.name} sind kaputt`); continue; }
-        const w = await decode(f), slot = nextSlot(new Set(list.map(s => s.slot)), Math.max(+$("pfrom").value || 19, 19), base());
+        const w = await decode(f), slot = nextSlot(new Set(list.map(s => s.slot)), +$("pfrom").value || 501);
         if (slot === null) { failed.push("alle Plätze sind voll"); break; }
         if ($("pmono").value === "mono" && w.channels.length > 1) w.channels = [w.channels[0].map((v, k) => (v + w.channels[1][k]) / 2)];
         list.push({ slot, name: cleanName(f.name.replace(/\.\w+$/, "")), ...w }); n++;
@@ -1019,13 +1055,12 @@ $("slotmap").innerHTML = [["Hacktribe", [["osc", 500, "Oszillatoren"], ["own", 4
   $("pfiles").onchange = async e => { await take(e.target.files); e.target.value = ""; };
   const drop = $("drop"); drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); }; drop.ondragleave = () => drop.classList.remove("over");
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer.files); };
-  $("pbase").onchange = () => { $("pfrom").value = base() === "korg" ? 19 : 501; draw(); };
-  $("prenum").onclick = () => { const seen = new Set(); let from = Math.max(+$("pfrom").value || 19, 19), rest = 0; for (const s of list) { const slot = nextSlot(seen, from, base()); if (slot === null) { rest++; continue; } s.slot = slot; seen.add(slot); from = slot; } draw(); say(rest ? `${rest} Samples passen nicht mehr.` : "Neu nummeriert. Alte Patterns zeigen jetzt vielleicht auf andere Samples."); };
+  $("prenum").onclick = () => { const seen = new Set(); let from = +$("pfrom").value || 501, rest = 0; for (const s of list) { const slot = nextSlot(seen, from); if (slot === null) { rest++; continue; } s.slot = slot; seen.add(slot); from = slot; } draw(); say(rest ? `${rest} Samples passen nicht mehr.` : "Neu nummeriert. Alte Patterns zeigen jetzt vielleicht auf andere Samples."); };
   $("pclear").onclick = () => { list = []; draw(); say(""); };
-  $("pemu").onclick = () => { try { wasp.add(list.filter(s => allowed(s.slot, "korg")).map(sound)); say("Im Emulator. Der gewählte Part spielt das erste Sample, die anderen stehen in der Liste OSC / Sample."); } catch (e) { say(e.message); } };
+  $("pemu").onclick = () => { try { wasp.add(list.filter(s => allowed(s.slot)).map(sound)); say("Im Emulator. Der gewählte Part spielt das erste Sample, die anderen stehen in der Liste OSC / Sample."); } catch (e) { say(e.message); } };
   $("psave").onclick = async () => {
     try {
-      const data = new Blob([buildSampleFile(list, base())], { type: "application/octet-stream" }), done = `Gespeichert. Datei nach KORG/${base() === "korg" ? "blechtribe" : "hacktribe"}/Sample/ auf die Karte legen, die alte vorher sichern, neu einschalten.`;
+      const data = new Blob([buildSampleFile(list)], { type: "application/octet-stream" }), done = `Gespeichert. Datei nach KORG/blechtribe/Sample/ auf die Karte legen, die alte vorher sichern, neu einschalten.`;
       const d = window.claude?.use ? await window.claude.use("downloads") : null;
       if (d) await d.save({ filename: "e2sSample.all", data });
       else { const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = "e2sSample.all"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); }

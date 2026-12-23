@@ -6,12 +6,15 @@ BLECHTRIBE / Kuhler's GELUMPE, https://github.com/KuhlerBuhler/kuhlers-gelumpe, 
   des esli-Satzes in emulator/src/samplefile.mjs und die Tastentabelle der Filter in emulator/src/engine.mjs.
 
 Hacktribe, https://github.com/bangcorrupt/hacktribe, AGPL-3.0 (Ordner patch dort ausgenommen)
-  Oszillatoren, Inserts und Master-Effekte, wie BLECHTRIBE sie nachgebaut hat. Hacktribes Patchdatei liegt nicht bei.
+  Oszillatoren, Inserts und Master-Effekte, Grooves, Skalen und Menüs, sie sind die Basis der Firmware. Hacktribes Patchdatei liegt nicht bei,
+  npm run firmware lädt sie aus seinem Repository.
 
 Freetribe, https://github.com/bangcorrupt/freetribe, AGPL-3.0
   Wissen über die Hardware, kein Code übernommen.
 
 Korg: keine Firmware, keine Patterns, keine Samples. Die SYSTEM.VSB bringt jeder selbst mit.
 Korg und electribe sind Marken der KORG Inc. Dieses Projekt hat mit Korg nichts zu tun.
+
+docs/kuhler: das Emulator-Fenster von BLECHTRIBE, unverändert, mit seiner Lizenz und den Schriften IBM Plex (SIL OFL 1.1).
 
 Webseite: three.js 0.170 (MIT, in docs/lib/stage.js gebündelt), Schriften Dela Gothic One und Hanken Grotesk (SIL OFL 1.1).

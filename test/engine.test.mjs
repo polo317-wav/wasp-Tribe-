@@ -33,7 +33,9 @@ test("filter keys walk as in the firmware patch", () => {
 });
 
 test("oscillators sit on the slots of the firmware, without a gap or a double", () => {
-  assert.deepEqual(OSCS.map(o => o.slot).slice(4), Array.from({ length: 76 }, (_, i) => 422 + i));
+  assert.deepEqual(OSCS.map(o => o.slot), Array.from({ length: 274 }, (_, i) => i + 1).filter(s => s !== 17 && s !== 18));
+  const at = s => OSCS.find(o => o.slot === s).name;
+  assert.deepEqual([2, 5, 12, 16, 22, 34, 48, 142, 143, 175, 274].map(at), ["PULSE", "UNI-SAW", "SYNC-SINE", "REZ NOISE", "DUAL-SINE", "RING-SINE", "X-SAW 0", "X-SINE +24", "VPM-SAW 0.5", "VPM-SAW 32", "VPM-SINE 32"]);
 });
 
 function render(setup, seconds = 1) {
@@ -52,7 +54,7 @@ test("every oscillator, filter, insert, modulation and master effect sounds and 
   FILTERS.forEach((_, i) => one((_, a) => { a.ifx = i + 1; a.ifxOn = 1; a.ifxEdit = 60; }));
   MODS.forEach((_, i) => one((_, a) => { a.mod = i; a.modDepth = 127; a.filter = 3; }));
   MFX.forEach((_, i) => one(p => { p.mfx = i; p.mfxOn = 1; p.x = 0.9; p.y = 1; }));
-  for (let s = 19; s < 35; s++) one((_, a) => { a.osc = s; a.oscEdit = 0; a.ampEg = 0; });
+  for (let s = 501; s < 517; s++) one((_, a) => { a.osc = s; a.oscEdit = 0; a.ampEg = 0; });
 });
 
 test("303: a slide glides without a new attack, an accent is louder", () => {
@@ -71,7 +73,7 @@ test("303: a slide glides without a new attack, an accent is louder", () => {
 
 test("16 parts render at least four times faster than they play", () => {
   const t = performance.now();
-  render(e => { const p = newPattern(); p.mfxOn = 1; p.mfx = 2; p.parts.forEach((a, i) => { Object.assign(a, { osc: 422 + i, filter: 6, ifx: 14, ifxOn: 1, decay: 127 }); a.steps.forEach(s => { s.on = 1; }); }); e.load(p); e.play(); }, 2);
+  render(e => { const p = newPattern(); p.mfxOn = 1; p.mfx = 2; p.parts.forEach((a, i) => { Object.assign(a, { osc: 19 + i, filter: 6, ifx: 14, ifxOn: 1, decay: 127 }); a.steps.forEach(s => { s.on = 1; }); }); e.load(p); e.play(); }, 2);
   const load = (performance.now() - t) / 2000; console.log(`Auslastung ${(load * 100).toFixed(0)} %`);
   assert.ok(load < 0.25 || process.env.CI, `${load}`);
 });
