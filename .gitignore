@@ -1,0 +1,7 @@
+node_modules/
+.upstream/
+dist/
+*.VSB
+*.e2sallpat
+e2sSample.all
+__pycache__/

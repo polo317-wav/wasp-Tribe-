@@ -1,0 +1,66 @@
+<div class="top"><b><a href="#start">WASPTRIBE</a></b><nav aria-label="Seite"><a href="#emulator">Emulator</a><a href="#packer">Sample-Packer</a><a href="#tutorial">Tutorial</a><a href="#news">Update News</a><a href="#funktionen">Funktionen</a><a href="#aufspielen">Aufspielen</a></nav></div>
+<main>
+<section class="tour" id="start">
+  <div class="stage">
+    <canvas id="head" width="128" height="64" role="img" aria-label="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
+    <canvas id="box" aria-hidden="true"></canvas>
+    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter, Acid und eigene Samples ab Platz 19 für die Electribe 2 Sampler.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div>
+  <ol class="steps" id="steps">
+    <li><h2>PLAY drücken</h2><p>16 Parts, 16 Pads, bis zu 64 Schritte. Das Demo-Pattern läuft sofort.</p></li>
+    <li><h2>Filter drehen</h2><p>16 Filter auf den drei Tasten, dazu 17 neue als Insert-Effekt.</p></li>
+    <li><h2>Acid würfeln</h2><p>WASP 303 schreibt die Linie, mit Accent und Slide.</p></li>
+    <li><h2>Samples packen</h2><p>Ordner reinziehen, e2sSample.all speichern, auf die Karte.</p></li>
+  </ol>
+  </div>
+</section>
+<section id="emulator" aria-label="Emulator"><div class="emu">{{EMULATOR}}</div>
+<div id="guide" role="status" hidden><h3></h3><p></p><p class="dev"></p><div class="cta"><button class="btn go" id="gnext">Weiter</button><button class="btn" id="gend">Beenden</button></div></div></section>
+
+<section class="band dark" id="packer">
+  <h2>Sample-Packer</h2>
+  <p class="lead">Zieh deine Samples rein, vergib Plätze und Namen, speicher die <code>e2sSample.all</code> für die Karte. Alles passiert in deinem Browser, nichts wird hochgeladen.</p>
+  <div class="pack">
+    <label class="drop" id="drop"><strong>Samples hierher ziehen oder antippen</strong><span>WAV, MP3, FLAC, OGG, M4A, auch viele auf einmal. Eine vorhandene e2sSample.all geht auch, dann bleiben deine alten Samples drin.</span><input id="pfiles" type="file" multiple accept="audio/*,.wav,.all" aria-label="Samples oder e2sSample.all wählen"></label>
+    <div class="opts">
+      <label>Firmware auf dem Gerät<select id="pbase"><option value="korg">Wasptribe oder Korg (ab 19)</option><option value="hacktribe">Hacktribe (ab 501)</option></select></label>
+      <label>Neue Samples ab Platz<input id="pfrom" type="number" min="19" max="999" value="19" inputmode="numeric"></label>
+      <label>Kanäle<select id="pmono"><option value="keep">so lassen</option><option value="mono">in Mono wandeln, halber Platz</option></select></label>
+    </div>
+    <div><div class="mem"><i id="pbar"></i></div><p id="pmem" style="margin:6px 0 0"></p></div>
+    <ul id="plist"></ul>
+    <div class="cta"><button class="btn go" id="psave" disabled>e2sSample.all speichern</button><button class="btn" id="prenum" disabled>Neu nummerieren</button><button class="btn" id="pemu" disabled>In den Emulator</button><button class="btn" id="pclear" disabled>Liste leeren</button></div>
+    <p class="note" id="pmsg" role="status"></p>
+  </div>
+</section>
+
+<section class="band" id="tutorial">
+  <h2>Tutorial</h2>
+  <p class="lead">Zehn kurze Schritte im Emulator. Die Seite zeigt dir, was zu drücken ist, und geht von selbst weiter. Unter jedem Schritt steht, wie es am Gerät geht.</p>
+  <ol class="less" id="less"></ol>
+  <button class="btn go" id="gstart">Tutorial starten</button>
+</section>
+
+<section class="band cream" id="news">
+  <h2>Update News</h2>
+  <div class="new"><div><b>0.0.1</b><span>23. Dezember 2026, Alpha</span></div>
+  <ul><li>Alle Funktionen von BLECHTRIBE 1.4.11, dazu Hacktribes Oszillatoren, Inserts und Master-Effekte</li><li>17 neue Filter als Insert-Effekt</li><li>WASP 303: Plugin für Acid-Linien mit Accent und Slide</li><li>Eigene Samples ab Platz 19 statt 501</li><li>Das Display leuchtet gelb statt weiß</li><li>Startbild: ein Wespenkopf in Pixelgrafik</li><li>Diese Webseite mit Emulator, Sample-Packer und Tutorial</li></ul></div>
+</section>
+
+<section class="band" id="funktionen">
+  <h2>Was Wasptribe dazupackt</h2>
+  <div class="feat"><svg id="curves" role="img" aria-label="Flankensteilheit der neuen Tiefpässe: 12, 18, 24 und 48 dB je Oktave"></svg><div><h3>17 Filter mehr</h3><p>Tiefpass mit 12, 18, 24 und 48 dB, Hochpass mit 12 und 24, vier Bandpässe und vier verzerrte. Links siehst du, wie steil die Tiefpässe schneiden.</p><p>Sie sitzen auf den Insert-Plätzen 75 bis 91 und laufen hinter dem Filter des Parts. IFX EDIT dreht den Cutoff.</p></div></div>
+  <div class="feat"><div class="slots" id="slotmap"></div><div><h3>Samples ab 19</h3><p>Hacktribe legt seine Oszillatoren auf die Plätze der Werks-Samples, deine eigenen fangen erst bei 501 an. Wasptribe schiebt die Oszillatoren nach hinten. So werden aus 499 Plätzen 902.</p></div></div>
+  <div class="scroll"><table><caption>Im Vergleich</caption><thead><tr><th></th><th>Hacktribe</th><th>BLECHTRIBE</th><th>Wasptribe</th></tr></thead><tbody>
+  <tr><th>Filter auf den Tasten</th><td>16</td><td>16</td><td>16</td></tr><tr><th>Filter als Insert</th><td>6</td><td>6</td><td>23</td></tr><tr><th>Samples ab</th><td>501</td><td>501, die Datei nimmt auch 19</td><td>19</td></tr><tr><th>Plugins, zweiter Master-Effekt</th><td>nein</td><td>ja</td><td>ja</td></tr><tr><th>Extra Grooves und Skalen</th><td>ja</td><td>mit Hacktribe</td><td>noch nicht</td></tr><tr><th>Displaylicht</th><td>weiß</td><td>weiß, einstellbar</td><td>gelb, einstellbar</td></tr></tbody></table></div>
+</section>
+
+<section class="band yellow" id="aufspielen">
+  <h2>Aufs Gerät</h2>
+  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.0.1 lief noch auf keinem Gerät. Das Projekt baut dir eine Datei erst, wenn sie die Prüfung im Firmware-Emulator besteht. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
+  <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Das Projekt von <a href="{{REPO}}">GitHub</a> laden und am Rechner bauen, siehe unten.</li><li><code>dist/SYSTEM.VSB</code> in den System-Ordner der Karte legen, den Inhalt von <code>dist/card</code> daneben.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
+  <pre>npm run setup
+npm run firmware -- /pfad/SYSTEM.VSB</pre>
+  <p>Läuft etwas schief: beim Einschalten EXIT halten, dann startet das Gerät ohne die Umbauten. Alle Ordner und der Weg zurück stehen in der <a href="{{REPO}}/blob/main/docs/flashen.md">Anleitung</a>.</p>
+</section>
+</main>
+<footer><p>Wasptribe baut auf <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">BLECHTRIBE</a>, <a href="https://github.com/bangcorrupt/hacktribe">Hacktribe</a> und <a href="https://github.com/bangcorrupt/freetribe">Freetribe</a> auf. AGPL-3.0. Der Klang im Browser ist ein Nachbau, am Gerät klingt es anders. Kein Produkt von Korg.</p></footer>

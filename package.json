@@ -1,0 +1,24 @@
+{
+  "name": "wasptribe",
+  "version": "0.0.1",
+  "private": true,
+  "repo": "polo317-wav/wasp-Tribe-",
+  "type": "module",
+  "license": "AGPL-3.0-only",
+  "description": "Wasptribe: Firmware-Umbau für die Korg Electribe 2 Sampler, auf Basis von BLECHTRIBE, Hacktribe und Freetribe",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "setup": "node tools/setup.mjs",
+    "firmware": "node tools/build.mjs",
+    "samples": "node tools/samples.mjs",
+    "emulator": "node tools/build-emulator.mjs",
+    "emulator:firmware": "node tools/firmware-emulator.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.0",
+    "three": "0.170.0"
+  }
+}

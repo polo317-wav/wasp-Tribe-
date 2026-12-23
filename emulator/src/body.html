@@ -1,0 +1,61 @@
+<div class="b">
+  <div class="face">
+    <canvas id="lcd" width="512" height="256" role="img" aria-label="Display der Electribe"></canvas>
+    <div class="enc">
+      <label>OSC / Sample<select id="osc"></select></label>
+      <div class="keys" id="filterkeys" role="group" aria-label="Filter"><button id="k0">LPF</button><button id="k1">HPF</button><button id="k2">BPF</button></div>
+      <label>Insert-Effekt (IFX)<select id="ifx"></select></label>
+      <label>Modulation<select id="mod"></select></label>
+    </div>
+  </div>
+</div>
+
+<section class="y" aria-label="Pads">
+  <div class="row">
+    <div class="keys" id="modes" role="group" aria-label="Pad-Modus"></div>
+    <div class="keys" id="bars" role="group" aria-label="Takt"></div>
+  </div>
+  <div id="pads"></div>
+  <div class="row step" id="stepedit">
+    <strong id="stepname">Step 1</strong>
+    <div class="keys"><button id="ndn" aria-label="Note tiefer">&minus;</button><output id="note">C3</output><button id="nup" aria-label="Note höher">+</button></div>
+    <div class="keys"><button id="acc" aria-pressed="false">Accent</button><button id="tie" aria-pressed="false">Slide</button></div>
+  </div>
+</section>
+
+<section class="b" aria-label="Klang">
+  <div id="knobs"></div>
+</section>
+
+<section class="y two">
+  <div>
+    <h3>WASP 303</h3>
+    <p>Macht aus dem gewählten Part eine Acid-Stimme: Acid LPF, Resonanz, Accent und Slide. Dasselbe tut am Gerät das Plugin WASP 303.</p>
+    <div class="keys wrap"><button id="a303" class="main">Neue Linie</button><button id="awave">SAW</button><button id="aacc">Accent 2</button><button id="aifx">TB Acid an</button></div>
+  </div>
+  <div>
+    <h3>Pattern</h3>
+    <div class="nums">
+      <label>Tempo<input id="tempo" type="number" min="20" max="300" step="1" inputmode="numeric"></label>
+      <label>Swing<input id="swing" type="number" min="-48" max="48" step="1"></label>
+      <label>Takte<select id="len"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    </div>
+    <div class="keys wrap"><button id="undo">Zurück</button><button id="demo">Demo</button><button id="clearpart">Part leeren</button><button id="clearall">Alles leeren</button></div>
+  </div>
+</section>
+
+<section class="b two">
+  <div>
+    <h3>Master-Effekt</h3>
+    <div class="row"><label class="grow">Typ<select id="mfx"></select></label><button id="hold" aria-pressed="false">Halten</button></div>
+    <div id="touch" tabindex="0" role="application" aria-label="Touchpad: X und Y des Master-Effekts, Pfeiltasten bewegen"><i></i></div>
+  </div>
+  <div>
+    <h3>Eigene Samples</h3>
+    <p>Lade WAV oder MP3 direkt auf den gewählten Part. Für die Karte packst du sie weiter unten in die e2sSample.all.</p>
+    <div class="keys wrap"><label class="file">Samples laden<input id="wav" type="file" accept="audio/*,.wav" multiple></label><a class="file" href="#packer">Zum Sample-Packer</a></div>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+</section>
+
+<nav aria-label="Transport"><button id="rec" aria-pressed="false">REC</button><button id="stop">STOP</button><button id="play">PLAY</button><button id="tap">TAP</button></nav>

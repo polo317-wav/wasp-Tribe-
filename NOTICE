@@ -1,0 +1,17 @@
+Wasptribe steht unter der AGPL-3.0 (LICENSE).
+
+BLECHTRIBE / Kuhler's GELUMPE, https://github.com/KuhlerBuhler/kuhlers-gelumpe, AGPL-3.0
+  Grundlage der Firmware: Patches, Patcher, Plugin-Laufzeit, Firmware-Emulator (tools/emu/runner.py: GPL-2.0).
+  Liegt nicht bei, npm run setup holt den Stand aus upstream.json. Übernommen: emulator/src/font.mjs, der Aufbau
+  des esli-Satzes in emulator/src/samplefile.mjs und die Tastentabelle der Filter in emulator/src/engine.mjs.
+
+Hacktribe, https://github.com/bangcorrupt/hacktribe, AGPL-3.0 (Ordner patch dort ausgenommen)
+  Oszillatoren, Inserts und Master-Effekte, wie BLECHTRIBE sie nachgebaut hat. Hacktribes Patchdatei liegt nicht bei.
+
+Freetribe, https://github.com/bangcorrupt/freetribe, AGPL-3.0
+  Wissen über die Hardware, kein Code übernommen.
+
+Korg: keine Firmware, keine Patterns, keine Samples. Die SYSTEM.VSB bringt jeder selbst mit.
+Korg und electribe sind Marken der KORG Inc. Dieses Projekt hat mit Korg nichts zu tun.
+
+Webseite: three.js 0.170 (MIT, in docs/lib/stage.js gebündelt), Schriften Dela Gothic One und Hanken Grotesk (SIL OFL 1.1).
