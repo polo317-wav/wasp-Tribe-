@@ -17,7 +17,6 @@ import RANGES from "@up/data/map/fx-ranges.mjs";
 import FX_MAP from "@up/data/map/fx.mjs";
 import UNITS_JSON from "@up/data/units.json";
 import { useTexts } from "@up/src/text.mjs";
-import { FILTERS } from "../firmware/filters.mjs";
 import { MODULATIONS } from "../firmware/modulationen.mjs";
 
 // the rules speak in keys; the page needs few of them
@@ -49,8 +48,8 @@ const get = async url => { const r = await fetch(url); if (!r.ok) throw new Erro
 /* ---------- effects and modulation types */
 const KINDS = { ifx: { title: "Insert", dial: "IFX TYPE", max: 100 }, mfx: { title: "Master", dial: "MFX TYPE", max: 100 }, mod: { title: "Modulation", dial: "MOD TYPE", max: 72 } };
 const TARGET = { 0: "aus", 1: "Pitch", 2: "OSC EDIT", 3: "Filter", 8: "Lautstärke", 9: "Panorama", 10: "IFX EDIT" }, SOURCE = { 0: "Hüllkurve", 1: "LFO", 2: "aus" }, CURVE = ["Sägezahn fallend", "Rechteck", "Dreieck", "Sample & Hold", "Zufall", "Rechteck, nur nach oben", "Sinus"];
-const SOURCES = FX_MAP.meta.sources, ours = FILTERS.map(({ kind, name, text, stages, map }) => ({ kind, name, description: text, stages, map, creator: "Wasptribe" }));
-export const TEMPLATES = [...FX_CATALOG, ...ours, ...MOD_CATALOG, ...MODULATIONS];
+const SOURCES = FX_MAP.meta.sources;
+export const TEMPLATES = [...FX_CATALOG, ...MOD_CATALOG, ...MODULATIONS];
 const stagesOf = kind => (kind === "mfx" ? ["mfx"] : ["ifx1", "ifx2"]), group = kind => (kind === "mfx" ? "mfx" : "ifx");
 const paramsOf = (kind, unit) => units[group(kind)].get(unit)?.params ?? [];
 const rangeOf = (unit, i) => { const [lo, hi] = RANGES.units[`0x${unit.toString(16).padStart(2, "0")}`]?.[i] ?? [0, 127]; return { lo, span: hi - lo }; };

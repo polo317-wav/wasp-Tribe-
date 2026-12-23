@@ -36,7 +36,7 @@ Zehn Schritte, im Emulator und am Gerät. Auf der [Webseite](index.html#tutorial
 
 **Im Emulator:** Drück LPF, HPF oder BPF. Jeder weitere Druck nimmt den nächsten Filter.
 
-**Am Gerät:** Die Tasten LPF, HPF und BPF tun genau dasselbe: electribe, MS20, MG, P5, OB, Acid.
+**Am Gerät:** Die Tasten LPF, HPF und BPF tun genau dasselbe: electribe, MS20, MG, P5, OB, Acid, GABBER, TRIBE, FRENCH.
 
 ## 7. Cutoff drehen
 

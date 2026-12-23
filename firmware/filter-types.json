@@ -1,0 +1,103 @@
+{
+ "format": "gelumpe-patch",
+ "version": 1,
+ "id": "wasp-filter-types",
+ "name": "GABBER, TRIBE und FRENCH als Filtertypen 17 bis 25",
+ "builds": [
+  "hacktribe",
+  "stock"
+ ],
+ "changes": [
+  {
+   "file": 1721600,
+   "bytes": "190050e394309f950000d3971400a0831eff2fe1190050e380309f950000d3971400a08384c6fbea11c041e209005ce30f00002a30002de964409fe50c4184e00050d4e501c0d4e5930c0ce0ac33a0e1053483e00250d4e503c0d4e508409de5940c0ce0ac43a0e1054484e008408de53000bde8f0412de97cc1fbea11c042e209005ce30300002a18109fe58c1181e00c1181e04450fbea100052e30e50fbeaac441ac0c8441ac0ec441ac014010502030406070b090a0c0d110f10120502060b090c110f1200001868003c08703842225e48340060004000703c3e0a62443622461834125e3c3e2c484c30474142424552204c504600005452494245204c50460000004652454e4348204c504600004741424245522048504600005452494245204850460000004652454e43482048504600004741424245522042504600005452494245204250460000004652454e4348204250460000",
+   "expect": "3037f064706622ffeb6597ff97546c1192c6adcddfefb0c8cb71c4b2de4f7ddd",
+   "note": "the code, the table of kinds, the voices and the names"
+  },
+  {
+   "file": 620612,
+   "bytes": "2d3304ea",
+   "expect": "5173cc4301bc5ccb24637364fcaf245d5b64c1a6c74cc2543f11ee6be5586067",
+   "note": "the kind of a filter type, looked up in the longer table"
+  },
+  {
+   "file": 621480,
+   "bytes": "593204ea",
+   "expect": "5173cc4301bc5ccb24637364fcaf245d5b64c1a6c74cc2543f11ee6be5586067",
+   "note": "the cost of a voice by its filter type, from the same table"
+  },
+  {
+   "file": 609132,
+   "bytes": "6d3e04ea",
+   "expect": "e506f1b7eb5c3563131ed686a9d777e4e9c799db0c7793becade44d0afd6048c",
+   "note": "a filter's coefficients: for types 17 to 25 the range of cutoff and resonance is set first"
+  },
+  {
+   "file": 493016,
+   "bytes": "e7af04ea",
+   "expect": "10b42dbed98818410d4921c8deb2d3b1bffdda5285c3e9d3656452321a0c290d",
+   "note": "the name of a filter type for the display"
+  },
+  {
+   "file": 294476,
+   "bytes": "190051e3",
+   "expect": "589e81ecf214e95f0058d649ba7e09c7120e734612a85c5357f1d997f82d85d1",
+   "note": "the part edit lets types up to 25 through"
+  },
+  {
+   "file": 294480,
+   "bytes": "1910a0a3",
+   "expect": "a2ed5adcf09863e25817ef8ab9b15385c0d1fe840519295f053ffcf09343368f",
+   "note": "and clamps to 25"
+  },
+  {
+   "file": 300728,
+   "bytes": "190052e3",
+   "expect": "10b42dbed98818410d4921c8deb2d3b1bffdda5285c3e9d3656452321a0c290d",
+   "note": "the part setter takes types up to 25, not 16"
+  }
+ ],
+ "startPhase": [
+  {
+   "file": 1721600,
+   "length": 344,
+   "why": "runs when the first pattern's 16 parts get their filters, after the rescue paths; reads its own tables only"
+  },
+  {
+   "file": 620612,
+   "length": 4,
+   "why": "the kind of a filter type, looked up in the longer table"
+  },
+  {
+   "file": 621480,
+   "length": 4,
+   "why": "the cost of a voice by its filter type, from the same table"
+  },
+  {
+   "file": 609132,
+   "length": 4,
+   "why": "a filter's coefficients: for types 17 to 25 the range of cutoff and resonance is set first"
+  },
+  {
+   "file": 493016,
+   "length": 4,
+   "why": "the name of a filter type for the display"
+  },
+  {
+   "file": 294476,
+   "length": 4,
+   "why": "the part edit lets types up to 25 through"
+  },
+  {
+   "file": 294480,
+   "length": 4,
+   "why": "and clamps to 25"
+  },
+  {
+   "file": 300728,
+   "length": 4,
+   "why": "the part setter takes types up to 25, not 16"
+  }
+ ],
+ "ram": []
+}

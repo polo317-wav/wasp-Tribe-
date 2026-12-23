@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, readdirSync, readFileSync, writeFileSync } fr
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { PIN, ROOT, UPSTREAM } from "./lib.mjs";
+import { menuFont } from "../firmware/schrift.mjs";
 
 const run = (cmd, args, cwd) => {
   const r = spawnSync(cmd, args, { cwd, stdio: "inherit", shell: process.platform === "win32" && cmd === "npm" });
@@ -29,6 +30,7 @@ for (const name of ["menu_cases", "ht_osc_cases", "sample_error_cases", "fx_card
 }
 const W = "WASP ";   // as long as BLECH, so no address behind it moves
 export const EDITS = [
+  ["data/script/contract.mjs", [["filterType: [10, 10, 0, 16]", "filterType: [10, 10, 0, 25]", 1]]],   // GABBER, TRIBE and FRENCH are types 17 to 25
   ["tools/patch/script_menu.s", [
     ["SPLASH_NAME_AT, 19", "SPLASH_NAME_AT, 18", 1],
     ['"max 12 apps"', '"max 10 apps"', 1],
@@ -64,7 +66,7 @@ export const EDITS = [
     block+=bytes.fromhex(BLECHY_FILE.with_name('welle-block.hex').read_text())\n`, 1],
     // the overview of the samples, made while they load (firmware/wasp_wave.s)
     ["SITES = (", "SITES = ((0xC003631C,0xEB006301,'wave_load_a'),(0xC00363E0,0xEB0062D0,'wave_load_b'),\n         ", 1],
-    ["'script_timer.s','script_led.s']", "'script_timer.s','script_led.s']+([] if build == 'synth' else ['wasp_wave.s'])", 1],
+    ["'script_timer.s','script_led.s']", "'script_timer.s','script_led.s']+([] if build == 'synth' else ['wasp_wave.s','wasp_keys.s'])", 1],
     ["            ('script_save_hook',", "            ('wave_load_a','wave_note_end','Die Uebersicht der Samples fuer die Wellenform: zwei Schreibaufrufe des Laders gehen erst durch diese Schleife, die alle Register erhaelt.'),\n            ('script_save_hook',", 1],
     ["            area(MENU_STATE,0x200,", "            area(0xC3F00000,0x40000,'overview of the samples for the waveform page, one byte per 128 bytes','firmware/wasp_wave.s:WAVE_MAP'),\n            area(MENU_STATE,0x200,", 1],
     [".equ BLECHY_SIZE, {len(block)}\\n", ".equ BLECHY_SIZE, {blechy_size}\\n.equ WASP_BLOCK, {BLECHY_BLOCK+blechy_size}\\n.equ WASP_SIZE, {wave_at-blechy_size}\\n.equ WAVE_BLOCK, {BLECHY_BLOCK+wave_at}\\n.equ WAVE_SIZE, {len(block)-wave_at}\\n", 1],
@@ -129,6 +131,9 @@ boot_failed:`, 1],
   ]],
   // what is a plugin's right is WASP 303's too: its screen, the LEDs, its kept values
   ["tools/patch/script_hooks.s", [
+    // the keys LPF, HPF and BPF go on to GABBER, TRIBE and FRENCH (firmware/wasp_keys.s)
+    ["    bl shortcut_input\n    cmp r0, #0\n    ldr r0, [sp, #8]\n    bne input_drop\n", "    bl shortcut_input\n    cmp r0, #0\n    ldr r0, [sp, #8]\n    bne input_drop\n    bl wasp_keys_input\n    cmp r0, #0\n    ldr r0, [sp, #8]\n    bne input_drop\n", 1],
+    ["    bl menu_ask_frame            ; the question", "    bl wasp_keys_frame\n    bl menu_ask_frame            ; the question", 1],
     ["    ldr r3, =HOOK_POOL\n    cmp r2, r3\n    blo frame_app_ok", "    ldr r3, =WASP_BLOCK\n    cmp r2, r3\n    blo frame_app_ok", 1],
     // the main dial belongs to WASP 303 while its screen is open; the firmware would choose another pattern with it
     ["input_mask_app:\n    orr r1, r1, #1\n", `input_mask_app:
@@ -210,6 +215,12 @@ mg_hack_samples:
     ["lit and pins(bare) == GPIO_PINS", "lit and pins(bare) == 0x18", 1],
   ]],
 ];
+// the 5 x 7 font of the menus, with our letters (firmware/schrift.mjs)
+{
+  const path = join(UPSTREAM, "data/script/font.mjs"), text = readFileSync(path, "utf8"), from = text.indexOf("const ROWS = [") + 14, to = text.indexOf("];", from);
+  const rows = menuFont(text.slice(from, to).match(/"[0-9a-f]{10}"/g).map(r => r.slice(1, -1)));
+  writeFileSync(path, `${text.slice(0, from)}\n  ${rows.map(r => `"${r}"`).join(", ")},\n${text.slice(to)}`);
+}
 for (const [file, edits] of EDITS) {
   const path = join(UPSTREAM, file);
   let text = readFileSync(path, "utf8");
@@ -221,7 +232,7 @@ for (const [file, edits] of EDITS) {
   writeFileSync(path, text);
 }
 
-copyFileSync(join(ROOT, "firmware/wasp_wave.s"), join(UPSTREAM, "tools/patch/wasp_wave.s"));
+for (const f of ["wasp_wave.s", "wasp_keys.s"]) copyFileSync(join(ROOT, "firmware", f), join(UPSTREAM, "tools/patch", f));
 run("npm", ["ci", "--no-audit", "--no-fund"], UPSTREAM);
 run("npm", ["run", "setup:emu"], UPSTREAM);
 console.log("\nFertig. Weiter mit: npm run firmware -- SYSTEM.VSB");

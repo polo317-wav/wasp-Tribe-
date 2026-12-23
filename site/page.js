@@ -3,13 +3,6 @@ const $ = id => document.getElementById(id);
 /* the wasp's head from the start image */
 { const c = $("head").getContext("2d"); c.fillStyle = "#fbd200"; for (let p = 0; p < 8; p++) for (let x = 0; x < 128; x++) { const b = parseInt(SPLASH.substr((p * 128 + x) * 2, 2), 16); for (let r = 0; r < 8; r++) if (!(b >> (7 - r) & 1)) c.fillRect(x, p * 8 + r, 1, 1); } }
 
-/* slopes, straight from the filter model of the emulator */
-{ const svg = $("curves"), f0 = 200, at = (f, n, g = 200) => -10 * Math.log10(1 + (f / g) ** 2) * n;
-  const draw = () => { const w = svg.clientWidth || 500, h = 320, x = f => 40 + (Math.log2(f / 50) / 6.4) * (w - 100), y = d => 20 + -d / 60 * (h - 60);
-    const lines = [["12 dB", 2, .35], ["18 dB", 3, .5], ["24 dB", 4, .7], ["48 dB", 8, 1]];
-    svg.innerHTML = [0, -20, -40, -60].map(d => `<path d="M40 ${y(d)}H${w - 56}" stroke="#3a382f"/><text x="2" y="${y(d) + 5}">${d}</text>`).join("") + [100, 1000].map(f => `<text x="${x(f) - 16}" y="${h - 8}">${f < 1000 ? f + " Hz" : "1 kHz"}</text>`).join("") +
-      lines.map(([n, k, o]) => { let p = "", last = 50; for (let f = 50; f < 4200; f *= 1.04) { const d = at(f, k); if (d < -60) break; p += `${p ? "L" : "M"}${x(f).toFixed(1)} ${y(d).toFixed(1)}`; last = f; } return `<path d="${p}" fill="none" stroke="#fbd200" stroke-width="4" opacity="${o}"/><text x="${Math.min(x(last) + 6, w - 50)}" y="${Math.min(y(at(last, k)), h - 40) - (k === 8 ? 0 : k === 4 ? 0 : 6)}">${n}</text>`; }).join(""); };
-  const ro = new ResizeObserver(draw); ro.observe(svg); }
 $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "Hacktribe"], ["none", 226, ""], ["own", 499, "deine Samples"]]]].map(([n, p]) => `<div><b>${n}</b><span>${p.map(([c, w, t]) => `<i class="${c}" style="flex:${w}">${t}</i>`).join("")}</span></div>`).join("");
 
 /* sample packer */

@@ -14,17 +14,22 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha 0.3.0.3. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
+> **Alpha 0.3.0.4. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 ## Update News
+
+**0.3.0.4 Alpha** (23. Dezember 2026)
+
+- GABBER, TRIBE und FRENCH liegen direkt auf den Tasten LPF, HPF und BPF, hinter den bekannten 16 Filtern. CUTOFF, RESONANCE und EG INT steuern sie, der Insert-Effekt bleibt frei
+- Die Filter auf den Insert-Plätzen ab 75 sind wieder raus
+- Neue Pixelschrift im Stil alter Handheld-Rollenspiele
+- Webseite: Schalter für Deutsch und Englisch oben rechts. Beim Start des Emulators laufen die Regler nicht mehr sichtbar durch, und er sagt Bescheid, wenn deine gespeicherte Firmware älter ist als die Seite
 
 **0.3.0.3 Alpha** (23. Dezember 2026), der erste halböffentliche Release
 
 Klang:
 
-- 16 Filter auf den Tasten LPF, HPF und BPF, dazu 26 neue als Insert-Effekt
-- Darunter LPF, HPF und BPF für drei Stile: GABBER, TRIBE und FRENCH
 - WASP 303 mit eigenem Reiter im Menü: OSC EDIT wird Glide, dazu Slides, Accents und gewürfelte Acid-Linien
 - Alle Oszillatoren, Effekte, Grooves und Skalen von Hacktribe und alle Funktionen von BLECHTRIBE
 
@@ -50,7 +55,8 @@ Auf der Webseite:
 | Alles aus BLECHTRIBE 1.4.11: Plugins, zweiter Master-Effekt, Sync-Gruppen, Notenassistent, Würfeln, Farben, 128 Effektplätze ... | BLECHTRIBE | im Satz |
 | Alles aus Hacktribe 2.02: 256 Oszillatoren (Platz 19 bis 274), Grooves, Skalen, Import-Menüs, SysEx | Hacktribe | Basis |
 | 16 Filter auf LPF, HPF, BPF: electribe, MS20, MG, P5, OB, Acid | Hacktribe | Basis |
-| **26 weitere Filter** als Insert-Effekt, Platz 75 bis 100: LPF mit 12, 18, 24 und 48 dB, HPF 12 und 24, BPF, Acid, verzerrte und je drei für Gabber, Tribe und French | neu | im Satz |
+| **9 weitere Filter** auf denselben Tasten: GABBER, TRIBE und FRENCH, je als LPF, HPF und BPF | neu | im Emulator geprüft |
+| **Pixelschrift** im Stil alter Handheld-Rollenspiele, selbst gezeichnet | neu | im Emulator geprüft |
 | **WASP 303**, eigener Reiter im Menü: OSC EDIT als Glide, Slides, Accents, Acid-Linien | neu | im Emulator geprüft |
 | Tanzende Wespe statt Blechy, winkt beim Ausschalten | neu | im Emulator geprüft |
 | **Wellenform** vom Sample des Parts und vom ganzen Track | neu | im Emulator geprüft |
@@ -92,17 +98,15 @@ Das Laden der Samples dauert dafür beim Einschalten etwas länger, bei voller K
 
 ### Zu den Filtern
 
-Die 26 neuen sind Insert-Effekte, keine zusätzlichen Typen auf den Filtertasten. Der Part behält seinen eigenen Filter, beide
-laufen hintereinander, der Cutoff liegt auf IFX EDIT. Dafür ist der Insert-Platz des Parts belegt. Sie nutzen den Filterbaustein,
-den Korgs DSP schon hat; der DSP-Code bleibt unberührt.
+Die neuen Filter sind echte Filtertypen (17 bis 25), keine Insert-Effekte. LPF, HPF und BPF gehen hinter Acid zu GABBER, TRIBE und FRENCH
+weiter, dann zu OFF. Wechselst du dort die Taste, bleibt der Stil. Es sind Filter, die Korgs DSP schon hat, mit eigenem Regelweg für CUTOFF
+und RESONANCE; der DSP-Code bleibt unberührt, und eine Zerre ist nicht eingebaut. Dafür ist der Insert-Effekt frei.
 
-Die drei Stile, je als LPF, HPF und BPF:
+- **GABBER:** Bauart MS20 mit wenig Resonanz. Der Tiefpass macht nie ganz zu, die Kick bleibt dick.
+- **TRIBE:** Bauart MG (LPF) und P5 (HPF, BPF), immer mit kräftiger Resonanz. Für rollende Bässe und lange Aufbauten.
+- **FRENCH:** Bauart Acid mit schneidender Resonanz, greift höher, damit die schnelle Kick ihren Druck behält.
 
-- **W GABBER:** volle Zerre, dahinter ein Filter mit wenig Resonanz. Die Kick bleibt eine Wand, der Filter nimmt Höhen oder Bass weg.
-- **W TRIBE:** erst ein Filter mit viel Resonanz, dahinter nur leicht angezerrt. Für rollende Bässe und lange Aufbauten.
-- **W FRENCH:** harte Zerre, dahinter schneidende Resonanz. Der Regler fängt höher an, damit die schnelle Kick ihren Druck behält.
-
-Das sind eigene Einstellungen nach Geschmack der Stile, abgestimmt am Modell im Browser und noch nicht am Gerät gehört.
+Abgestimmt nach Geschmack der Stile und noch nicht am Gerät gehört. Mit Hacktribe oder BLECHTRIBE geöffnet, wird aus diesen Typen der erste LPF.
 
 ### Freetribe
 

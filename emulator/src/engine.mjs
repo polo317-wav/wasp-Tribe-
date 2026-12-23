@@ -28,6 +28,10 @@ export const FILTER_TYPES = [
   { name: "OB HPF", k: "svf", m: "hp", d: 1 }, { name: "Acid HPF", k: "lad", m: "hp3", d: 1.8 },
   { name: "electribe BPF", k: "svf", m: "bp", d: 0.5 }, { name: "MS20 BPF", k: "svf", m: "bp", d: 3 }, { name: "P5 BPF", k: "lad", m: "bp4", d: 0.6 },
   { name: "OB BPF", k: "svf", m: "bp", d: 1 }, { name: "Acid BPF", k: "lad", m: "bp2", d: 1.8 },
+  // 17 to 25, firmware/filter_types.s: the same filters, the firmware sets their range of cutoff and resonance
+  { name: "GABBER LPF", k: "svf", m: "lp", d: 3 }, { name: "TRIBE LPF", k: "lad", m: "lp4", d: 1.4 }, { name: "FRENCH LPF", k: "lad", m: "lp3", d: 1.8 },
+  { name: "GABBER HPF", k: "svf", m: "hp", d: 3 }, { name: "TRIBE HPF", k: "lad", m: "hp4", d: 0.6 }, { name: "FRENCH HPF", k: "lad", m: "hp3", d: 1.8 },
+  { name: "GABBER BPF", k: "svf", m: "bp", d: 3 }, { name: "TRIBE BPF", k: "lad", m: "bp4", d: 0.6 }, { name: "FRENCH BPF", k: "lad", m: "bp2", d: 1.8 },
 ];
 /** What the LPF, HPF and BPF keys make of a type: the table of the synth-filters patch, 0 LPF, 1 HPF, 2 BPF. */
 export function nextFilter(key, now) {
@@ -43,7 +47,7 @@ export const MODS = [
   { name: "LFO TRI LEVEL", w: "tri", to: "amp" }, { name: "LFO SQU LEVEL", w: "squ", to: "amp" }, { name: "EG PITCH", w: "eg", to: "pit" }, { name: "LFO TRI OSC", w: "tri", to: "osc" },
 ];
 export const MFX = ["OFF", "Tap Delay Sync", "Big Hall", "XY Filter", "Beat Repeat", "Tube Drive", "Flanger", "Phaser", "Decimator", "Vinyl Break", "Reverse", "Ring Mod"];
-/** More insert effects of the model, behind the filter pack. EDIT turns the amount or the rate. */
+/** The insert effects of the model. EDIT turns the amount or the rate. */
 export const INSERTS = ["Punch", "Overdrive", "Wave Folder", "Bit Crusher", "Decimator", "Ring Mod", "Chorus", "Flanger", "Phaser", "Short Delay", "Slicer", "Tilt EQ"].map((name, kind) => ({ name, group: "MEHR", kind }));
 export const BEATS = [["16", 15], ["32", 7.5], ["8 Tri", 20], ["16 Tri", 10], ["8", 30]];
 /** Groove templates: how late a step comes (parts of a step) and how loud it is. */
@@ -100,7 +104,7 @@ export const newPart = () => ({
 export const newPattern = () => ({ name: "Init Pattern", tempo: 128, swing: 0, bars: 1, level: 100, mfx: 1, mfxOn: 0, x: 0.5, y: 0.4,
   beat: 0, key: 0, scale: 0, chord: 0, chainTo: -1, chainRepeat: 1, alt1314: 0, alt1516: 0, arp: 0, arpOn: 0, arpX: 0.5, arpY: 0.5, arpPart: 0, arpNote: 48, metro: 0, tube: 0, parts: Array.from({ length: 16 }, newPart) });
 
-/** The insert effect: one or two stages as in firmware/filters.mjs. EDIT 0 to 127 turns the mapped parameters. */
+/** The insert effect: one or two stages. EDIT 0 to 127 turns the mapped parameters. */
 class Ifx {
   constructor(sr) { this.sr = sr; this.set(null); }
   set(fx) { this.fx = fx; this.f = [new Ladder(), new Ladder()]; this.c = [-1, -1]; this.g = [0, 0]; this.e = 0; this.p = 0; this.h = 0; this.n = 0; this.q = [0, 0, 0, 0]; this.a = 0; this.b = 0; if (fx?.kind !== undefined && fx.kind > 5 && fx.kind < 10) this.d ??= new Float32Array(Math.ceil(this.sr * 0.5)); }

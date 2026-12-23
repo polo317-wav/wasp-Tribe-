@@ -12,6 +12,6 @@ export const MODULATIONS = [
   mod("W TRIBE ROLL", 43, "Fallender Sägezahn im Takt auf Filter und Pegel: rollende Bässe.", 90, 64, 0, [1, 3, 46], [1, 8, 24]),
   mod("W PUMP", 46, "Sägezahn im Takt, der den Pegel drückt und den Filter mitnimmt: klingt nach Sidechain.", 100, 64, 0, [1, 8, -48], [1, 3, -18]),
   mod("W PAN TANZ", 35, "Sinus im Takt auf Panorama, ganz leicht auf den Filter: Hats und Percussion wandern.", 90, 60, 6, [1, 9, 54], [1, 3, 10]),
-  mod("W IFX WOBBLE", 36, "Sinus im Takt auf IFX EDIT: bewegt den Cutoff der W-Filter von selbst.", 100, 60, 6, [1, 10, 60]),
+  mod("W IFX WOBBLE", 36, "Sinus im Takt auf IFX EDIT: bewegt den Insert-Effekt von selbst.", 100, 60, 6, [1, 10, 60]),
   mod("W HOOVER", 26, "Pitch zieht von unten hoch, dazu Vibrato: Rave-Hoover.", 80, 74, 6, [0, 1, -30], [1, 1, 12], [0, 3, 24]),
 ];

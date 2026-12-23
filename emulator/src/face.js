@@ -34,8 +34,9 @@ async function power() {
 }
 let ownKit; const kit = () => (ownKit ??= buildSampleFile(E.drumKit(44100).map(s => ({ slot: s.slot, name: s.name, rate: s.rate, channels: [s.data] }))));
 function off() { on = ready = false; down.clear(); worker?.terminate(); worker = null; node?.port.postMessage({ reset: 1 }); last.leds = new Uint8Array(96); box.classList.add("off"); show({ screen: new Uint8Array(1024), leds: last.leds, light: [0, 0, 0] }); }
+const older = v => { const a = v.split(".").map(Number), b = VERSION.split(".").map(Number); for (let i = 0; i < 4; i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) < (b[i] ?? 0); return false; };
 function heard(m) {
-  if (m.screen) { show(m); if (m.booted && !ready) { ready = true; say(version ? `Wasptribe ${version} läuft. PLAY startet den Beat.` : "Diese Firmware ist kein Wasptribe, darum fehlen WASP 303, Wellenform und Wespe. PLAY startet den Beat."); } }
+  if (m.screen) { show(m); if (m.booted && !ready) { ready = true; say(version ? (older(version) ? `Hier läuft noch Wasptribe ${version}. Neu ist ${VERSION}: Hol sie dir im Baukasten und wähle sie über Andere Firmware.` : `Wasptribe ${version} läuft. PLAY startet den Beat.`) : "Diese Firmware ist kein Wasptribe, darum fehlen WASP 303, Wellenform und Wespe. PLAY startet den Beat."); } }
   if (m.heads) { last.heads = m.heads; last.steps = m.steps; chosen = m.part; knobs(); }
   if (m.flash) keep("flash", m.flash);
   if (m.off) { off(); say("Ausgeschaltet."); }

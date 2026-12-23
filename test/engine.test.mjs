@@ -2,7 +2,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { BEATS, Engine, FILTER_TYPES, GROOVES, INSERTS, Ladder, MFX, MODS, OSCS, Svf, drumKit, newPattern, nextFilter } from "../emulator/src/engine.mjs";
-import { FILTERS } from "../firmware/filters.mjs";
 const SR = 48000;
 
 /** Gain in dB of a filter at a frequency. */
@@ -29,7 +28,7 @@ test("filter keys walk as in the firmware patch", () => {
   assert.deepEqual(walk(1, 7, 6), [8, 9, 10, 11, 0, 7]);
   assert.deepEqual(walk(2, 12, 6), [13, 14, 15, 16, 0, 12]);
   assert.equal(nextFilter(1, 3), 7);
-  assert.equal(FILTER_TYPES.length, 17);
+  assert.equal(FILTER_TYPES.length, 26);
 });
 
 test("oscillators sit on the slots of the firmware, without a gap or a double", () => {
@@ -39,7 +38,7 @@ test("oscillators sit on the slots of the firmware, without a gap or a double", 
 });
 
 function render(setup, seconds = 1) {
-  const e = new Engine(SR, [...FILTERS, ...INSERTS]); for (const s of drumKit(SR)) e.sample(s.slot, s.rate, s.data);
+  const e = new Engine(SR, INSERTS); for (const s of drumKit(SR)) e.sample(s.slot, s.rate, s.data);
   setup(e);
   const L = new Float32Array(SR * seconds), R = new Float32Array(SR * seconds);
   for (let i = 0; i < L.length; i += 128) e.process(L.subarray(i, i + 128), R.subarray(i, i + 128));
@@ -51,7 +50,6 @@ test("every oscillator, filter, insert, modulation and master effect sounds and 
   const one = set => { const d = render(e => { const p = newPattern(); Object.assign(p.parts[0], { decay: 100, cutoff: 80, reso: 127, egInt: 40, oscEdit: 60 }); set(p, p.parts[0]); p.parts[0].steps.forEach((s, i) => { s.on = i % 4 === 0 ? 1 : 0; s.vel = 127; }); e.load(p); e.play(); }, 0.6); const m = Math.max(...d.map(Math.abs)); assert.ok(Number.isFinite(rms(d)) && rms(d) > 1e-4 && m <= 1, `rms ${rms(d)} max ${m}`); };
   for (const o of OSCS) one((_, a) => { a.osc = o.slot; });
   FILTER_TYPES.forEach((_, i) => one((_, a) => { a.filter = i; }));
-  FILTERS.forEach((_, i) => one((_, a) => { a.ifx = i + 1; a.ifxOn = 1; a.ifxEdit = 60; }));
   MODS.forEach((_, i) => one((_, a) => { a.mod = i; a.modDepth = 127; a.filter = 3; }));
   MFX.forEach((_, i) => one(p => { p.mfx = i; p.mfxOn = 1; p.x = 0.9; p.y = 1; }));
   for (let s = 501; s < 517; s++) one((_, a) => { a.osc = s; a.oscEdit = 0; a.ampEg = 0; });
@@ -80,7 +78,7 @@ test("16 parts render at least four times faster than they play", () => {
 
 /** An engine with one busy part, and what it plays while it runs. */
 function rig(set) {
-  const e = new Engine(SR, [...FILTERS, ...INSERTS]), p = newPattern(), heard = []; for (const s of drumKit(SR)) e.sample(s.slot, s.rate, s.data);
+  const e = new Engine(SR, INSERTS), p = newPattern(), heard = []; for (const s of drumKit(SR)) e.sample(s.slot, s.rate, s.data);
   set(p, p.parts[0]); e.load(p); const sound = e.sound.bind(e); e.sound = (...a) => { heard.push([e.step, a[0], a[1], Math.round(a[2]), a[6]]); sound(...a); };
   const run = seconds => { const L = new Float32Array(128), R = new Float32Array(128); let m = 0; for (let i = 0; i < SR * seconds / 128; i++) { e.process(L, R); for (const v of L) { assert.ok(Number.isFinite(v)); m = Math.max(m, Math.abs(v)); } } return m; };
   return { e, heard, run };
@@ -116,14 +114,14 @@ test("a motion sequence moves the value and STOP gives it back, time slice plays
 });
 
 test("the further inserts and master effects stay finite and below the ceiling", () => {
-  INSERTS.forEach((f, i) => { for (const edit of [0, 64, 127]) { const r = rig((p, a) => { Object.assign(a, { ifx: FILTERS.length + 1 + i, ifxOn: 1, ifxEdit: edit, voice: 3 }); all(a); }); r.e.play(); const m = r.run(0.25); assert.ok(m > 0.01 && m <= 1, `${f.name} ${edit}: ${m}`); } });
+  INSERTS.forEach((f, i) => { for (const edit of [0, 64, 127]) { const r = rig((p, a) => { Object.assign(a, { ifx: 1 + i, ifxOn: 1, ifxEdit: edit, voice: 3 }); all(a); }); r.e.play(); const m = r.run(0.25); assert.ok(m > 0.01 && m <= 1, `${f.name} ${edit}: ${m}`); } });
   MFX.forEach((name, i) => { const r = rig((p, a) => { Object.assign(p, { mfx: i, mfxOn: 1, x: 0.9, y: 0.95, tube: 7, metro: 1 }); all(a); }); r.e.play(); const m = r.run(0.6); assert.ok(m > 0.01 && m <= 1, `${name}: ${m}`); });
 });
 
 test("nothing clicks: cuts, loops, switches and pattern changes leave no jump in a plain sine", () => {
   const tone = new Float32Array(SR * 2).map((_, i) => 0.8 * Math.sin(i * 2 * Math.PI * 110 / SR));
   const jump = (set, act) => {
-    const e = new Engine(SR, [...FILTERS, ...INSERTS]), p = newPattern(), out = new Float32Array(SR); e.sample(600, SR, tone); Object.assign(p.parts[0], { osc: 4, decay: 127, level: 100 }); set(p, p.parts[0]); e.load(p); e.trigger(0, 45, 100, 5);
+    const e = new Engine(SR, INSERTS), p = newPattern(), out = new Float32Array(SR); e.sample(600, SR, tone); Object.assign(p.parts[0], { osc: 4, decay: 127, level: 100 }); set(p, p.parts[0]); e.load(p); e.trigger(0, 45, 100, 5);
     let done = false; for (let i = 0; i + 128 <= SR; i += 128) { if (i > SR / 2 && !done) { done = true; act?.(e); } e.process(out.subarray(i, i + 128), new Float32Array(128)); }
     let m = 0; for (let i = 2; i < SR; i++) m = Math.max(m, Math.abs(out[i] - 2 * out[i - 1] + out[i - 2])); return m;
   };

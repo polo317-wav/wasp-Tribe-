@@ -25,7 +25,9 @@ const SPLASH = "${JSON.parse(read("firmware/splash.json")).changes[0].bytes}";
 ${tutorial}
 ${plain(read("emulator/src/demo.mjs"))}
 ${read("emulator/src/face.js")}
-${read("site/page.js")}`.replaceAll("</script", "<\\/script");   // must not end the script
+${read("site/page.js")}
+${plain(read("site/english.mjs"))}
+${read("site/language.js")}`.replaceAll("</script", "<\\/script");   // must not end the script
 
 const docs = join(ROOT, "docs");
 mkdirSync(join(docs, "lib"), { recursive: true });

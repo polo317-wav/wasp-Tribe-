@@ -26,7 +26,7 @@ Die Datei muss genau `SYSTEM.VSB` heißen. Der Ordner richtet sich danach, was *
 
 **Von Hacktribe + BLECHTRIBE:** beim ersten Start steht `NEW: WASPTRIBE` auf dem Display. MENU kopiert Samples, Patterns, Plugins und
 Einstellungen nach `KORG/wasptribe/`, dafür muss auf der Karte genug Platz sein. Der alte Ordner bleibt, wie er ist. EXIT startet ohne sie.
-Neu sind der Reiter WASP 303 (steht zuerst auf OFF), die 26 Filter hinter den IFX, das gelbe Licht und die Wespe. Hast du in
+Neu sind der Reiter WASP 303 (steht zuerst auf OFF), GABBER, TRIBE und FRENCH auf den Filtertasten, das gelbe Licht und die Wespe. Hast du in
 BLECHTRIBE eine Displayfarbe gespeichert, bleibt sie.
 
 Danach liest Wasptribe `KORG/wasptribe/`. Kommst du von Korgs Firmware, liegen die Oszillatoren wie bei Hacktribe auf den

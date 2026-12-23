@@ -53,7 +53,7 @@ function* setUp({ name, parts, last }) {
     if (p.cutoff !== undefined) for (let i = 0; i < 12 && mem[head() + 13] !== p.cutoff; i++) { m.panel(1, 2, 0, Math.max(-60, Math.min(60, p.cutoff - mem[head() + 13])) & 255, 0); yield 25; }
     for (const [i, note, vel, gate] of p.steps) mem.set([1, gate, vel, 1, note + 1, 0, 0, 0], head() + 48 + i * 12);
   }
-  yield* pad(last); yield* key(0x15); yield 100;
+  yield* pad(last); yield* key(0x15); yield 2500;      // until the display has closed the last dial's window
 }
 
 /** Opens one of Wasptribe's own pages as the keys would: back to the main screen, then MENU with the menu WASP as the last one. */
@@ -95,6 +95,7 @@ function samples() {
   }
 }
 function show() {
+  if (script && !live) return;                              // a pattern is being set up by dials and knobs: the picture before it stays
   const s = m.state(), l = m.at_lcd(), screen = mem.slice(l, l + 1024); if (!(s & 4)) screen.fill(0); else if (s & 8) for (let i = 0; i < 1024; i++) screen[i] ^= 255;
   const leds = mem.slice(m.at_leds(), m.at_leds() + 96), light = [0, 1, 2].map(i => m.light_of(i)), key = screen.join() + leds.join() + light.join() + booted;
   if (key !== last) { last = key; postMessage({ screen, leds, light, booted, ms: m.ms_now() }); }

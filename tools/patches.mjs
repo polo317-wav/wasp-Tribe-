@@ -4,7 +4,6 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { ROOT, UPSTREAM, VERSION, upstream } from "./lib.mjs";
-import { filterPatch } from "../firmware/filters.mjs";
 
 const json = path => JSON.parse(readFileSync(path, "utf8"));
 
@@ -32,7 +31,7 @@ export function ourFolder(patch) {
   return { ...patch, changes: patch.changes?.map(c => typeof c.bytes === "string" ? { ...c, bytes: rename(c.bytes) } : c) };
 }
 
-/** BLECHTRIBE's own set, with our start image and version in place of its own, plus the filter pack. */
+/** BLECHTRIBE's own set, with our start image and version in place of its own, plus the filter types GABBER, TRIBE and FRENCH. */
 export async function wasptribePatches() {
   await buildApps();
   for (const build of ["hacktribe", "stock"]) {              // the red Electribe only
@@ -40,10 +39,10 @@ export async function wasptribePatches() {
     if (made.status !== 0) throw new Error(made.stderr || made.stdout);
   }
   const set = json(join(UPSTREAM, "data/patches/blech.json")).patches;
-  const swap = { "assets/blechy/splash.json": json(join(ROOT, "firmware/splash.json")), "data/patches/blech-version.json": versionPatch(), "data/patches/power-off.json": json(join(ROOT, "firmware/power-off.json")) };
+  const swap = { "assets/blechy/splash.json": json(join(ROOT, "firmware/splash.json")), "data/patches/blech-version.json": versionPatch(), "data/patches/blech-theme.json": json(join(ROOT, "firmware/schrift.json")), "data/patches/power-off.json": json(join(ROOT, "firmware/power-off.json")) };
   for (const path of Object.keys(swap)) if (!set.includes(path)) throw new Error(`${path} fehlt im Satz von BLECHTRIBE`);
   const patches = set.map(path => ourFolder(swap[path] ?? json(join(UPSTREAM, path))));
-  patches.push(filterPatch(json(join(UPSTREAM, "data/units.json"))));
+  patches.push(json(join(ROOT, "firmware/filter-types.json")));
   return patches;
 }
 
@@ -60,7 +59,7 @@ export async function buildApps() {
   const { compile } = await import(upstream("src/script/compiler.mjs"));
   const { markProbed } = await import(upstream("src/script/blob.mjs"));
   const { SimDevice } = await import(upstream("src/script/sim.mjs"));
-  copyFileSync(join(ROOT, "firmware/wasp_wave.s"), join(UPSTREAM, "tools/patch/wasp_wave.s"));
+  for (const f of ["wasp_wave.s", "wasp_keys.s"]) copyFileSync(join(ROOT, "firmware", f), join(UPSTREAM, "tools/patch", f));
   const blocks = [];
   for (const [name, source, file] of apps()) {
     const built = compile(source, { name });

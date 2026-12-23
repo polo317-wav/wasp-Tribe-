@@ -167,6 +167,55 @@ picture(dev, "wave_osc")
 check("an oscillator is drawn as a sketch", all(columns()), columns()[:8])
 mc.press(dev, "exit", wait=0.8)
 
+# LPF, HPF and BPF go on to GABBER, TRIBE and FRENCH: the filter types 17 to 25
+screen()
+TYPE, CUT, RES, IFX = 12, 13, 14, 32
+FILTER = {"LPF": 0x12, "HPF": 0x14, "BPF": 0x16}
+mc.press(dev, "exit", wait=0.6)
+pad(0)
+insert = dev.read(part + IFX, 3)
+for fam, (name, code) in enumerate(FILTER.items()):
+    last = (6, 11, 16)[fam]
+    for _ in range(9):
+        if byte(TYPE) == last:
+            break
+        mc.press(dev, code, wait=0.25)
+    check(f"{name} still walks through the firmware's own types", byte(TYPE) == last, byte(TYPE))
+    seen = []
+    for k in range(4):
+        mc.press(dev, code, wait=0.4)
+        seen.append(byte(TYPE))
+        picture(dev, f"key_{name}{k}")
+    own = 17 + 3 * fam
+    check("behind them come GABBER, TRIBE and FRENCH, then OFF", seen == [own, own + 1, own + 2, 0], seen)
+    mc.press(dev, code, wait=0.4)
+    check(f"and {name} starts over", byte(TYPE) == (1, 7, 12)[fam], byte(TYPE))
+for _ in range(9):
+    if byte(TYPE) == 6:
+        break
+    mc.press(dev, FILTER["LPF"], wait=0.25)
+seen = []
+for name in ("LPF", "HPF", "HPF", "BPF", "LPF"):
+    mc.press(dev, FILTER[name], wait=0.4)
+    seen.append(byte(TYPE))
+check("another key keeps the style", seen == [17, 20, 21, 24, 18], seen)
+was = byte(CUT)
+for d in (256 - 30, 256 - 30, 60, 60, 60, 256 - 40):
+    dev.m.send([1, 2, 0, d, 0])
+    dev.run(0.15)
+check("CUTOFF turns", byte(CUT) != was, (was, byte(CUT)))
+check("the insert stays as it was", dev.read(part + IFX, 3) == insert, insert.hex())
+pad(1)
+pad(0)
+dev.run(0.3)
+check("another part and back changes nothing", byte(TYPE) == 18, byte(TYPE))
+# a pattern in the flash keeps the type
+mc.press(dev, KEYS["play"], wait=1.5)
+mc.press(dev, KEYS["stop"], wait=0.4)
+top = dev.read(0xC0049EF0, 1)[0] + 1
+check("the insert list has no effect of ours: it ends at 74", top == 74, top)
+check("no assertion by the filter keys", not dev.m.asserts, dev.m.asserts)
+
 mc.goto_blechy(dev)
 dev.run(1.5)
 shots = set()
