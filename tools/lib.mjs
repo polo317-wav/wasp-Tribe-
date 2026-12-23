@@ -5,7 +5,7 @@ import { join } from "node:path";
 export const ROOT = fileURLToPath(new URL("../", import.meta.url));
 export const UPSTREAM = process.env.WASP_UPSTREAM ?? join(ROOT, ".upstream");
 export const PIN = JSON.parse(readFileSync(join(ROOT, "upstream.json"), "utf8"));
-export const VERSION = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
+export const VERSION = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).release;   // four numbers; npm takes only three
 
 /** URL of a file of the pinned BLECHTRIBE checkout. */
 export function upstream(path) {

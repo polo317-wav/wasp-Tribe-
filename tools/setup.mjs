@@ -204,7 +204,7 @@ mg_hack_samples:
   // the emulator's cases expect the same
   ["tools/emu/menu_cases.py", [
     ['LIST_PAGES = ["FEATURES", "PLUGINS", "CUSTOMIZATION"]', 'LIST_PAGES = ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "WELLENFORM"]', 1],
-    ['"BLECH"', `"${W}"`, 9], ['r"BLECH \\d', 'r"WASPTRIBE \\d', 1],
+    ['"BLECH"', `"${W}"`, 9], ['r"BLECH \\d', 'r"WASP \\d\\.\\d', 1],
     ['stock[0] == {"R": 1.0, "G": 1.0, "B": 1.0}', 'stock[0] == {"R": 1.0, "G": 1.0, "B": 0}', 1],
     ['lights["stock"] == [255, 255, 255]', 'lights["stock"] == [255, 255, 0]', 1],
     ["lit and pins(bare) == GPIO_PINS", "lit and pins(bare) == 0x18", 1],

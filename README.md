@@ -14,55 +14,34 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha 0.0.6. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
+> **Alpha 0.3.0.3. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 ## Update News
 
-**0.0.6** (23. Dezember 2026)
-- Das Menü ist wieder aufgebaut wie bei BLECHTRIBE. WASP 303 und Wellenform stehen unter WASP, die tanzende Wespe kommt danach am Ende
-- Emulator: drei Knöpfe springen direkt zu WASP 303, Wellenform und tanzender Wespe
-- Emulator: nimmt die Wasptribe-ZIP, ohne sie vorher zu entpacken
-- Emulator: sagt, welche Firmware läuft. Mit Korgs Original oder Hacktribe gibt es WASP 303 und Wespe nicht
+**0.3.0.3 Alpha** (23. Dezember 2026), der erste halböffentliche Release
 
-**0.0.5** (23. Dezember 2026)
-- MENU öffnet jetzt neun Oberordner mit Symbolen: PATTERN, PART, STEP, UTIL, SAMPLE, GLOBAL, DATA, EVENT und WASP. Kein Durchscrollen durch 32 Seiten mehr
-- MENU zweimal drücken führt wie bisher ins zuletzt benutzte Menü
-- Neuer Emulator auf der Webseite: Er führt die echte Firmware aus deiner SYSTEM.VSB aus, mit Ton, Karte und allen Tasten, auch am Handy. Der alte Nachbau ist weg
-- Patterns, die du dort mit WRITE speicherst, und deine Samples bleiben in deinem Browser
+Klang:
 
-**0.0.4** (23. Dezember 2026)
-- Behoben: Im Reiter WASP 303 wechselte das Hauptrad nebenbei das Pattern, und beim Blättern durch die Patterns konnten Accent-Werte im Part stehen bleiben
-- Neuer Reiter Wellenform: Seite 1 zeigt das Sample des gewählten Parts, Seite 2 den Pegel des ganzen Tracks
-- Die Wespe tanzt jetzt immer auf der letzten Menüseite. Beim Ausschalten winkt sie und sagt Hauste rinn meen Akhi
-- Emulator: Knackser bei Loops, Patternwechsel und Effekten behoben
+- 16 Filter auf den Tasten LPF, HPF und BPF, dazu 26 neue als Insert-Effekt
+- Darunter LPF, HPF und BPF für drei Stile: GABBER, TRIBE und FRENCH
+- WASP 303 mit eigenem Reiter im Menü: OSC EDIT wird Glide, dazu Slides, Accents und gewürfelte Acid-Linien
+- Alle Oszillatoren, Effekte, Grooves und Skalen von Hacktribe und alle Funktionen von BLECHTRIBE
 
-**0.0.3** (23. Dezember 2026)
-- Eigener Kartenordner `KORG/wasptribe`
-- Beim ersten Start fragt Wasptribe, ob es den alten Ordner von BLECHTRIBE oder Hacktribe kopieren soll. MENU kopiert Samples, Patterns, Plugins und Einstellungen, der alte Ordner bleibt
-- Sample-Packer: führt mehrere `e2sSample.all` zusammen, doppelte Plätze löst er selbst
-- Emulator mit ganzem Bedienfeld: Ein/Aus, Lautstärke, Hauptrad, MENU, EXIT, SHIFT, WRITE und EDIT, dazu 60 Menüseiten, 250 Patterns, Akkorde, Step Jump, Pattern Set, Gate Arp, Touch Scale, Motion Sequence, Sampling und Audio-Export
-- Emulator: 12 weitere Insert-Effekte und 6 weitere Master-Effekte
-- Das 3D-Modell auf der Webseite ist weg
+Am Gerät:
 
-**0.0.2** (23. Dezember 2026)
-- Basis ist jetzt Hacktribe: alle seine Oszillatoren, Grooves, Skalen und Menüs, eigene Samples wie dort auf 501 bis 999
-- Zum ersten Mal mit Korgs echter Firmware gebaut und im Firmware-Emulator gestartet
-- Sample-Packer: Samples ab Platz 601 spielten falsche Töne, behoben
-- Der Wespenkopf bleibt auch beim Laden der Samples stehen, mit Prozentanzeige
-- Das Display ist vom ersten Moment an gelb
-- WASP 303 ist fest eingebaut und hat einen eigenen Reiter im Menü: OSC EDIT wird Glide, Slides und Accents je Step
-- Statt Blechy tanzt eine Wespe auf der letzten Menüseite
-- Alles andere bleibt wie bei Hacktribe + BLECHTRIBE: Einstellungen, Plugins, Patterns und Samples der Karte laufen weiter
-- Kuhler Buhlers Emulator ist auf der Webseite
+- Neuer Reiter Wellenform: der aktuelle Part und der ganze Track
+- Gelbes Display und ein Wespenkopf als Startbild
+- Die Wespe tanzt im Tempo: ein Bild je Sechzehntel, je schneller der Beat, desto schneller sie. Beim Ausschalten sagt sie Tschüss
+- Eigener Kartenordner KORG/wasptribe. Beim ersten Start übernimmt Wasptribe auf Wunsch deine Samples, Patterns, Plugins und Einstellungen
+- Menü wie bei BLECHTRIBE, eigene Samples wie bei Hacktribe auf 501 bis 999
 
-**0.0.1** (23. Dezember 2026)
-- Alle Funktionen von BLECHTRIBE 1.4.11, dazu Hacktribes Oszillatoren, Inserts und Master-Effekte
-- 17 neue Filter als Insert-Effekt
-- WASP 303: Plugin für Acid-Linien mit Accent und Slide
-- Das Display leuchtet gelb statt weiß
-- Startbild: ein Wespenkopf in Pixelgrafik
-- Webseite mit Emulator, Sample-Packer und geführtem Tutorial
+Auf der Webseite:
+
+- Emulator: führt die echte Firmware im Browser aus, mit Ton und allen Tasten
+- Sample-Packer: packt und vereint Samples in eine e2sSample.all
+- Baukasten: baut die Firmware aus Korgs Datei und macht eigene Insert-Effekte, Master-Effekte und Modulationen für die Karte
+- Tutorial in zehn Schritten
 
 ## Was drin ist
 
@@ -71,7 +50,7 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 | Alles aus BLECHTRIBE 1.4.11: Plugins, zweiter Master-Effekt, Sync-Gruppen, Notenassistent, Würfeln, Farben, 128 Effektplätze ... | BLECHTRIBE | im Satz |
 | Alles aus Hacktribe 2.02: 256 Oszillatoren (Platz 19 bis 274), Grooves, Skalen, Import-Menüs, SysEx | Hacktribe | Basis |
 | 16 Filter auf LPF, HPF, BPF: electribe, MS20, MG, P5, OB, Acid | Hacktribe | Basis |
-| **17 weitere Filter** als Insert-Effekt, Platz 75 bis 91: LPF mit 12, 18, 24 und 48 dB, HPF 12 und 24, BPF, Acid und verzerrte | neu | im Satz |
+| **26 weitere Filter** als Insert-Effekt, Platz 75 bis 100: LPF mit 12, 18, 24 und 48 dB, HPF 12 und 24, BPF, Acid, verzerrte und je drei für Gabber, Tribe und French | neu | im Satz |
 | **WASP 303**, eigener Reiter im Menü: OSC EDIT als Glide, Slides, Accents, Acid-Linien | neu | im Emulator geprüft |
 | Tanzende Wespe statt Blechy, winkt beim Ausschalten | neu | im Emulator geprüft |
 | **Wellenform** vom Sample des Parts und vom ganzen Track | neu | im Emulator geprüft |
@@ -113,9 +92,17 @@ Das Laden der Samples dauert dafür beim Einschalten etwas länger, bei voller K
 
 ### Zu den Filtern
 
-Die 17 neuen sind Insert-Effekte, keine zusätzlichen Typen auf den Filtertasten. Der Part behält seinen eigenen Filter, beide
+Die 26 neuen sind Insert-Effekte, keine zusätzlichen Typen auf den Filtertasten. Der Part behält seinen eigenen Filter, beide
 laufen hintereinander, der Cutoff liegt auf IFX EDIT. Dafür ist der Insert-Platz des Parts belegt. Sie nutzen den Filterbaustein,
 den Korgs DSP schon hat; der DSP-Code bleibt unberührt.
+
+Die drei Stile, je als LPF, HPF und BPF:
+
+- **W GABBER:** volle Zerre, dahinter ein Filter mit wenig Resonanz. Die Kick bleibt eine Wand, der Filter nimmt Höhen oder Bass weg.
+- **W TRIBE:** erst ein Filter mit viel Resonanz, dahinter nur leicht angezerrt. Für rollende Bässe und lange Aufbauten.
+- **W FRENCH:** harte Zerre, dahinter schneidende Resonanz. Der Regler fängt höher an, damit die schnelle Kick ihren Druck behält.
+
+Das sind eigene Einstellungen nach Geschmack der Stile, abgestimmt am Modell im Browser und noch nicht am Gerät gehört.
 
 ### Freetribe
 
@@ -132,6 +119,9 @@ mischen. Sie dient hier als Wissensquelle.
   Das Rechenwerk (`emulator/arm`, GPL-2.0) ist nach dem Emulator von Kuhler Buhler gebaut.
 - **Sample-Packer:** WAV, MP3 und andere reinziehen, Plätze und Namen vergeben, `e2sSample.all` speichern. Eine vorhandene
   Datei lässt sich laden und ergänzen, Loops und Slices bleiben. Alles läuft im Browser.
+- **Baukasten:** macht aus Korgs `SYSTEM.VSB` 2.02 im Browser Wasptribe und gibt die Datei nur heraus, wenn ihre Prüfsumme die der geprüften ist.
+  Dazu Effekte und Modulationen: Kuhlers ganzer Katalog, unsere und die aus deiner Firmware, alle Werte änderbar, gespeichert als `e2sFx.all`
+  für `KORG/wasptribe/Presets/`. Patcher, Formate, Prüfregeln und Katalog sind von BLECHTRIBE.
 - **Tutorial:** zehn Schritte, die der Emulator zeigt und selbst abhakt.
 
 ## Bauen
@@ -154,7 +144,7 @@ Vor dem Aufspielen: [docs/flashen.md](docs/flashen.md).
 
 ## Offen
 
-- Test am Gerät: Klang und Pegel der 17 Filter, WASP 303, Displaylicht
+- Test am Gerät: Klang und Pegel der 26 Filter, WASP 303, Displaylicht
 - Weitere Filtertypen direkt auf LPF, HPF und BPF: Korgs Firmware hat vier unbenutzte Filterarten
 
 ## Lizenz

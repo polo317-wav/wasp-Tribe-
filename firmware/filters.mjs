@@ -10,8 +10,8 @@ export const OUT = { LPF4: 0, LPF3: 1, LPF2: 2, BPF: 3, HPF: 4 };
 const filter = (stage, out, frequency, resonance) => ({
   stage, unit: 10, unitName: "I_filter", params: { dry_wet: 100, output_select: out, frequency, resonance },
 });
-const drive = (amount, level) => ({
-  stage: "ifx2", unit: 16, unitName: "I_acid_driver", params: { drive: amount, output_level: level },
+const drive = (amount, level, stage = "ifx2") => ({
+  stage, unit: 16, unitName: "I_acid_driver", params: { drive: amount, output_level: level },
 });
 const thru = { stage: "ifx2", unit: 0, unitName: "nofx_thru", params: {} };
 const cut = (chain, low, high) => ({ source: 66, chain, param: 2, low, high });
@@ -35,6 +35,19 @@ export const FILTERS = [
   fx("W WASP LPF", "ACID", "LPF12, dreckig übersteuert", filter("ifx1", OUT.LPF2, 127, 84), drive(122, 11), [cut(0, 2, 127)]),
   fx("W WASP HPF", "ACID", "HPF, dreckig übersteuert", filter("ifx1", OUT.HPF, 2, 84), drive(122, 11), [cut(0, 2, 120)]),
   fx("W WASP BPF", "ACID", "BPF, dreckig übersteuert", filter("ifx1", OUT.BPF, 64, 84), drive(122, 11), [cut(0, 10, 120)]),
+  // Three styles. GABBER and FRENCH distort first and filter then, so the filter shapes the harmonics the drive makes; TRIBE filters first.
+  // Gabber: the most drive there is and little resonance. A kick stays a wall, the filter takes the fizz or the bottom off.
+  fx("W GABBER LPF", "STIL", "volle Zerre, dann 24 dB/Okt mit wenig Resonanz: dicke Kick, Höhen weg", drive(127, 9, "ifx1"), filter("ifx2", OUT.LPF4, 127, 24), [cut(1, 24, 127)]),
+  fx("W GABBER HPF", "STIL", "volle Zerre, dann 12 dB/Okt: Kick dünn ziehen und wieder reinknallen", drive(127, 9, "ifx1"), filter("ifx2", OUT.HPF, 2, 30), [cut(1, 2, 96)]),
+  fx("W GABBER BPF", "STIL", "volle Zerre durch ein mittiges Band: Hoover und Megafon", drive(127, 9, "ifx1"), filter("ifx2", OUT.BPF, 70, 44), [cut(1, 34, 104)]),
+  // Tribe: a round 18 dB sweep with a lot of resonance, only warmed by the drive behind it, for rolling basses and long builds.
+  fx("W TRIBE LPF", "STIL", "18 dB/Okt mit viel Resonanz, danach nur warm angezerrt: rollende Bässe", filter("ifx1", OUT.LPF3, 127, 90), drive(46, 11), [cut(0, 14, 120)]),
+  fx("W TRIBE HPF", "STIL", "Hochpass mit singender Resonanz für lange Aufbauten", filter("ifx1", OUT.HPF, 2, 98), drive(46, 11), [cut(0, 2, 112)]),
+  fx("W TRIBE BPF", "STIL", "schmales, pfeifendes Band für Percussion und Atmos", filter("ifx1", OUT.BPF, 64, 92), drive(46, 11), [cut(0, 18, 112)]),
+  // French: a hard drive into a resonant filter that whistles on the harmonics, the range starts higher so that the fast kick keeps its punch.
+  fx("W FRENCH LPF", "STIL", "harte Zerre, dann 18 dB/Okt mit schneidender Resonanz: Kick und Screech", drive(104, 9, "ifx1"), filter("ifx2", OUT.LPF3, 127, 84), [cut(1, 34, 127)]),
+  fx("W FRENCH HPF", "STIL", "harte Zerre, dann Hochpass mit Resonanz: trockene, schnelle Offbeats", drive(104, 9, "ifx1"), filter("ifx2", OUT.HPF, 2, 78), [cut(1, 10, 108)]),
+  fx("W FRENCH BPF", "STIL", "harte Zerre durch ein spitzes Band: schreiende Leads", drive(104, 9, "ifx1"), filter("ifx2", OUT.BPF, 76, 82), [cut(1, 44, 116)]),
 ];
 
 /** The pack as a patch for the upstream patcher (format gelumpe-fx-append), appended behind the effects already there. */

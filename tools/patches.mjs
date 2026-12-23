@@ -8,9 +8,9 @@ import { filterPatch } from "../firmware/filters.mjs";
 
 const json = path => JSON.parse(readFileSync(path, "utf8"));
 
-/** "WASPTRIBE 0.0.1" on the version page: 16 bytes at 0xC014FCF0, free (FF) in every 2.02 build. */
+/** "WASP 0.3.0.3" on the version page: 16 bytes at 0xC014FCF0, free (FF) in every 2.02 build. */
 export function versionPatch(version = VERSION) {
-  const text = `WASPTRIBE ${version}`;
+  const text = `WASP ${version}`;
   if (text.length > 15) throw new Error(`${text}: höchstens 15 Zeichen`);
   const bytes = Buffer.alloc(16);
   bytes.write(text, "latin1");

@@ -8,6 +8,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { join, resolve } from "node:path";
 import { PIN, ROOT, UPSTREAM, VERSION, upstream } from "./lib.mjs";
 import { applyWasptribe } from "./patches.mjs";
@@ -66,4 +67,6 @@ if (!passed) {
 }
 const out = join(dist, "SYSTEM.VSB");
 renameSync(untested, out);
+// the page builds the same file and compares (site/bau.mjs)
+writeFileSync(join(ROOT, "firmware/checked.json"), JSON.stringify({ version: VERSION, sha256: createHash("sha256").update(result.bytes).digest("hex") }) + "\n");
 console.log(`\nWasptribe ${VERSION} liegt in dist/SYSTEM.VSB. Vor dem Aufspielen: docs/flashen.md lesen.`);

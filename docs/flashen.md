@@ -1,6 +1,6 @@
 # Wasptribe aufspielen und zurück
 
-**Eigene Gefahr.** Version 0.0.6 startet im Firmware-Emulator, ist aber noch auf keinem Gerät gelaufen. Eine Firmware, die nicht startet, kann das Gerät
+**Eigene Gefahr.** Version 0.3.0.3 (Alpha) startet im Firmware-Emulator, ist aber noch auf keinem Gerät gelaufen. Eine Firmware, die nicht startet, kann das Gerät
 unbrauchbar machen, bis man es über JTAG rettet.
 
 ## Vorher
@@ -17,16 +17,16 @@ Die Datei muss genau `SYSTEM.VSB` heißen. Der Ordner richtet sich danach, was *
 |---|---|
 | Korgs Original | `KORG/electribe sampler/System/` |
 | Hacktribe | `KORG/hacktribe/System/` |
-| BLECHTRIBE, oder Wasptribe 0.0.2 | `KORG/blechtribe/System/` |
-| Wasptribe ab 0.0.3 | `KORG/wasptribe/System/` |
+| BLECHTRIBE | `KORG/blechtribe/System/` |
+| Wasptribe | `KORG/wasptribe/System/` |
 
-1. Nur `dist/SYSTEM.VSB` in diesen Ordner legen. WASP 303 steckt in der Firmware, sonst kommt nichts auf die Karte.
+1. Die `SYSTEM.VSB` aus dem Baukasten der Webseite (oder `dist/SYSTEM.VSB`, wenn du am Rechner gebaut hast) in diesen Ordner legen. WASP 303 steckt in der Firmware, sonst kommt nichts auf die Karte.
 2. Einschalten, DATA UTILITY, dort mit EDIT zur Seite SOFTWARE UPDATE, MENU drücken und bestätigen.
 3. Nicht ausschalten, bis sie von selbst fertig ist.
 
 **Von Hacktribe + BLECHTRIBE:** beim ersten Start steht `NEW: WASPTRIBE` auf dem Display. MENU kopiert Samples, Patterns, Plugins und
 Einstellungen nach `KORG/wasptribe/`, dafür muss auf der Karte genug Platz sein. Der alte Ordner bleibt, wie er ist. EXIT startet ohne sie.
-Neu sind der Reiter WASP 303 (steht zuerst auf OFF), die 17 Filter hinter den IFX, das gelbe Licht und die Wespe. Hast du in
+Neu sind der Reiter WASP 303 (steht zuerst auf OFF), die 26 Filter hinter den IFX, das gelbe Licht und die Wespe. Hast du in
 BLECHTRIBE eine Displayfarbe gespeichert, bleibt sie.
 
 Danach liest Wasptribe `KORG/wasptribe/`. Kommst du von Korgs Firmware, liegen die Oszillatoren wie bei Hacktribe auf den

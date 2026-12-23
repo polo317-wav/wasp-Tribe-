@@ -1,5 +1,6 @@
 // Die tanzende Wespe, letzte Seite im Menuering. Gruessen tut sie nur beim Ausschalten (tools/goodbye.py).
 korg.app("Wespe", "GAMES");
+// Sie tanzt im Tempo: ein Bild je Sechzehntel, vier Bilder je Schlag. Ohne PLAY zaehlt die Uhr mit dem Tempo des Patterns.
 // @@FRAMES@@
 let shown = 0;
 let playing = 0;
@@ -32,7 +33,7 @@ korg.onEvent("open", () => {
   playing = korg.transport == 1 || korg.transport == 4 ? 1 : 0;
 });
 korg.onEvent("close", () => { shown = 0; });
-korg.onEvent("frame", () => { if (shown == 1) draw(playing == 1 ? beat % 4 : korg.millis() / 240 % 4); });
-korg.onEvent("step", (s) => { beat = s / 2; });
+korg.onEvent("frame", () => { if (shown == 1) draw(playing == 1 ? beat % 4 : korg.millis() % 600000 * korg.tempo / 150000 % 4); });
+korg.onEvent("step", (s) => { beat = s; });
 korg.onEvent("play", () => { playing = 1; });
 korg.onEvent("stop", () => { playing = 0; });

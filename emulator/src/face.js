@@ -28,7 +28,7 @@ async function power() {
   wasm ??= await (await fetch(`${ROOT}arm/machine.wasm?v=${VERSION}`)).arrayBuffer();
   worker?.terminate(); worker = new Worker(`${ROOT}arm/worker.mjs?v=${VERSION}`, { type: "module" }); worker.onmessage = e => heard(e.data); worker.onerror = e => { off(); say(`Der Emulator startet hier nicht: ${e.message ?? "Browser zu alt"}`); };
   version = kindOf(vsb); $("own").hidden = !version;
-  const flash = await load("flash"), files = [["KORG/wasptribe/Sample/e2sSample.all", await load("samples") ?? kit()]];
+  const flash = await load("flash"), files = [["KORG/wasptribe/Sample/e2sSample.all", await load("samples") ?? kit()]], fx = await load("fx"); if (fx && version) files.push(["KORG/wasptribe/Presets/e2sFx.all", fx]);
   worker.postMessage({ boot: { wasm, vsb, files, flash, program: DEMO } }); wire();
   on = true; ready = false; $("need").hidden = true; box.classList.remove("off"); $("power").disabled = false; light(); say("Startet ...");
 }
@@ -59,15 +59,15 @@ async function unpack(b) {
   throw new Error("In der ZIP ist keine SYSTEM.VSB.");
 }
 /** Wasptribe says its version in the image; the others have none of our pages. */
-function kindOf(b) { let s = ""; for (let i = 0; i < b.length; i += 65536) { s = s.slice(-40) + new TextDecoder("latin1").decode(b.subarray(i, i + 65536)); const m = s.match(/WASPTRIBE (\d[\d.]*)/); if (m) return m[1]; } return ""; }
-async function take(file) { if (!file) return; try { await keep("vsb", await unpack(await read(file))); } catch (e) { say(e.message); if (!$("need").hidden) $("need").children[1].textContent = e.message; return; } await keep("flash"); audio(); power(); }
+function kindOf(b) { let s = ""; for (let i = 0; i < b.length; i += 65536) { s = s.slice(-40) + new TextDecoder("latin1").decode(b.subarray(i, i + 65536)); const m = s.match(/WASP(?:TRIBE)? (\d+\.\d[\d.]*)/); if (m) return m[1]; } return ""; }
+async function take(file) { if (!file) return; try { await keep("vsb", await unpack(await read(file))); } catch (e) { say(e.message); if (!$("need").hidden) $("need").children[1].textContent = e.message; return; } await keep("flash"); dispatchEvent(new Event("wasp-firmware")); audio(); power(); }
 for (const id of ["vsb", "vsb2"]) $(id).onchange = e => { take(e.target.files[0]); e.target.value = ""; };
 async function samples(bytes) { await keep("samples", bytes); if (on) { say("Neue Karte, startet neu ..."); power(); } }
 $("all").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const b = await read(f); try { const n = readSampleFile(b).list.length; if (!n) throw new Error("In der Datei ist kein Sample"); await samples(b); say(`${n} Samples liegen auf der Karte.`); } catch (x) { say(x.message); } };
 for (const e of document.querySelectorAll("[data-go]")) e.onclick = () => { if (!ready) return; audio(); worker.postMessage({ go: e.dataset.go.split(",").map(Number) }); $("lcd").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
 $("demo").onclick = () => { audio(); demo(); };
 let sure = 0;
-$("wipe").onclick = async () => { if (performance.now() - sure > 4000) { sure = performance.now(); say("Nochmal drücken: Patterns, Samples und Firmware werden aus diesem Browser gelöscht."); return; } sure = 0; for (const k of ["vsb", "flash", "samples"]) await keep(k); off(); $("power").disabled = true; $("need").hidden = false; say("Alles gelöscht."); };
+$("wipe").onclick = async () => { if (performance.now() - sure > 4000) { sure = performance.now(); say("Nochmal drücken: Patterns, Samples und Firmware werden aus diesem Browser gelöscht."); return; } sure = 0; for (const k of ["vsb", "flash", "samples", "fx"]) await keep(k); off(); $("power").disabled = true; $("need").hidden = false; say("Alles gelöscht."); };
 $("power").onclick = () => {
   audio(); if (!on) { power(); return; }
   worker.postMessage({ power: true }); say("Schaltet aus ...");
@@ -153,6 +153,7 @@ show({ screen: new Uint8Array(1024), leds: last.leds, light: [0, 0, 0] });
 load("vsb").then(v => { if (v) { $("need").hidden = true; $("power").disabled = false; say("Firmware liegt bereit. Ein / Aus schaltet ein."); } });
 window.wasp = {
   get state() { const h = last.heads?.subarray(chosen * 48, chosen * 48 + 48), l = last.leds; return { on, ready, playing: l[9] > 0, part: chosen, seq: l[0x23] > 0, trigger: l[0x22] > 0, filter: h?.[12] ?? 0, cutoff: h?.[13] ?? 0, ifx: h?.[33] ?? 0, x, touching, steps: last.steps, osc: h ? h[8] | h[9] << 8 : 0, audio: ctx?.state, msg: $("msg").textContent }; },
-  samples, start: take,
+  samples, start: take, firmware: () => load("vsb"),
+  async effects(bytes) { await keep("fx", bytes); if (on) { say("Neue Effekte auf der Karte, startet neu ..."); power(); } },
 };
 }

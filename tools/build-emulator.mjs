@@ -5,7 +5,9 @@
  */
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ROOT, VERSION } from "./lib.mjs";
+import { createRequire } from "node:module";
+import { PIN, ROOT, UPSTREAM, VERSION } from "./lib.mjs";
+import { loadingAnimation, wasptribePatches } from "./patches.mjs";
 import { TUTORIAL } from "../emulator/src/tutorial.mjs";
 
 const read = path => readFileSync(join(ROOT, path), "utf8");
@@ -45,6 +47,10 @@ ${read("site/body.html").replace("{{EMULATOR}}", read("emulator/src/body.html"))
 <script>
 ${script}
 </script>
+<script type="module">
+// loaded when the section comes near
+new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { o.disconnect(); import("./bau.js?v=${VERSION}").then(m => m.start({ hacktribeUrl: "https://raw.githubusercontent.com/bangcorrupt/hacktribe/${PIN.hacktribe}/patch/hacktribe-2.patch" })); } }, { rootMargin: "800px" }).observe(document.getElementById("baukasten"));
+</script>
 </body></html>
 `);
 writeFileSync(join(docs, "tutorial.md"), `# Tutorial
@@ -64,4 +70,10 @@ registerProcessor("wasp", class extends AudioWorkletProcessor {
   process(i, o) { this.live.process(o[0][0], o[0][1]); return true; }
 });
 `);
+// the Baukasten: BLECHTRIBE's patcher and formats in one module, our patches and the checksum of the file that passed the check
+const { build } = createRequire(join(UPSTREAM, "package.json"))("esbuild");
+await build({ entryPoints: [join(ROOT, "site/bau.mjs")], bundle: true, format: "esm", minify: true, charset: "utf8", target: "es2022", outfile: join(docs, "bau.js"), alias: { "@up": UPSTREAM }, legalComments: "none", banner: { js: "// Wasptribe, AGPL-3.0-only, mit Teilen von BLECHTRIBE (Kuhler Buhler, AGPL-3.0). Quelle: site/bau.mjs" }, logLevel: "error" });
+const checked = JSON.parse(read("firmware/checked.json"));
+if (checked.version !== VERSION) console.warn(`Achtung: firmware/checked.json ist von ${checked.version}. Erst npm run firmware, dann npm run emulator.`);
+writeFileSync(join(docs, "bau.json"), JSON.stringify({ ...checked, anim: Buffer.from(await loadingAnimation()).toString("base64"), patches: await wasptribePatches() }));
 console.log(`docs/ gebaut (Wasptribe ${VERSION})`);

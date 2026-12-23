@@ -64,7 +64,7 @@ rows = []
 for _ in range(8):
     rows.append(mc.texts_of(dev)[0].upper())
     mc.press(dev, "edit_next")
-check("the menu has BLECHTRIBE's rows and WASP 303", rows[:6] == ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "WELLENFORM", "TOOLS"] and rows[6].startswith("WASPTRIBE"), rows)
+check("the menu has BLECHTRIBE's rows and WASP 303", rows[:6] == ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "WELLENFORM", "TOOLS"] and rows[6].startswith("WASP 0."), rows)
 mc.goto_plugin(dev)
 check("the card's plugin is loaded", mc.texts_of(dev)[0].upper() == "CARD TOOL", mc.texts_of(dev))
 

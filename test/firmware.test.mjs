@@ -88,7 +88,7 @@ test("the whole set is accepted for Korg's and Hacktribe's 2.02: one variant eac
 test("start image and version are Wasptribe's", () => {
   const splash = JSON.parse(readFileSync(new URL("../firmware/splash.json", import.meta.url), "utf8"));
   assert.equal(splash.changes[0].bytes.length, 2048);
-  assert.equal(Buffer.from(versionPatch("0.0.1").changes[0].bytes, "hex").toString("latin1").replace(/\0+$/, ""), "WASPTRIBE 0.0.1");
+  assert.equal(Buffer.from(versionPatch("0.3.0.3").changes[0].bytes, "hex").toString("latin1").replace(/\0+$/, ""), "WASP 0.3.0.3");
 });
 
 test("the display lights yellow from the start on, a colour of the user still counts (ARM code in Unicorn)", () => {
