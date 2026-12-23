@@ -69,7 +69,7 @@ $("all").onchange = async e => { const f = e.target.files[0]; e.target.value = "
 for (const e of document.querySelectorAll("[data-go]")) e.onclick = () => { if (!ready) return; audio(); worker.postMessage({ go: e.dataset.go.split(",").map(Number) }); $("lcd").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
 $("demo").onclick = () => { audio(); demo(); };
 let sure = 0;
-$("wipe").onclick = async () => { if (performance.now() - sure > 4000) { sure = performance.now(); say("Nochmal drücken: Patterns, Samples und Firmware werden aus diesem Browser gelöscht."); return; } sure = 0; for (const k of ["vsb", "flash", "samples", "fx"]) await keep(k); off(); $("power").disabled = true; $("need").hidden = false; say("Alles gelöscht."); };
+$("wipe").onclick = async () => { if (!sure || performance.now() - sure > 4000) { sure = performance.now(); say("Nochmal drücken: Patterns, Samples und Firmware werden aus diesem Browser gelöscht."); return; } sure = 0; for (const k of ["vsb", "flash", "samples", "fx"]) await keep(k); off(); $("power").disabled = true; $("need").hidden = false; say("Alles gelöscht."); };
 $("power").onclick = () => {
   audio(); if (!on) { power(); return; }
   worker.postMessage({ power: true }); say("Schaltet aus ...");

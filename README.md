@@ -26,6 +26,8 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 - Emulator: Wählst du eine andere Firmware, bleiben deine Patterns erhalten. Eine falsche Datei ersetzt nichts mehr
 - Der Emulator braucht weniger Arbeitsspeicher, vor allem mit vielen Samples
 - Die Seite lädt weniger Daten
+- Baukasten: Die Felder für Effekte erscheinen erst, wenn eine Firmware da ist
+- Alles zurücksetzen fragt jetzt immer erst nach
 
 **0.3.0.4 Alpha** (23. Dezember 2026)
 
