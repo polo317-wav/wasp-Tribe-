@@ -23,6 +23,7 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 - Eigener Kartenordner `KORG/wasptribe`
 - Beim ersten Start fragt Wasptribe, ob es den alten Ordner von BLECHTRIBE oder Hacktribe kopieren soll. MENU kopiert Samples, Patterns, Plugins und Einstellungen, der alte Ordner bleibt
 - Sample-Packer: führt mehrere `e2sSample.all` zusammen, doppelte Plätze löst er selbst
+- Das 3D-Gerät der Webseite ist neu gebaut: eine Wespe mit Facettenaugen, Flügeln und Waben als Pads
 
 **0.0.2** (23. Dezember 2026)
 - Basis ist jetzt Hacktribe: alle seine Oszillatoren, Grooves, Skalen und Menüs, eigene Samples wie dort auf 501 bis 999
