@@ -3,7 +3,8 @@
  * npm run emulator: baut die Webseite docs/ (GitHub Pages: Branch main, Ordner /docs): index.html mit Emulator,
  * Sample-Packer und Tutorial, die Schriften, dazu docs/tutorial.md.
  */
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { PIN, ROOT, UPSTREAM, VERSION } from "./lib.mjs";
@@ -14,13 +15,21 @@ const read = path => readFileSync(join(ROOT, path), "utf8");
 const REPO = `https://github.com/${JSON.parse(read("package.json")).repo}`;
 const plain = code => code.replace(/^import .*$/gm, "").replace(/^export /gm, "");
 const engine = read("emulator/src/engine.mjs");
-const names = [...engine.matchAll(/^export (?:const|function|class) (\w+)/gm)].map(m => m[1]);
+const live = `// Wasptribe, AGPL-3.0-only: emulator/src/engine.mjs and live.mjs
+${plain(engine)}
+${plain(read("emulator/src/live.mjs"))}
+registerProcessor("wasp", class extends AudioWorkletProcessor {
+  constructor() { super(); this.live = new Live(sampleRate); this.port.onmessage = e => { if (e.data.port) { this.line?.close(); this.line = e.data.port; this.line.onmessage = m => this.live.message(m.data); this.live.report = m => this.line.postMessage(m); this.live.message({ reset: 1 }); } else this.live.message(e.data); }; }
+  process(i, o) { this.live.process(o[0][0], o[0][1]); return true; }
+});
+`;
+// in the address of the files in docs/arm: a browser that kept old ones fetches them again when they changed, also within a version
+const stamp = ["machine.wasm", "worker.mjs", "card.mjs"].reduce((h, f) => h.update(readFileSync(join(ROOT, "emulator/arm", f))), createHash("sha256").update(live)).digest("hex").slice(0, 8);
 const tutorial = plain(read("emulator/src/tutorial.mjs"));
-const script = `function engineModule() {\n${plain(engine)}\nreturn { ${names.join(", ")} };\n}
-const E = engineModule();
+const script = `${plain(read("emulator/src/drumkit.mjs"))}
 ${plain(read("emulator/src/samplefile.mjs"))}
 ${read("site/decode.js")}
-const VERSION = "${VERSION}";
+const VERSION = "${VERSION}", STAMP = "${stamp}";
 const SPLASH = "${JSON.parse(read("firmware/splash.json")).changes[0].bytes}";
 ${tutorial}
 ${plain(read("emulator/src/demo.mjs"))}
@@ -61,17 +70,9 @@ Zehn Schritte, im Emulator und am Gerät. Auf der [Webseite](index.html#tutorial
 
 ${TUTORIAL.map((t, i) => `## ${i + 1}. ${t.title}\n\n**Im Emulator:** ${t.here}\n\n**Am Gerät:** ${t.device}\n`).join("\n")}`);
 // the machine runs in a worker of its own (GPL-2.0, emulator/arm), the sound in an AudioWorklet
-rmSync(join(docs, "kuhler"), { recursive: true, force: true });
 mkdirSync(join(docs, "arm"), { recursive: true });
 for (const f of ["machine.wasm", "worker.mjs", "card.mjs", "LICENSE"]) copyFileSync(join(ROOT, "emulator/arm", f), join(docs, "arm", f));
-writeFileSync(join(docs, "arm/live.js"), `// Wasptribe, AGPL-3.0-only: emulator/src/engine.mjs and live.mjs
-${plain(engine)}
-${plain(read("emulator/src/live.mjs"))}
-registerProcessor("wasp", class extends AudioWorkletProcessor {
-  constructor() { super(); this.live = new Live(sampleRate); this.port.onmessage = e => { if (e.data.port) { this.line?.close(); this.line = e.data.port; this.line.onmessage = m => this.live.message(m.data); this.live.report = m => this.line.postMessage(m); this.live.message({ reset: 1 }); } else this.live.message(e.data); }; }
-  process(i, o) { this.live.process(o[0][0], o[0][1]); return true; }
-});
-`);
+writeFileSync(join(docs, "arm/live.js"), live);
 // the Baukasten: BLECHTRIBE's patcher and formats in one module, our patches and the checksum of the file that passed the check
 const { build } = createRequire(join(UPSTREAM, "package.json"))("esbuild");
 await build({ entryPoints: [join(ROOT, "site/bau.mjs")], bundle: true, format: "esm", minify: true, charset: "utf8", target: "es2022", outfile: join(docs, "bau.js"), alias: { "@up": UPSTREAM }, legalComments: "none", banner: { js: "// Wasptribe, AGPL-3.0-only, mit Teilen von BLECHTRIBE (Kuhler Buhler, AGPL-3.0). Quelle: site/bau.mjs" }, logLevel: "error" });

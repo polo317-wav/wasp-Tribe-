@@ -15,7 +15,7 @@ async function audio() {
   if (ctx) { if (ctx.state !== "running") ctx.resume(); return; }
   ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }); ctx.resume();
   gain = ctx.createGain(); gain.gain.value = ($("vol").value / 100) ** 2; gain.connect(ctx.destination);
-  try { await ctx.audioWorklet.addModule(`${ROOT}arm/live.js?v=${VERSION}`); node = new AudioWorkletNode(ctx, "wasp", { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(gain); wire(); }
+  try { await ctx.audioWorklet.addModule(`${ROOT}arm/live.js?v=${STAMP}`); node = new AudioWorkletNode(ctx, "wasp", { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(gain); wire(); }
   catch (e) { say(`Kein Ton: ${e.message}`); }
 }
 /** A line of its own between the worker and the sound, so that a busy page does not delay a note. */
@@ -25,14 +25,14 @@ function wire() { if (!worker || !node) return; const c = new MessageChannel(); 
 let wasm = null;
 async function power() {
   const vsb = await load("vsb"); if (!vsb) return;
-  wasm ??= await (await fetch(`${ROOT}arm/machine.wasm?v=${VERSION}`)).arrayBuffer();
-  worker?.terminate(); worker = new Worker(`${ROOT}arm/worker.mjs?v=${VERSION}`, { type: "module" }); worker.onmessage = e => heard(e.data); worker.onerror = e => { off(); say(`Der Emulator startet hier nicht: ${e.message ?? "Browser zu alt"}`); };
+  wasm ??= await (await fetch(`${ROOT}arm/machine.wasm?v=${STAMP}`)).arrayBuffer();
+  worker?.terminate(); worker = new Worker(`${ROOT}arm/worker.mjs?v=${STAMP}`, { type: "module" }); worker.onmessage = e => heard(e.data); worker.onerror = e => { off(); say(`Der Emulator startet hier nicht: ${e.message ?? "Browser zu alt"}`); };
   version = kindOf(vsb); $("own").hidden = !version;
   const flash = await load("flash"), files = [["KORG/wasptribe/Sample/e2sSample.all", await load("samples") ?? kit()]], fx = await load("fx"); if (fx && version) files.push(["KORG/wasptribe/Presets/e2sFx.all", fx]);
   worker.postMessage({ boot: { wasm, vsb, files, flash, program: DEMO } }); wire();
   on = true; ready = false; $("need").hidden = true; box.classList.remove("off"); $("power").disabled = false; light(); say("Startet ...");
 }
-let ownKit; const kit = () => (ownKit ??= buildSampleFile(E.drumKit(44100).map(s => ({ slot: s.slot, name: s.name, rate: s.rate, channels: [s.data] }))));
+let ownKit; const kit = () => (ownKit ??= buildSampleFile(drumKit(44100).map(s => ({ slot: s.slot, name: s.name, rate: s.rate, channels: [s.data] }))));
 function off() { on = ready = false; down.clear(); worker?.terminate(); worker = null; node?.port.postMessage({ reset: 1 }); last.leds = new Uint8Array(96); box.classList.add("off"); show({ screen: new Uint8Array(1024), leds: last.leds, light: [0, 0, 0] }); }
 const older = v => { const a = v.split(".").map(Number), b = VERSION.split(".").map(Number); for (let i = 0; i < 4; i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) < (b[i] ?? 0); return false; };
 function heard(m) {
@@ -61,7 +61,8 @@ async function unpack(b) {
 }
 /** Wasptribe says its version in the image; the others have none of our pages. */
 function kindOf(b) { let s = ""; for (let i = 0; i < b.length; i += 65536) { s = s.slice(-40) + new TextDecoder("latin1").decode(b.subarray(i, i + 65536)); const m = s.match(/WASP(?:TRIBE)? (\d+\.\d[\d.]*)/); if (m) return m[1]; } return ""; }
-async function take(file) { if (!file) return; try { await keep("vsb", await unpack(await read(file))); } catch (e) { say(e.message); if (!$("need").hidden) $("need").children[1].textContent = e.message; return; } await keep("flash"); dispatchEvent(new Event("wasp-firmware")); audio(); power(); }
+/** Another firmware: only a good file replaces the one kept here, and the flash with the patterns stays, as on the device. */
+async function take(file) { if (!file) return; try { const b = await unpack(await read(file)); (await import(new URL(`${ROOT}arm/worker.mjs?v=${STAMP}`, document.baseURI))).checkSampler(b); await keep("vsb", b); } catch (e) { say(e.message); if (!$("need").hidden) $("need").children[1].textContent = e.message; return; } dispatchEvent(new Event("wasp-firmware")); audio(); power(); }
 for (const id of ["vsb", "vsb2"]) $(id).onchange = e => { take(e.target.files[0]); e.target.value = ""; };
 async function samples(bytes) { await keep("samples", bytes); if (on) { say("Neue Karte, startet neu ..."); power(); } }
 $("all").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const b = await read(f); try { const n = readSampleFile(b).list.length; if (!n) throw new Error("In der Datei ist kein Sample"); await samples(b); say(`${n} Samples liegen auf der Karte.`); } catch (x) { say(x.message); } };

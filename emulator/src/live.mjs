@@ -3,7 +3,7 @@
  * and motion as on the device; what it tells its DSP arrives here as events (emulator/arm/machine.c). Korg's DSP program does not run:
  * oscillators, filters and effects are the models of engine.mjs, so the timing is the firmware's and the tone is a likeness.
  */
-import { Engine, FILTER_TYPES, OSCS, Svf, Ladder, INSERTS, newPart, newPattern } from "./engine.mjs";
+import { FILTER_TYPES, OSCS, Svf, Ladder, INSERTS, Ifx, Master, Voice, newPart, newPattern } from "./engine.mjs";
 const KIND = { OFF: 0, GATE: 1, NOTE: 2, BEND: 3, FILTER: 4, PART: 5, EDIT: 6, LOAD: 7, FX: 8, TEMPO: 9 };
 // insert units of the DSP and the model that comes closest; 0x0a and 0x10 are built from their own parameters
 const INSERT = { 1: 0, 2: 0, 3: 0, 5: 0, 6: 11, 7: 11, 8: 1, 9: 4, 15: 1, 17: 6, 18: 7, 19: 8, 20: 10, 21: 10, 22: 5, 24: 9 };
@@ -13,16 +13,15 @@ const soft = x => (x > 3 ? 1 : x < -3 ? -1 : x * (27 + x * x) / (27 + 9 * x * x)
 
 export class Live {
   constructor(sr) {
-    this.sr = sr; const e = new Engine(sr, INSERTS); this.oscs = new Map(OSCS.map(o => [o.slot, o])); this.samples = new Map(); this.master = e.master; this.sources = e.each;
-    const spare = [new Engine(sr, INSERTS), new Engine(sr, INSERTS)];              // their voices bring the insert effects, two for each part
-    this.inserts = Array.from({ length: 32 }, (_, i) => spare[i >> 4].voices[i & 15].ifx);
-    this.voice = this.sources.map(v => { const neutral = { ...newPart(), osc: 0, attack: 0, decay: 100, ampEg: 0, filter: 0, sEnd: 127 }; v.ifx = null; return { v, neutral, part: 0, osc: null, sample: null, vel: 0, bend: 0, on: false }; });
+    this.sr = sr; this.oscs = new Map(OSCS.map(o => [o.slot, o])); this.samples = new Map(); this.master = new Master(sr);
+    this.inserts = Array.from({ length: 32 }, () => new Ifx(sr));                  // two for each part
+    this.voice = Array.from({ length: 24 }, () => { const v = new Voice(sr); const neutral = { ...newPart(), osc: 0, attack: 0, decay: 100, ampEg: 0, filter: 0, sEnd: 127 }; return { v, neutral, part: 0, osc: null, sample: null, vel: 0, bend: 0, on: false }; });
     this.part = Array.from({ length: 16 }, () => ({ osc: 501, type: 0, edit: 0, ifxEdit: 100, level: 0, want: 0, c: 0.96, g: 1, r: 0, left: 0.7, right: 0.7, gl: 0.7, gr: 0.7, ifx: 0, send: 0, svf: new Svf(), lad: new Ladder(), sum: 0, busy: 0 }));
     this.unit = new Array(33).fill(0); this.fx = Array.from({ length: 33 }, () => new Float32Array(32)); this.p = { ...newPattern(), mfx: 1, mfxOn: 0 };
     this.queue = []; this.clock = -1; this.out = [0, 0]; this.vol = 1; this.peak = [0, 0]; this.n = 0; this.report = () => {};
   }
   message(d) {
-    if (d.sample) { const s = d.sample, n = s.stereo ? s.pcm.length >> 1 : s.pcm.length, data = new Float32Array(n); for (let i = 0; i < n; i++) data[i] = (s.stereo ? (s.pcm[2 * i] + s.pcm[2 * i + 1]) / 2 : s.pcm[i]) / 32768 * s.gain; this.samples.set(s.slot, { rate: s.rate, data, ...(s.loop >= 0 ? { loop: s.stereo ? s.loop >> 1 : s.loop } : {}) }); return; }
+    if (d.sample) { const s = d.sample; let data = s.pcm; if (s.stereo) { data = new Int16Array(s.pcm.length >> 1); for (let i = 0; i < data.length; i++) data[i] = (s.pcm[2 * i] + s.pcm[2 * i + 1]) / 2; } this.samples.set(s.slot, { rate: s.rate, data, scale: s.gain / 32768, ...(s.loop >= 0 ? { loop: s.stereo ? s.loop >> 1 : s.loop } : {}) }); return; }
     if (d.reset) { this.queue = []; this.clock = -1; for (const v of this.voice) { v.on = false; v.v.gate = 0; } return; }
     if (d.heads) this.heads(d.heads);
     const e = d.events; for (let i = 0; i < e.length; i += 6) this.queue.push(e.subarray(i, i + 6));
@@ -35,6 +34,7 @@ export class Live {
   }
   event(e) {
     const a = e[2], b = e[3], v = this.voice[a];
+    if ((e[1] === KIND.LOAD || e[1] === KIND.FX) && a > 32) return;               // 0 to 31 the inserts, 32 the master effect, no more
     switch (e[1]) {
       case KIND.GATE: {
         const p = this.part[b]; v.part = b; v.osc = this.oscs.get(p.osc) ?? null; v.sample = v.osc ? null : this.samples.get(p.osc) ?? null; v.vel = e[4] / (v.osc ? 0.0461 : 0.5); v.on = true;   // full velocity as the firmware sends it for its two kinds of voice

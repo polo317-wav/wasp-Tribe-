@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /** A freshly formatted FAT32 card with some files on it, kept as the sectors that are not zero. The layout is that of BLECHTRIBE's fat32.py. */
 const SECTOR = 512, START = 8192, EOC = 0x0fffffff;
+/** The sector of `bytes` at `o`: a view, not a copy (a write puts a new one in its place); only the last one is filled up. */
+const cut = (bytes, o) => { const s = bytes.subarray(o, o + SECTOR); if (s.length === SECTOR) return s; const full = new Uint8Array(SECTOR); full.set(s); return full; };
 export class Card {
   constructor(sectors = 131072 * 2) { this.sectors = sectors; this.map = new Map(); this.changed = 0; }
   read(lba) { return this.map.get(lba); }
@@ -19,7 +21,7 @@ export class Card {
       const n = Math.max(1, Math.ceil(bytes.length / size)) + reserve, first = next; next += n;
       for (let i = 0; i < n; i++) table[first + i] = i === n - 1 ? EOC : first + i + 1;
       const lba = START + 32 + 2 * fat + (first - 2) * spc;
-      for (let o = 0, k = 0; o < bytes.length; o += SECTOR, k++) { const s = new Uint8Array(SECTOR); s.set(bytes.subarray(o, o + SECTOR)); c.map.set(lba + k, s); }
+      for (let o = 0, k = 0; o < bytes.length; o += SECTOR, k++) c.map.set(lba + k, cut(bytes, o));
       return first;
     };
     const root = { dirs: new Map(), files: [] };
@@ -39,7 +41,7 @@ export class Card {
       }
       const b = new Uint8Array(out.length * 32); out.forEach((e, i) => b.set(e, i * 32)); return b;
     };
-    const fill = (cluster, bytes) => { const lba = START + 32 + 2 * fat + (cluster - 2) * spc; for (let o = 0, k = 0; o < bytes.length; o += SECTOR, k++) { const s = new Uint8Array(SECTOR); s.set(bytes.subarray(o, o + SECTOR)); c.map.set(lba + k, s); } };
+    const fill = (cluster, bytes) => { const lba = START + 32 + 2 * fat + (cluster - 2) * spc; for (let o = 0, k = 0; o < bytes.length; o += SECTOR, k++) c.map.set(lba + k, cut(bytes, o)); };
     const count = d => 2 + [...d.dirs.keys(), ...d.files.map(f => f[0])].reduce((n, x) => n + 1 + Math.ceil(x.length / 13), 0);
     const folder = (d, parent) => {
       const own = put(new Uint8Array(0), Math.ceil(count(d) * 32 / size)), list = [];

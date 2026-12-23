@@ -19,6 +19,12 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 
 ## Update News
 
+**Webseite** (23. Dezember 2026), die Firmware bleibt 0.3.0.4
+
+- Emulator: Wählst du eine andere Firmware, bleiben deine Patterns erhalten. Eine falsche Datei ersetzt nichts mehr
+- Der Emulator braucht weniger Arbeitsspeicher, vor allem mit vielen Samples
+- Die Seite lädt weniger Daten
+
 **0.3.0.4 Alpha** (23. Dezember 2026)
 
 - GABBER, TRIBE und FRENCH liegen direkt auf den Tasten LPF, HPF und BPF, hinter den bekannten 16 Filtern. CUTOFF, RESONANCE und EG INT steuern sie, der Insert-Effekt bleibt frei
@@ -148,7 +154,7 @@ Vor dem Aufspielen: [docs/flashen.md](docs/flashen.md).
 
 ## Offen
 
-- Test am Gerät: Klang und Pegel der 26 Filter, WASP 303, Displaylicht
+- Test am Gerät: Klang und Pegel der 25 Filter, WASP 303, Displaylicht
 - Weitere Filtertypen direkt auf LPF, HPF und BPF: Korgs Firmware hat vier unbenutzte Filterarten
 
 ## Lizenz

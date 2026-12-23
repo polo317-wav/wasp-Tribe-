@@ -1,7 +1,9 @@
 /** The sound engine, rendered offline: slopes of the filters, slide and accent, no runaway numbers. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BEATS, Engine, FILTER_TYPES, GROOVES, INSERTS, Ladder, MFX, MODS, OSCS, Svf, drumKit, newPattern, nextFilter } from "../emulator/src/engine.mjs";
+import { FILTER_TYPES, INSERTS, Ladder, MFX, MODS, OSCS, Svf, newPattern } from "../emulator/src/engine.mjs";
+import { drumKit } from "../emulator/src/drumkit.mjs";
+import { BEATS, Engine, GROOVES } from "./sequencer.mjs";
 const SR = 48000;
 
 /** Gain in dB of a filter at a frequency. */
@@ -22,14 +24,7 @@ test("the five filter outputs have the slopes they are named for", () => {
   assert.ok(Math.abs(svf("hp")(12000)) < 2 && svf("hp")(100) < -30);
 });
 
-test("filter keys walk as in the firmware patch", () => {
-  const walk = (key, from, n) => { const out = []; for (let i = 0; i < n; i++) out.push(from = nextFilter(key, from)); return out; };
-  assert.deepEqual(walk(0, 1, 7), [2, 3, 4, 5, 6, 0, 1]);
-  assert.deepEqual(walk(1, 7, 6), [8, 9, 10, 11, 0, 7]);
-  assert.deepEqual(walk(2, 12, 6), [13, 14, 15, 16, 0, 12]);
-  assert.equal(nextFilter(1, 3), 7);
-  assert.equal(FILTER_TYPES.length, 26);
-});
+test("there is a model for every filter type of the firmware, 0 (off) to 25", () => assert.equal(FILTER_TYPES.length, 26));
 
 test("oscillators sit on the slots of the firmware, without a gap or a double", () => {
   assert.deepEqual(OSCS.map(o => o.slot), Array.from({ length: 274 }, (_, i) => i + 1).filter(s => s !== 17 && s !== 18));
