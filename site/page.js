@@ -36,18 +36,18 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
     $("psave").disabled = !list.length || bad > 0 || used > MEMORY;
   }
   async function take(files) {
-    const failed = []; let n = 0, i = 0; files = [...files].sort((a, b) => a.name.localeCompare(b.name, "de", { numeric: true }));
+    const failed = [], notes = []; let n = 0, i = 0; files = [...files].sort((a, b) => a.name.localeCompare(b.name, "de", { numeric: true }));
     for (const f of files) {
       say(`Lese ${++i} von ${files.length}: ${f.name}`);
       try {
-        if (/\.all$/i.test(f.name)) { const r = readSampleFile(new Uint8Array(await f.arrayBuffer())); for (const s of r.list) { list.push(s); n++; } if (r.bad.length) failed.push(`${r.bad.length} Einträge aus ${f.name} sind kaputt`); continue; }
+        if (/\.all$/i.test(f.name)) { const r = readSampleFile(new Uint8Array(await f.arrayBuffer())); let moved = 0; for (const s of r.list) { if (!allowed(s.slot) || list.some(o => o.slot === s.slot)) { const slot = nextSlot(new Set(list.map(o => o.slot)), +$("pfrom").value || 501); if (slot !== null) { s.slot = slot; moved++; } } list.push(s); n++; } if (moved) notes.push(`${moved} Samples aus ${f.name} auf freie Plätze gelegt.`); if (r.bad.length) failed.push(`${r.bad.length} Einträge aus ${f.name} sind kaputt`); continue; }
         const w = await decode(f), slot = nextSlot(new Set(list.map(s => s.slot)), +$("pfrom").value || 501);
         if (slot === null) { failed.push("alle Plätze sind voll"); break; }
         if ($("pmono").value === "mono" && w.channels.length > 1) w.channels = [w.channels[0].map((v, k) => (v + w.channels[1][k]) / 2)];
         list.push({ slot, name: cleanName(f.name.replace(/\.\w+$/, "")), ...w }); n++;
       } catch (e) { failed.push(`${f.name}: ${e.message}`); }
     }
-    draw(); say(`${n} dazugekommen.${failed.length ? " Nicht geklappt: " + failed.join("; ") : ""}`);
+    draw(); say(`${n} dazugekommen.${notes.length ? " " + notes.join(" ") : ""}${failed.length ? " Nicht geklappt: " + failed.join("; ") : ""}`);
   }
   $("pfiles").onchange = async e => { await take(e.target.files); e.target.value = ""; };
   const drop = $("drop"); drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); }; drop.ondragleave = () => drop.classList.remove("over");
@@ -57,7 +57,7 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
   $("pemu").onclick = () => { try { wasp.add(list.filter(s => allowed(s.slot)).map(sound)); say("Im Emulator. Der gewählte Part spielt das erste Sample, die anderen stehen in der Liste OSC / Sample."); } catch (e) { say(e.message); } };
   $("psave").onclick = async () => {
     try {
-      const data = new Blob([buildSampleFile(list)], { type: "application/octet-stream" }), done = `Gespeichert. Datei nach KORG/blechtribe/Sample/ auf die Karte legen, die alte vorher sichern, neu einschalten.`;
+      const data = new Blob([buildSampleFile(list)], { type: "application/octet-stream" }), done = `Gespeichert. Datei nach KORG/wasptribe/Sample/ auf die Karte legen, die alte vorher sichern, neu einschalten.`;
       const d = window.claude?.use ? await window.claude.use("downloads") : null;
       if (d) await d.save({ filename: "e2sSample.all", data });
       else { const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = "e2sSample.all"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); }

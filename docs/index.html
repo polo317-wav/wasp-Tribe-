@@ -85,6 +85,7 @@ footer{padding:40px max(20px,calc((100% - 1160px)/2)) 60px;color:var(--t2);font-
 @media(min-width:821px){.has3d .copy{max-width:38vw}}
 .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:32px 0}.shots img{display:block;width:100%;height:auto;border-radius:8px;image-rendering:pixelated}
 @media(max-width:820px){.shots{grid-template-columns:1fr}}
+.old{padding-left:20px;display:grid;gap:8px;max-width:72ch}
 
 .emu {
 --y:#fbd200;--b:#15130d;--b2:#2a261a;--p:#f5efdd;--r:#e2401b;font-size:16px;line-height:1.5;
@@ -221,7 +222,7 @@ npm run emulator:firmware</pre>
   <h2>Sample-Packer</h2>
   <p class="lead">Zieh deine Samples rein, vergib Plätze und Namen, speicher die <code>e2sSample.all</code> für die Karte. Alles passiert in deinem Browser, nichts wird hochgeladen.</p>
   <div class="pack">
-    <label class="drop" id="drop"><strong>Samples hierher ziehen oder antippen</strong><span>WAV, MP3, FLAC, OGG, M4A, auch viele auf einmal. Eine vorhandene e2sSample.all geht auch, dann bleiben deine alten Samples drin.</span><input id="pfiles" type="file" multiple accept="audio/*,.wav,.all" aria-label="Samples oder e2sSample.all wählen"></label>
+    <label class="drop" id="drop"><strong>Samples hierher ziehen oder antippen</strong><span>WAV, MP3, FLAC, OGG, M4A, auch viele auf einmal. Auch mehrere e2sSample.all auf einmal, zum Beispiel deine und die mit den Samples der blauen Electribe: Doppelte Plätze löst der Packer selbst.</span><input id="pfiles" type="file" multiple accept="audio/*,.wav,.all" aria-label="Samples oder e2sSample.all wählen"></label>
     <div class="opts">
       <label>Neue Samples ab Platz<input id="pfrom" type="number" min="501" max="999" value="501" inputmode="numeric"></label>
       <label>Kanäle<select id="pmono"><option value="keep">so lassen</option><option value="mono">in Mono wandeln, halber Platz</option></select></label>
@@ -242,8 +243,10 @@ npm run emulator:firmware</pre>
 
 <section class="band cream" id="news">
   <h2>Update News</h2>
-  <div class="new"><div><b>0.0.2</b><span>23. Dezember 2026, Alpha</span></div>
-  <ul><li>Basis ist jetzt Hacktribe: alle seine Oszillatoren, Grooves, Skalen und Menüs sind dabei, eigene Samples liegen wie dort auf 501 bis 999</li><li>Zum ersten Mal mit Korgs echter Firmware gebaut und im Firmware-Emulator gestartet</li><li>Sample-Packer: Samples ab Platz 601 spielten falsche Töne, behoben</li><li>Der Wespenkopf bleibt auch beim Laden der Samples stehen, mit Prozentanzeige</li><li>Das Display ist vom ersten Moment an gelb</li><li>Der Emulator von Kuhler Buhler ist auf der Seite</li><li>WASP 303 hat einen eigenen Reiter im Menü: OSC EDIT wird Glide, Slides und Accents setzt du mit den Pads</li><li>Statt Blechy tanzt eine Wespe auf der letzten Menüseite</li><li>Kommst du von Hacktribe mit BLECHTRIBE, laufen Einstellungen, Plugins, Patterns und Samples weiter</li><li>Das 3D-Gerät ist schwarz, mit Waben als Pads und Wespenstreifen</li></ul></div>
+  <div class="new"><div><b>0.0.3</b><span>23. Dezember 2026, Alpha</span></div>
+  <ul><li>Wasptribe hat einen eigenen Kartenordner: KORG/wasptribe</li><li>Beim ersten Start fragt es, ob es deinen alten Ordner von BLECHTRIBE oder Hacktribe kopieren soll. MENU kopiert Samples, Patterns, Plugins und Einstellungen, der alte Ordner bleibt</li><li>Sample-Packer: führt mehrere e2sSample.all zusammen</li></ul></div>
+  <h3>0.0.2</h3>
+  <ul class="old"><li>Basis ist jetzt Hacktribe: alle seine Oszillatoren, Grooves, Skalen und Menüs sind dabei, eigene Samples liegen wie dort auf 501 bis 999</li><li>Zum ersten Mal mit Korgs echter Firmware gebaut und im Firmware-Emulator gestartet</li><li>Sample-Packer: Samples ab Platz 601 spielten falsche Töne, behoben</li><li>Der Wespenkopf bleibt auch beim Laden der Samples stehen, mit Prozentanzeige</li><li>Das Display ist vom ersten Moment an gelb</li><li>Der Emulator von Kuhler Buhler ist auf der Seite</li><li>WASP 303 hat einen eigenen Reiter im Menü: OSC EDIT wird Glide, Slides und Accents setzt du mit den Pads</li><li>Statt Blechy tanzt eine Wespe auf der letzten Menüseite</li><li>Kommst du von Hacktribe mit BLECHTRIBE, laufen Einstellungen, Plugins, Patterns und Samples weiter</li><li>Das 3D-Gerät ist schwarz, mit Waben als Pads und Wespenstreifen</li></ul>
   <div class="shots"><img src="lib/wespe.gif" width="512" height="256" loading="lazy" alt="Die Wespe winkt und sagt Hauste rinn meen Akhi, dann tanzt sie und sagt Altaa, dit schiebt ja richtsch meen Freund"><img src="lib/303.png" width="512" height="256" loading="lazy" alt="Reiter WASP 303 mit Mode, Part, Glide, Accent, Sound und New Line"><img src="lib/303-steps.png" width="512" height="256" loading="lazy" alt="Step-Seite von WASP 303 mit Slides und Accents"></div>
   <h3>0.0.1</h3>
   <p>17 neue Filter, WASP 303, gelbes Display, Wespenkopf als Startbild, diese Webseite mit Emulator, Sample-Packer und Tutorial.</p>
@@ -259,7 +262,7 @@ npm run emulator:firmware</pre>
 
 <section class="band yellow" id="aufspielen">
   <h2>Aufs Gerät</h2>
-  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.0.2 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Das Projekt baut dir eine Datei erst, wenn sie die Prüfung im Firmware-Emulator besteht. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
+  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.0.3 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Das Projekt baut dir eine Datei erst, wenn sie die Prüfung im Firmware-Emulator besteht. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
   <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Das Projekt von <a href="https://github.com/polo317-wav/wasp-Tribe-">GitHub</a> laden und am Rechner bauen, siehe unten.</li><li><code>dist/SYSTEM.VSB</code> in den System-Ordner der Karte legen, den Inhalt von <code>dist/card</code> daneben.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <pre>npm run setup
 npm run firmware -- /pfad/SYSTEM.VSB</pre>
@@ -760,7 +763,7 @@ const TUTORIAL = [
   { title: "Ein Filter obendrauf", here: "Such bei Insert-Effekt einen Filter aus, der mit W anfängt. IFX Edit dreht seinen Cutoff.", aim: "#ifx", when: (s, a) => s.ifx !== a.ifx && s.ifx > 0, device: "IFX TYPE drehen bis Platz 75 bis 91. IFX ON schaltet ihn ein, IFX EDIT dreht." },
   { title: "WASP 303", here: "Drück Neue Linie. Jeder Druck würfelt eine andere Acid-Linie.", aim: "#a303", when: (s, a) => s.steps !== a.steps, device: "MENU, im Menü mit EDIT zu WASP, dort den Reiter WASP 303 öffnen. Jede Raste auf NEW LINE würfelt eine Linie. TAP zeigt die Steps, die Pads setzen Slide und Accent." },
   { title: "Effekt mit dem Finger", here: "Halt den Finger auf das Touchpad und zieh ihn herum.", aim: "#touch", when: (s, a) => s.x !== a.x, device: "Taste MASTER FX, dann das Touchpad. MFX HOLD hält den Effekt." },
-  { title: "Eigene Samples", here: "Pack im Sample-Packer deine Samples in eine e2sSample.all. Den Knopf drücken, wenn du dort bist.", aim: "#packer", device: "Datei nach KORG/blechtribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 501 findest du am Rad SAMPLE/OSC." },
+  { title: "Eigene Samples", here: "Pack im Sample-Packer deine Samples in eine e2sSample.all. Den Knopf drücken, wenn du dort bist.", aim: "#packer", device: "Datei nach KORG/wasptribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 501 findest du am Rad SAMPLE/OSC." },
 ];
 
 {
@@ -1039,18 +1042,18 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
     $("psave").disabled = !list.length || bad > 0 || used > MEMORY;
   }
   async function take(files) {
-    const failed = []; let n = 0, i = 0; files = [...files].sort((a, b) => a.name.localeCompare(b.name, "de", { numeric: true }));
+    const failed = [], notes = []; let n = 0, i = 0; files = [...files].sort((a, b) => a.name.localeCompare(b.name, "de", { numeric: true }));
     for (const f of files) {
       say(`Lese ${++i} von ${files.length}: ${f.name}`);
       try {
-        if (/\.all$/i.test(f.name)) { const r = readSampleFile(new Uint8Array(await f.arrayBuffer())); for (const s of r.list) { list.push(s); n++; } if (r.bad.length) failed.push(`${r.bad.length} Einträge aus ${f.name} sind kaputt`); continue; }
+        if (/\.all$/i.test(f.name)) { const r = readSampleFile(new Uint8Array(await f.arrayBuffer())); let moved = 0; for (const s of r.list) { if (!allowed(s.slot) || list.some(o => o.slot === s.slot)) { const slot = nextSlot(new Set(list.map(o => o.slot)), +$("pfrom").value || 501); if (slot !== null) { s.slot = slot; moved++; } } list.push(s); n++; } if (moved) notes.push(`${moved} Samples aus ${f.name} auf freie Plätze gelegt.`); if (r.bad.length) failed.push(`${r.bad.length} Einträge aus ${f.name} sind kaputt`); continue; }
         const w = await decode(f), slot = nextSlot(new Set(list.map(s => s.slot)), +$("pfrom").value || 501);
         if (slot === null) { failed.push("alle Plätze sind voll"); break; }
         if ($("pmono").value === "mono" && w.channels.length > 1) w.channels = [w.channels[0].map((v, k) => (v + w.channels[1][k]) / 2)];
         list.push({ slot, name: cleanName(f.name.replace(/\.\w+$/, "")), ...w }); n++;
       } catch (e) { failed.push(`${f.name}: ${e.message}`); }
     }
-    draw(); say(`${n} dazugekommen.${failed.length ? " Nicht geklappt: " + failed.join("; ") : ""}`);
+    draw(); say(`${n} dazugekommen.${notes.length ? " " + notes.join(" ") : ""}${failed.length ? " Nicht geklappt: " + failed.join("; ") : ""}`);
   }
   $("pfiles").onchange = async e => { await take(e.target.files); e.target.value = ""; };
   const drop = $("drop"); drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); }; drop.ondragleave = () => drop.classList.remove("over");
@@ -1060,7 +1063,7 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
   $("pemu").onclick = () => { try { wasp.add(list.filter(s => allowed(s.slot)).map(sound)); say("Im Emulator. Der gewählte Part spielt das erste Sample, die anderen stehen in der Liste OSC / Sample."); } catch (e) { say(e.message); } };
   $("psave").onclick = async () => {
     try {
-      const data = new Blob([buildSampleFile(list)], { type: "application/octet-stream" }), done = `Gespeichert. Datei nach KORG/blechtribe/Sample/ auf die Karte legen, die alte vorher sichern, neu einschalten.`;
+      const data = new Blob([buildSampleFile(list)], { type: "application/octet-stream" }), done = `Gespeichert. Datei nach KORG/wasptribe/Sample/ auf die Karte legen, die alte vorher sichern, neu einschalten.`;
       const d = window.claude?.use ? await window.claude.use("downloads") : null;
       if (d) await d.save({ filename: "e2sSample.all", data });
       else { const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = "e2sSample.all"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); }

@@ -60,4 +60,4 @@ Zehn Schritte, im Emulator und am Gerät. Auf der [Webseite](index.html#tutorial
 
 **Im Emulator:** Pack im Sample-Packer deine Samples in eine e2sSample.all. Den Knopf drücken, wenn du dort bist.
 
-**Am Gerät:** Datei nach KORG/blechtribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 501 findest du am Rad SAMPLE/OSC.
+**Am Gerät:** Datei nach KORG/wasptribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 501 findest du am Rad SAMPLE/OSC.

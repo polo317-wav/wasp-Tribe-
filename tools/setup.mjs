@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** npm run setup: holt BLECHTRIBE im festgelegten Stand nach .upstream und richtet dessen Emulator ein. */
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { PIN, UPSTREAM } from "./lib.mjs";
@@ -18,9 +18,19 @@ run("git", ["fetch", "-q", "--depth", "1", "origin", PIN.commit], UPSTREAM);
 run("git", ["checkout", "-q", "--force", PIN.commit], UPSTREAM);
 
 // Our changes to BLECHTRIBE's sources. Each text must be there exactly as often as said, or the setup stops.
+// Every path in the runtime names our folder. A zero more keeps each text as long as it was.
+for (const name of readdirSync(join(UPSTREAM, "tools/patch")).filter(f => f.endsWith(".s"))) {
+  const path = join(UPSTREAM, "tools/patch", name), text = readFileSync(path, "utf8");
+  writeFileSync(path, text.replace(/\.asciz "SD:KORG\/blechtribe(.*)"/g, '.asciz "SD:KORG/wasptribe$1"\n    .byte 0'));
+}
+for (const name of ["menu_cases", "ht_osc_cases", "sample_error_cases", "fx_card_cases", "splash_cases", "script_cases", "sysex_cases", "stereo_pad_cases", "loadbar_cases"]) {
+  const path = join(UPSTREAM, "tools/emu", name + ".py");
+  writeFileSync(path, readFileSync(path, "utf8").replace(/KORG\/blechtribe|blechtribe(?=\/Sample)/g, m => m.replace("blechtribe", "wasptribe")));
+}
 const W = "WASP ";   // as long as BLECH, so no address behind it moves
 export const EDITS = [
   ["tools/patch/script_menu.s", [
+    ["SPLASH_NAME_AT, 19", "SPLASH_NAME_AT, 18", 1],
     ['"max 12 apps"', '"max 11 apps"', 1],
     ['.asciz "BLECH"', `.asciz "${W}"`, 2],
     // the display lights yellow (red 0x08 and green 0x10) where BLECHTRIBE has the stock white
@@ -87,6 +97,56 @@ boot_failed:`, 1],
   ["tools/patch/script_hooks.s", [["    ldr r3, =HOOK_POOL\n    cmp r2, r3\n    blo frame_app_ok", "    ldr r3, =WASP_BLOCK\n    cmp r2, r3\n    blo frame_app_ok", 1]]],
   ["tools/patch/script_hw.s", [["    ldr r3, =HOOK_POOL\n    cmp r2, r3\n    bxhs lr", "    ldr r3, =WASP_BLOCK\n    cmp r2, r3\n    bxhs lr", 1]]],
   ["tools/patch/script_store.s", [["    ldr r0, =HOOK_POOL\n    cmp r11, r0", "    ldr r0, =WASP_BLOCK\n    cmp r11, r0", 1]]],
+  // the card folder is KORG/wasptribe; a card with KORG/blechtribe (or hacktribe, electribe sampler) is asked about at the first start
+  ["tools/patch/script_file.s", [["GIF_PATH_DIGITS, 26", "GIF_PATH_DIGITS, 25", 1]]],
+  ["tools/patch/script_migrate.s", [
+    [".equ MG_LATER_WAIT", ".equ MG_BLECH, 0xC2C             ; 1: choice 0 is KORG/blechtribe, not KORG/hacktribe\n.equ MG_LATER_WAIT", 1],
+    ["    ldr r1, =mg_hack_samples\n    bl mg_exists\n", `    ldr r1, =mg_blech_samples
+    bl mg_exists
+    str r0, [r4, #MG_BLECH]
+    cmp r0, #0
+    bne mg_blech_has_samples
+    ldr r1, =mg_hack_samples
+    bl mg_exists
+mg_blech_has_samples:
+`, 1],
+    ["    ldr r1, =mg_hack_pat\n    bl mg_exists\n", `    ldr r1, =mg_blech_pat
+    bl mg_exists
+    str r0, [r4, #MG_BLECH]
+    cmp r0, #0
+    bne mg_blech_has_pat
+    ldr r1, =mg_hack_pat
+    bl mg_exists
+mg_blech_has_pat:
+`, 1],
+    ["    ldrhi r2, =mg_blue_folder\n", `    ldrhi r2, =mg_blue_folder
+    bhs mg_folder_picked
+    ldr r3, [r4, #MG_BLECH]
+    cmp r3, #0
+    ldrne r2, =mg_blech_folder
+mg_folder_picked:
+`, 1],
+    ["    ldrhi r4, =mg_t_blue\n", `    ldrhi r4, =mg_t_blue
+    bhs mg_title_picked
+    ldr r0, [r8, #MG_BLECH]
+    cmp r0, #0
+    ldrne r4, =mg_t_blech
+mg_title_picked:
+`, 1],
+    ["mg_hack_samples:\n", `mg_blech_samples:
+    .asciz "SD:KORG/blechtribe/Sample/e2sSample.all"
+mg_blech_folder:
+    .asciz "SD:KORG/blechtribe"
+mg_blech_pat:
+    .asciz "SD:KORG/blechtribe/electribe_sampler_allpattern.e2sallpat"
+mg_t_blech:
+    .asciz "BLECHTRIBE"
+mg_hack_samples:
+`, 1],
+    ['"NEW: BLECHTRIBE"', '"NEW: WASPTRIBE"', 1],
+    // Doom's own program opens KORG/blechtribe/Doom, so its files stay there
+    ['    .asciz "Gif"\n    .asciz "Doom"\n', '    .asciz "Gif"\n', 1],
+  ]],
   // the emulator's cases expect the same
   ["tools/emu/menu_cases.py", [
     ['LIST_PAGES = ["FEATURES", "PLUGINS", "CUSTOMIZATION"]', 'LIST_PAGES = ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303"]', 1],

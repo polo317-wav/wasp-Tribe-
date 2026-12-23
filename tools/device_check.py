@@ -35,7 +35,7 @@ def picture(dev, name):
 
 
 mc.for_build(payload)
-box = osc.Box(payload, None, data=samples, extra={"KORG/blechtribe/Plugin/e2sPlugin.all": plugin}, seconds=45 if len(samples) > 2000000 or samples[16 + 4 * 900:16 + 4 * 901] != bytes(4) else 12)
+box = osc.Box(payload, None, data=samples, extra={"KORG/wasptribe/Plugin/e2sPlugin.all": plugin}, seconds=45 if len(samples) > 2000000 or samples[16 + 4 * 900:16 + 4 * 901] != bytes(4) else 12)
 dev = box.dev
 want = {}
 for slot in range(1020):

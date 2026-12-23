@@ -21,6 +21,17 @@ export function versionPatch(version = VERSION) {
   };
 }
 
+/** The card folder KORG/wasptribe in a patch: each text naming blechtribe, a zero behind it, so no address moves. Doom keeps its path. */
+export function ourFolder(patch) {
+  const rename = hex => {
+    let text = Buffer.from(hex, "hex").toString("latin1");
+    text = text.replace(/[ -~]*blechtribe[ -~]*\0/g, t => t.includes("SD:/KORG/") ? t : t.replace("blechtribe", "wasptribe") + "\0");
+    return Buffer.from(text, "latin1").toString("hex");
+  };
+  if (patch.id === "script-runtime") return patch;   // tools/setup.mjs did it in the source
+  return { ...patch, changes: patch.changes?.map(c => typeof c.bytes === "string" ? { ...c, bytes: rename(c.bytes) } : c) };
+}
+
 /** BLECHTRIBE's own set, with our start image and version in place of its own, plus the filter pack. */
 export async function wasptribePatches() {
   await buildApps();
@@ -29,7 +40,7 @@ export async function wasptribePatches() {
   const set = json(join(UPSTREAM, "data/patches/blech.json")).patches;
   const swap = { "assets/blechy/splash.json": json(join(ROOT, "firmware/splash.json")), "data/patches/blech-version.json": versionPatch() };
   for (const path of Object.keys(swap)) if (!set.includes(path)) throw new Error(`${path} fehlt im Satz von BLECHTRIBE`);
-  const patches = set.map(path => swap[path] ?? json(join(UPSTREAM, path)));
+  const patches = set.map(path => ourFolder(swap[path] ?? json(join(UPSTREAM, path))));
   patches.push(filterPatch(json(join(UPSTREAM, "data/units.json"))));
   return patches;
 }

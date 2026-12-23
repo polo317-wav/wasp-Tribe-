@@ -23,4 +23,4 @@ for (const file of readdirSync(args[0]).filter(f => /\.wav$/i.test(f)).sort((a, 
 }
 if (!samples.length) { console.error("Keine WAV gefunden."); process.exit(1); }
 writeFileSync(out, buildSampleFile(samples));
-console.log(`${samples.length} Samples in ${out}. Auf der Karte nach KORG/blechtribe/Sample/ legen.`);
+console.log(`${samples.length} Samples in ${out}. Auf der Karte nach KORG/wasptribe/Sample/ legen.`);

@@ -1,6 +1,6 @@
 # Wasptribe aufspielen und zurück
 
-**Eigene Gefahr.** Version 0.0.2 startet im Firmware-Emulator, ist aber noch auf keinem Gerät gelaufen. Eine Firmware, die nicht startet, kann das Gerät
+**Eigene Gefahr.** Version 0.0.3 startet im Firmware-Emulator, ist aber noch auf keinem Gerät gelaufen. Eine Firmware, die nicht startet, kann das Gerät
 unbrauchbar machen, bis man es über JTAG rettet.
 
 ## Vorher
@@ -17,21 +17,26 @@ Die Datei muss genau `SYSTEM.VSB` heißen. Der Ordner richtet sich danach, was *
 |---|---|
 | Korgs Original | `KORG/electribe sampler/System/` |
 | Hacktribe | `KORG/hacktribe/System/` |
-| BLECHTRIBE oder Wasptribe | `KORG/blechtribe/System/` |
+| BLECHTRIBE, oder Wasptribe 0.0.2 | `KORG/blechtribe/System/` |
+| Wasptribe ab 0.0.3 | `KORG/wasptribe/System/` |
 
 1. Nur `dist/SYSTEM.VSB` in diesen Ordner legen. WASP 303 steckt in der Firmware, sonst kommt nichts auf die Karte.
 2. Einschalten, DATA UTILITY, dort mit EDIT zur Seite SOFTWARE UPDATE, MENU drücken und bestätigen.
 3. Nicht ausschalten, bis sie von selbst fertig ist.
 
-**Von Hacktribe + BLECHTRIBE:** Einstellungen, Plugins, Patterns und Samples liegen schon in `KORG/blechtribe/` und gelten weiter.
+**Von Hacktribe + BLECHTRIBE:** beim ersten Start steht `NEW: WASPTRIBE` auf dem Display. MENU kopiert Samples, Patterns, Plugins und
+Einstellungen nach `KORG/wasptribe/`, dafür muss auf der Karte genug Platz sein. Der alte Ordner bleibt, wie er ist. EXIT startet ohne sie.
 Neu sind der Reiter WASP 303 (steht zuerst auf OFF), die 17 Filter hinter den IFX, das gelbe Licht und die Wespe. Hast du in
 BLECHTRIBE eine Displayfarbe gespeichert, bleibt sie.
 
-Danach liest Wasptribe `KORG/blechtribe/`. Kommst du von Korgs Firmware, liegen die Oszillatoren wie bei Hacktribe auf den
-Plätzen der Werks-Samples: alte Patterns klingen dann anders. Deine Samples kommen mit dem Sample-Packer auf 501 bis 999. Der Ordnername bleibt, damit Plugins und die App von BLECHTRIBE weiter passen.
+Danach liest Wasptribe `KORG/wasptribe/`. Kommst du von Korgs Firmware, liegen die Oszillatoren wie bei Hacktribe auf den
+Plätzen der Werks-Samples: alte Patterns klingen dann anders. Deine Samples kommen mit dem Sample-Packer auf 501 bis 999.
+
+Was die Webseite oder App von BLECHTRIBE für die Karte speichert, legst du ab jetzt in `KORG/wasptribe/`. Nur Doom liest weiter
+aus `KORG/blechtribe/Doom/`.
 
 ## Wenn etwas nicht stimmt
 
 **EXIT beim Einschalten halten:** die Umbauten bleiben aus, das Gerät startet fast wie das Original. Dann Korgs `SYSTEM.VSB`
-nach `KORG/blechtribe/System/` legen und SOFTWARE UPDATE ausführen. Ausführlich:
+nach `KORG/wasptribe/System/` legen und SOFTWARE UPDATE ausführen. Ausführlich:
 [Zurück zu Korgs Original](https://github.com/KuhlerBuhler/kuhlers-gelumpe/blob/main/docs/original-zurueck.md).

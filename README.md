@@ -14,10 +14,15 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha 0.0.2. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
+> **Alpha 0.0.3. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 ## Update News
+
+**0.0.3** (23. Dezember 2026)
+- Eigener Kartenordner `KORG/wasptribe`
+- Beim ersten Start fragt Wasptribe, ob es den alten Ordner von BLECHTRIBE oder Hacktribe kopieren soll. MENU kopiert Samples, Patterns, Plugins und Einstellungen, der alte Ordner bleibt
+- Sample-Packer: führt mehrere `e2sSample.all` zusammen, doppelte Plätze löst er selbst
 
 **0.0.2** (23. Dezember 2026)
 - Basis ist jetzt Hacktribe: alle seine Oszillatoren, Grooves, Skalen und Menüs, eigene Samples wie dort auf 501 bis 999
@@ -55,7 +60,8 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 
 Eigene Samples liegen auf 501 bis 999, wie bei Hacktribe, zusammen höchstens 25 MB. Werks-Samples gibt es dort nicht: Wer sie
 behalten will, exportiert sie vorher mit Korgs Firmware (DATA UTILITY, EXPORT ALL SAMPLE), lädt die Datei in den
-Sample-Packer und drückt "Neu nummerieren".
+Sample-Packer. Dort lassen sich auch mehrere Dateien zusammenführen, etwa deine und eine mit den Samples der blauen
+Electribe. Korgs Samples liegen hier nicht bei.
 
 ### WASP 303
 
