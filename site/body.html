@@ -1,5 +1,5 @@
 <div class="top"><b><a href="#start">WASPTRIBE</a></b><nav aria-label="Seite"><a href="#emulator">Emulator</a><a href="#packer">Sample-Packer</a><a href="#baukasten">Baukasten</a><a href="#tutorial">Tutorial</a><a href="#news">Update News</a><a href="#funktionen">Funktionen</a><a href="#aufspielen">Aufspielen</a></nav><div class="lang" role="group" aria-label="Sprache"><button data-lang="de" aria-pressed="true" aria-label="Deutsch">DE</button><button data-lang="en" aria-pressed="false" aria-label="Englisch">EN</button></div></div>
-<aside class="alpha" aria-label="Hinweis zur Alpha"><div><strong>Alpha 0.3.0.4: Die Firmware wird noch getestet</strong><p>Bisher lief sie nur im Emulator, noch auf keiner echten Electribe. Es kann noch Fehler geben, und eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
+<aside class="alpha" aria-label="Hinweis zur Alpha"><div><strong>Alpha 0.3.0.5: Die Firmware wird noch getestet</strong><p>Bisher lief sie nur im Emulator, noch auf keiner echten Electribe. Es kann noch Fehler geben, und eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
 <main>
 <section class="tour" id="start">
   <div class="stage">
@@ -67,6 +67,8 @@
 
 <section class="band cream" id="news">
   <h2>Update News</h2>
+  <div class="new"><div><b>0.3.0.5</b><span>Alpha, 23. Dezember 2026.</span></div>
+  <div class="groups"><h3>Am Gerät</h3><ul><li>SHIFT und eine Filtertaste schaltet jetzt auch GABBER, TRIBE und FRENCH aus und wieder ein</li><li>Die Lampe der Filtertaste bleibt an, wenn du zwischen zwei Parts mit neuen Filtern wechselst</li></ul></div></div>
   <div class="new"><div><b>0.3.0.4</b><span>Alpha, 23. Dezember 2026.</span></div>
   <div class="groups"><h3>Klang</h3><ul><li>GABBER, TRIBE und FRENCH liegen direkt auf den Tasten LPF, HPF und BPF, hinter den bekannten 16 Filtern. CUTOFF, RESONANCE und EG INT steuern sie, der Insert-Effekt bleibt frei</li><li>Die Filter auf den Insert-Plätzen ab 75 sind wieder raus</li></ul><h3>Am Gerät</h3><ul><li>Neue Pixelschrift im Stil alter Handheld-Rollenspiele</li></ul><h3>Auf der Webseite</h3><ul><li>Schalter für Deutsch und Englisch oben rechts</li><li>Beim Start des Emulators laufen die Regler nicht mehr sichtbar durch</li><li>Der Emulator sagt Bescheid, wenn deine gespeicherte Firmware älter ist als die Seite</li></ul></div></div>
   <div class="new"><div><b>0.3.0.3</b><span>Alpha, 23. Dezember 2026. Der erste halböffentliche Release.</span></div>
@@ -86,7 +88,7 @@
 
 <section class="band yellow" id="aufspielen">
   <h2>Aufs Gerät</h2>
-  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.3.0.4 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
+  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.3.0.5 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
   <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Im <a href="#baukasten">Baukasten</a> aus Korgs Datei die Wasptribe-Datei bauen und speichern.</li><li>Die neue <code>SYSTEM.VSB</code> in den System-Ordner der Karte legen. Welcher das ist, steht in der <a href="{{REPO}}/blob/main/docs/flashen.md">Anleitung</a>.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <p>Wer lieber am Rechner baut:</p>
   <pre>npm run setup

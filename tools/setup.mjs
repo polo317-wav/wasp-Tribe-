@@ -30,6 +30,8 @@ for (const name of ["menu_cases", "ht_osc_cases", "sample_error_cases", "fx_card
 }
 const W = "WASP ";   // as long as BLECH, so no address behind it moves
 export const EDITS = [
+  // FILTER TOGGLE (SHIFT and a filter key) knows the families of our types as well: 17 to 19 LPF, 20 to 22 HPF, 23 to 25 BPF
+  ["tools/patch/script_shortcuts.s", [["    cmp r1, #17\n    movhs r2, #3\n    bx lr\n", "    cmp r1, #17\n    movhs r2, #0\n    cmp r1, #20\n    movhs r2, #1\n    cmp r1, #23\n    movhs r2, #2\n    cmp r1, #26\n    movhs r2, #3\n    bx lr\n", 1]]],
   ["data/script/contract.mjs", [["filterType: [10, 10, 0, 16]", "filterType: [10, 10, 0, 25]", 1]]],   // GABBER, TRIBE and FRENCH are types 17 to 25
   ["tools/patch/script_menu.s", [
     ["SPLASH_NAME_AT, 19", "SPLASH_NAME_AT, 18", 1],

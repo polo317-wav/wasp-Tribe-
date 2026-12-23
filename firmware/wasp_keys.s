@@ -8,7 +8,7 @@
 .equ PF_FILTER, 1               ; field of script_seq_set_part_value_glue
 .equ S_KEY, 0                   ; 1 to 3: the key to act on in the next frame
 .equ S_HELD, 1                  ; 1 to 3: a press was taken, its release is too
-.equ S_SHIFT, 2
+.equ S_FRAME, 2                 ; counts frames: the LED is lit again now and then, a change of part or pattern puts it out
 .equ S_LED, 3                   ; the family whose LED is lit (3 none)
 
 ; -> r2 the selected part, r0 its filter type, or r0 = -1 while there is no pattern. Clobbers r3 and r12.
@@ -38,9 +38,6 @@ wasp_keys_input:
     bne wk_pass
     ldrb r5, [r0, #0x0d]
     ldrb r6, [r0, #0x0e]
-    cmp r5, #0x0A
-    strbeq r6, [r4, #S_SHIFT]
-    beq wk_pass
     sub r7, r5, #0x12           ; LPF 0x12, HPF 0x14, BPF 0x16
     tst r7, #1
     bne wk_pass
@@ -57,9 +54,12 @@ wasp_keys_input:
     strb r1, [r4, #S_HELD]
     b wk_take
 wk_down:
-    ldrb r1, [r4, #S_SHIFT]
-    cmp r1, #0
-    bne wk_pass
+    mov r1, #0
+    strb r1, [r4, #S_HELD]
+    ldr r1, =MENU_STATE+KP_SHIFT
+    ldrb r1, [r1]
+    cmp r1, #1
+    beq wk_pass
     bl wk_type
     sub r1, r0, #WK_OWN
     cmp r1, #WK_COUNT
@@ -128,7 +128,14 @@ wk_led_want:
     mov r6, r0
     ldrb r0, [r4, #S_LED]
     cmp r0, r8
-    beq wk_frame_out
+    bne wk_led_change
+    ldrb r1, [r4, #S_FRAME]
+    add r1, r1, #1
+    ands r1, r1, #7
+    strb r1, [r4, #S_FRAME]
+    beq wk_led_on
+    b wk_frame_out
+wk_led_change:
     cmp r0, #3
     bhs wk_led_on
     sub r1, r6, #1              ; ours goes dark, unless the firmware just lit a key for a type of its own

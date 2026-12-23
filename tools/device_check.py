@@ -209,9 +209,49 @@ pad(1)
 pad(0)
 dev.run(0.3)
 check("another part and back changes nothing", byte(TYPE) == 18, byte(TYPE))
-# a pattern in the flash keeps the type
-mc.press(dev, KEYS["play"], wait=1.5)
-mc.press(dev, KEYS["stop"], wait=0.4)
+# the LED of the key is lit whichever part is selected, also from one of our types to the next
+LEDS = (0x0C, 0x0D, 0x0E)
+types = [17, 18, 20, 25, 7, 0, 3]
+family = lambda t: None if t == 0 else (t - 17) // 3 if t > 16 else (t > 6) + (t > 11)
+kept = [byte(TYPE + 0x330 * p) for p in range(7)]
+for p, t in enumerate(types):
+    dev.m.uc.mem_write(dev.a(part + TYPE + 0x330 * p), bytes([t]))
+wrong = []
+for a in range(7):
+    for b in range(7):
+        if a != b:
+            pad(a)
+            pad(b)
+            dev.run(0.4)
+            if [dev.m.leds.get(i, 0) > 0 for i in LEDS] != [family(types[b]) == i for i in range(3)]:
+                wrong.append((types[a], types[b]))
+check("the LEDs of the filter keys follow the part", not wrong, wrong)
+for p, t in enumerate(kept):
+    dev.m.uc.mem_write(dev.a(part + TYPE + 0x330 * p), bytes([t]))
+pad(1)
+pad(0)
+
+
+def shifted(key):
+    dev.m.send([0, 0x0A, 1, 0, 0])
+    dev.run(0.1)
+    mc.press(dev, key, wait=0.3)
+    dev.m.send([0, 0x0A, 0, 0, 0])
+    dev.run(0.3)
+    return byte(TYPE)
+
+
+seen = [shifted(FILTER["LPF"]), shifted(FILTER["LPF"])]
+check("SHIFT and the key: off, and on again with TRIBE", seen == [0, 18], seen)
+# WRITE, another pattern and back
+for key in ("write", "write", "menu"):
+    mc.press(dev, {"write": 0x0E, "menu": 0x09}[key], wait=0.8)
+dev.run(1)
+home = dev.u32(0xC06B2420)
+dev.turn(1, wait=0.8)
+away = dev.u32(0xC06B2420)
+dev.turn(-1, wait=0.8)
+check("a stored pattern keeps the type", away != home and byte(TYPE) == 18, (home, away, byte(TYPE)))
 top = dev.read(0xC0049EF0, 1)[0] + 1
 check("the insert list has no effect of ours: it ends at 74", top == 74, top)
 check("no assertion by the filter keys", not dev.m.asserts, dev.m.asserts)

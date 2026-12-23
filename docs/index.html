@@ -143,7 +143,7 @@ nav #play.go{background:var(--y);color:#000}
 </style></head>
 <body>
 <div class="top"><b><a href="#start">WASPTRIBE</a></b><nav aria-label="Seite"><a href="#emulator">Emulator</a><a href="#packer">Sample-Packer</a><a href="#baukasten">Baukasten</a><a href="#tutorial">Tutorial</a><a href="#news">Update News</a><a href="#funktionen">Funktionen</a><a href="#aufspielen">Aufspielen</a></nav><div class="lang" role="group" aria-label="Sprache"><button data-lang="de" aria-pressed="true" aria-label="Deutsch">DE</button><button data-lang="en" aria-pressed="false" aria-label="Englisch">EN</button></div></div>
-<aside class="alpha" aria-label="Hinweis zur Alpha"><div><strong>Alpha 0.3.0.4: Die Firmware wird noch getestet</strong><p>Bisher lief sie nur im Emulator, noch auf keiner echten Electribe. Es kann noch Fehler geben, und eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
+<aside class="alpha" aria-label="Hinweis zur Alpha"><div><strong>Alpha 0.3.0.5: Die Firmware wird noch getestet</strong><p>Bisher lief sie nur im Emulator, noch auf keiner echten Electribe. Es kann noch Fehler geben, und eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
 <main>
 <section class="tour" id="start">
   <div class="stage">
@@ -261,6 +261,8 @@ nav #play.go{background:var(--y);color:#000}
 
 <section class="band cream" id="news">
   <h2>Update News</h2>
+  <div class="new"><div><b>0.3.0.5</b><span>Alpha, 23. Dezember 2026.</span></div>
+  <div class="groups"><h3>Am Gerät</h3><ul><li>SHIFT und eine Filtertaste schaltet jetzt auch GABBER, TRIBE und FRENCH aus und wieder ein</li><li>Die Lampe der Filtertaste bleibt an, wenn du zwischen zwei Parts mit neuen Filtern wechselst</li></ul></div></div>
   <div class="new"><div><b>0.3.0.4</b><span>Alpha, 23. Dezember 2026.</span></div>
   <div class="groups"><h3>Klang</h3><ul><li>GABBER, TRIBE und FRENCH liegen direkt auf den Tasten LPF, HPF und BPF, hinter den bekannten 16 Filtern. CUTOFF, RESONANCE und EG INT steuern sie, der Insert-Effekt bleibt frei</li><li>Die Filter auf den Insert-Plätzen ab 75 sind wieder raus</li></ul><h3>Am Gerät</h3><ul><li>Neue Pixelschrift im Stil alter Handheld-Rollenspiele</li></ul><h3>Auf der Webseite</h3><ul><li>Schalter für Deutsch und Englisch oben rechts</li><li>Beim Start des Emulators laufen die Regler nicht mehr sichtbar durch</li><li>Der Emulator sagt Bescheid, wenn deine gespeicherte Firmware älter ist als die Seite</li></ul></div></div>
   <div class="new"><div><b>0.3.0.3</b><span>Alpha, 23. Dezember 2026. Der erste halböffentliche Release.</span></div>
@@ -280,7 +282,7 @@ nav #play.go{background:var(--y);color:#000}
 
 <section class="band yellow" id="aufspielen">
   <h2>Aufs Gerät</h2>
-  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.3.0.4 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
+  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.3.0.5 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
   <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Im <a href="#baukasten">Baukasten</a> aus Korgs Datei die Wasptribe-Datei bauen und speichern.</li><li>Die neue <code>SYSTEM.VSB</code> in den System-Ordner der Karte legen. Welcher das ist, steht in der <a href="https://github.com/polo317-wav/wasp-Tribe-/blob/main/docs/flashen.md">Anleitung</a>.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <p>Wer lieber am Rechner baut:</p>
   <pre>npm run setup
@@ -879,7 +881,7 @@ async function decode(file) {
   return { rate: audio.sampleRate, channels: Array.from({ length: Math.min(2, audio.numberOfChannels) }, (_, i) => audio.getChannelData(i).slice()) };
 }
 
-const VERSION = "0.3.0.4";
+const VERSION = "0.3.0.5";
 const SPLASH = "fffffffffffffffffffffffffffffffffffffffffffffefefefef0f0f0f0ffc3c3c3c3ffc3c3c3c3ffe1e1e1e1fffefcf8fcfefefffffffffffffffffffffffffffffffffffffffffffffffffefefcf8fcfeffe1e1e1e1ffc3c3c3c3ffc3c3c3c3fff0f0f0f0fefefefeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe1e1e1011f1f1ffffffffffffffffffffffffffffffffffefefefefefc7c3c1c040084e6f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7e68400041c3c7cfcfefefefefeffffffffffffffffffffffffffffffff1f1f1f01e1e1e1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcf0e0e1c78f8e1c1c183830783c1e0f07030100000080c02038feffffe7e7fffffe3820c0800000000103070f1e3c783038181c1c8e8fc7e1e0f0fcffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff8f030060feffbf1f0d1f1f3b3f7ff7feffeffdffef7f3f0600181e3c8ce0f0f0e08c3c1e1800063f7feffffdeffffef77f3f3b1f1f0d1fbffffe6000038fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f1f0f87c1e0f8bcfeff77ffffedfffffffce0c30c304000010303ffffffff0303010040300cc3e0fcffffffedffff77fffebcf8e0c1870f1f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f3f1f1f0f86c4e2c181800000f008040242c2c1e1e1f1f1e1e1c1c242020408f000008081c1e2c4860f1f1f3f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc78000300c0300804040202030303e3e3f3f3f1f1f3f3f3f3e3e3030202040408000030c300080c7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f3f1f0f8f474723030101016171797dfefffffe7d797161010101032347478f0f1f3f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
 /** The guided tour: one list for the page (site/page.js) and for docs/tutorial.md. `when` gets the state now and at the start of the step. */
 const TUTORIAL = [
@@ -1202,6 +1204,7 @@ const TEXTS = {
   "Effekt mit dem Finger": "An effect by finger", "Halt den Finger auf das Touchpad und zieh ihn herum.": "Hold your finger on the touchpad and move it around.", "Taste MASTER FX, dann das Touchpad. MFX HOLD hält den Effekt.": "MASTER FX key, then the touchpad. MFX HOLD keeps the effect on.",
   "Eigene Samples": "Your own samples", "Pack im Sample-Packer deine Samples in eine e2sSample.all. Mit In den Emulator liegen sie gleich auf der Karte.": "Pack your samples into an e2sSample.all in the sample packer. Send to emulator puts them right on the card.", "Datei nach KORG/wasptribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 501 findest du am Rad SAMPLE/OSC.": "Put the file into KORG/wasptribe/Sample/ on the card and switch the Electribe on again. You find samples from slot 501 on the SAMPLE/OSC dial.",
   // news
+  "SHIFT und eine Filtertaste schaltet jetzt auch GABBER, TRIBE und FRENCH aus und wieder ein": "SHIFT and a filter key now also switches GABBER, TRIBE and FRENCH off and on again", "Die Lampe der Filtertaste bleibt an, wenn du zwischen zwei Parts mit neuen Filtern wechselst": "The light of the filter key stays on when you change between two parts with new filters",
   "Alpha, 23. Dezember 2026.": "Alpha, 23 December 2026.", "Alpha, 23. Dezember 2026. Der erste halböffentliche Release.": "Alpha, 23 December 2026. The first semi-public release.", "Am Gerät": "On the device", "Auf der Webseite": "On the website",
   "GABBER, TRIBE und FRENCH liegen direkt auf den Tasten LPF, HPF und BPF, hinter den bekannten 16 Filtern. CUTOFF, RESONANCE und EG INT steuern sie, der Insert-Effekt bleibt frei": "GABBER, TRIBE and FRENCH are right on the LPF, HPF and BPF keys, behind the 16 filters you know. CUTOFF, RESONANCE and EG INT control them, and the insert effect stays free",
   "Die Filter auf den Insert-Plätzen ab 75 sind wieder raus": "The filters in the insert slots from 75 on are gone again", "Neue Pixelschrift im Stil alter Handheld-Rollenspiele": "New pixel font in the style of old handheld role-playing games", "Schalter für Deutsch und Englisch oben rechts": "Switch for German and English at the top right", "Beim Start des Emulators laufen die Regler nicht mehr sichtbar durch": "The knobs no longer visibly run through when the emulator starts", "Der Emulator sagt Bescheid, wenn deine gespeicherte Firmware älter ist als die Seite": "The emulator tells you when your stored firmware is older than the page",
@@ -1325,6 +1328,6 @@ function english(text) {
 </script>
 <script type="module">
 // loaded when the section comes near
-new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { o.disconnect(); import("./bau.js?v=0.3.0.4").then(m => m.start({ hacktribeUrl: "https://raw.githubusercontent.com/bangcorrupt/hacktribe/94c8e608e6918c432cac90b2c19042b2d65ae626/patch/hacktribe-2.patch" })); } }, { rootMargin: "800px" }).observe(document.getElementById("baukasten"));
+new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { o.disconnect(); import("./bau.js?v=0.3.0.5").then(m => m.start({ hacktribeUrl: "https://raw.githubusercontent.com/bangcorrupt/hacktribe/94c8e608e6918c432cac90b2c19042b2d65ae626/patch/hacktribe-2.patch" })); } }, { rootMargin: "800px" }).observe(document.getElementById("baukasten"));
 </script>
 </body></html>

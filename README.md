@@ -14,10 +14,15 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha 0.3.0.4. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
+> **Alpha 0.3.0.5. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 ## Update News
+
+**0.3.0.5 Alpha** (23. Dezember 2026)
+
+- SHIFT und eine Filtertaste schaltet jetzt auch GABBER, TRIBE und FRENCH aus und wieder ein
+- Die Lampe der Filtertaste bleibt an, wenn du zwischen zwei Parts mit neuen Filtern wechselst
 
 **0.3.0.4 Alpha** (23. Dezember 2026)
 
@@ -148,7 +153,7 @@ Vor dem Aufspielen: [docs/flashen.md](docs/flashen.md).
 
 ## Offen
 
-- Test am Gerät: Klang und Pegel der 26 Filter, WASP 303, Displaylicht
+- Test am Gerät: Klang und Pegel der 25 Filter, WASP 303, Displaylicht
 - Weitere Filtertypen direkt auf LPF, HPF und BPF: Korgs Firmware hat vier unbenutzte Filterarten
 
 ## Lizenz
