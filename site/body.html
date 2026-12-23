@@ -6,7 +6,7 @@
     <div class="hero"><canvas id="head" width="128" height="64" role="img" aria-label="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
     <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
   <ol class="steps" id="steps">
-    <li><h2>PLAY drücken</h2><p>SYSTEM.VSB wählen, dann läuft die echte Firmware mit einem Demo-Beat.</p></li>
+    <li><h2>PLAY drücken</h2><p>ZIP wählen, dann läuft die echte Firmware mit einem Demo-Beat.</p></li>
     <li><h2>Filter drehen</h2><p>16 Filter auf den drei Tasten, dazu 17 neue als Insert-Effekt.</p></li>
     <li><h2>Acid würfeln</h2><p>WASP 303 schreibt die Linie, mit Accent und Slide.</p></li>
     <li><h2>Samples packen</h2><p>Ordner reinziehen, e2sSample.all speichern, auf die Karte.</p></li>
@@ -41,8 +41,10 @@
 
 <section class="band cream" id="news">
   <h2>Update News</h2>
-  <div class="new"><div><b>0.0.5</b><span>23. Dezember 2026, Alpha</span></div>
-  <ul><li>MENU öffnet jetzt neun Oberordner mit Symbolen: PATTERN, PART, STEP, UTIL, SAMPLE, GLOBAL, DATA, EVENT und WASP. Kein Durchscrollen durch 32 Seiten mehr</li><li>MENU zweimal drücken führt wie bisher ins zuletzt benutzte Menü</li><li>Neuer Emulator auf der Webseite: Er führt die echte Firmware aus deiner SYSTEM.VSB aus, mit Ton, Karte und allen Tasten, auch am Handy. Der alte Nachbau ist weg</li><li>Patterns, die du dort mit WRITE speicherst, und deine Samples bleiben in deinem Browser</li></ul></div>
+  <div class="new"><div><b>0.0.6</b><span>23. Dezember 2026, Alpha</span></div>
+  <ul><li>Das Menü ist wieder aufgebaut wie bei BLECHTRIBE. WASP 303 und Wellenform stehen unter WASP, die tanzende Wespe kommt danach am Ende</li><li>Emulator: drei Knöpfe springen direkt zu WASP 303, Wellenform und tanzender Wespe</li><li>Emulator: nimmt die Wasptribe-ZIP, ohne sie vorher zu entpacken</li><li>Emulator: sagt, welche Firmware läuft. Mit Korgs Original oder Hacktribe gibt es WASP 303 und Wespe nicht</li></ul></div>
+  <h3>0.0.5</h3>
+  <ul class="old"><li>MENU öffnet jetzt neun Oberordner mit Symbolen: PATTERN, PART, STEP, UTIL, SAMPLE, GLOBAL, DATA, EVENT und WASP. Kein Durchscrollen durch 32 Seiten mehr</li><li>MENU zweimal drücken führt wie bisher ins zuletzt benutzte Menü</li><li>Neuer Emulator auf der Webseite: Er führt die echte Firmware aus deiner SYSTEM.VSB aus, mit Ton, Karte und allen Tasten, auch am Handy. Der alte Nachbau ist weg</li><li>Patterns, die du dort mit WRITE speicherst, und deine Samples bleiben in deinem Browser</li></ul>
   <h3>0.0.4</h3>
   <ul class="old"><li>Behoben: Im Reiter WASP 303 wechselte das Hauptrad nebenbei das Pattern, und beim Blättern durch die Patterns konnten Accent-Werte im Part stehen bleiben</li><li>Neuer Reiter Wellenform: Seite 1 zeigt das Sample des gewählten Parts, Seite 2 den Pegel des ganzen Tracks</li><li>Die Wespe tanzt jetzt immer auf der letzten Menüseite. Beim Ausschalten winkt sie und sagt Hauste rinn meen Akhi</li><li>Emulator: Knackser bei Loops, Patternwechsel und Effekten behoben</li></ul>
   <h3>0.0.3</h3>
@@ -64,7 +66,7 @@
 
 <section class="band yellow" id="aufspielen">
   <h2>Aufs Gerät</h2>
-  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.0.5 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Das Projekt baut dir eine Datei erst, wenn sie die Prüfung im Firmware-Emulator besteht. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
+  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.0.6 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Das Projekt baut dir eine Datei erst, wenn sie die Prüfung im Firmware-Emulator besteht. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
   <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Das Projekt von <a href="{{REPO}}">GitHub</a> laden und am Rechner bauen, siehe unten.</li><li><code>dist/SYSTEM.VSB</code> in den System-Ordner der Karte legen, den Inhalt von <code>dist/card</code> daneben.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <pre>npm run setup
 npm run firmware -- /pfad/SYSTEM.VSB</pre>

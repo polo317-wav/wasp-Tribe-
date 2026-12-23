@@ -18,6 +18,7 @@ const script = `function engineModule() {\n${plain(engine)}\nreturn { ${names.jo
 const E = engineModule();
 ${plain(read("emulator/src/samplefile.mjs"))}
 ${read("site/decode.js")}
+const VERSION = "${VERSION}";
 const SPLASH = "${JSON.parse(read("firmware/splash.json")).changes[0].bytes}";
 ${tutorial}
 ${plain(read("emulator/src/demo.mjs"))}

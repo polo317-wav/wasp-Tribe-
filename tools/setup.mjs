@@ -64,7 +64,7 @@ export const EDITS = [
     block+=bytes.fromhex(BLECHY_FILE.with_name('welle-block.hex').read_text())\n`, 1],
     // the overview of the samples, made while they load (firmware/wasp_wave.s)
     ["SITES = (", "SITES = ((0xC003631C,0xEB006301,'wave_load_a'),(0xC00363E0,0xEB0062D0,'wave_load_b'),\n         ", 1],
-    ["'script_timer.s','script_led.s']", "'script_timer.s','script_led.s']+([] if build == 'synth' else ['wasp_wave.s','wasp_menu.s'])", 1],
+    ["'script_timer.s','script_led.s']", "'script_timer.s','script_led.s']+([] if build == 'synth' else ['wasp_wave.s'])", 1],
     ["            ('script_save_hook',", "            ('wave_load_a','wave_note_end','Die Uebersicht der Samples fuer die Wellenform: zwei Schreibaufrufe des Laders gehen erst durch diese Schleife, die alle Register erhaelt.'),\n            ('script_save_hook',", 1],
     ["            area(MENU_STATE,0x200,", "            area(0xC3F00000,0x40000,'overview of the samples for the waveform page, one byte per 128 bytes','firmware/wasp_wave.s:WAVE_MAP'),\n            area(MENU_STATE,0x200,", 1],
     [".equ BLECHY_SIZE, {len(block)}\\n", ".equ BLECHY_SIZE, {blechy_size}\\n.equ WASP_BLOCK, {BLECHY_BLOCK+blechy_size}\\n.equ WASP_SIZE, {wave_at-blechy_size}\\n.equ WAVE_BLOCK, {BLECHY_BLOCK+wave_at}\\n.equ WAVE_SIZE, {len(block)-wave_at}\\n", 1],
@@ -129,9 +129,6 @@ boot_failed:`, 1],
   ]],
   // what is a plugin's right is WASP 303's too: its screen, the LEDs, its kept values
   ["tools/patch/script_hooks.s", [
-    // MENU on the main screen opens the folders (firmware/wasp_menu.s)
-    ["    bl shortcut_input\n    cmp r0, #0\n    ldr r0, [sp, #8]\n    bne input_drop\n", "    bl shortcut_input\n    cmp r0, #0\n    ldr r0, [sp, #8]\n    bne input_drop\n    bl folder_input\n    cmp r0, #0\n    ldr r0, [sp, #8]\n    bne input_drop\n", 1],
-    ["    bl menu_ask_frame            ; the question", "    bl folder_frame\n    bl menu_ask_frame            ; the question", 1],
     ["    ldr r3, =HOOK_POOL\n    cmp r2, r3\n    blo frame_app_ok", "    ldr r3, =WASP_BLOCK\n    cmp r2, r3\n    blo frame_app_ok", 1],
     // the main dial belongs to WASP 303 while its screen is open; the firmware would choose another pattern with it
     ["input_mask_app:\n    orr r1, r1, #1\n", `input_mask_app:
@@ -204,21 +201,6 @@ mg_hack_samples:
     // Doom's own program opens KORG/blechtribe/Doom, so its files stay there
     ['    .asciz "Gif"\n    .asciz "Doom"\n', '    .asciz "Gif"\n', 1],
   ]],
-  // BLECHTRIBE's cases press MENU once on the main screen; here that opens the folders with the dial on the last menu, so they press it again
-  ["tools/emu/machine.py", [
-    ["        \"\"\"A 5-byte message from the panel, as if a control was used.\"\"\"\n        self.receive(UART0, msg)\n", `        """A 5-byte message from the panel, as if a control was used."""
-        self.receive(UART0, msg)
-        if bytes(msg[:3]) == bytes((0, 9, 1)) and not getattr(self, "show_folders", False) and self.screen() == MAIN_SCREEN:
-            table = bytes((3, 7, 19, 21, 37, 8, 14, 10, 45))
-            if not hasattr(self, "folders"):
-                image = bytes(self.uc.mem_read(0xC0150000, 0x20000))
-                self.folders = 0xC0150000 + image.find(table) - 4 if table in image else 0
-            if self.folders:
-                self.run_until(self.time_ns / 1e9 + 0.03)
-                if self.uc.mem_read(self.folders, 1)[0] == 1:
-                    self.receive(UART0, bytes((0, 9, 0, 0, 0)) + bytes((0, 9, 1, 0, 0)))
-`, 1],
-  ]],
   // the emulator's cases expect the same
   ["tools/emu/menu_cases.py", [
     ['LIST_PAGES = ["FEATURES", "PLUGINS", "CUSTOMIZATION"]', 'LIST_PAGES = ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "WELLENFORM"]', 1],
@@ -240,7 +222,6 @@ for (const [file, edits] of EDITS) {
 }
 
 copyFileSync(join(ROOT, "firmware/wasp_wave.s"), join(UPSTREAM, "tools/patch/wasp_wave.s"));
-writeFileSync(join(UPSTREAM, "tools/patch/wasp_menu.s"), readFileSync(join(ROOT, "firmware/wasp_menu.s"), "utf8") + readFileSync(join(ROOT, "firmware/wasp_menu_bits.s"), "utf8"));
 run("npm", ["ci", "--no-audit", "--no-fund"], UPSTREAM);
 run("npm", ["run", "setup:emu"], UPSTREAM);
 console.log("\nFertig. Weiter mit: npm run firmware -- SYSTEM.VSB");

@@ -196,24 +196,6 @@ mc.press(dev, "exit", wait=0.8)
 dev.turn(1, wait=0.5)
 check("and chooses patterns again outside", dev.u32(NUMBER) != was, dev.u32(NUMBER))
 check("still no assertion", not dev.m.asserts, dev.m.asserts)
-menu = mc.boot(payload, adapter=True, seconds=2)               # MENU opens the folders, each leads to its menu
-menu.m.show_folders = True
-screen, found = (lambda: menu.m.u32(menu.m.u32(0xC03404C0) + 0x2C)), []
-mc.press(menu, "menu")
-picture(menu, "folders")
-for _ in range(9):
-    mc.press(menu, "menu")
-    found.append(screen())
-    while screen() != 1:
-        mc.press(menu, "exit")
-    mc.press(menu, "menu")
-    mc.press(menu, "edit_next")
-check("nine folders, each opens its menu", found == [3, 7, 19, 21, 37, 8, 14, 10, 45], found)
-was = menu.m.u32(0xC06B2420)
-menu.m.send([1, 0, 0, 3, 0])
-menu.run(0.3)
-mc.press(menu, "exit")
-check("the dial moves in the folders and leaves the pattern alone", (screen(), menu.m.u32(0xC06B2420), menu.m.asserts) == (1, was, []))
 off = mc.boot(payload, adapter=False, seconds=3)              # on batteries, the power key ends it
 off.m.send([6, 1, 0, 0, 0])
 bye = json.loads((ROOT / "firmware/power-off.json").read_text())["changes"][1]["bytes"]

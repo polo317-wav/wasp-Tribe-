@@ -2,7 +2,7 @@
 {
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), box = $("machine");
 const ROOT = document.currentScript?.dataset.root ?? "";
-let worker = null, on = false, ready = false, ctx = null, gain = null, node = null, last = { leds: new Uint8Array(96), heads: null, steps: 0 }, firmware = null, x = 0.5, touching = false;
+let worker = null, on = false, ready = false, ctx = null, gain = null, node = null, last = { leds: new Uint8Array(96), heads: null, steps: 0 }, version = "", x = 0.5, touching = false;
 const say = t => { $("msg").textContent = t; };
 
 /* what stays in this browser: the firmware file, the flash with the patterns, the samples */
@@ -15,7 +15,7 @@ async function audio() {
   if (ctx) { if (ctx.state !== "running") ctx.resume(); return; }
   ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }); ctx.resume();
   gain = ctx.createGain(); gain.gain.value = ($("vol").value / 100) ** 2; gain.connect(ctx.destination);
-  try { await ctx.audioWorklet.addModule(`${ROOT}arm/live.js`); node = new AudioWorkletNode(ctx, "wasp", { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(gain); wire(); }
+  try { await ctx.audioWorklet.addModule(`${ROOT}arm/live.js?v=${VERSION}`); node = new AudioWorkletNode(ctx, "wasp", { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(gain); wire(); }
   catch (e) { say(`Kein Ton: ${e.message}`); }
 }
 /** A line of its own between the worker and the sound, so that a busy page does not delay a note. */
@@ -25,8 +25,9 @@ function wire() { if (!worker || !node) return; const c = new MessageChannel(); 
 let wasm = null;
 async function power() {
   const vsb = await load("vsb"); if (!vsb) return;
-  wasm ??= await (await fetch(`${ROOT}arm/machine.wasm`)).arrayBuffer();
-  worker?.terminate(); worker = new Worker(`${ROOT}arm/worker.mjs`, { type: "module" }); worker.onmessage = e => heard(e.data); worker.onerror = e => { off(); say(`Der Emulator startet hier nicht: ${e.message ?? "Browser zu alt"}`); };
+  wasm ??= await (await fetch(`${ROOT}arm/machine.wasm?v=${VERSION}`)).arrayBuffer();
+  worker?.terminate(); worker = new Worker(`${ROOT}arm/worker.mjs?v=${VERSION}`, { type: "module" }); worker.onmessage = e => heard(e.data); worker.onerror = e => { off(); say(`Der Emulator startet hier nicht: ${e.message ?? "Browser zu alt"}`); };
+  version = kindOf(vsb); $("own").hidden = !version;
   const flash = await load("flash"), files = [["KORG/wasptribe/Sample/e2sSample.all", await load("samples") ?? kit()]];
   worker.postMessage({ boot: { wasm, vsb, files, flash, program: DEMO } }); wire();
   on = true; ready = false; $("need").hidden = true; box.classList.remove("off"); $("power").disabled = false; light(); say("Startet ...");
@@ -34,7 +35,7 @@ async function power() {
 let ownKit; const kit = () => (ownKit ??= buildSampleFile(E.drumKit(44100).map(s => ({ slot: s.slot, name: s.name, rate: s.rate, channels: [s.data] }))));
 function off() { on = ready = false; down.clear(); worker?.terminate(); worker = null; node?.port.postMessage({ reset: 1 }); last.leds = new Uint8Array(96); box.classList.add("off"); show({ screen: new Uint8Array(1024), leds: last.leds, light: [0, 0, 0] }); }
 function heard(m) {
-  if (m.screen) { show(m); if (m.booted && !ready) { ready = true; say("Läuft. PLAY startet den Beat."); } }
+  if (m.screen) { show(m); if (m.booted && !ready) { ready = true; say(version ? `Wasptribe ${version} läuft. PLAY startet den Beat.` : "Diese Firmware ist kein Wasptribe, darum fehlen WASP 303, Wellenform und Wespe. PLAY startet den Beat."); } }
   if (m.heads) { last.heads = m.heads; last.steps = m.steps; chosen = m.part; knobs(); }
   if (m.flash) keep("flash", m.flash);
   if (m.off) { off(); say("Ausgeschaltet."); }
@@ -42,10 +43,28 @@ function heard(m) {
 }
 const demo = () => { if (ready) worker.postMessage({ program: DEMO }); };
 const read = async f => new Uint8Array(await f.arrayBuffer());
-async function take(file) { if (!file) return; await keep("vsb", await read(file)); firmware = file.name; await keep("flash"); audio(); power(); }
+/** The SYSTEM.VSB of a ZIP, found through the list at its end; any other file as it is. */
+async function unpack(b) {
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength); if (b.length < 22 || v.getUint32(0, true) !== 0x04034b50) return b;
+  let end = b.length - 22; while (end > 0 && v.getUint32(end, true) !== 0x06054b50) end--;
+  for (let at = v.getUint32(end + 16, true), n = v.getUint16(end + 10, true); n-- && v.getUint32(at, true) === 0x02014b50;) {
+    const len = v.getUint16(at + 28, true), name = new TextDecoder().decode(b.subarray(at + 46, at + 46 + len)), packed = v.getUint16(at + 10, true), size = v.getUint32(at + 20, true), o = v.getUint32(at + 42, true);
+    if (/(^|\/)SYSTEM\.VSB$/i.test(name) && !/__MACOSX/.test(name)) {
+      const from = o + 30 + v.getUint16(o + 26, true) + v.getUint16(o + 28, true), data = b.slice(from, from + size); if (!packed) return data;
+      if (typeof DecompressionStream === "undefined") throw new Error("Dieser Browser kann die ZIP nicht öffnen. Tippe sie in der App Dateien an und wähle dann die SYSTEM.VSB daraus.");
+      return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    }
+    at += 46 + len + v.getUint16(at + 30, true) + v.getUint16(at + 32, true);
+  }
+  throw new Error("In der ZIP ist keine SYSTEM.VSB.");
+}
+/** Wasptribe says its version in the image; the others have none of our pages. */
+function kindOf(b) { let s = ""; for (let i = 0; i < b.length; i += 65536) { s = s.slice(-40) + new TextDecoder("latin1").decode(b.subarray(i, i + 65536)); const m = s.match(/WASPTRIBE (\d[\d.]*)/); if (m) return m[1]; } return ""; }
+async function take(file) { if (!file) return; try { await keep("vsb", await unpack(await read(file))); } catch (e) { say(e.message); if (!$("need").hidden) $("need").children[1].textContent = e.message; return; } await keep("flash"); audio(); power(); }
 for (const id of ["vsb", "vsb2"]) $(id).onchange = e => { take(e.target.files[0]); e.target.value = ""; };
 async function samples(bytes) { await keep("samples", bytes); if (on) { say("Neue Karte, startet neu ..."); power(); } }
 $("all").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const b = await read(f); try { const n = readSampleFile(b).list.length; if (!n) throw new Error("In der Datei ist kein Sample"); await samples(b); say(`${n} Samples liegen auf der Karte.`); } catch (x) { say(x.message); } };
+for (const e of document.querySelectorAll("[data-go]")) e.onclick = () => { if (!ready) return; audio(); worker.postMessage({ go: e.dataset.go.split(",").map(Number) }); $("lcd").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
 $("demo").onclick = () => { audio(); demo(); };
 let sure = 0;
 $("wipe").onclick = async () => { if (performance.now() - sure > 4000) { sure = performance.now(); say("Nochmal drücken: Patterns, Samples und Firmware werden aus diesem Browser gelöscht."); return; } sure = 0; for (const k of ["vsb", "flash", "samples"]) await keep(k); off(); $("power").disabled = true; $("need").hidden = false; say("Alles gelöscht."); };
@@ -59,7 +78,7 @@ $("vol").oninput = e => { if (gain) gain.gain.setTargetAtTime((e.target.value / 
 const lcd = $("lcd").getContext("2d"), dots = new OffscreenCanvasOrNot(128, 64), dc = dots.getContext("2d"), image = dc.createImageData(128, 64);
 function OffscreenCanvasOrNot(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 function show(m) {
-  const [r, g, b] = m.light ?? [0, 0, 0], paper = on && r + g + b ? [Math.max(20, r), Math.max(16, g * 0.83), b] : [18, 16, 9], ink = on ? [paper[0] * 0.09, paper[1] * 0.08, paper[2] * 0.09] : paper;
+  const [r, g, b] = m.light ?? [0, 0, 0], paper = on && r + g + b ? [Math.max(20, r), Math.max(16, g * (b ? 0.97 : 0.83)), b] : [18, 16, 9], ink = on ? [paper[0] * 0.09, paper[1] * 0.08, paper[2] * 0.09] : paper;
   for (let y = 0; y < 64; y++) for (let i = 0; i < 128; i++) { const c = m.screen[(y >> 3) * 128 + i] >> (y & 7) & 1 ? ink : paper, o = (y * 128 + i) * 4; image.data[o] = c[0]; image.data[o + 1] = c[1]; image.data[o + 2] = c[2]; image.data[o + 3] = 255; }
   dc.putImageData(image, 0, 0); lcd.imageSmoothingEnabled = false; lcd.drawImage(dots, 0, 0, 512, 256); last.leds = m.leds; light();
 }
@@ -71,8 +90,8 @@ const pads = Array.from({ length: 16 }, (_, i) => $(`pad${i}`));
 let lit = "", chosen = 0;
 function light() {
   const l = last.leds, key = l.join(); if (key === lit) return; lit = key;
-  for (const e of keys) { const k = +e.dataset.k, a = l[LED[k]] / 255, b = (l[BLUE[k]] ?? 0) / 255; e.style.setProperty("--l", Math.max(a, b)); e.style.setProperty("--c", b > a ? "#3f7bff" : "#ff3b1f"); }
-  pads.forEach((e, i) => { e.style.setProperty("--a", l[0x2c + 2 * i] / 255); e.style.setProperty("--e", l[0x2d + 2 * i] / 255); });
+  for (const e of keys) { const k = +e.dataset.k, a = l[LED[k]] / 255, b = (l[BLUE[k]] ?? 0) / 255; const w = Math.max(a, b); e.style.setProperty("--c", w < 0.02 ? "rgba(136,136,136,.4)" : b > a ? `rgba(63,123,255,${0.35 + w * 0.65})` : `rgba(255,59,31,${0.35 + w * 0.65})`); }
+  pads.forEach((e, i) => { e.style.setProperty("--a", `rgba(255,59,31,${l[0x2c + 2 * i] / 255 * 0.92})`); e.style.setProperty("--e", `rgba(77,141,255,${l[0x2d + 2 * i] / 255})`); });
   $("play").classList.toggle("go", l[9] > 0); $("power").setAttribute("aria-pressed", on);
 }
 

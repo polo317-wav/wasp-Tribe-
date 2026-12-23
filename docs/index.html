@@ -113,14 +113,14 @@ button{cursor:pointer;touch-action:manipulation}
 #touch i{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;background:var(--y);left:50%;top:60%;pointer-events:none}
 .file{display:inline-grid;place-items:center;position:relative;cursor:pointer}.file{text-decoration:none}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .glass{position:relative}#need{position:absolute;inset:0;display:grid;gap:8px;place-content:center;justify-items:center;text-align:center;padding:18px;background:#15130d;border:3px solid var(--y);border-radius:8px;font-size:15px;line-height:1.35}#need strong{font:400 22px/1.15 "Dela Gothic One","Arial Black",sans-serif;color:var(--y)}#need .file{color:#000;background:var(--y);border-color:var(--y);min-width:220px}#need[hidden]{display:none}
-.off .ctl,.off section:first-of-type,.off #filterkeys,.off #knobs,.off #touch,.off nav button{opacity:.35;pointer-events:none}.pw{flex-wrap:nowrap}
+.off .ctl,.off section:first-of-type,.off #filterkeys,.off #knobs,.off #touch,.off nav button{opacity:.35;pointer-events:none}.row{display:flex;gap:16px;align-items:end;flex-wrap:wrap}.row.pw{flex-wrap:nowrap;align-items:center}.grow{flex:1}
 .face>.glass{align-self:start}
-[data-k]{--l:0;touch-action:manipulation;user-select:none;-webkit-user-select:none;font-size:15px;padding-inline:4px}[data-k]::after{content:"";display:block;width:26px;height:5px;border-radius:3px;margin:6px auto 0;background:color-mix(in srgb,var(--c,#ff3b1f) calc(var(--l)*100%),#8886)}[data-k]:active,[data-k].down{transform:translateY(2px)}[data-k].down{outline:3px solid currentColor;outline-offset:1px}
+[data-k]{touch-action:manipulation;user-select:none;-webkit-user-select:none;font-size:15px;padding-inline:4px}[data-k]::after{content:"";display:block;width:26px;height:5px;border-radius:3px;margin:6px auto 0;background:var(--c,rgba(136,136,136,.4))}[data-k]:active,[data-k].down{transform:translateY(2px)}[data-k].down{outline:3px solid currentColor;outline-offset:1px}
 #modes,#bars{flex-wrap:wrap}#modes button{flex:1 1 100px}
-#pads button{--a:0;--e:0;aspect-ratio:1.25;min-height:58px;border:0;border-radius:8px;color:#fff;padding:7px 9px;text-align:left;display:flex;align-items:flex-start;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;background:color-mix(in srgb,#ff3b1f calc(var(--a)*92%),var(--b2));box-shadow:inset 0 0 0 5px color-mix(in srgb,#4d8dff calc(var(--e)*100%),transparent)}#pads button:active{filter:brightness(1.25)}
+#pads button{aspect-ratio:1.25;min-height:58px;border:0;border-radius:8px;color:#fff;padding:7px 9px;text-align:left;display:flex;align-items:flex-start;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(var(--a,transparent),var(--a,transparent)),var(--b2);box-shadow:inset 0 0 0 5px var(--e,transparent)}#pads button:active{filter:brightness(1.25)}
 #knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px;margin-top:20px}
 .kn.end i{background:conic-gradient(var(--y) 0 100%)}.kn.end i::before{transform:rotate(var(--t,0deg))}
-.two{display:grid;gap:30px}.small{font-size:15px;margin:14px 0 0}
+.two{display:grid;gap:30px}#own{margin-bottom:8px}#own[hidden]{display:none}.small{font-size:15px;margin:14px 0 0}
 nav{position:sticky;bottom:0;display:flex;gap:8px;padding:10px max(16px,calc((100% - 1080px)/2)) calc(10px + env(safe-area-inset-bottom,0px));background:#000;border-top:4px solid var(--y);z-index:2}
 .aim{outline:4px solid #fff!important;outline-offset:3px;animation:aim 1s ease-in-out infinite alternate}
 nav button{flex:1;min-height:52px;background:var(--b2);border-color:transparent;color:var(--p);padding-inline:4px}
@@ -140,7 +140,7 @@ nav #play.go{background:var(--y);color:#000}
     <div class="hero"><canvas id="head" width="128" height="64" role="img" aria-label="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
     <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
   <ol class="steps" id="steps">
-    <li><h2>PLAY drücken</h2><p>SYSTEM.VSB wählen, dann läuft die echte Firmware mit einem Demo-Beat.</p></li>
+    <li><h2>PLAY drücken</h2><p>ZIP wählen, dann läuft die echte Firmware mit einem Demo-Beat.</p></li>
     <li><h2>Filter drehen</h2><p>16 Filter auf den drei Tasten, dazu 17 neue als Insert-Effekt.</p></li>
     <li><h2>Acid würfeln</h2><p>WASP 303 schreibt die Linie, mit Accent und Slide.</p></li>
     <li><h2>Samples packen</h2><p>Ordner reinziehen, e2sSample.all speichern, auf die Karte.</p></li>
@@ -154,8 +154,8 @@ nav #play.go{background:var(--y);color:#000}
       <canvas id="lcd" width="512" height="256" role="img" aria-label="Display der Electribe"></canvas>
       <div id="need">
         <strong>Hier läuft die echte Firmware</strong>
-        <span>Wähle einmal deine SYSTEM.VSB: die von Wasptribe, Hacktribe, BLECHTRIBE oder Korgs Original 2.02 für die rote Electribe.</span>
-        <label class="file main">SYSTEM.VSB wählen<input id="vsb" type="file" aria-label="SYSTEM.VSB wählen"></label>
+        <span>Wähle die Wasptribe-ZIP oder die SYSTEM.VSB daraus. Mit Korgs Original oder Hacktribe geht es auch, dann aber ohne WASP 303 und Wespe.</span>
+        <label class="file main">ZIP oder SYSTEM.VSB wählen<input id="vsb" type="file" aria-label="SYSTEM.VSB wählen"></label>
         <span>Sie bleibt in deinem Browser und wird nirgends hochgeladen.</span>
       </div>
     </div>
@@ -189,6 +189,7 @@ nav #play.go{background:var(--y);color:#000}
   <div>
     <h3>Karte und Firmware</h3>
     <p id="msg" role="status">Noch keine Firmware geladen.</p>
+    <div class="keys wrap" id="own"><button data-go="1,3">WASP 303 öffnen</button><button data-go="1,4">Wellenform</button><button data-go="3,0">Tanzende Wespe</button></div>
     <div class="keys wrap"><button id="demo">Demo-Beat laden</button><label class="file">e2sSample.all einlegen<input id="all" type="file" aria-label="e2sSample.all wählen"></label><label class="file">Andere Firmware<input id="vsb2" type="file" aria-label="Andere SYSTEM.VSB wählen"></label><button id="wipe">Alles zurücksetzen</button></div>
     <p class="small">Der Code der Firmware läuft wirklich, mit Menüs, Sequencer und Karte. Das Rechenwerk ist nach <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">Kuhler Buhlers Emulator</a> gebaut. Der Klang ist nachgebaut, am Gerät klingt es anders.</p>
   </div>
@@ -224,8 +225,10 @@ nav #play.go{background:var(--y);color:#000}
 
 <section class="band cream" id="news">
   <h2>Update News</h2>
-  <div class="new"><div><b>0.0.5</b><span>23. Dezember 2026, Alpha</span></div>
-  <ul><li>MENU öffnet jetzt neun Oberordner mit Symbolen: PATTERN, PART, STEP, UTIL, SAMPLE, GLOBAL, DATA, EVENT und WASP. Kein Durchscrollen durch 32 Seiten mehr</li><li>MENU zweimal drücken führt wie bisher ins zuletzt benutzte Menü</li><li>Neuer Emulator auf der Webseite: Er führt die echte Firmware aus deiner SYSTEM.VSB aus, mit Ton, Karte und allen Tasten, auch am Handy. Der alte Nachbau ist weg</li><li>Patterns, die du dort mit WRITE speicherst, und deine Samples bleiben in deinem Browser</li></ul></div>
+  <div class="new"><div><b>0.0.6</b><span>23. Dezember 2026, Alpha</span></div>
+  <ul><li>Das Menü ist wieder aufgebaut wie bei BLECHTRIBE. WASP 303 und Wellenform stehen unter WASP, die tanzende Wespe kommt danach am Ende</li><li>Emulator: drei Knöpfe springen direkt zu WASP 303, Wellenform und tanzender Wespe</li><li>Emulator: nimmt die Wasptribe-ZIP, ohne sie vorher zu entpacken</li><li>Emulator: sagt, welche Firmware läuft. Mit Korgs Original oder Hacktribe gibt es WASP 303 und Wespe nicht</li></ul></div>
+  <h3>0.0.5</h3>
+  <ul class="old"><li>MENU öffnet jetzt neun Oberordner mit Symbolen: PATTERN, PART, STEP, UTIL, SAMPLE, GLOBAL, DATA, EVENT und WASP. Kein Durchscrollen durch 32 Seiten mehr</li><li>MENU zweimal drücken führt wie bisher ins zuletzt benutzte Menü</li><li>Neuer Emulator auf der Webseite: Er führt die echte Firmware aus deiner SYSTEM.VSB aus, mit Ton, Karte und allen Tasten, auch am Handy. Der alte Nachbau ist weg</li><li>Patterns, die du dort mit WRITE speicherst, und deine Samples bleiben in deinem Browser</li></ul>
   <h3>0.0.4</h3>
   <ul class="old"><li>Behoben: Im Reiter WASP 303 wechselte das Hauptrad nebenbei das Pattern, und beim Blättern durch die Patterns konnten Accent-Werte im Part stehen bleiben</li><li>Neuer Reiter Wellenform: Seite 1 zeigt das Sample des gewählten Parts, Seite 2 den Pegel des ganzen Tracks</li><li>Die Wespe tanzt jetzt immer auf der letzten Menüseite. Beim Ausschalten winkt sie und sagt Hauste rinn meen Akhi</li><li>Emulator: Knackser bei Loops, Patternwechsel und Effekten behoben</li></ul>
   <h3>0.0.3</h3>
@@ -247,7 +250,7 @@ nav #play.go{background:var(--y);color:#000}
 
 <section class="band yellow" id="aufspielen">
   <h2>Aufs Gerät</h2>
-  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.0.5 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Das Projekt baut dir eine Datei erst, wenn sie die Prüfung im Firmware-Emulator besteht. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
+  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.0.6 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Das Projekt baut dir eine Datei erst, wenn sie die Prüfung im Firmware-Emulator besteht. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
   <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Das Projekt von <a href="https://github.com/polo317-wav/wasp-Tribe-">GitHub</a> laden und am Rechner bauen, siehe unten.</li><li><code>dist/SYSTEM.VSB</code> in den System-Ordner der Karte legen, den Inhalt von <code>dist/card</code> daneben.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <pre>npm run setup
 npm run firmware -- /pfad/SYSTEM.VSB</pre>
@@ -841,17 +844,18 @@ async function decode(file) {
   return { rate: audio.sampleRate, channels: Array.from({ length: Math.min(2, audio.numberOfChannels) }, (_, i) => audio.getChannelData(i).slice()) };
 }
 
+const VERSION = "0.0.6";
 const SPLASH = "fffffffffffffffffffffffffffffffffffffffffffffefefefef0f0f0f0ffc3c3c3c3ffc3c3c3c3ffe1e1e1e1fffefcf8fcfefefffffffffffffffffffffffffffffffffffffffffffffffffefefcf8fcfeffe1e1e1e1ffc3c3c3c3ffc3c3c3c3fff0f0f0f0fefefefeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe1e1e1011f1f1ffffffffffffffffffffffffffffffffffefefefefefc7c3c1c040084e6f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7e68400041c3c7cfcfefefefefeffffffffffffffffffffffffffffffff1f1f1f01e1e1e1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcf0e0e1c78f8e1c1c183830783c1e0f07030100000080c02038feffffe7e7fffffe3820c0800000000103070f1e3c783038181c1c8e8fc7e1e0f0fcffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff8f030060feffbf1f0d1f1f3b3f7ff7feffeffdffef7f3f0600181e3c8ce0f0f0e08c3c1e1800063f7feffffdeffffef77f3f3b1f1f0d1fbffffe6000038fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f1f0f87c1e0f8bcfeff77ffffedfffffffce0c30c304000010303ffffffff0303010040300cc3e0fcffffffedffff77fffebcf8e0c1870f1f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f3f1f1f0f86c4e2c181800000f008040242c2c1e1e1f1f1e1e1c1c242020408f000008081c1e2c4860f1f1f3f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc78000300c0300804040202030303e3e3f3f3f1f1f3f3f3f3e3e3030202040408000030c300080c7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f3f1f0f8f474723030101016171797dfefffffe7d797161010101032347478f0f1f3f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
 /** The guided tour: one list for the page (site/page.js) and for docs/tutorial.md. `when` gets the state now and at the start of the step. */
 const TUTORIAL = [
-  { title: "Einschalten", here: "Wähle deine SYSTEM.VSB und schalte ein. Beim ersten Mal legt der Emulator einen Beat an.", aim: "#lcd,#need", when: s => s.ready, device: "Den Ein-Knopf hinten halten, bis der Wespenkopf kommt." },
+  { title: "Einschalten", here: "Wähle die ZIP oder die SYSTEM.VSB. Beim ersten Mal legt der Emulator einen Beat an.", aim: "#lcd,#need", when: s => s.ready, device: "Den Ein-Knopf hinten halten, bis der Wespenkopf kommt." },
   { title: "Starten", here: "Drück PLAY. Der Beat läuft.", aim: "#play", when: s => s.playing, device: "PLAY startet, STOP hält an. SHIFT + PLAY springt an den Anfang." },
   { title: "Einen Part anspielen", here: "Drück TRIGGER und tippe auf Pad 1. Das ist die Kick, das Pad leuchtet blau.", aim: "#m-trigger", when: s => s.trigger && s.part === 0, device: "Taste TRIGGER, dann ein Pad. Jedes der 16 Pads ist ein Part mit eigenem Klang." },
   { title: "Schritte setzen", here: "Drück SEQUENCER und tippe ein Pad an. Rot heißt: hier spielt der Part.", aim: "#m-steps", when: (s, a) => s.seq && s.steps !== a.steps, device: "Taste SEQUENCER, dann die Pads. Die Tasten 1 bis 4 wechseln den Takt." },
   { title: "Zur Acid-Stimme", here: "Drück wieder TRIGGER und wähle Pad 9.", aim: "#pad8", when: s => s.part === 8, device: "Ein Pad im Modus TRIGGER wählt den Part gleich mit." },
   { title: "Filter wechseln", here: "Drück LPF, HPF oder BPF. Jeder weitere Druck nimmt den nächsten Filter.", aim: "#filterkeys", when: (s, a) => s.filter !== a.filter, device: "Die Tasten LPF, HPF und BPF tun genau dasselbe: electribe, MS20, MG, P5, OB, Acid." },
   { title: "Cutoff drehen", here: "Zieh CUTOFF nach oben und unten.", aim: "#kn-cutoff", when: (s, a) => Math.abs(s.cutoff - a.cutoff) > 8, device: "Encoder CUTOFF, daneben RESONANCE und EG INT." },
-  { title: "WASP 303", here: "Drück MENU, dreh auf WASP und drück zweimal MENU. Mit EDIT bis WASP 303, wieder MENU. Bei NEW LINE würfelt das Hauptrad eine Linie.", aim: "#menu", when: (s, a) => s.steps !== a.steps, device: "Genauso. TAP zeigt die Steps, die Pads setzen Slide und Accent." },
+  { title: "WASP 303", here: "Drück WASP 303 öffnen. Geh mit EDIT zu NEW LINE und dreh am Hauptrad: Jede Raste würfelt eine Linie.", aim: "#own", when: (s, a) => s.steps !== a.steps, device: "MENU, mit EDIT bis WASP, MENU, mit EDIT bis WASP 303, MENU. TAP zeigt die Steps, die Pads setzen Slide und Accent." },
   { title: "Effekt mit dem Finger", here: "Halt den Finger auf das Touchpad und zieh ihn herum.", aim: "#touch", when: (s, a) => s.touching && s.x !== a.x, device: "Taste MASTER FX, dann das Touchpad. MFX HOLD hält den Effekt." },
   { title: "Eigene Samples", here: "Pack im Sample-Packer deine Samples in eine e2sSample.all. Mit In den Emulator liegen sie gleich auf der Karte.", aim: "#packer", device: "Datei nach KORG/wasptribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 501 findest du am Rad SAMPLE/OSC." },
 ];
@@ -873,7 +877,7 @@ const DEMO = {
 {
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), box = $("machine");
 const ROOT = document.currentScript?.dataset.root ?? "";
-let worker = null, on = false, ready = false, ctx = null, gain = null, node = null, last = { leds: new Uint8Array(96), heads: null, steps: 0 }, firmware = null, x = 0.5, touching = false;
+let worker = null, on = false, ready = false, ctx = null, gain = null, node = null, last = { leds: new Uint8Array(96), heads: null, steps: 0 }, version = "", x = 0.5, touching = false;
 const say = t => { $("msg").textContent = t; };
 
 /* what stays in this browser: the firmware file, the flash with the patterns, the samples */
@@ -886,7 +890,7 @@ async function audio() {
   if (ctx) { if (ctx.state !== "running") ctx.resume(); return; }
   ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }); ctx.resume();
   gain = ctx.createGain(); gain.gain.value = ($("vol").value / 100) ** 2; gain.connect(ctx.destination);
-  try { await ctx.audioWorklet.addModule(`${ROOT}arm/live.js`); node = new AudioWorkletNode(ctx, "wasp", { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(gain); wire(); }
+  try { await ctx.audioWorklet.addModule(`${ROOT}arm/live.js?v=${VERSION}`); node = new AudioWorkletNode(ctx, "wasp", { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(gain); wire(); }
   catch (e) { say(`Kein Ton: ${e.message}`); }
 }
 /** A line of its own between the worker and the sound, so that a busy page does not delay a note. */
@@ -896,8 +900,9 @@ function wire() { if (!worker || !node) return; const c = new MessageChannel(); 
 let wasm = null;
 async function power() {
   const vsb = await load("vsb"); if (!vsb) return;
-  wasm ??= await (await fetch(`${ROOT}arm/machine.wasm`)).arrayBuffer();
-  worker?.terminate(); worker = new Worker(`${ROOT}arm/worker.mjs`, { type: "module" }); worker.onmessage = e => heard(e.data); worker.onerror = e => { off(); say(`Der Emulator startet hier nicht: ${e.message ?? "Browser zu alt"}`); };
+  wasm ??= await (await fetch(`${ROOT}arm/machine.wasm?v=${VERSION}`)).arrayBuffer();
+  worker?.terminate(); worker = new Worker(`${ROOT}arm/worker.mjs?v=${VERSION}`, { type: "module" }); worker.onmessage = e => heard(e.data); worker.onerror = e => { off(); say(`Der Emulator startet hier nicht: ${e.message ?? "Browser zu alt"}`); };
+  version = kindOf(vsb); $("own").hidden = !version;
   const flash = await load("flash"), files = [["KORG/wasptribe/Sample/e2sSample.all", await load("samples") ?? kit()]];
   worker.postMessage({ boot: { wasm, vsb, files, flash, program: DEMO } }); wire();
   on = true; ready = false; $("need").hidden = true; box.classList.remove("off"); $("power").disabled = false; light(); say("Startet ...");
@@ -905,7 +910,7 @@ async function power() {
 let ownKit; const kit = () => (ownKit ??= buildSampleFile(E.drumKit(44100).map(s => ({ slot: s.slot, name: s.name, rate: s.rate, channels: [s.data] }))));
 function off() { on = ready = false; down.clear(); worker?.terminate(); worker = null; node?.port.postMessage({ reset: 1 }); last.leds = new Uint8Array(96); box.classList.add("off"); show({ screen: new Uint8Array(1024), leds: last.leds, light: [0, 0, 0] }); }
 function heard(m) {
-  if (m.screen) { show(m); if (m.booted && !ready) { ready = true; say("Läuft. PLAY startet den Beat."); } }
+  if (m.screen) { show(m); if (m.booted && !ready) { ready = true; say(version ? `Wasptribe ${version} läuft. PLAY startet den Beat.` : "Diese Firmware ist kein Wasptribe, darum fehlen WASP 303, Wellenform und Wespe. PLAY startet den Beat."); } }
   if (m.heads) { last.heads = m.heads; last.steps = m.steps; chosen = m.part; knobs(); }
   if (m.flash) keep("flash", m.flash);
   if (m.off) { off(); say("Ausgeschaltet."); }
@@ -913,10 +918,28 @@ function heard(m) {
 }
 const demo = () => { if (ready) worker.postMessage({ program: DEMO }); };
 const read = async f => new Uint8Array(await f.arrayBuffer());
-async function take(file) { if (!file) return; await keep("vsb", await read(file)); firmware = file.name; await keep("flash"); audio(); power(); }
+/** The SYSTEM.VSB of a ZIP, found through the list at its end; any other file as it is. */
+async function unpack(b) {
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength); if (b.length < 22 || v.getUint32(0, true) !== 0x04034b50) return b;
+  let end = b.length - 22; while (end > 0 && v.getUint32(end, true) !== 0x06054b50) end--;
+  for (let at = v.getUint32(end + 16, true), n = v.getUint16(end + 10, true); n-- && v.getUint32(at, true) === 0x02014b50;) {
+    const len = v.getUint16(at + 28, true), name = new TextDecoder().decode(b.subarray(at + 46, at + 46 + len)), packed = v.getUint16(at + 10, true), size = v.getUint32(at + 20, true), o = v.getUint32(at + 42, true);
+    if (/(^|\/)SYSTEM\.VSB$/i.test(name) && !/__MACOSX/.test(name)) {
+      const from = o + 30 + v.getUint16(o + 26, true) + v.getUint16(o + 28, true), data = b.slice(from, from + size); if (!packed) return data;
+      if (typeof DecompressionStream === "undefined") throw new Error("Dieser Browser kann die ZIP nicht öffnen. Tippe sie in der App Dateien an und wähle dann die SYSTEM.VSB daraus.");
+      return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());
+    }
+    at += 46 + len + v.getUint16(at + 30, true) + v.getUint16(at + 32, true);
+  }
+  throw new Error("In der ZIP ist keine SYSTEM.VSB.");
+}
+/** Wasptribe says its version in the image; the others have none of our pages. */
+function kindOf(b) { let s = ""; for (let i = 0; i < b.length; i += 65536) { s = s.slice(-40) + new TextDecoder("latin1").decode(b.subarray(i, i + 65536)); const m = s.match(/WASPTRIBE (\d[\d.]*)/); if (m) return m[1]; } return ""; }
+async function take(file) { if (!file) return; try { await keep("vsb", await unpack(await read(file))); } catch (e) { say(e.message); if (!$("need").hidden) $("need").children[1].textContent = e.message; return; } await keep("flash"); audio(); power(); }
 for (const id of ["vsb", "vsb2"]) $(id).onchange = e => { take(e.target.files[0]); e.target.value = ""; };
 async function samples(bytes) { await keep("samples", bytes); if (on) { say("Neue Karte, startet neu ..."); power(); } }
 $("all").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const b = await read(f); try { const n = readSampleFile(b).list.length; if (!n) throw new Error("In der Datei ist kein Sample"); await samples(b); say(`${n} Samples liegen auf der Karte.`); } catch (x) { say(x.message); } };
+for (const e of document.querySelectorAll("[data-go]")) e.onclick = () => { if (!ready) return; audio(); worker.postMessage({ go: e.dataset.go.split(",").map(Number) }); $("lcd").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
 $("demo").onclick = () => { audio(); demo(); };
 let sure = 0;
 $("wipe").onclick = async () => { if (performance.now() - sure > 4000) { sure = performance.now(); say("Nochmal drücken: Patterns, Samples und Firmware werden aus diesem Browser gelöscht."); return; } sure = 0; for (const k of ["vsb", "flash", "samples"]) await keep(k); off(); $("power").disabled = true; $("need").hidden = false; say("Alles gelöscht."); };
@@ -930,7 +953,7 @@ $("vol").oninput = e => { if (gain) gain.gain.setTargetAtTime((e.target.value / 
 const lcd = $("lcd").getContext("2d"), dots = new OffscreenCanvasOrNot(128, 64), dc = dots.getContext("2d"), image = dc.createImageData(128, 64);
 function OffscreenCanvasOrNot(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
 function show(m) {
-  const [r, g, b] = m.light ?? [0, 0, 0], paper = on && r + g + b ? [Math.max(20, r), Math.max(16, g * 0.83), b] : [18, 16, 9], ink = on ? [paper[0] * 0.09, paper[1] * 0.08, paper[2] * 0.09] : paper;
+  const [r, g, b] = m.light ?? [0, 0, 0], paper = on && r + g + b ? [Math.max(20, r), Math.max(16, g * (b ? 0.97 : 0.83)), b] : [18, 16, 9], ink = on ? [paper[0] * 0.09, paper[1] * 0.08, paper[2] * 0.09] : paper;
   for (let y = 0; y < 64; y++) for (let i = 0; i < 128; i++) { const c = m.screen[(y >> 3) * 128 + i] >> (y & 7) & 1 ? ink : paper, o = (y * 128 + i) * 4; image.data[o] = c[0]; image.data[o + 1] = c[1]; image.data[o + 2] = c[2]; image.data[o + 3] = 255; }
   dc.putImageData(image, 0, 0); lcd.imageSmoothingEnabled = false; lcd.drawImage(dots, 0, 0, 512, 256); last.leds = m.leds; light();
 }
@@ -942,8 +965,8 @@ const pads = Array.from({ length: 16 }, (_, i) => $(`pad${i}`));
 let lit = "", chosen = 0;
 function light() {
   const l = last.leds, key = l.join(); if (key === lit) return; lit = key;
-  for (const e of keys) { const k = +e.dataset.k, a = l[LED[k]] / 255, b = (l[BLUE[k]] ?? 0) / 255; e.style.setProperty("--l", Math.max(a, b)); e.style.setProperty("--c", b > a ? "#3f7bff" : "#ff3b1f"); }
-  pads.forEach((e, i) => { e.style.setProperty("--a", l[0x2c + 2 * i] / 255); e.style.setProperty("--e", l[0x2d + 2 * i] / 255); });
+  for (const e of keys) { const k = +e.dataset.k, a = l[LED[k]] / 255, b = (l[BLUE[k]] ?? 0) / 255; const w = Math.max(a, b); e.style.setProperty("--c", w < 0.02 ? "rgba(136,136,136,.4)" : b > a ? `rgba(63,123,255,${0.35 + w * 0.65})` : `rgba(255,59,31,${0.35 + w * 0.65})`); }
+  pads.forEach((e, i) => { e.style.setProperty("--a", `rgba(255,59,31,${l[0x2c + 2 * i] / 255 * 0.92})`); e.style.setProperty("--e", `rgba(77,141,255,${l[0x2d + 2 * i] / 255})`); });
   $("play").classList.toggle("go", l[9] > 0); $("power").setAttribute("aria-pressed", on);
 }
 

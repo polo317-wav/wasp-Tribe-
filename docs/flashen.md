@@ -1,6 +1,6 @@
 # Wasptribe aufspielen und zurück
 
-**Eigene Gefahr.** Version 0.0.5 startet im Firmware-Emulator, ist aber noch auf keinem Gerät gelaufen. Eine Firmware, die nicht startet, kann das Gerät
+**Eigene Gefahr.** Version 0.0.6 startet im Firmware-Emulator, ist aber noch auf keinem Gerät gelaufen. Eine Firmware, die nicht startet, kann das Gerät
 unbrauchbar machen, bis man es über JTAG rettet.
 
 ## Vorher

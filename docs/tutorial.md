@@ -4,7 +4,7 @@ Zehn Schritte, im Emulator und am Gerät. Auf der [Webseite](index.html#tutorial
 
 ## 1. Einschalten
 
-**Im Emulator:** Wähle deine SYSTEM.VSB und schalte ein. Beim ersten Mal legt der Emulator einen Beat an.
+**Im Emulator:** Wähle die ZIP oder die SYSTEM.VSB. Beim ersten Mal legt der Emulator einen Beat an.
 
 **Am Gerät:** Den Ein-Knopf hinten halten, bis der Wespenkopf kommt.
 
@@ -46,9 +46,9 @@ Zehn Schritte, im Emulator und am Gerät. Auf der [Webseite](index.html#tutorial
 
 ## 8. WASP 303
 
-**Im Emulator:** Drück MENU, dreh auf WASP und drück zweimal MENU. Mit EDIT bis WASP 303, wieder MENU. Bei NEW LINE würfelt das Hauptrad eine Linie.
+**Im Emulator:** Drück WASP 303 öffnen. Geh mit EDIT zu NEW LINE und dreh am Hauptrad: Jede Raste würfelt eine Linie.
 
-**Am Gerät:** Genauso. TAP zeigt die Steps, die Pads setzen Slide und Accent.
+**Am Gerät:** MENU, mit EDIT bis WASP, MENU, mit EDIT bis WASP 303, MENU. TAP zeigt die Steps, die Pads setzen Slide und Accent.
 
 ## 9. Effekt mit dem Finger
 

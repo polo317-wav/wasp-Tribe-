@@ -2,14 +2,14 @@
 /**
  * Runs the firmware (machine.wasm) in a worker and talks to the page by messages only.
  *   in   { program: { name, last, parts: [{ part, osc, keys, knobs, steps }] } } sets up a pattern through the panel |
- *        { boot: { wasm, vsb, files, flash, program (when the pattern is still the empty one) }, sound: MessagePort } | { panel: [5 bytes] } | { hold: [low, high] } | { power: held } | { save: true } | { stop: true }
+ *        { boot: { wasm, vsb, files, flash, program (when the pattern is still the empty one) }, sound: MessagePort } | { panel: [5 bytes] } | { hold: [low, high] } | { power: held } | { save: true } | { stop: true } | { go: [level, page] of the menu WASP }
  *   out  { screen, leds, light, ms, booted } | { failed } | { off } | { flash } ; to the sound port { events, now, parts, pattern } and { sample }
  */
 import { Card } from "./card.mjs";
 const RAM = 0xc0000000, SCREENS = 0x3404c0, PATTERN = 0x33e6a4, PART = 0x6b2428, SLOTS = 0x362ee8, META = 0x36ad88;
 // assertion, flash read, DSP upload, full UART queue: where they lie in every 2.02 build of the Sampler, and the words that must be there
 const PLACES = [0xc00298bc, 0xc001e4ac, 0xc0011ab8, 0xc0024cb4];
-let m, mem, view, card, sound, timer, t0 = 0, booted = false, seen = 0, saved = 0, quiet = 0, uploads = 0, slots = "", last = "", lastPart = "", tick = 0, script = null, wake = 0, lastSteps = 0, lastPartNo = -1, first = null;
+let m, mem, view, card, sound, timer, t0 = 0, booted = false, seen = 0, saved = 0, quiet = 0, uploads = 0, slots = "", last = "", lastPart = "", tick = 0, script = null, wake = 0, lastSteps = 0, lastPartNo = -1, first = null, live = false;
 const u32 = o => view.getUint32(m.at_ram() + o, true);
 const fresh = () => { if (mem.buffer !== m.memory.buffer || !view || view.buffer !== m.memory.buffer) { mem = new Uint8Array(m.memory.buffer); view = new DataView(m.memory.buffer); } };
 export const isSampler = b => b.length === 0x200100 && String.fromCharCode(...b.subarray(0, 16)) === "KORG SYSTEM FILE" && WORDS.every((w, i) => new DataView(b.buffer, b.byteOffset).getUint32(PLACES[i] - RAM + 0x100, true) === w);
@@ -56,6 +56,17 @@ function* setUp({ name, parts, last }) {
   yield* pad(last); yield* key(0x15); yield 100;
 }
 
+/** Opens one of Wasptribe's own pages as the keys would: back to the main screen, then MENU with the menu WASP as the last one. */
+function* goTo([level, page]) {
+  const key = function* (n) { m.panel(0, n, 1, 0, 0); yield 50; m.panel(0, n, 0, 0, 0); yield 70; }, mgr = () => u32(SCREENS) - RAM, state = m.at_ram() + 0x1d6e00;
+  for (let i = 0; i < 8 && (i < 2 || u32(mgr() + 0x2c) !== 1); i++) yield* key(13);   // twice at least: an open page of ours lies over the main screen's number
+  if (u32(mgr() + 0x2c) !== 1) return;
+  view.setUint32(m.at_ram() + mgr() + 0x60, 45, true); view.setUint32(state + 0xe0, level, true); view.setUint32(state + 0xe4, 0, true); view.setUint32(state + 4, 0, true);
+  yield* key(9); if (level !== 1) return;
+  for (let i = 0; i < 20 && u32(0x1d6e04) !== page; i++) yield* key(12);
+  yield* key(9);
+}
+
 /** What the sound engine needs besides the events: the parts' heads, the pattern's, and every sample that changed. */
 function hear() {
   const n = m.event_count(), at = m.at_events() / 8, all = new Float64Array(m.memory.buffer, 0), k = Math.min(n - seen, 4096), out = new Float64Array(k * 6);
@@ -94,13 +105,14 @@ function run() {
   if (!(s & 1)) { clearInterval(timer); hear(); show(); keep(true); postMessage({ off: true }); return; }
   if (!booted) {                                            // the start runs as fast as this computer can
     const end = performance.now() + 30; do m.run(5); while (performance.now() < end && m.state() === s);
-    const mgr = u32(SCREENS); if (mgr > RAM && mgr < RAM + 0x3ff0000 && u32(mgr - RAM + 0x2c) === 1) { booted = true; hear(); samples(); if (first && text(m.at_ram() + u32(PATTERN) - RAM + 20, 12) === "Init Pattern") { script = setUp(first); wake = m.ms_now() + 100; } }
+    const mgr = u32(SCREENS); if (mgr > RAM && mgr < RAM + 0x3ff0000 && u32(mgr - RAM + 0x2c) === 1) { booted = true; hear(); samples(); if (first && text(m.at_ram() + u32(PATTERN) - RAM + 20, 12) === "Init Pattern") { script = setUp(first); wake = m.ms_now() + 100; live = false; } }
     t0 = performance.now() - m.ms_now();
-  } else if (script) {
+  } else if (script && !live) {
     const end = performance.now() + 30;
     while (script && performance.now() < end) { while (script && m.ms_now() >= wake) { const s = script.next(); if (s.done) script = null; else wake = m.ms_now() + s.value; } m.run(5); }
     hear(); t0 = performance.now() - m.ms_now();
   } else {
+    while (script && m.ms_now() >= wake) { const s = script.next(); if (s.done) script = null; else wake = m.ms_now() + s.value; }
     let left = performance.now() - t0 - m.ms_now(); if (left > 150) { t0 += left - 150; left = 150; }      // too slow, or the tab slept: time is lost, not caught up
     if (left > 0) m.run(left);
     hear();
@@ -116,7 +128,8 @@ if (typeof self !== "undefined" && typeof self.postMessage === "function" && typ
   try {
     if (data.sound) { sound = data.sound; sound.onmessage = e => { if (m && e.data.peak) m.level(...e.data.peak); }; }
     if (data.boot) { clearInterval(timer); await boot(data.boot); timer = setInterval(run, 5); }
-    if (data.program && m) { script = setUp(data.program); wake = m.ms_now(); }
+    if (data.program && m) { script = setUp(data.program); wake = m.ms_now(); live = false; }
+    if (data.go && m && booted && !script) { script = goTo(data.go); wake = m.ms_now(); live = true; }
     if (data.panel && m && !script) m.panel(...data.panel);
     if (data.power !== undefined && m) { if (data.power) m.plug(0); m.power_key(data.power ? 1 : 0); }
     if (data.hold && m) m.hold(...data.hold);
