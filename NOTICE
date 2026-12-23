@@ -2,7 +2,7 @@ Wasptribe steht unter der AGPL-3.0 (LICENSE).
 
 BLECHTRIBE / Kuhler's GELUMPE, https://github.com/KuhlerBuhler/kuhlers-gelumpe, AGPL-3.0
   Grundlage der Firmware: Patches, Patcher, Plugin-Laufzeit, Firmware-Emulator (tools/emu/runner.py: GPL-2.0).
-  Liegt nicht bei, npm run setup holt den Stand aus upstream.json. Übernommen: emulator/src/font.mjs, der Aufbau
+  Liegt nicht bei, npm run setup holt den Stand aus upstream.json. Übernommen: der Aufbau
   des esli-Satzes in emulator/src/samplefile.mjs und die Tastentabelle der Filter in emulator/src/engine.mjs.
 
 Hacktribe, https://github.com/bangcorrupt/hacktribe, AGPL-3.0 (Ordner patch dort ausgenommen)
@@ -15,6 +15,8 @@ Freetribe, https://github.com/bangcorrupt/freetribe, AGPL-3.0
 Korg: keine Firmware, keine Patterns, keine Samples. Die SYSTEM.VSB bringt jeder selbst mit.
 Korg und electribe sind Marken der KORG Inc. Dieses Projekt hat mit Korg nichts zu tun.
 
-docs/kuhler: das Emulator-Fenster von BLECHTRIBE, unverändert, mit seiner Lizenz und den Schriften IBM Plex (SIL OFL 1.1).
+emulator/arm (auf der Webseite docs/arm, ohne live.js): ein eigenes Programm unter GPL-2.0-only (Text dort in LICENSE). Es führt die Firmware
+  in einem Worker aus. machine.c, worker.mjs und card.mjs sind nach tools/emu von BLECHTRIBE gebaut (machine.py, sdcard.py, dsp_model.py,
+  factorybank.py, fat32.py von Kuhler Buhler, GPL-2.0-only). Die Seite spricht nur über Nachrichten mit ihm.
 
 Webseite: Schriften Dela Gothic One und Hanken Grotesk (SIL OFL 1.1).

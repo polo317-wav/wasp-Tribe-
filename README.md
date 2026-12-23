@@ -14,10 +14,16 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha 0.0.4. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
+> **Alpha 0.0.5. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 ## Update News
+
+**0.0.5** (23. Dezember 2026)
+- MENU öffnet jetzt neun Oberordner mit Symbolen: PATTERN, PART, STEP, UTIL, SAMPLE, GLOBAL, DATA, EVENT und WASP. Kein Durchscrollen durch 32 Seiten mehr
+- MENU zweimal drücken führt wie bisher ins zuletzt benutzte Menü
+- Neuer Emulator auf der Webseite: Er führt die echte Firmware aus deiner SYSTEM.VSB aus, mit Ton, Karte und allen Tasten, auch am Handy. Der alte Nachbau ist weg
+- Patterns, die du dort mit WRITE speicherst, und deine Samples bleiben in deinem Browser
 
 **0.0.4** (23. Dezember 2026)
 - Behoben: Im Reiter WASP 303 wechselte das Hauptrad nebenbei das Pattern, und beim Blättern durch die Patterns konnten Accent-Werte im Part stehen bleiben
@@ -62,6 +68,7 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 | **17 weitere Filter** als Insert-Effekt, Platz 75 bis 91: LPF mit 12, 18, 24 und 48 dB, HPF 12 und 24, BPF, Acid und verzerrte | neu | im Satz |
 | **WASP 303**, eigener Reiter im Menü: OSC EDIT als Glide, Slides, Accents, Acid-Linien | neu | im Emulator geprüft |
 | Tanzende Wespe statt Blechy, winkt beim Ausschalten | neu | im Emulator geprüft |
+| **Oberordner** im Menü mit Symbolen statt 32 Seiten am Stück | neu | im Emulator geprüft |
 | **Wellenform** vom Sample des Parts und vom ganzen Track | neu | im Emulator geprüft |
 | **Gelbes Displaylicht** ab dem Einschalten statt weiß, weiter einstellbar unter MENU, WASP, CUSTOMIZATION, DISPLAY | neu | im Emulator geprüft |
 | Startbild und Version | neu | im Satz |
@@ -92,6 +99,11 @@ Im Menü WASP steht hinter CUSTOMIZATION der Reiter **WASP 303**, ENTER öffnet 
 schließt, Modus, Part und Accent bleiben auf der Karte. Slide ist im Pattern ein TIE, Accent eine Velocity ab 120: WRITE
 speichert beides mit. Von Karten-Plugins mit eigenem Bildschirm passen 10 statt 12 ins Menü, zwei Plätze brauchen WASP 303 und die Wellenform.
 
+### Oberordner
+
+MENU auf dem Hauptbildschirm zeigt neun Ordner. Hauptrad oder EDIT geht zum nächsten, PART eine Zeile tiefer, MENU öffnet, EXIT geht
+zurück. Die Pads spielen dabei weiter. Der Ordner vom letzten Mal ist schon gewählt.
+
 ### Wellenform
 
 Im Menü WASP hinter WASP 303. **Seite 1** zeigt das ganze Sample des gewählten Parts, leise Samples werden auf volle Höhe gezogen. Ein
@@ -114,13 +126,13 @@ mischen. Sie dient hier als Wissensquelle.
 
 `docs/` ist die fertige Webseite: Settings, Pages, Branch `main`, Ordner `/docs`.
 
-- **Emulator** mit Ton, Bedienfeld und Menüs. Klang, Effekte und Menüs sind nachgebaut, Korgs Firmware und DSP laufen nicht mit.
-  Nicht dabei: USB, MIDI Clock und Sync, SD-Karte, Plugins und Doom. MIDI-Noten gehen in Chrome und Edge.
+- **Emulator:** führt deine `SYSTEM.VSB` wirklich aus, mit Display, Tasten, Pads, Reglern, Touchpad und Karte. Er läuft als WebAssembly
+  im Browser, auch am Handy. Die Datei wählst du einmal, sie wird nicht hochgeladen. Noten, Hüllkurven und Filterfahrten kommen
+  von der Firmware selbst. Korgs DSP läuft nicht mit, darum ist der Klang nachgebaut: Am Gerät klingt es anders.
+  Das Rechenwerk (`emulator/arm`, GPL-2.0) ist nach dem Emulator von Kuhler Buhler gebaut.
 - **Sample-Packer:** WAV, MP3 und andere reinziehen, Plätze und Namen vergeben, `e2sSample.all` speichern. Eine vorhandene
   Datei lässt sich laden und ergänzen, Loops und Slices bleiben. Alles läuft im Browser.
 - **Tutorial:** zehn Schritte, die der Emulator zeigt und selbst abhakt.
-- **Mit der echten Firmware, ohne Ton:** `npm run emulator:firmware` startet den Emulator von BLECHTRIBE, der den ARM-Code
-  deiner `SYSTEM.VSB` ausführt.
 
 ## Bauen
 
@@ -148,3 +160,7 @@ Vor dem Aufspielen: [docs/flashen.md](docs/flashen.md).
 ## Lizenz
 
 AGPL-3.0, Herkunft der Teile in [NOTICE](NOTICE). Kein Produkt von Korg, Nutzung auf eigene Gefahr.
+
+## Mehr von mir
+
+[WASP CHOPPER](https://github.com/polo317-wav/wasp-chopper): Firmware für den M-VAVE FM-1, aktuell Version 0.9.0.9.

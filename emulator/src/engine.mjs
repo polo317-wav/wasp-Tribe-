@@ -235,7 +235,7 @@ class Voice {
     } else if (sample && this.pos >= 0) {
       const all = sample.data.length; let start = part.sStart / 127 * all, end = Math.max(start + 32, part.sEnd / 127 * all);
       if (part.sSlice && this.slice >= 0) { const n = (end - start) / 16; start += n * this.slice; end = start + n; }
-      const from = start + edit * 0.95 * (end - start), wrap = part.sLoop && from + this.pos >= end - 2; if (wrap) { this.pos = 0; this.cut = true; }
+      const from = start + edit * 0.95 * (end - start), wrap = part.sLoop && from + this.pos >= end - 2; if (wrap) { this.pos = sample.loop ?? 0; this.cut = true; }
       const at2 = from + this.pos, i = at2 | 0;
       if (i + 1 < all && at2 < end) { const f = at2 - i; x = (sample.data[i] * (1 - f) + sample.data[i + 1] * f) * (part.sGain ? 2 : 1); this.pos += sample.rate * this.speed; }
       else { this.pos = -1; this.amp = 0; this.rise = 0; this.cut = true; }

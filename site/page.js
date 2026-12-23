@@ -54,7 +54,7 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer.files); };
   $("prenum").onclick = () => { const seen = new Set(); let from = +$("pfrom").value || 501, rest = 0; for (const s of list) { const slot = nextSlot(seen, from); if (slot === null) { rest++; continue; } s.slot = slot; seen.add(slot); from = slot; } draw(); say(rest ? `${rest} Samples passen nicht mehr.` : "Neu nummeriert. Alte Patterns zeigen jetzt vielleicht auf andere Samples."); };
   $("pclear").onclick = () => { list = []; draw(); say(""); };
-  $("pemu").onclick = () => { try { wasp.add(list.filter(s => allowed(s.slot)).map(sound)); say("Im Emulator. Der gewählte Part spielt das erste Sample, die anderen stehen in der Liste OSC / Sample."); } catch (e) { say(e.message); } };
+  $("pemu").onclick = async () => { try { say("Lege die Karte ein ..."); await wasp.samples(buildSampleFile(list)); say(wasp.state.on ? "Im Emulator: Die Karte liegt drin, er startet neu. Deine Samples stehen am Rad SAMPLE/OSC ab 501." : "Die Karte liegt drin. Schalte den Emulator ein, deine Samples stehen am Rad SAMPLE/OSC ab 501."); } catch (e) { say(e.message); } };
   $("psave").onclick = async () => {
     try {
       const data = new Blob([buildSampleFile(list)], { type: "application/octet-stream" }), done = `Gespeichert. Datei nach KORG/wasptribe/Sample/ auf die Karte legen, die alte vorher sichern, neu einschalten.`;
@@ -69,14 +69,13 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
 /* tutorial */
 { let now = -1, start = null, timer = 0;
   $("less").innerHTML = TUTORIAL.map(t => `<li><h3>${t.title}</h3><p>${t.here}</p><p><b>Am Gerät:</b> ${t.device}</p></li>`).join("");
-  const state = () => { const s = wasp.state, a = s.pattern.parts[s.part]; return { playing: s.playing, part: s.part, mode: s.mode, filter: a.filter, cutoff: a.cutoff, ifx: a.ifxOn ? a.ifx : 0, x: s.pattern.x, steps: s.pattern.parts.map(p => p.steps.map(q => q.on + "," + q.note + "," + q.vel).join()).join("|") }; };
+  const state = () => wasp.state;
   const clear = () => document.querySelectorAll(".aim").forEach(e => e.classList.remove("aim"));
   function step(i) {
     clear(); clearInterval(timer); now = i; const t = TUTORIAL[i], g = $("guide"); g.hidden = !t; if (!t) return;
     g.children[0].textContent = `${i + 1} von ${TUTORIAL.length}: ${t.title}`; g.children[1].textContent = t.here; g.children[2].textContent = `Am Gerät: ${t.device}`;
     $("gnext").textContent = i === TUTORIAL.length - 1 ? "Fertig" : "Weiter";
-    if (t.mode) $(`m-${t.mode}`).click();
-    const e = document.querySelector(t.aim); if (t.when) e.classList.add("aim"); e.scrollIntoView({ block: t.when ? "center" : "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const e = [...document.querySelectorAll(t.aim)].filter(n => !n.hidden).pop(); if (t.when) e.classList.add("aim"); e.scrollIntoView({ block: t.when ? "center" : "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     start = state(); if (t.when) timer = setInterval(() => { if (t.when(state(), start)) { clearInterval(timer); clear(); g.children[1].textContent = "Genau so. Weiter geht's gleich."; timer = setTimeout(() => step(i + 1), 1600); } }, 150);
   }
   $("gstart").onclick = () => step(0); $("gnext").onclick = () => step(now + 1); $("gend").onclick = () => step(-1); }

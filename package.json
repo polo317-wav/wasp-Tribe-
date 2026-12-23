@@ -1,6 +1,6 @@
 {
   "name": "wasptribe",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "private": true,
   "repo": "polo317-wav/wasp-Tribe-",
   "type": "module",
@@ -14,7 +14,6 @@
     "firmware": "node tools/build.mjs",
     "samples": "node tools/samples.mjs",
     "emulator": "node tools/build-emulator.mjs",
-    "emulator:firmware": "node tools/firmware-emulator.mjs",
     "test": "node --test --test-concurrency=1 test/*.test.mjs"
   }
 }

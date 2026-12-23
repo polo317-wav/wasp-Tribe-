@@ -2,53 +2,53 @@
 
 Zehn Schritte, im Emulator und am Gerät. Auf der [Webseite](index.html#tutorial) führt dich der Emulator durch.
 
-## 1. Starten
+## 1. Einschalten
 
-**Im Emulator:** Drück PLAY. Das Demo-Pattern läuft.
+**Im Emulator:** Wähle deine SYSTEM.VSB und schalte ein. Beim ersten Mal legt der Emulator einen Beat an.
+
+**Am Gerät:** Den Ein-Knopf hinten halten, bis der Wespenkopf kommt.
+
+## 2. Starten
+
+**Im Emulator:** Drück PLAY. Der Beat läuft.
 
 **Am Gerät:** PLAY startet, STOP hält an. SHIFT + PLAY springt an den Anfang.
 
-## 2. Einen Part anspielen
+## 3. Einen Part anspielen
 
-**Im Emulator:** Bleib im Modus Trigger und tippe auf Pad 1. Das ist die Kick.
+**Im Emulator:** Drück TRIGGER und tippe auf Pad 1. Das ist die Kick, das Pad leuchtet blau.
 
 **Am Gerät:** Taste TRIGGER, dann ein Pad. Jedes der 16 Pads ist ein Part mit eigenem Klang.
 
-## 3. Schritte setzen
+## 4. Schritte setzen
 
-**Im Emulator:** Wechsle auf Steps und tippe ein Pad an. Rot heißt: hier spielt der Part.
+**Im Emulator:** Drück SEQUENCER und tippe ein Pad an. Rot heißt: hier spielt der Part.
 
 **Am Gerät:** Taste SEQUENCER, dann die Pads. Die Tasten 1 bis 4 wechseln den Takt.
 
-## 4. Zur Acid-Stimme
+## 5. Zur Acid-Stimme
 
-**Im Emulator:** Geh zurück auf Trigger und wähle Pad 9.
+**Im Emulator:** Drück wieder TRIGGER und wähle Pad 9.
 
 **Am Gerät:** Ein Pad im Modus TRIGGER wählt den Part gleich mit.
 
-## 5. Filter wechseln
+## 6. Filter wechseln
 
-**Im Emulator:** Drück LPF, HPF oder BPF. Jeder weitere Druck nimmt den nächsten Filter: MS20, MG, P5, OB, Acid.
+**Im Emulator:** Drück LPF, HPF oder BPF. Jeder weitere Druck nimmt den nächsten Filter.
 
-**Am Gerät:** Die Tasten LPF, HPF und BPF tun genau dasselbe.
+**Am Gerät:** Die Tasten LPF, HPF und BPF tun genau dasselbe: electribe, MS20, MG, P5, OB, Acid.
 
-## 6. Cutoff drehen
+## 7. Cutoff drehen
 
-**Im Emulator:** Zieh den Regler Cutoff nach oben und unten.
+**Im Emulator:** Zieh CUTOFF nach oben und unten.
 
 **Am Gerät:** Encoder CUTOFF, daneben RESONANCE und EG INT.
 
-## 7. Ein Filter obendrauf
-
-**Im Emulator:** Such bei Insert-Effekt einen Filter aus, der mit W anfängt. IFX Edit dreht seinen Cutoff.
-
-**Am Gerät:** IFX TYPE drehen bis Platz 75 bis 91. IFX ON schaltet ihn ein, IFX EDIT dreht.
-
 ## 8. WASP 303
 
-**Im Emulator:** Drück Neue Linie. Jeder Druck würfelt eine andere Acid-Linie.
+**Im Emulator:** Drück MENU, dreh auf WASP und drück zweimal MENU. Mit EDIT bis WASP 303, wieder MENU. Bei NEW LINE würfelt das Hauptrad eine Linie.
 
-**Am Gerät:** MENU, im Menü mit EDIT zu WASP, dort den Reiter WASP 303 öffnen. Jede Raste auf NEW LINE würfelt eine Linie. TAP zeigt die Steps, die Pads setzen Slide und Accent.
+**Am Gerät:** Genauso. TAP zeigt die Steps, die Pads setzen Slide und Accent.
 
 ## 9. Effekt mit dem Finger
 
@@ -58,6 +58,6 @@ Zehn Schritte, im Emulator und am Gerät. Auf der [Webseite](index.html#tutorial
 
 ## 10. Eigene Samples
 
-**Im Emulator:** Pack im Sample-Packer deine Samples in eine e2sSample.all. Den Knopf drücken, wenn du dort bist.
+**Im Emulator:** Pack im Sample-Packer deine Samples in eine e2sSample.all. Mit In den Emulator liegen sie gleich auf der Karte.
 
 **Am Gerät:** Datei nach KORG/wasptribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 501 findest du am Rad SAMPLE/OSC.

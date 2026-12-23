@@ -1,74 +1,49 @@
-<div id="machine">
+<div id="machine" class="off">
 <div class="b">
   <div class="face">
-    <div>
+    <div class="glass">
       <canvas id="lcd" width="512" height="256" role="img" aria-label="Display der Electribe"></canvas>
-      <div class="row pw"><button id="power" aria-pressed="true">Ein / Aus</button><label class="grow">Lautstärke<input id="vol" type="range" min="0" max="100" value="100"></label></div>
+      <div id="need">
+        <strong>Hier läuft die echte Firmware</strong>
+        <span>Wähle einmal deine SYSTEM.VSB: die von Wasptribe, Hacktribe, BLECHTRIBE oder Korgs Original 2.02 für die rote Electribe.</span>
+        <label class="file main">SYSTEM.VSB wählen<input id="vsb" type="file" aria-label="SYSTEM.VSB wählen"></label>
+        <span>Sie bleibt in deinem Browser und wird nirgends hochgeladen.</span>
+      </div>
     </div>
     <div class="ctl" role="group" aria-label="Menü">
       <button id="less1" aria-label="Hauptrad links">&minus;</button><div id="dial" tabindex="0" role="spinbutton" aria-label="Hauptrad"><i></i></div><button id="more1" aria-label="Hauptrad rechts">+</button>
-      <button id="editl" aria-label="EDIT zurück">&lt; EDIT</button><button id="menu" aria-pressed="false">MENU ENTER</button><button id="editr" aria-label="EDIT weiter">EDIT &gt;</button>
-      <button id="shift" aria-pressed="false">SHIFT</button><button id="exit">EXIT</button><button id="write">WRITE</button>
-      <button id="partl" aria-label="Part zurück">&lt; PART</button><button id="erase" aria-pressed="false">PART ERASE</button><button id="partr" aria-label="Part weiter">PART &gt;</button>
+      <button data-k="8" id="editl" aria-label="EDIT zurück">&lt; EDIT</button><button data-k="9" id="menu">MENU ENTER</button><button data-k="12" id="editr" aria-label="EDIT weiter">EDIT &gt;</button>
+      <button data-k="10" id="shift" aria-pressed="false">SHIFT</button><button data-k="13" id="exit">EXIT</button><button data-k="14" id="write">WRITE</button>
+      <button data-k="11" aria-label="Part zurück">&lt; PART</button><button data-k="17">PART ERASE</button><button data-k="15" aria-label="Part weiter">PART &gt;</button>
     </div>
   </div>
-  <div class="enc">
-    <label>OSC / Sample<select id="osc"></select></label>
-    <label>Insert-Effekt (IFX)<select id="ifx"></select></label>
-    <label>Modulation<select id="mod"></select></label>
-    <div class="keys" id="filterkeys" role="group" aria-label="Filter"><button id="k0">LPF</button><button id="k1">HPF</button><button id="k2">BPF</button></div>
-    <div class="keys" role="group" aria-label="Part schalten"><button id="ampeg" aria-pressed="false">Amp EG</button><button id="ifxon" aria-pressed="false">IFX an</button><button id="sendon" aria-pressed="false">MFX Send</button></div>
-  </div>
+  <div class="row pw"><button id="power" aria-pressed="false" disabled>Ein / Aus</button><label class="grow">Lautstärke<input id="vol" type="range" min="0" max="100" value="80"></label></div>
 </div>
 
 <section class="y" aria-label="Pads">
-  <div class="row">
-    <div class="keys" id="modes" role="group" aria-label="Pad-Modus"></div>
-    <div class="keys" id="bars" role="group" aria-label="Takt"></div>
-  </div>
+  <div class="keys" id="modes" role="group" aria-label="Pad-Modus"><button data-k="19" id="m-trigger">TRIGGER</button><button data-k="21" id="m-steps">SEQUENCER</button><button data-k="23">KEYBOARD</button><button data-k="24">CHORD</button><button data-k="25">STEP JUMP</button><button data-k="27">PATTERN SET</button><button data-k="16">PART MUTE</button></div>
   <div id="pads"></div>
-  <div class="row step" id="stepedit">
-    <strong id="stepname">Step 1</strong>
-    <div class="keys"><button id="ndn" aria-label="Note tiefer">&minus;</button><output id="note">C3</output><button id="nup" aria-label="Note höher">+</button></div>
-    <div class="keys"><button id="acc" aria-pressed="false">Accent</button><button id="tie" aria-pressed="false">Slide</button></div>
-  </div>
+  <div class="keys" id="bars" role="group" aria-label="Takt"><button data-k="28">1</button><button data-k="29">2</button><button data-k="30">3</button><button data-k="31">4</button></div>
 </section>
 
 <section class="b" aria-label="Klang">
+  <div class="keys wrap" id="filterkeys"><button data-k="18">LPF</button><button data-k="20">HPF</button><button data-k="22">BPF</button><button data-k="32">AMP EG</button><button data-k="33">IFX ON</button><button data-k="26">MFX SEND</button></div>
   <div id="knobs"></div>
 </section>
 
 <section class="y two">
   <div>
-    <h3>WASP 303</h3>
-    <p>Macht aus dem gewählten Part eine Acid-Stimme: Acid LPF, Resonanz, Accent und Slide. Am Gerät ist das der Reiter WASP 303 im Menü.</p>
-    <div class="keys wrap"><button id="a303" class="main">Neue Linie</button><button id="awave">SAW</button><button id="aacc">Accent 2</button><button id="aifx">TB Acid an</button></div>
-  </div>
-  <div>
-    <h3>Pattern</h3>
-    <div class="nums">
-      <label>Tempo<input id="tempo" type="number" min="20" max="300" step="1" inputmode="numeric"></label>
-      <label>Swing<input id="swing" type="number" min="-48" max="48" step="1"></label>
-      <label>Takte<select id="len"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-    </div>
-    <div class="keys wrap"><button id="undo">Zurück</button><button id="demo">Demo</button><button id="clearpart">Part leeren</button><button id="clearall">Alles leeren</button></div>
-  </div>
-</section>
-
-<section class="b two">
-  <div>
     <h3>Touchpad</h3>
-    <div class="row"><label class="grow">Master-Effekt<select id="mfx"></select></label><button id="hold" aria-pressed="false">Halten</button></div>
-    <div class="keys" role="group" aria-label="Touchpad-Modus"><button id="tfx">Master FX</button><button id="tarp">Gate Arp</button><button id="tscale">Touch Scale</button></div>
-    <div id="touch" tabindex="0" role="application" aria-label="Touchpad: X und Y des Master-Effekts, Pfeiltasten bewegen"><i></i></div>
+    <div class="keys" role="group" aria-label="Touchpad-Modus"><button data-k="6">MASTER FX</button><button data-k="4">GATE ARP</button><button data-k="5">TOUCH SCALE</button><button data-k="7">MFX HOLD</button></div>
+    <div id="touch" role="application" aria-label="Touchpad"><i></i></div>
   </div>
   <div>
-    <h3>Eigene Samples</h3>
-    <p>Lade WAV oder MP3 direkt auf den gewählten Part. Für die Karte packst du sie weiter unten in die e2sSample.all.</p>
-    <div class="keys wrap"><label class="file">Samples laden<input id="wav" type="file" accept="audio/*,.wav" multiple></label><a class="file" href="#packer">Zum Sample-Packer</a></div>
-    <p class="msg" id="msg" role="status"></p>
+    <h3>Karte und Firmware</h3>
+    <p id="msg" role="status">Noch keine Firmware geladen.</p>
+    <div class="keys wrap"><button id="demo">Demo-Beat laden</button><label class="file">e2sSample.all einlegen<input id="all" type="file" aria-label="e2sSample.all wählen"></label><label class="file">Andere Firmware<input id="vsb2" type="file" aria-label="Andere SYSTEM.VSB wählen"></label><button id="wipe">Alles zurücksetzen</button></div>
+    <p class="small">Der Code der Firmware läuft wirklich, mit Menüs, Sequencer und Karte. Das Rechenwerk ist nach <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">Kuhler Buhlers Emulator</a> gebaut. Der Klang ist nachgebaut, am Gerät klingt es anders.</p>
   </div>
 </section>
 
-<nav aria-label="Transport"><button id="rec" aria-pressed="false">REC</button><button id="stop">STOP</button><button id="play">PLAY</button><button id="tap">TAP</button></nav>
+<nav aria-label="Transport"><button data-k="0" id="rec">REC</button><button data-k="1" id="stop">STOP</button><button data-k="2" id="play">PLAY</button><button data-k="3" id="tap">TAP</button></nav>
 </div>

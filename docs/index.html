@@ -80,6 +80,10 @@ footer{padding:40px max(20px,calc((100% - 1160px)/2)) 60px;color:var(--t2);font-
 @media(max-width:820px){.shots{grid-template-columns:1fr}}
 .old{padding-left:20px;display:grid;gap:8px;max-width:72ch}
 
+/* the alpha notice right under the bar */
+.alpha{margin-top:56px;padding:16px max(20px,calc((100% - 1300px)/2));background:var(--y);color:#000;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between}
+.alpha div{flex:1 1 320px}.alpha strong{font:400 clamp(20px,2.4vw,28px)/1.15 "Dela Gothic One","Arial Black",sans-serif}.alpha p{margin:6px 0 0;max-width:80ch;line-height:1.4}.alpha :focus-visible{outline-color:#000}.alpha+*.tour .stage,.alpha+* .stage{padding-top:28px}
+
 .emu {
 --y:#fbd200;--b:#15130d;--b2:#2a261a;--p:#f5efdd;--r:#e2401b;font-size:16px;line-height:1.5;
 h3{font:400 24px/1.1 "Dela Gothic One","Arial Black",sans-serif;margin:0 0 10px}p{margin:0 0 12px;max-width:62ch}
@@ -87,14 +91,11 @@ h3{font:400 24px/1.1 "Dela Gothic One","Arial Black",sans-serif;margin:0 0 10px}
 .b{background:var(--b);color:var(--p)}.y{background:var(--y);color:var(--b)}
 .face{display:grid;gap:16px;}
 #lcd{width:100%;aspect-ratio:2;display:block;background:#1a1503;border:10px solid #000;border-radius:8px;image-rendering:pixelated}
-.enc{display:grid;gap:12px;grid-template-columns:1fr 1fr;margin-top:16px}
-.enc label:first-child,.enc .keys{grid-column:1/-1}.enc .keys button{padding-inline:4px}
 .pw{margin-top:12px;align-items:stretch}.pw input{padding:0;border:0;min-height:26px;accent-color:var(--y)}
 .ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-content:center}.ctl button{padding:6px 4px;min-height:48px;font-size:15px;touch-action:manipulation}
 #less1,#more1{align-self:center;font-size:26px}
 #dial{justify-self:center;width:104px;height:104px;border-radius:50%;background:#000;border:3px solid var(--y);display:grid;touch-action:none;cursor:grab}
 #dial i{margin:8px;border-radius:50%;transform:rotate(var(--a,0deg));background:radial-gradient(circle at 50% 14%,var(--p) 0 7px,transparent 8px),repeating-conic-gradient(#3a3424 0 7.5deg,#2a261a 0 15deg)}
-.off>*>*:not(.face),.off .ctl,.off nav button{opacity:.3;pointer-events:none}.off .pw label{opacity:.3}
 label{display:grid;gap:4px;font-weight:600;font-size:15px}
 button,select,input,.file{font:600 16px/1.2 "Hanken Grotesk",system-ui,sans-serif;min-height:44px;border-radius:6px;border:2px solid currentColor;background:transparent;color:inherit;padding:8px 12px}
 select,input{width:100%}option,optgroup{background:#15130d;color:#f5efdd}
@@ -103,131 +104,100 @@ button{cursor:pointer;touch-action:manipulation}
 .b [aria-pressed=true]{background:var(--y);color:var(--b);border-color:var(--y)}.y [aria-pressed=true],.main{background:var(--b);color:var(--y);border-color:var(--b)}
 .keys{display:flex;gap:6px}.keys button{flex:1}.keys.wrap{flex-wrap:wrap}.keys.wrap button{flex:1 1 auto}
 .keys output{min-width:3em;text-align:center;align-self:center;font-weight:700}
-.row+.keys{margin-top:8px}.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>.keys{flex:1 1 210px}.grow{flex:1}
-#modes{flex-wrap:wrap;flex:1 1 100%!important}#modes button{flex:1 1 92px;padding-inline:6px}#bars button{padding-inline:6px}
 #pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
-#pads button{aspect-ratio:1.25;min-height:58px;border:0;border-radius:8px;background:var(--b2);color:var(--p);padding:7px 8px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;font-size:14px;text-align:left;box-shadow:inset 0 -5px 0 #00000059;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}
-#pads small{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:13px;font-weight:500;white-space:nowrap;opacity:.85}
-#pads .on{background:var(--r);color:#fff}#pads .sel{box-shadow:inset 0 0 0 4px #fff}#pads .now{background:#fff;color:#000}#pads .off{opacity:.45}
-.step{align-items:center}.step>.keys{flex:0 1 auto}
-#knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px 8px}
 .kn{display:grid;justify-items:center;gap:3px;font-size:14px;font-weight:600;text-align:center;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:8px}
 .kn i{width:56px;height:56px;border-radius:50%;background:conic-gradient(from 225deg,var(--y) calc(var(--v)*270deg),#4a432d 0 270deg,transparent 0);display:grid;place-items:center}
 .kn i::before{content:"";width:42px;height:42px;border-radius:50%;background:linear-gradient(#f5efdd,#f5efdd) 50% 4px/4px 13px no-repeat,var(--b2);transform:rotate(calc(-135deg + var(--v)*270deg))}
 .kn b{font-weight:500;font-variant-numeric:tabular-nums}
-.two{display:grid;gap:30px}.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 #touch{margin-top:12px;height:210px;border-radius:8px;background:linear-gradient(#f6c5001c,#f6c50000),repeating-linear-gradient(90deg,#ffffff14 0 1px,transparent 1px 12.5%),repeating-linear-gradient(0deg,#ffffff14 0 1px,transparent 1px 25%),#000;position:relative;touch-action:none;overflow:hidden}
 #touch i{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;background:var(--y);left:50%;top:60%;pointer-events:none}
 .file{display:inline-grid;place-items:center;position:relative;cursor:pointer}.file{text-decoration:none}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.msg{min-height:1.5em;margin:8px 0 0}
+.glass{position:relative}#need{position:absolute;inset:0;display:grid;gap:8px;place-content:center;justify-items:center;text-align:center;padding:18px;background:#15130d;border:3px solid var(--y);border-radius:8px;font-size:15px;line-height:1.35}#need strong{font:400 22px/1.15 "Dela Gothic One","Arial Black",sans-serif;color:var(--y)}#need .file{color:#000;background:var(--y);border-color:var(--y);min-width:220px}#need[hidden]{display:none}
+.off .ctl,.off section:first-of-type,.off #filterkeys,.off #knobs,.off #touch,.off nav button{opacity:.35;pointer-events:none}.pw{flex-wrap:nowrap}
+.face>.glass{align-self:start}
+[data-k]{--l:0;touch-action:manipulation;user-select:none;-webkit-user-select:none;font-size:15px;padding-inline:4px}[data-k]::after{content:"";display:block;width:26px;height:5px;border-radius:3px;margin:6px auto 0;background:color-mix(in srgb,var(--c,#ff3b1f) calc(var(--l)*100%),#8886)}[data-k]:active,[data-k].down{transform:translateY(2px)}[data-k].down{outline:3px solid currentColor;outline-offset:1px}
+#modes,#bars{flex-wrap:wrap}#modes button{flex:1 1 100px}
+#pads button{--a:0;--e:0;aspect-ratio:1.25;min-height:58px;border:0;border-radius:8px;color:#fff;padding:7px 9px;text-align:left;display:flex;align-items:flex-start;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;background:color-mix(in srgb,#ff3b1f calc(var(--a)*92%),var(--b2));box-shadow:inset 0 0 0 5px color-mix(in srgb,#4d8dff calc(var(--e)*100%),transparent)}#pads button:active{filter:brightness(1.25)}
+#knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px;margin-top:20px}
+.kn.end i{background:conic-gradient(var(--y) 0 100%)}.kn.end i::before{transform:rotate(var(--t,0deg))}
+.two{display:grid;gap:30px}.small{font-size:15px;margin:14px 0 0}
 nav{position:sticky;bottom:0;display:flex;gap:8px;padding:10px max(16px,calc((100% - 1080px)/2)) calc(10px + env(safe-area-inset-bottom,0px));background:#000;border-top:4px solid var(--y);z-index:2}
 .aim{outline:4px solid #fff!important;outline-offset:3px;animation:aim 1s ease-in-out infinite alternate}
 nav button{flex:1;min-height:52px;background:var(--b2);border-color:transparent;color:var(--p);padding-inline:4px}
-nav #play.go{background:var(--y);color:#000}nav #rec[aria-pressed=true]{background:var(--r);color:#fff}
-@media(min-width:680px){.face{grid-template-columns:1.25fr 1fr}.enc{grid-template-columns:repeat(3,1fr)}.enc label:first-child{grid-column:auto}.enc .keys{grid-column:span 1}#modes{flex:1 1 60%!important}.two{grid-template-columns:1fr 1fr}#knobs{grid-template-columns:repeat(7,1fr)}#pads{grid-template-columns:repeat(8,1fr)}}
+
+nav #play.go{background:var(--y);color:#000}
+@media(min-width:680px){.face{grid-template-columns:1.25fr 1fr}.two{grid-template-columns:1fr 1fr}#knobs{grid-template-columns:repeat(8,1fr)}#pads{grid-template-columns:repeat(8,1fr)}#need{font-size:16px}}
+@media(max-width:679px){#need{position:static}.off #lcd:has(+#need:not([hidden])){display:none}}
 
 }
 </style></head>
 <body>
-<div class="top"><b><a href="#start">WASPTRIBE</a></b><nav aria-label="Seite"><a href="#emulator">Emulator</a><a href="#kuhler">Echte Firmware</a><a href="#packer">Sample-Packer</a><a href="#tutorial">Tutorial</a><a href="#news">Update News</a><a href="#funktionen">Funktionen</a><a href="#aufspielen">Aufspielen</a></nav></div>
+<div class="top"><b><a href="#start">WASPTRIBE</a></b><nav aria-label="Seite"><a href="#emulator">Emulator</a><a href="#packer">Sample-Packer</a><a href="#tutorial">Tutorial</a><a href="#news">Update News</a><a href="#funktionen">Funktionen</a><a href="#aufspielen">Aufspielen</a></nav></div>
+<aside class="alpha" aria-label="Hinweis zur Alpha"><div><strong>Alpha: Die Firmware wird noch getestet</strong><p>Bisher lief sie nur im Emulator, noch auf keiner echten Electribe. Es kann noch Fehler geben, und eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
 <main>
 <section class="tour" id="start">
   <div class="stage">
     <div class="hero"><canvas id="head" width="128" height="64" role="img" aria-label="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
     <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
   <ol class="steps" id="steps">
-    <li><h2>PLAY drücken</h2><p>16 Parts, 16 Pads, bis zu 64 Schritte. Das Demo-Pattern läuft sofort.</p></li>
+    <li><h2>PLAY drücken</h2><p>SYSTEM.VSB wählen, dann läuft die echte Firmware mit einem Demo-Beat.</p></li>
     <li><h2>Filter drehen</h2><p>16 Filter auf den drei Tasten, dazu 17 neue als Insert-Effekt.</p></li>
     <li><h2>Acid würfeln</h2><p>WASP 303 schreibt die Linie, mit Accent und Slide.</p></li>
     <li><h2>Samples packen</h2><p>Ordner reinziehen, e2sSample.all speichern, auf die Karte.</p></li>
   </ol>
   </div>
 </section>
-<section id="emulator" aria-label="Emulator"><div class="emu"><div id="machine">
+<section id="emulator" aria-label="Emulator"><div class="emu"><div id="machine" class="off">
 <div class="b">
   <div class="face">
-    <div>
+    <div class="glass">
       <canvas id="lcd" width="512" height="256" role="img" aria-label="Display der Electribe"></canvas>
-      <div class="row pw"><button id="power" aria-pressed="true">Ein / Aus</button><label class="grow">Lautstärke<input id="vol" type="range" min="0" max="100" value="100"></label></div>
+      <div id="need">
+        <strong>Hier läuft die echte Firmware</strong>
+        <span>Wähle einmal deine SYSTEM.VSB: die von Wasptribe, Hacktribe, BLECHTRIBE oder Korgs Original 2.02 für die rote Electribe.</span>
+        <label class="file main">SYSTEM.VSB wählen<input id="vsb" type="file" aria-label="SYSTEM.VSB wählen"></label>
+        <span>Sie bleibt in deinem Browser und wird nirgends hochgeladen.</span>
+      </div>
     </div>
     <div class="ctl" role="group" aria-label="Menü">
       <button id="less1" aria-label="Hauptrad links">&minus;</button><div id="dial" tabindex="0" role="spinbutton" aria-label="Hauptrad"><i></i></div><button id="more1" aria-label="Hauptrad rechts">+</button>
-      <button id="editl" aria-label="EDIT zurück">&lt; EDIT</button><button id="menu" aria-pressed="false">MENU ENTER</button><button id="editr" aria-label="EDIT weiter">EDIT &gt;</button>
-      <button id="shift" aria-pressed="false">SHIFT</button><button id="exit">EXIT</button><button id="write">WRITE</button>
-      <button id="partl" aria-label="Part zurück">&lt; PART</button><button id="erase" aria-pressed="false">PART ERASE</button><button id="partr" aria-label="Part weiter">PART &gt;</button>
+      <button data-k="8" id="editl" aria-label="EDIT zurück">&lt; EDIT</button><button data-k="9" id="menu">MENU ENTER</button><button data-k="12" id="editr" aria-label="EDIT weiter">EDIT &gt;</button>
+      <button data-k="10" id="shift" aria-pressed="false">SHIFT</button><button data-k="13" id="exit">EXIT</button><button data-k="14" id="write">WRITE</button>
+      <button data-k="11" aria-label="Part zurück">&lt; PART</button><button data-k="17">PART ERASE</button><button data-k="15" aria-label="Part weiter">PART &gt;</button>
     </div>
   </div>
-  <div class="enc">
-    <label>OSC / Sample<select id="osc"></select></label>
-    <label>Insert-Effekt (IFX)<select id="ifx"></select></label>
-    <label>Modulation<select id="mod"></select></label>
-    <div class="keys" id="filterkeys" role="group" aria-label="Filter"><button id="k0">LPF</button><button id="k1">HPF</button><button id="k2">BPF</button></div>
-    <div class="keys" role="group" aria-label="Part schalten"><button id="ampeg" aria-pressed="false">Amp EG</button><button id="ifxon" aria-pressed="false">IFX an</button><button id="sendon" aria-pressed="false">MFX Send</button></div>
-  </div>
+  <div class="row pw"><button id="power" aria-pressed="false" disabled>Ein / Aus</button><label class="grow">Lautstärke<input id="vol" type="range" min="0" max="100" value="80"></label></div>
 </div>
 
 <section class="y" aria-label="Pads">
-  <div class="row">
-    <div class="keys" id="modes" role="group" aria-label="Pad-Modus"></div>
-    <div class="keys" id="bars" role="group" aria-label="Takt"></div>
-  </div>
+  <div class="keys" id="modes" role="group" aria-label="Pad-Modus"><button data-k="19" id="m-trigger">TRIGGER</button><button data-k="21" id="m-steps">SEQUENCER</button><button data-k="23">KEYBOARD</button><button data-k="24">CHORD</button><button data-k="25">STEP JUMP</button><button data-k="27">PATTERN SET</button><button data-k="16">PART MUTE</button></div>
   <div id="pads"></div>
-  <div class="row step" id="stepedit">
-    <strong id="stepname">Step 1</strong>
-    <div class="keys"><button id="ndn" aria-label="Note tiefer">&minus;</button><output id="note">C3</output><button id="nup" aria-label="Note höher">+</button></div>
-    <div class="keys"><button id="acc" aria-pressed="false">Accent</button><button id="tie" aria-pressed="false">Slide</button></div>
-  </div>
+  <div class="keys" id="bars" role="group" aria-label="Takt"><button data-k="28">1</button><button data-k="29">2</button><button data-k="30">3</button><button data-k="31">4</button></div>
 </section>
 
 <section class="b" aria-label="Klang">
+  <div class="keys wrap" id="filterkeys"><button data-k="18">LPF</button><button data-k="20">HPF</button><button data-k="22">BPF</button><button data-k="32">AMP EG</button><button data-k="33">IFX ON</button><button data-k="26">MFX SEND</button></div>
   <div id="knobs"></div>
 </section>
 
 <section class="y two">
   <div>
-    <h3>WASP 303</h3>
-    <p>Macht aus dem gewählten Part eine Acid-Stimme: Acid LPF, Resonanz, Accent und Slide. Am Gerät ist das der Reiter WASP 303 im Menü.</p>
-    <div class="keys wrap"><button id="a303" class="main">Neue Linie</button><button id="awave">SAW</button><button id="aacc">Accent 2</button><button id="aifx">TB Acid an</button></div>
-  </div>
-  <div>
-    <h3>Pattern</h3>
-    <div class="nums">
-      <label>Tempo<input id="tempo" type="number" min="20" max="300" step="1" inputmode="numeric"></label>
-      <label>Swing<input id="swing" type="number" min="-48" max="48" step="1"></label>
-      <label>Takte<select id="len"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-    </div>
-    <div class="keys wrap"><button id="undo">Zurück</button><button id="demo">Demo</button><button id="clearpart">Part leeren</button><button id="clearall">Alles leeren</button></div>
-  </div>
-</section>
-
-<section class="b two">
-  <div>
     <h3>Touchpad</h3>
-    <div class="row"><label class="grow">Master-Effekt<select id="mfx"></select></label><button id="hold" aria-pressed="false">Halten</button></div>
-    <div class="keys" role="group" aria-label="Touchpad-Modus"><button id="tfx">Master FX</button><button id="tarp">Gate Arp</button><button id="tscale">Touch Scale</button></div>
-    <div id="touch" tabindex="0" role="application" aria-label="Touchpad: X und Y des Master-Effekts, Pfeiltasten bewegen"><i></i></div>
+    <div class="keys" role="group" aria-label="Touchpad-Modus"><button data-k="6">MASTER FX</button><button data-k="4">GATE ARP</button><button data-k="5">TOUCH SCALE</button><button data-k="7">MFX HOLD</button></div>
+    <div id="touch" role="application" aria-label="Touchpad"><i></i></div>
   </div>
   <div>
-    <h3>Eigene Samples</h3>
-    <p>Lade WAV oder MP3 direkt auf den gewählten Part. Für die Karte packst du sie weiter unten in die e2sSample.all.</p>
-    <div class="keys wrap"><label class="file">Samples laden<input id="wav" type="file" accept="audio/*,.wav" multiple></label><a class="file" href="#packer">Zum Sample-Packer</a></div>
-    <p class="msg" id="msg" role="status"></p>
+    <h3>Karte und Firmware</h3>
+    <p id="msg" role="status">Noch keine Firmware geladen.</p>
+    <div class="keys wrap"><button id="demo">Demo-Beat laden</button><label class="file">e2sSample.all einlegen<input id="all" type="file" aria-label="e2sSample.all wählen"></label><label class="file">Andere Firmware<input id="vsb2" type="file" aria-label="Andere SYSTEM.VSB wählen"></label><button id="wipe">Alles zurücksetzen</button></div>
+    <p class="small">Der Code der Firmware läuft wirklich, mit Menüs, Sequencer und Karte. Das Rechenwerk ist nach <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">Kuhler Buhlers Emulator</a> gebaut. Der Klang ist nachgebaut, am Gerät klingt es anders.</p>
   </div>
 </section>
 
-<nav aria-label="Transport"><button id="rec" aria-pressed="false">REC</button><button id="stop">STOP</button><button id="play">PLAY</button><button id="tap">TAP</button></nav>
+<nav aria-label="Transport"><button data-k="0" id="rec">REC</button><button data-k="1" id="stop">STOP</button><button data-k="2" id="play">PLAY</button><button data-k="3" id="tap">TAP</button></nav>
 </div>
 </div>
 <div id="guide" role="status" hidden><h3></h3><p></p><p class="dev"></p><div class="cta"><button class="btn go" id="gnext">Weiter</button><button class="btn" id="gend">Beenden</button></div></div></section>
-
-<section class="band" id="kuhler">
-  <h2>Die echte Firmware</h2>
-  <p class="lead">Das ist der Emulator von Kuhler Buhler aus BLECHTRIBE. Auf dem Bild läuft Wasptribe 0.0.2. Er führt den Code deiner <code>SYSTEM.VSB</code> wirklich aus, mit Display, Tasten und Karte, aber ohne Ton. Rechnen muss dein eigener Rechner: Starte dort den Dienst, dann geht das Gerät an.</p>
-  <img id="kimg" src="lib/kuhler.png" width="1180" height="700" loading="lazy" alt="Kuhler Buhlers Emulator mit Wasptribe 0.0.2: gelbes Display mit Init Pattern, Pad 1 leuchtet blau">
-  <pre>npm run setup
-npm run emulator:firmware</pre>
-  <p>Der Befehl nennt dir einen Link, der <a href="kuhler/site/emulator.html">sein Emulator-Fenster</a> verbunden öffnet. Am Handy geht das nicht. Lieber ohne Befehle: Der Emulator steckt auch in <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe/releases/latest">Kuhlers App GELUMPE</a> für Mac, Windows und Linux.</p>
-</section>
 
 <section class="band dark" id="packer">
   <h2>Sample-Packer</h2>
@@ -254,8 +224,10 @@ npm run emulator:firmware</pre>
 
 <section class="band cream" id="news">
   <h2>Update News</h2>
-  <div class="new"><div><b>0.0.4</b><span>23. Dezember 2026, Alpha</span></div>
-  <ul><li>Behoben: Im Reiter WASP 303 wechselte das Hauptrad nebenbei das Pattern, und beim Blättern durch die Patterns konnten Accent-Werte im Part stehen bleiben</li><li>Neuer Reiter Wellenform: Seite 1 zeigt das Sample des gewählten Parts, Seite 2 den Pegel des ganzen Tracks</li><li>Die Wespe tanzt jetzt immer auf der letzten Menüseite. Beim Ausschalten winkt sie und sagt Hauste rinn meen Akhi</li><li>Emulator: Knackser bei Loops, Patternwechsel und Effekten behoben</li></ul></div>
+  <div class="new"><div><b>0.0.5</b><span>23. Dezember 2026, Alpha</span></div>
+  <ul><li>MENU öffnet jetzt neun Oberordner mit Symbolen: PATTERN, PART, STEP, UTIL, SAMPLE, GLOBAL, DATA, EVENT und WASP. Kein Durchscrollen durch 32 Seiten mehr</li><li>MENU zweimal drücken führt wie bisher ins zuletzt benutzte Menü</li><li>Neuer Emulator auf der Webseite: Er führt die echte Firmware aus deiner SYSTEM.VSB aus, mit Ton, Karte und allen Tasten, auch am Handy. Der alte Nachbau ist weg</li><li>Patterns, die du dort mit WRITE speicherst, und deine Samples bleiben in deinem Browser</li></ul></div>
+  <h3>0.0.4</h3>
+  <ul class="old"><li>Behoben: Im Reiter WASP 303 wechselte das Hauptrad nebenbei das Pattern, und beim Blättern durch die Patterns konnten Accent-Werte im Part stehen bleiben</li><li>Neuer Reiter Wellenform: Seite 1 zeigt das Sample des gewählten Parts, Seite 2 den Pegel des ganzen Tracks</li><li>Die Wespe tanzt jetzt immer auf der letzten Menüseite. Beim Ausschalten winkt sie und sagt Hauste rinn meen Akhi</li><li>Emulator: Knackser bei Loops, Patternwechsel und Effekten behoben</li></ul>
   <h3>0.0.3</h3>
   <ul class="old"><li>Wasptribe hat einen eigenen Kartenordner: KORG/wasptribe</li><li>Beim ersten Start fragt es, ob es deinen alten Ordner von BLECHTRIBE oder Hacktribe kopieren soll. MENU kopiert Samples, Patterns, Plugins und Einstellungen, der alte Ordner bleibt</li><li>Sample-Packer: führt mehrere e2sSample.all zusammen</li><li>Emulator mit ganzem Bedienfeld: Ein/Aus, Lautstärke, Hauptrad, MENU, EXIT, SHIFT, WRITE und EDIT, dazu 60 Menüseiten, 250 Patterns, Akkorde, Step Jump, Pattern Set, Gate Arp, Touch Scale, Motion Sequence, Sampling und Audio-Export</li><li>Emulator: 12 weitere Insert-Effekte und 6 weitere Master-Effekte</li><li>Das 3D-Modell auf der Startseite ist weg</li></ul>
   <h3>0.0.2</h3>
@@ -275,11 +247,16 @@ npm run emulator:firmware</pre>
 
 <section class="band yellow" id="aufspielen">
   <h2>Aufs Gerät</h2>
-  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.0.4 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Das Projekt baut dir eine Datei erst, wenn sie die Prüfung im Firmware-Emulator besteht. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
+  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.0.5 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Das Projekt baut dir eine Datei erst, wenn sie die Prüfung im Firmware-Emulator besteht. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
   <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Das Projekt von <a href="https://github.com/polo317-wav/wasp-Tribe-">GitHub</a> laden und am Rechner bauen, siehe unten.</li><li><code>dist/SYSTEM.VSB</code> in den System-Ordner der Karte legen, den Inhalt von <code>dist/card</code> daneben.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <pre>npm run setup
 npm run firmware -- /pfad/SYSTEM.VSB</pre>
   <p>Läuft etwas schief: beim Einschalten EXIT halten, dann startet das Gerät ohne die Umbauten. Alle Ordner und der Weg zurück stehen in der <a href="https://github.com/polo317-wav/wasp-Tribe-/blob/main/docs/flashen.md">Anleitung</a>.</p>
+</section>
+<section class="band dark" id="chopper">
+  <h2>WASP CHOPPER</h2>
+  <p>Meine andere Firmware, für den <b>M-VAVE FM&#8209;1</b>. Aktuell ist Version <b>0.9.0.9</b>.</p>
+  <div class="cta"><a class="btn" href="https://github.com/polo317-wav/wasp-chopper">Zu WASP CHOPPER auf GitHub</a></div>
 </section>
 </main>
 <footer><p>Wasptribe baut auf <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">BLECHTRIBE</a>, <a href="https://github.com/bangcorrupt/hacktribe">Hacktribe</a> und <a href="https://github.com/bangcorrupt/freetribe">Freetribe</a> auf. AGPL-3.0. Der Klang im Browser ist ein Nachbau, am Gerät klingt es anders. Kein Produkt von Korg.</p></footer>
@@ -523,7 +500,7 @@ class Voice {
     } else if (sample && this.pos >= 0) {
       const all = sample.data.length; let start = part.sStart / 127 * all, end = Math.max(start + 32, part.sEnd / 127 * all);
       if (part.sSlice && this.slice >= 0) { const n = (end - start) / 16; start += n * this.slice; end = start + n; }
-      const from = start + edit * 0.95 * (end - start), wrap = part.sLoop && from + this.pos >= end - 2; if (wrap) { this.pos = 0; this.cut = true; }
+      const from = start + edit * 0.95 * (end - start), wrap = part.sLoop && from + this.pos >= end - 2; if (wrap) { this.pos = sample.loop ?? 0; this.cut = true; }
       const at2 = from + this.pos, i = at2 | 0;
       if (i + 1 < all && at2 < end) { const f = at2 - i; x = (sample.data[i] * (1 - f) + sample.data[i + 1] * f) * (part.sGain ? 2 : 1); this.pos += sample.rate * this.speed; }
       else { this.pos = -1; this.amp = 0; this.rise = 0; this.cut = true; }
@@ -864,554 +841,171 @@ async function decode(file) {
   return { rate: audio.sampleRate, channels: Array.from({ length: Math.min(2, audio.numberOfChannels) }, (_, i) => audio.getChannelData(i).slice()) };
 }
 
-const FILTERS = [{"kind":"ifx","name":"W LPF12","group":"LPF","text":"12 dB/Okt, offen und weich (SEM-Richtung)","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":2,"frequency":127,"resonance":30}},{"stage":"ifx2","unit":0,"unitName":"nofx_thru","params":{}}],"map":[{"source":66,"chain":0,"param":2,"low":2,"high":127}]},{"kind":"ifx","name":"W LPF12 RES","group":"LPF","text":"12 dB/Okt mit viel Resonanz","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":2,"frequency":127,"resonance":96}},{"stage":"ifx2","unit":0,"unitName":"nofx_thru","params":{}}],"map":[{"source":66,"chain":0,"param":2,"low":2,"high":127}]},{"kind":"ifx","name":"W LPF18 TB","group":"LPF","text":"18 dB/Okt, Resonanz wie bei Acid-Linien","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":1,"frequency":127,"resonance":100}},{"stage":"ifx2","unit":0,"unitName":"nofx_thru","params":{}}],"map":[{"source":66,"chain":0,"param":2,"low":2,"high":127}]},{"kind":"ifx","name":"W LPF24","group":"LPF","text":"24 dB/Okt, dunkel und satt (Ladder-Richtung)","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":0,"frequency":127,"resonance":40}},{"stage":"ifx2","unit":0,"unitName":"nofx_thru","params":{}}],"map":[{"source":66,"chain":0,"param":2,"low":2,"high":127}]},{"kind":"ifx","name":"W LPF24 RES","group":"LPF","text":"24 dB/Okt mit viel Resonanz","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":0,"frequency":127,"resonance":96}},{"stage":"ifx2","unit":0,"unitName":"nofx_thru","params":{}}],"map":[{"source":66,"chain":0,"param":2,"low":2,"high":127}]},{"kind":"ifx","name":"W LPF48","group":"LPF","text":"zweimal 24 dB/Okt, schneidet wie ein Messer","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":0,"frequency":127,"resonance":30}},{"stage":"ifx2","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":0,"frequency":127,"resonance":0}}],"map":[{"source":66,"chain":0,"param":2,"low":2,"high":127},{"source":66,"chain":1,"param":2,"low":2,"high":127}]},{"kind":"ifx","name":"W HPF12","group":"HPF","text":"12 dB/Okt, sauber","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":4,"frequency":2,"resonance":10}},{"stage":"ifx2","unit":0,"unitName":"nofx_thru","params":{}}],"map":[{"source":66,"chain":0,"param":2,"low":2,"high":120}]},{"kind":"ifx","name":"W HPF12 RES","group":"HPF","text":"12 dB/Okt mit Resonanz für Risers","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":4,"frequency":2,"resonance":90}},{"stage":"ifx2","unit":0,"unitName":"nofx_thru","params":{}}],"map":[{"source":66,"chain":0,"param":2,"low":2,"high":120}]},{"kind":"ifx","name":"W HPF24","group":"HPF","text":"zweimal 12 dB/Okt, räumt den Bass ganz weg","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":4,"frequency":2,"resonance":30}},{"stage":"ifx2","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":4,"frequency":2,"resonance":0}}],"map":[{"source":66,"chain":0,"param":2,"low":2,"high":120},{"source":66,"chain":1,"param":2,"low":2,"high":120}]},{"kind":"ifx","name":"W BPF","group":"BPF","text":"ein Band, breit","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":3,"frequency":64,"resonance":20}},{"stage":"ifx2","unit":0,"unitName":"nofx_thru","params":{}}],"map":[{"source":66,"chain":0,"param":2,"low":10,"high":120}]},{"kind":"ifx","name":"W BPF RES","group":"BPF","text":"ein Band, schmal und pfeifend","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":3,"frequency":64,"resonance":100}},{"stage":"ifx2","unit":0,"unitName":"nofx_thru","params":{}}],"map":[{"source":66,"chain":0,"param":2,"low":10,"high":120}]},{"kind":"ifx","name":"W BPF24","group":"BPF","text":"zwei Bandpässe hintereinander, steile Flanken","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":3,"frequency":64,"resonance":40}},{"stage":"ifx2","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":3,"frequency":64,"resonance":20}}],"map":[{"source":66,"chain":0,"param":2,"low":10,"high":120},{"source":66,"chain":1,"param":2,"low":10,"high":120}]},{"kind":"ifx","name":"W BPF WIDE","group":"BPF","text":"HPF und LPF, das Fenster wandert","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":4,"frequency":30,"resonance":10}},{"stage":"ifx2","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":0,"frequency":80,"resonance":10}}],"map":[{"source":66,"chain":0,"param":2,"low":8,"high":96},{"source":66,"chain":1,"param":2,"low":52,"high":127}]},{"kind":"ifx","name":"W TB ACID","group":"ACID","text":"LPF18 mit Resonanz in den Acid Drive, für die 303","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":1,"frequency":127,"resonance":100}},{"stage":"ifx2","unit":16,"unitName":"I_acid_driver","params":{"drive":110,"output_level":11}}],"map":[{"source":66,"chain":0,"param":2,"low":20,"high":127}]},{"kind":"ifx","name":"W WASP LPF","group":"ACID","text":"LPF12, dreckig übersteuert","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":2,"frequency":127,"resonance":84}},{"stage":"ifx2","unit":16,"unitName":"I_acid_driver","params":{"drive":122,"output_level":11}}],"map":[{"source":66,"chain":0,"param":2,"low":2,"high":127}]},{"kind":"ifx","name":"W WASP HPF","group":"ACID","text":"HPF, dreckig übersteuert","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":4,"frequency":2,"resonance":84}},{"stage":"ifx2","unit":16,"unitName":"I_acid_driver","params":{"drive":122,"output_level":11}}],"map":[{"source":66,"chain":0,"param":2,"low":2,"high":120}]},{"kind":"ifx","name":"W WASP BPF","group":"ACID","text":"BPF, dreckig übersteuert","stages":[{"stage":"ifx1","unit":10,"unitName":"I_filter","params":{"dry_wet":100,"output_select":3,"frequency":64,"resonance":84}},{"stage":"ifx2","unit":16,"unitName":"I_acid_driver","params":{"drive":122,"output_level":11}}],"map":[{"source":66,"chain":0,"param":2,"low":10,"high":120}]}];
-const FONT = [[0,0,0,0,0],[0,0,95,0,0],[0,7,0,7,0],[20,127,20,127,20],[36,42,127,42,18],[35,19,8,100,98],[54,73,85,34,80],[0,5,3,0,0],[0,28,34,65,0],[0,65,34,28,0],[20,8,62,8,20],[8,8,62,8,8],[0,80,48,0,0],[8,8,8,8,8],[0,96,96,0,0],[32,16,8,4,2],[62,81,73,69,62],[0,66,127,64,0],[66,97,81,73,70],[33,65,69,75,49],[24,20,18,127,16],[39,69,69,69,57],[60,74,73,73,48],[1,113,9,5,3],[54,73,73,73,54],[6,73,73,41,30],[0,54,54,0,0],[0,86,54,0,0],[8,20,34,65,0],[20,20,20,20,20],[0,65,34,20,8],[2,1,81,9,6],[50,73,121,65,62],[126,17,17,17,126],[127,73,73,73,54],[62,65,65,65,34],[127,65,65,34,28],[127,73,73,73,65],[127,9,9,9,1],[62,65,73,73,122],[127,8,8,8,127],[0,65,127,65,0],[32,64,65,63,1],[127,8,20,34,65],[127,64,64,64,64],[127,2,12,2,127],[127,4,8,16,127],[62,65,65,65,62],[127,9,9,9,6],[62,65,81,33,94],[127,9,25,41,70],[70,73,73,73,49],[1,1,127,1,1],[63,64,64,64,63],[31,32,64,32,31],[63,64,56,64,63],[99,20,8,20,99],[7,8,112,8,7],[97,81,73,69,67],[0,127,65,65,0],[2,4,8,16,32],[0,65,65,127,0],[4,2,1,2,4],[64,64,64,64,64],[0,1,2,4,0],[32,84,84,84,120],[127,72,68,68,56],[56,68,68,68,32],[56,68,68,72,127],[56,84,84,84,24],[8,126,9,1,2],[8,20,84,84,60],[127,8,4,4,120],[0,68,125,64,0],[32,64,68,61,0],[0,127,16,40,68],[0,65,127,64,0],[124,4,24,4,120],[124,8,4,4,120],[56,68,68,68,56],[124,20,20,20,8],[8,20,20,24,124],[124,8,4,4,8],[72,84,84,84,32],[4,63,68,64,32],[60,64,64,32,124],[28,32,64,32,28],[60,64,48,64,60],[68,40,16,40,68],[12,80,80,80,60],[68,100,84,76,68],[0,8,54,65,0],[0,0,127,0,0],[0,65,54,8,0],[16,8,8,16,8],[32,85,84,85,120],[56,69,68,69,56],[60,65,64,33,124]];
 const SPLASH = "fffffffffffffffffffffffffffffffffffffffffffffefefefef0f0f0f0ffc3c3c3c3ffc3c3c3c3ffe1e1e1e1fffefcf8fcfefefffffffffffffffffffffffffffffffffffffffffffffffffefefcf8fcfeffe1e1e1e1ffc3c3c3c3ffc3c3c3c3fff0f0f0f0fefefefeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe1e1e1011f1f1ffffffffffffffffffffffffffffffffffefefefefefc7c3c1c040084e6f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7e68400041c3c7cfcfefefefefeffffffffffffffffffffffffffffffff1f1f1f01e1e1e1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcf0e0e1c78f8e1c1c183830783c1e0f07030100000080c02038feffffe7e7fffffe3820c0800000000103070f1e3c783038181c1c8e8fc7e1e0f0fcffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff8f030060feffbf1f0d1f1f3b3f7ff7feffeffdffef7f3f0600181e3c8ce0f0f0e08c3c1e1800063f7feffffdeffffef77f3f3b1f1f0d1fbffffe6000038fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f1f0f87c1e0f8bcfeff77ffffedfffffffce0c30c304000010303ffffffff0303010040300cc3e0fcffffffedffff77fffebcf8e0c1870f1f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f3f1f1f0f86c4e2c181800000f008040242c2c1e1e1f1f1e1e1c1c242020408f000008081c1e2c4860f1f1f3f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc78000300c0300804040202030303e3e3f3f3f1f1f3f3f3f3e3e3030202040408000030c300080c7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f3f1f0f8f474723030101016171797dfefffffe7d797161010101032347478f0f1f3f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
-const WESPE = {"width": 52, "frames": [[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 4, 4, 4, 4, 4, 152, 160, 192, 128, 128, 128, 128, 128, 192, 160, 152, 4, 4, 8, 8, 24, 24, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 128, 112, 128, 131, 39, 15, 15, 223, 255, 255, 255, 255, 255, 223, 15, 15, 39, 130, 128, 112, 0, 0, 0, 0, 0, 0, 0, 0, 128, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 28, 98, 142, 63, 255, 192, 0, 64, 129, 131, 7, 30, 31, 93, 155, 23, 23, 23, 155, 157, 159, 158, 135, 3, 1, 0, 128, 64, 32, 16, 8, 132, 130, 65, 32, 32, 17, 17, 138, 98, 28, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 7, 30, 24, 16, 16, 17, 18, 18, 212, 180, 255, 255, 253, 241, 193, 1, 193, 241, 253, 255, 255, 124, 76, 194, 146, 145, 136, 8, 4, 4, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3, 7, 71, 111, 111, 111, 111, 111, 103, 103, 115, 113, 112, 112, 112, 112, 65, 1, 207, 255, 240, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 192, 192, 64, 76, 78, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 78, 12, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 192, 192, 192, 255, 255, 0, 0, 0, 1, 9, 25, 57, 249, 249, 249, 249, 249, 57, 25, 9, 1, 1, 2, 6, 4, 252, 252, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 31, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 192, 192, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 48, 48, 32, 32, 32, 32, 32, 192, 0, 0, 0, 0, 0, 0, 0, 0, 0, 192, 32, 32, 32, 32, 48, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 0, 24, 56, 124, 125, 254, 252, 252, 252, 252, 252, 254, 125, 124, 56, 16, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 112, 240, 240, 0, 128, 64, 64, 128, 128, 3, 12, 28, 57, 240, 248, 238, 223, 191, 191, 191, 223, 238, 248, 240, 57, 28, 12, 3, 128, 128, 64, 64, 0, 128, 240, 112, 112, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 14, 49, 207, 62, 240, 192, 136, 144, 144, 161, 162, 164, 164, 248, 248, 232, 140, 12, 12, 12, 140, 232, 248, 248, 100, 100, 34, 33, 16, 16, 200, 240, 62, 143, 193, 48, 14, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 141, 159, 63, 63, 127, 126, 120, 126, 127, 63, 63, 159, 139, 5, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 96, 114, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 114, 96, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 240, 240, 24, 8, 6, 14, 78, 206, 206, 206, 206, 206, 206, 206, 206, 206, 78, 14, 10, 16, 48, 32, 224, 224, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 96, 96, 96, 127, 127, 0, 0, 0, 0, 0, 0, 1, 7, 15, 255, 15, 7, 1, 0, 0, 0, 0, 0, 0, 0, 255, 255, 192, 192, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 24, 24, 16, 8, 8, 4, 4, 152, 160, 192, 128, 128, 128, 128, 128, 192, 160, 152, 4, 4, 4, 4, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 128, 0, 0, 0, 0, 0, 0, 0, 0, 112, 128, 131, 39, 15, 15, 223, 255, 255, 255, 255, 255, 223, 15, 15, 39, 130, 128, 112, 128, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 28, 98, 138, 17, 17, 32, 32, 65, 130, 132, 8, 16, 32, 64, 128, 0, 1, 3, 135, 158, 159, 157, 155, 23, 23, 23, 155, 93, 31, 30, 7, 131, 129, 0, 192, 240, 63, 15, 142, 98, 28, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 4, 132, 136, 200, 81, 82, 98, 44, 180, 159, 255, 253, 241, 193, 1, 193, 241, 253, 255, 255, 108, 172, 34, 34, 33, 32, 56, 62, 7, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 192, 240, 255, 15, 64, 112, 112, 112, 112, 113, 115, 103, 103, 111, 111, 111, 111, 111, 71, 7, 3, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 12, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 140, 128, 128, 128, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 254, 254, 3, 1, 0, 1, 9, 25, 57, 249, 249, 249, 249, 249, 57, 25, 9, 1, 0, 0, 0, 0, 255, 255, 128, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 96, 96, 96, 127, 127, 0, 0, 0, 0, 0, 0, 0, 0, 1, 31, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 48, 48, 32, 32, 32, 32, 32, 192, 0, 0, 0, 0, 0, 0, 0, 0, 0, 192, 32, 32, 32, 32, 48, 48, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 0, 24, 56, 124, 125, 254, 252, 252, 252, 252, 252, 254, 125, 124, 56, 16, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 8, 56, 196, 20, 34, 34, 65, 129, 2, 4, 8, 16, 96, 131, 12, 28, 57, 240, 248, 238, 223, 191, 191, 191, 223, 238, 248, 240, 57, 28, 12, 131, 96, 16, 8, 4, 2, 129, 65, 34, 34, 20, 196, 56, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 4, 4, 8, 8, 17, 17, 34, 68, 68, 136, 17, 98, 164, 248, 248, 232, 140, 12, 12, 12, 140, 232, 248, 248, 228, 98, 145, 136, 68, 68, 34, 17, 17, 8, 8, 4, 4, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 128, 252, 124, 6, 2, 2, 3, 1, 141, 156, 63, 63, 127, 126, 120, 126, 127, 63, 63, 159, 139, 2, 6, 4, 4, 12, 8, 120, 248, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 14, 15, 15, 0, 0, 0, 0, 96, 114, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 115, 114, 96, 0, 0, 0, 0, 14, 15, 15, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 240, 240, 24, 8, 6, 14, 78, 206, 206, 206, 206, 206, 206, 206, 206, 206, 78, 14, 10, 16, 48, 32, 224, 224, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 96, 96, 96, 127, 127, 0, 0, 0, 0, 0, 0, 1, 7, 15, 255, 15, 7, 1, 0, 0, 0, 0, 0, 0, 0, 255, 255, 192, 192, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 4, 4, 4, 4, 4, 152, 160, 192, 128, 128, 128, 128, 128, 192, 160, 152, 4, 4, 4, 4, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 112, 128, 131, 39, 15, 15, 223, 255, 255, 255, 255, 255, 223, 15, 15, 39, 130, 128, 112, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 112, 136, 40, 36, 68, 66, 130, 132, 8, 16, 32, 33, 67, 135, 30, 31, 29, 155, 151, 151, 151, 155, 29, 31, 30, 135, 67, 33, 32, 16, 8, 132, 2, 194, 240, 62, 14, 142, 112, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 6, 4, 8, 8, 136, 144, 209, 81, 66, 98, 44, 180, 159, 255, 253, 241, 193, 1, 193, 241, 253, 255, 255, 108, 172, 34, 34, 33, 33, 56, 62, 7, 1, 4, 6, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 192, 240, 255, 15, 0, 0, 0, 0, 64, 113, 115, 103, 103, 111, 111, 111, 111, 111, 103, 103, 115, 113, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 12, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 78, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 254, 254, 3, 1, 0, 1, 9, 25, 57, 249, 249, 249, 249, 249, 57, 25, 9, 1, 1, 2, 6, 4, 252, 252, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 96, 96, 96, 127, 127, 0, 0, 0, 0, 0, 0, 0, 0, 1, 31, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 192, 192, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 6, 4, 4, 4, 4, 4, 152, 160, 192, 128, 128, 128, 128, 128, 192, 160, 152, 4, 4, 4, 4, 6, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 112, 128, 131, 39, 15, 15, 223, 255, 255, 255, 255, 255, 223, 15, 15, 39, 130, 128, 112, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 16, 112, 136, 40, 36, 68, 66, 130, 132, 8, 16, 32, 33, 67, 135, 30, 31, 29, 155, 151, 151, 151, 155, 29, 31, 30, 135, 67, 33, 32, 16, 8, 132, 130, 66, 68, 36, 40, 136, 112, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 6, 4, 8, 8, 136, 144, 209, 81, 66, 98, 44, 180, 159, 255, 253, 241, 193, 1, 193, 241, 253, 255, 255, 108, 172, 34, 34, 33, 33, 48, 56, 24, 12, 15, 7, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 192, 240, 255, 15, 0, 0, 0, 0, 64, 113, 115, 103, 103, 111, 111, 111, 111, 111, 103, 103, 115, 113, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 12, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 206, 78, 12, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 254, 254, 3, 1, 0, 1, 9, 25, 57, 249, 249, 249, 249, 249, 57, 25, 9, 1, 1, 2, 6, 4, 252, 252, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 96, 96, 96, 127, 127, 0, 0, 0, 0, 0, 0, 0, 0, 1, 31, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 192, 192, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]]};
-const VERSION = "0.0.4";
-/** The guided tour: one list for the page (site/tutorial.js) and for docs/tutorial.md. `when` gets the state now and at the start of the step. */
+/** The guided tour: one list for the page (site/page.js) and for docs/tutorial.md. `when` gets the state now and at the start of the step. */
 const TUTORIAL = [
-  { title: "Starten", here: "Drück PLAY. Das Demo-Pattern läuft.", aim: "#play", when: s => s.playing, device: "PLAY startet, STOP hält an. SHIFT + PLAY springt an den Anfang." },
-  { title: "Einen Part anspielen", here: "Bleib im Modus Trigger und tippe auf Pad 1. Das ist die Kick.", aim: "#pad0", mode: "TRIGGER", when: s => s.part === 0, device: "Taste TRIGGER, dann ein Pad. Jedes der 16 Pads ist ein Part mit eigenem Klang." },
-  { title: "Schritte setzen", here: "Wechsle auf Steps und tippe ein Pad an. Rot heißt: hier spielt der Part.", aim: "#m-SEQUENCER", when: (s, a) => s.mode === "SEQUENCER" && s.steps !== a.steps, device: "Taste SEQUENCER, dann die Pads. Die Tasten 1 bis 4 wechseln den Takt." },
-  { title: "Zur Acid-Stimme", here: "Geh zurück auf Trigger und wähle Pad 9.", aim: "#pad8", mode: "TRIGGER", when: s => s.part === 8, device: "Ein Pad im Modus TRIGGER wählt den Part gleich mit." },
-  { title: "Filter wechseln", here: "Drück LPF, HPF oder BPF. Jeder weitere Druck nimmt den nächsten Filter: MS20, MG, P5, OB, Acid.", aim: "#filterkeys", when: (s, a) => s.filter !== a.filter, device: "Die Tasten LPF, HPF und BPF tun genau dasselbe." },
-  { title: "Cutoff drehen", here: "Zieh den Regler Cutoff nach oben und unten.", aim: "#kn-cutoff", when: (s, a) => Math.abs(s.cutoff - a.cutoff) > 8, device: "Encoder CUTOFF, daneben RESONANCE und EG INT." },
-  { title: "Ein Filter obendrauf", here: "Such bei Insert-Effekt einen Filter aus, der mit W anfängt. IFX Edit dreht seinen Cutoff.", aim: "#ifx", when: (s, a) => s.ifx !== a.ifx && s.ifx > 0, device: "IFX TYPE drehen bis Platz 75 bis 91. IFX ON schaltet ihn ein, IFX EDIT dreht." },
-  { title: "WASP 303", here: "Drück Neue Linie. Jeder Druck würfelt eine andere Acid-Linie.", aim: "#a303", when: (s, a) => s.steps !== a.steps, device: "MENU, im Menü mit EDIT zu WASP, dort den Reiter WASP 303 öffnen. Jede Raste auf NEW LINE würfelt eine Linie. TAP zeigt die Steps, die Pads setzen Slide und Accent." },
-  { title: "Effekt mit dem Finger", here: "Halt den Finger auf das Touchpad und zieh ihn herum.", aim: "#touch", when: (s, a) => s.x !== a.x, device: "Taste MASTER FX, dann das Touchpad. MFX HOLD hält den Effekt." },
-  { title: "Eigene Samples", here: "Pack im Sample-Packer deine Samples in eine e2sSample.all. Den Knopf drücken, wenn du dort bist.", aim: "#packer", device: "Datei nach KORG/wasptribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 501 findest du am Rad SAMPLE/OSC." },
+  { title: "Einschalten", here: "Wähle deine SYSTEM.VSB und schalte ein. Beim ersten Mal legt der Emulator einen Beat an.", aim: "#lcd,#need", when: s => s.ready, device: "Den Ein-Knopf hinten halten, bis der Wespenkopf kommt." },
+  { title: "Starten", here: "Drück PLAY. Der Beat läuft.", aim: "#play", when: s => s.playing, device: "PLAY startet, STOP hält an. SHIFT + PLAY springt an den Anfang." },
+  { title: "Einen Part anspielen", here: "Drück TRIGGER und tippe auf Pad 1. Das ist die Kick, das Pad leuchtet blau.", aim: "#m-trigger", when: s => s.trigger && s.part === 0, device: "Taste TRIGGER, dann ein Pad. Jedes der 16 Pads ist ein Part mit eigenem Klang." },
+  { title: "Schritte setzen", here: "Drück SEQUENCER und tippe ein Pad an. Rot heißt: hier spielt der Part.", aim: "#m-steps", when: (s, a) => s.seq && s.steps !== a.steps, device: "Taste SEQUENCER, dann die Pads. Die Tasten 1 bis 4 wechseln den Takt." },
+  { title: "Zur Acid-Stimme", here: "Drück wieder TRIGGER und wähle Pad 9.", aim: "#pad8", when: s => s.part === 8, device: "Ein Pad im Modus TRIGGER wählt den Part gleich mit." },
+  { title: "Filter wechseln", here: "Drück LPF, HPF oder BPF. Jeder weitere Druck nimmt den nächsten Filter.", aim: "#filterkeys", when: (s, a) => s.filter !== a.filter, device: "Die Tasten LPF, HPF und BPF tun genau dasselbe: electribe, MS20, MG, P5, OB, Acid." },
+  { title: "Cutoff drehen", here: "Zieh CUTOFF nach oben und unten.", aim: "#kn-cutoff", when: (s, a) => Math.abs(s.cutoff - a.cutoff) > 8, device: "Encoder CUTOFF, daneben RESONANCE und EG INT." },
+  { title: "WASP 303", here: "Drück MENU, dreh auf WASP und drück zweimal MENU. Mit EDIT bis WASP 303, wieder MENU. Bei NEW LINE würfelt das Hauptrad eine Linie.", aim: "#menu", when: (s, a) => s.steps !== a.steps, device: "Genauso. TAP zeigt die Steps, die Pads setzen Slide und Accent." },
+  { title: "Effekt mit dem Finger", here: "Halt den Finger auf das Touchpad und zieh ihn herum.", aim: "#touch", when: (s, a) => s.touching && s.x !== a.x, device: "Taste MASTER FX, dann das Touchpad. MFX HOLD hält den Effekt." },
+  { title: "Eigene Samples", here: "Pack im Sample-Packer deine Samples in eine e2sSample.all. Mit In den Emulator liegen sie gleich auf der Karte.", aim: "#packer", device: "Datei nach KORG/wasptribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 501 findest du am Rad SAMPLE/OSC." },
 ];
 
+/** The first pattern of the emulator. The worker sets it up in the running firmware by its own keys and dials. */
+const every = (list, note = 60, vel = 96, gate = 48) => list.flatMap(i => [0, 16, 32, 48].map(b => [b + i, note, vel, gate]));
+const LINE = [[36, 1, 0], [36, 0, 0], [48, 0, 1], [36, 0, 0], [39, 1, 0], [36, 0, 1], [34, 0, 0], [36, 0, 0], [36, 1, 0], [46, 0, 1], [48, 0, 0], [36, 0, 0], [43, 1, 1], [36, 0, 0], [39, 0, 1], [41, 0, 0]];
+const DEMO = {
+  name: "Wespennest", last: 8,
+  parts: [
+    { part: 0, osc: 501, steps: every([0, 4, 8, 12]) }, { part: 2, osc: 506, steps: every([4, 12]) }, { part: 4, osc: 507, knobs: [[0, 130]], steps: every([0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15]) },
+    { part: 5, osc: 508, knobs: [[0, 160]], steps: every([2, 6, 10, 14]) }, { part: 7, osc: 510, knobs: [[0, 170]], steps: every([3, 11, 14]) },
+    // the acid voice: SAW, Acid LPF, resonance, envelope; velocity 127 is an accent, gate 255 slides into the next step
+    { part: 8, osc: 1, press: [[26, 1, 0x20], [12, 6, 0x12]], knobs: [[3, 205], [4, 190], [8, 90], [0, 210]], cutoff: 42, steps: [0, 16, 32, 48].flatMap(b => LINE.map(([n, a, t], i) => [b + i, n + 12, a ? 127 : 84, t ? 255 : 60])) },
+  ],
+};
+
+/* ---------- the front: keys, dials, pads and touchpad send the panel's messages to the firmware in the worker, its display and lights come back */
 {
-const { Engine, OSCS, FILTER_TYPES, MODS, MFX, INSERTS, BEATS, GROOVES, nextFilter, newPart, newPattern, newStep, drumKit } = E, FX = [...FILTERS, ...INSERTS];
-const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const NOTE = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], noteName = n => NOTE[n % 12] + (Math.floor(n / 12) - 1);
-const samples = new Map(drumKit(48000).map(s => [s.slot, s]));
-const oscName = slot => OSCS.find(o => o.slot === slot)?.name ?? samples.get(slot)?.name ?? "leer";
-let P, part = 0, mode = "TRIGGER", bar = 0, cursor = 0, step = -1, playing = false, rec = false, octave = 48, info = null, splash = performance.now() + 1700, dirty = true;
-let accent = 2, tb = true, line = 0, pat = 0, next = -1, browse = -1, menu = null, shift = false;
-const edited = new Map(), lastFilter = [], wasp303 = { on: 0, part: 0, accent: 2, kind: 0, row: 0 }, sets = Array.from({ length: 64 }, (_, i) => i);
-const undo = [];
+const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), box = $("machine");
+const ROOT = document.currentScript?.dataset.root ?? "";
+let worker = null, on = false, ready = false, ctx = null, gain = null, node = null, last = { leds: new Uint8Array(96), heads: null, steps: 0 }, firmware = null, x = 0.5, touching = false;
+const say = t => { $("msg").textContent = t; };
 
-/* ---------- audio: a worklet, or a ScriptProcessor where the page may not load one */
-let ctx = null, port = null, starting = null, out = null, volume = 100, power = true;
-const loudness = () => { if (out) out.gain.setTargetAtTime(power ? (volume / 100) ** 2 : 0, ctx.currentTime, 0.015); };
-let quiet = false;                                          // a pattern is made that nobody plays yet
-const tell = m => { if (port && !quiet) port(m); };
-function handle(engine, m) {
-  if (m.load) engine.load(m.load); if (m.set) engine.set(...m.set); if (m.step) engine.setStep(...m.step); if (m.sample) engine.sample(...m.sample);
-  if (m.trig) engine.trigger(...m.trig); if (m.off !== undefined) engine.release(m.off); if (m.play) engine.play(); if (m.stop) engine.stop(); if (m.queue) engine.queue(m.queue); if (m.jump !== undefined) engine.jump(m.jump);
-}
-const processor = `const E=(${engineModule})(),handle=${handle};registerProcessor("wasp",class extends AudioWorkletProcessor{constructor(o){super();this.e=new E.Engine(sampleRate,o.processorOptions.fx);this.e.report=m=>this.port.postMessage(m);this.port.onmessage=m=>handle(this.e,m.data)}process(i,o){this.e.process(o[0][0],o[0][1]);return true}})`;
-function audio() {
-  if (ctx) { if (ctx.state !== "running") ctx.resume(); return starting; }
-  ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
-  ctx.resume(); out = ctx.createGain(); out.gain.value = (volume / 100) ** 2; out.connect(ctx.destination);
-  starting = (async () => {
-    const heard = m => { step = m.step; dirty = true; if (m.loaded) arrived(); if (step >= 0) passed(step); if (m.step >= 0 && rec === "wait") rec = true; };
-    try {
-      const url = URL.createObjectURL(new Blob([processor], { type: "text/javascript" }));
-      await ctx.audioWorklet.addModule(url);
-      const node = new AudioWorkletNode(ctx, "wasp", { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { fx: FX } });
-      node.port.onmessage = e => heard(e.data); node.connect(out); port = m => node.port.postMessage(m);
-    } catch {
-      const engine = new Engine(ctx.sampleRate, FX), node = ctx.createScriptProcessor(1024, 0, 2);
-      engine.report = heard; node.onaudioprocess = e => engine.process(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1));
-      node.connect(out); port = m => handle(engine, m); window.waspNode = node;
-    }
-    for (const s of samples.values()) tell({ sample: [s.slot, s.rate, s.data] });
-    tell({ load: P });
-  })();
-  return starting;
-}
+/* what stays in this browser: the firmware file, the flash with the patterns, the samples */
+const db = new Promise(done => { try { const r = indexedDB.open("wasptribe", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => done(r.result); r.onerror = r.onblocked = () => done(null); } catch { done(null); } });
+const memory = {}, store = async (mode, f) => { const d = await db; if (!d) return undefined; return new Promise(done => { try { const t = d.transaction("files", mode), r = f(t.objectStore("files")); t.oncomplete = () => done(r.result); t.onerror = t.onabort = () => done(undefined); } catch { done(undefined); } }); };
+const load = async k => memory[k] ?? await store("readonly", s => s.get(k)), keep = (k, v) => { memory[k] = v; return store("readwrite", s => (v === undefined ? s.delete(k) : s.put(v, k))); };
 
-/* ---------- state */
-let saver = 0;
-const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
-const persist = () => { store("wasptribe.pattern2", JSON.stringify(P)); store("wasptribe.now", pat); store("wasptribe.open", edited.has(pat) ? 1 : 0); };
-const keep = () => { if (quiet) return; edited.set(pat, P); clearTimeout(saver); saver = setTimeout(persist, 400); };
-const remember = () => { undo.push(JSON.stringify({ ...P, at: pat })); if (undo.length > 40) undo.shift(); };
-function set(key, value, who = part) { if (who < 0) P[key] = value; else P.parts[who][key] = value; tell({ set: [who, key, value] }); keep(); }
-function setStep(i, s, who = part) { P.parts[who].steps[i] = s; tell({ step: [who, i, s] }); keep(); }
-function show(title, value) { info = { title, value: String(value), until: performance.now() + 1300 }; dirty = true; }
-const count = () => P.bars * 16;
+/* ---------- sound */
+async function audio() {
+  if (ctx) { if (ctx.state !== "running") ctx.resume(); return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" }); ctx.resume();
+  gain = ctx.createGain(); gain.gain.value = ($("vol").value / 100) ** 2; gain.connect(ctx.destination);
+  try { await ctx.audioWorklet.addModule(`${ROOT}arm/live.js`); node = new AudioWorkletNode(ctx, "wasp", { numberOfInputs: 0, outputChannelCount: [2] }); node.connect(gain); wire(); }
+  catch (e) { say(`Kein Ton: ${e.message}`); }
+}
+/** A line of its own between the worker and the sound, so that a busy page does not delay a note. */
+function wire() { if (!worker || !node) return; const c = new MessageChannel(); node.port.postMessage({ port: c.port1 }, [c.port1]); worker.postMessage({ sound: c.port2 }, [c.port2]); }
 
-function acid(who = part, seed = Math.random) {
-  const pool = [0, 0, 0, 12, 3, 7, 10, 1, 12, 5], a = P.parts[who];
-  const sound = { osc: a.osc === 2 ? 2 : 1, oscEdit: 0, filter: 6, cutoff: 34, reso: 104, egInt: 30, attack: 0, decay: 50, ampEg: 1, level: 118, glide: 0, acid: 1, mod: 0, ifx: 14, ifxOn: tb ? 1 : 0, ifxEdit: 104 };
-  if (!a.acid) for (const k in sound) set(k, sound[k], who);
-  for (let i = 0; i < 64; i++) {
-    const on = i % 16 === 0 || seed() < 0.72;
-    setStep(i, { on: on ? 1 : 0, note: 36 + pool[Math.floor(seed() * 10)], vel: seed() < 0.08 + accent * 0.1 ? 127 : 84, gate: seed() < 0.24 ? 127 : 52 }, who);
-  }
+/* ---------- power */
+let wasm = null;
+async function power() {
+  const vsb = await load("vsb"); if (!vsb) return;
+  wasm ??= await (await fetch(`${ROOT}arm/machine.wasm`)).arrayBuffer();
+  worker?.terminate(); worker = new Worker(`${ROOT}arm/worker.mjs`, { type: "module" }); worker.onmessage = e => heard(e.data); worker.onerror = e => { off(); say(`Der Emulator startet hier nicht: ${e.message ?? "Browser zu alt"}`); };
+  const flash = await load("flash"), files = [["KORG/wasptribe/Sample/e2sSample.all", await load("samples") ?? kit()]];
+  worker.postMessage({ boot: { wasm, vsb, files, flash, program: DEMO } }); wire();
+  on = true; ready = false; $("need").hidden = true; box.classList.remove("off"); $("power").disabled = false; light(); say("Startet ...");
 }
-function demo() {
-  P = newPattern(); P.name = "Wespennest"; P.tempo = 156; P.bars = 2; P.mfx = 1; P.x = 0.5; P.y = 0.45;
-  const put = (i, osc, steps, o = {}) => { Object.assign(P.parts[i], { osc, ampEg: 0, ...o }); for (let s = 0; s < 64; s++) if (steps.includes(s % 16)) P.parts[i].steps[s] = { ...newStep(), on: 1, note: 48 }; };
-  put(0, 501, [0, 4, 8, 12], { level: 118, send: 0 }); put(1, 502, []); put(2, 506, [4, 12], { level: 116 }); put(3, 504, []);
-  put(4, 507, [0, 1, 3, 4, 5, 7, 8, 9, 11, 12, 13, 15], { level: 66, pan: 14 }); put(5, 508, [2, 6, 10, 14], { level: 90, pan: -10 }); put(6, 510, [3, 11, 14], { level: 96, pan: 24 }); put(7, 513, [], { level: 60 });
-  put(9, 19, [2, 6, 10, 14], { level: 118, ampEg: 1, decay: 34, filter: 3, cutoff: 46, reso: 40, egInt: 20, oscEdit: 50, send: 0 });
-  P.parts[9].steps.forEach(s => { s.note = 36; });
-  put(10, 516, [], { level: 60 }); put(11, 176, [0, 6], { level: 100, ampEg: 1, decay: 74, filter: 13, cutoff: 78, reso: 70, egInt: 18, oscEdit: 40, mod: 1, modSpeed: 14, modDepth: 40 });
-  P.parts[11].steps.forEach((s, i) => { s.note = i % 16 ? 63 : 60; if (i >= 16 && i % 16 === 6) s.on = 0; });
-  [[1, 502], [3, 504], [7, 513], [10, 516], [12, 35], [13, 30], [14, 143], [15, 512]].forEach(([i, o]) => { P.parts[i].osc = o; });
-  let n = 7; const seeded = () => (n = n * 16807 % 2147483647) / 2147483647;
-  acid(8, seeded); part = 8;
+let ownKit; const kit = () => (ownKit ??= buildSampleFile(E.drumKit(44100).map(s => ({ slot: s.slot, name: s.name, rate: s.rate, channels: [s.data] }))));
+function off() { on = ready = false; down.clear(); worker?.terminate(); worker = null; node?.port.postMessage({ reset: 1 }); last.leds = new Uint8Array(96); box.classList.add("off"); show({ screen: new Uint8Array(1024), leds: last.leds, light: [0, 0, 0] }); }
+function heard(m) {
+  if (m.screen) { show(m); if (m.booted && !ready) { ready = true; say("Läuft. PLAY startet den Beat."); } }
+  if (m.heads) { last.heads = m.heads; last.steps = m.steps; chosen = m.part; knobs(); }
+  if (m.flash) keep("flash", m.flash);
+  if (m.off) { off(); say("Ausgeschaltet."); }
+  if (m.failed) { const fresh = !ready; off(); say(`Angehalten: ${m.failed}`); if (fresh && /SYSTEM\.VSB/.test(m.failed)) { keep("vsb"); $("need").hidden = false; $("need").children[1].textContent = m.failed; } }
 }
-// A saved or imported pattern may hold anything: every number goes back into its range, or to its first value.
-const RANGES = { tempo: [20, 300], swing: [-48, 48], bars: [1, 4], level: [0, 127], mfx: [0, MFX.length - 1], beat: [0, 4], key: [0, 11], scale: [0, 24], chord: [0, 5], chainTo: [-1, 249], chainRepeat: [1, 64], arp: [0, 4], x: [0, 1], y: [0, 1], tube: [0, 7], arpPart: [0, 15],
-  osc: [1, 999], filter: [0, 16], mod: [0, MODS.length - 1], egInt: [-63, 63], pan: [-63, 63], pitch: [-63, 63], ifx: [0, FX.length], lastStep: [0, 15], voice: [0, 3], motion: [0, 2], groove: [0, GROOVES.length - 1], accent: [0, 4], note: [0, 127], vel: [1, 127], gate: [0, 127] };
-const FLAGS = new Set(["on", "mute", "send", "ifxOn", "ampEg", "scaleMode", "sLoop", "sGain", "sSlice", "mfxOn", "arpOn", "metro", "alt1314", "alt1516", "acid"]);
-const sane = (o, first) => { for (const k in o) if (typeof first[k] === "number" || FLAGS.has(k)) { const [lo, hi] = FLAGS.has(k) ? [0, 1] : RANGES[k] ?? [0, 127]; o[k] = Number.isFinite(o[k]) ? clamp(o[k], lo, hi) : first[k] ?? 0; if (k !== "x" && k !== "y" && !k.startsWith("arp")) o[k] = Math.round(o[k]); } return o; };
-function loadPattern(text) {
-  try { const q = JSON.parse(text); if (!Array.isArray(q.parts) || q.parts.length !== 16) return false;
-    P = sane(Object.assign(newPattern(), q), newPattern()); P.name = String(P.name).slice(0, 15); P.mfxOn = P.arpOn = P.metro = 0;
-    P.parts = q.parts.map(a => { const f = sane({ ...newPart(), ...a }, newPart()); f.steps = Array.from({ length: 64 }, (_, i) => { const s = sane({ ...newStep(), ...(a.steps?.[i]) }, newStep()); if (s.more) s.more = Array.isArray(s.more) ? s.more.filter(Number.isFinite).slice(0, 3).map(n => clamp(Math.round(n), 0, 127)) : []; return s; });
-      const mot = {}; for (const k in f.mot ?? {}) if (KNOBS.some(x => x[0] === k) && Array.isArray(f.mot[k])) { const [, , lo, hi] = KNOBS.find(x => x[0] === k); mot[k] = Array.from({ length: 64 }, (_, i) => (Number.isFinite(f.mot[k][i]) ? clamp(f.mot[k][i], lo, hi) : null)); } f.mot = Object.keys(mot).length ? mot : null; return f; }); return true;
-  } catch { return false; }
-}
+const demo = () => { if (ready) worker.postMessage({ program: DEMO }); };
+const read = async f => new Uint8Array(await f.arrayBuffer());
+async function take(file) { if (!file) return; await keep("vsb", await read(file)); firmware = file.name; await keep("flash"); audio(); power(); }
+for (const id of ["vsb", "vsb2"]) $(id).onchange = e => { take(e.target.files[0]); e.target.value = ""; };
+async function samples(bytes) { await keep("samples", bytes); if (on) { say("Neue Karte, startet neu ..."); power(); } }
+$("all").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const b = await read(f); try { const n = readSampleFile(b).list.length; if (!n) throw new Error("In der Datei ist kein Sample"); await samples(b); say(`${n} Samples liegen auf der Karte.`); } catch (x) { say(x.message); } };
+$("demo").onclick = () => { audio(); demo(); };
+let sure = 0;
+$("wipe").onclick = async () => { if (performance.now() - sure > 4000) { sure = performance.now(); say("Nochmal drücken: Patterns, Samples und Firmware werden aus diesem Browser gelöscht."); return; } sure = 0; for (const k of ["vsb", "flash", "samples"]) await keep(k); off(); $("power").disabled = true; $("need").hidden = false; say("Alles gelöscht."); };
+$("power").onclick = () => {
+  audio(); if (!on) { power(); return; }
+  worker.postMessage({ power: true }); say("Schaltet aus ...");
+};
+$("vol").oninput = e => { if (gain) gain.gain.setTargetAtTime((e.target.value / 100) ** 2, ctx.currentTime, 0.015); };
 
-/* ---------- display, 128 x 64 */
-const lcd = $("lcd").getContext("2d"), dots = new Uint8Array(8192);
-const text = (t, x, y, on = 1) => { for (const ch of String(t)) { const g = FONT[ch.charCodeAt(0) - 32] ?? FONT[31]; for (let c = 0; c < 5; c++) for (let r = 0; r < 7; r++) if (g[c] >> r & 1 && x + c < 128 && y + r < 64) dots[(y + r) * 128 + x + c] = on; x += 6; } };
-const box = (x, y, w, h, on = 1) => { for (let j = Math.max(0, y); j < Math.min(64, y + h); j++) for (let i = Math.max(0, x); i < Math.min(128, x + w); i++) dots[j * 128 + i] = on; };
-function screen(now) {
-  dots.fill(0);
-  if (!power) { paint(); return; }
-  const a = P.parts[part];
-  if (now < splash) { for (let p = 0; p < 8; p++) for (let c = 0; c < 128; c++) { const b = parseInt(SPLASH.substr((p * 128 + c) * 2, 2), 16); for (let r = 0; r < 8; r++) dots[(p * 8 + r) * 128 + c] = b >> (7 - r) & 1 ^ 1; } if (now > splash - 1100) { const t = `${Math.min(100, Math.round((now - splash + 1100) / 9))}%`; text(t, 126 - t.length * 6, 56); } }
-  else if (info && now < info.until) {
-    box(6, 10, 116, 44); box(8, 12, 112, 40, 0);
-    text(info.title.slice(0, 18), 14, 18); text(info.value.slice(0, 18), 14, 32);
-    if (info.bar !== undefined) box(14, 44, Math.round(info.bar * 100), 4);
-  } else if (view(now)) { /* a menu or an app is on the display */ }
-  else {
-    const head = `${String(pat + 1).padStart(3, "0")}${edited.has(pat) ? "*" : " "}${P.name}`;
-    box(0, 0, 128, 11); text(head.slice(0, 17), 3, 2, 0); text(P.tempo, 125 - String(P.tempo).length * 6, 2, 0);
-    text(`Part:${String(part + 1).padStart(2, "0")}`, 3, 15); { const t = next >= 0 ? `NEXT:${String(next + 1).padStart(3, "0")}` : browse >= 0 ? `VIEW:${String(browse + 1).padStart(3, "0")}` : mode.slice(0, 9); text(t, 125 - t.length * 6, 15); }
-    text(`OSC ${a.osc} ${oscName(a.osc)}`.slice(0, 20), 3, 26); text(`FLT ${FILTER_TYPES[a.filter].name}`, 3, 36);
-    text(`IFX ${a.ifxOn && a.ifx ? FX[a.ifx - 1].name : "OFF"}`, 3, 46);
-    for (let i = 0; i < 16; i++) { const s = (step >= 0 ? step - step % 16 : bar * 16) + i, on = a.steps[s].on; box(3 + i * 8 - 2, 57, 6, on ? 6 : 2); if (s === step) box(1 + i * 8, 55, 6, 1); }
-  }
-  paint();
+/* ---------- display and lights */
+const lcd = $("lcd").getContext("2d"), dots = new OffscreenCanvasOrNot(128, 64), dc = dots.getContext("2d"), image = dc.createImageData(128, 64);
+function OffscreenCanvasOrNot(w, h) { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; }
+function show(m) {
+  const [r, g, b] = m.light ?? [0, 0, 0], paper = on && r + g + b ? [Math.max(20, r), Math.max(16, g * 0.83), b] : [18, 16, 9], ink = on ? [paper[0] * 0.09, paper[1] * 0.08, paper[2] * 0.09] : paper;
+  for (let y = 0; y < 64; y++) for (let i = 0; i < 128; i++) { const c = m.screen[(y >> 3) * 128 + i] >> (y & 7) & 1 ? ink : paper, o = (y * 128 + i) * 4; image.data[o] = c[0]; image.data[o + 1] = c[1]; image.data[o + 2] = c[2]; image.data[o + 3] = 255; }
+  dc.putImageData(image, 0, 0); lcd.imageSmoothingEnabled = false; lcd.drawImage(dots, 0, 0, 512, 256); last.leds = m.leds; light();
 }
-function paint() {
-  const [paper, ink] = lcdColors(); lcd.fillStyle = paper; lcd.fillRect(0, 0, 512, 256); lcd.fillStyle = ink;
-  for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) if (dots[y * 128 + x]) lcd.fillRect(x * 4, y * 4, 4, 4);
+// key number: its light, a second blue one
+const LED = { 0: 0x12, 1: 0x13, 2: 0x09, 3: 0x14, 4: 0x1a, 5: 0x1b, 6: 0x1c, 7: 0x1d, 8: 0x05, 9: 0x07, 10: 0x0a, 11: 0x1e, 12: 0x06, 13: 0x08, 14: 0x0b, 15: 0x1f, 16: 0x20, 17: 0x21, 18: 0x0c, 19: 0x22, 20: 0x0d, 21: 0x23, 22: 0x0e, 23: 0x24, 24: 0x25, 25: 0x26, 26: 0x0f, 27: 0x27, 28: 0x28, 29: 0x29, 30: 0x2a, 31: 0x2b, 32: 0x10, 33: 0x11 }, BLUE = { 28: 0x16, 29: 0x17, 30: 0x18, 31: 0x19 };
+const keys = [...box.querySelectorAll("[data-k]")];
+$("pads").innerHTML = Array.from({ length: 16 }, (_, i) => `<button id="pad${i}" aria-label="Pad ${i + 1}">${i + 1}</button>`).join("");
+const pads = Array.from({ length: 16 }, (_, i) => $(`pad${i}`));
+let lit = "", chosen = 0;
+function light() {
+  const l = last.leds, key = l.join(); if (key === lit) return; lit = key;
+  for (const e of keys) { const k = +e.dataset.k, a = l[LED[k]] / 255, b = (l[BLUE[k]] ?? 0) / 255; e.style.setProperty("--l", Math.max(a, b)); e.style.setProperty("--c", b > a ? "#3f7bff" : "#ff3b1f"); }
+  pads.forEach((e, i) => { e.style.setProperty("--a", l[0x2c + 2 * i] / 255); e.style.setProperty("--e", l[0x2d + 2 * i] / 255); });
+  $("play").classList.toggle("go", l[9] > 0); $("power").setAttribute("aria-pressed", on);
 }
 
 /* ---------- controls */
-const KNOBS = [["cutoff", "Cutoff", 0, 127], ["reso", "Resonanz", 0, 127], ["egInt", "EG Int", -63, 63], ["decay", "Decay", 0, 127], ["attack", "Attack", 0, 127], ["oscEdit", "Osc Edit", 0, 127], ["ifxEdit", "IFX Edit", 0, 127],
-  ["level", "Level", 0, 127], ["pan", "Pan", -63, 63], ["pitch", "Pitch", -63, 63], ["glide", "Glide", 0, 127], ["modSpeed", "Mod Speed", 0, 127], ["modDepth", "Mod Depth", 0, 127], ["send", "MFX Send", 0, 1]];
-$("knobs").innerHTML = KNOBS.map(([k, n, a, b]) => `<div class="kn" id="kn-${k}" tabindex="0" role="slider" aria-label="${n}" aria-valuemin="${a}" aria-valuemax="${b}"><i></i><span>${n}</span><b></b></div>`).join("");
-const MODES = ["TRIGGER", "SEQUENCER", "KEYBOARD", "CHORD", "STEP JUMP", "PATTERN SET", "MUTE"], idOf = m => m.replace(" ", "");
-$("modes").innerHTML = MODES.map(m => `<button id="m-${idOf(m)}">${{ TRIGGER: "Trigger", SEQUENCER: "Steps", KEYBOARD: "Tasten", CHORD: "Akkorde", "STEP JUMP": "Step Jump", "PATTERN SET": "Pattern Set", MUTE: "Part Mute" }[m]}</button>`).join("");
-$("bars").innerHTML = [0, 1, 2, 3].map(i => `<button id="bar${i}" aria-label="Takt ${i + 1}">${i + 1}</button>`).join("");
-$("pads").innerHTML = Array.from({ length: 16 }, (_, i) => `<button id="pad${i}"><span>${i + 1}</span><small></small></button>`).join("");
-$("mod").innerHTML = MODS.map((m, i) => `<option value="${i}">${m.name}</option>`).join("");
-$("mfx").innerHTML = MFX.map((m, i) => `<option value="${i}">${m}</option>`).join("");
-$("ifx").innerHTML = `<option value="0">OFF</option>` + ["LPF", "HPF", "BPF", "ACID", "MEHR"].map(g => `<optgroup label="${g === "MEHR" ? "Weitere Effekte" : g}">${FX.map((f, i) => f.group === g ? `<option value="${i + 1}">${f.name}</option>` : "").join("")}</optgroup>`).join("");
-function oscList() {
-  const s = $("osc"); s.textContent = "";
-  const add = (label, list) => { const g = document.createElement("optgroup"); g.label = label; for (const [v, n] of list) { const o = document.createElement("option"); o.value = v; o.textContent = `${v} ${n}`; g.append(o); } s.append(g); };
-  add("Oszillatoren", OSCS.slice(0, 16).map(o => [o.slot, o.name])); add("Samples", [...samples.values()].sort((a, b) => a.slot - b.slot).map(o => [o.slot, o.name])); add("Hacktribe-Oszillatoren", OSCS.slice(16).map(o => [o.slot, o.name]));
-}
-const pressed = (id, on) => $(id).setAttribute("aria-pressed", on ? "true" : "false");
-function draw() {
-  const a = P.parts[part];
-  for (const [k, , lo, hi] of KNOBS) { const e = $(`kn-${k}`); e.style.setProperty("--v", (a[k] - lo) / (hi - lo)); e.lastChild.textContent = k === "send" ? (a[k] ? "an" : "aus") : a[k]; e.setAttribute("aria-valuenow", a[k]); }
-  $("osc").value = a.osc; $("mod").value = a.mod; $("ifx").value = a.ifxOn ? a.ifx : 0; $("mfx").value = P.mfx; $("len").value = P.bars;
-  for (const id of ["tempo", "swing"]) if (document.activeElement !== $(id)) $(id).value = P[id];
-  const fam = a.filter ? (a.filter <= 6 ? 0 : a.filter <= 11 ? 1 : 2) : -1; [0, 1, 2].forEach(i => pressed(`k${i}`, i === fam));
-  MODES.forEach(m => pressed(`m-${idOf(m)}`, m === mode)); [0, 1, 2, 3].forEach(i => { const off = i >= P.bars && mode !== "PATTERN SET"; pressed(`bar${i}`, i === bar); $(`bar${i}`).disabled = off; $(`bar${i}`).style.opacity = off ? 0.35 : 1; });
-  const s = a.steps[cursor]; $("stepedit").style.display = mode === "SEQUENCER" ? "" : "none";
-  $("stepname").textContent = `Step ${cursor + 1}`; $("note").textContent = noteName(s.note); pressed("acc", s.vel > 96); pressed("tie", s.gate > 96);
-  $("awave").textContent = a.osc === 2 ? "PULSE" : "SAW"; $("aacc").textContent = `Accent ${accent}`; $("aifx").textContent = tb ? "TB Acid an" : "TB Acid aus"; pressed("aifx", tb);
-  pressed("rec", rec); $("play").classList.toggle("go", playing); $("undo").disabled = !undo.length;
-  const d = $("touch").firstChild; d.style.left = P.x * 100 + "%"; d.style.top = (1 - P.y) * 100 + "%"; drawPanel(); dirty = true;
-}
-let lit = "";
-function pads() {
-  const a = P.parts[part];
-  const state = Array.from({ length: 16 }, (_, i) => {
-    let c = "", t = "";
-    if (mode === "SEQUENCER") { const n = bar * 16 + i, s = a.steps[n]; if (s.on) c = "on"; if (n === cursor) c += " sel"; if (n === step) c = "now"; t = s.on ? noteName(s.note) + (s.gate > 96 ? " ~" : "") + (s.vel > 96 ? " !" : "") : ""; }
-    else if (mode === "KEYBOARD") { const n = scaleNote(i); t = noteName(n); if (a.steps[cursor]?.note === n) c = "sel"; }
-    else if (mode === "CHORD") t = chordName(i);
-    else if (mode === "STEP JUMP") { const n = bar * 16 + i; t = `Step ${n + 1}`; if (a.steps[n].on) c = "on"; if (n === step) c = "now"; }
-    else if (mode === "PATTERN SET") { const n = sets[bar * 16 + i]; t = `${String(n + 1).padStart(3, "0")} ${nameOf(n)}`; if (n === pat) c = "sel"; if (n === next) c += " on"; }
-    else { const q = P.parts[i]; t = oscName(q.osc); if (i === part) c = "sel"; if (q.mute) c += " off"; if (step >= 0 && q.steps[step].on && !q.mute) c += " on"; }
-    if (menu?.app === "steps") { const n = bar * 16 + i, q = P.parts[wasp303.part].steps[n]; return [q.on && (wasp303.kind ? q.vel > 96 : q.gate > 96) ? "on" : "", q.on ? noteName(q.note) : ""]; }
-    return [c, t];
-  });
-  const key = JSON.stringify(state); if (key === lit) return; lit = key;
-  state.forEach(([c, t], i) => { const e = $(`pad${i}`); e.className = c; e.lastChild.textContent = t; });
-}
-function frame(now) { if (animated()) dirty = true; if (dirty || now < splash + 100 || (info && now < info.until + 60)) { dirty = false; screen(now); pads(); } requestAnimationFrame(frame); }
-
-function turn(k, v) {
-  const [, name, lo, hi] = KNOBS.find(x => x[0] === k); v = clamp(Math.round(v), lo, hi); if (v === P.parts[part][k]) return;
-  if (k === "oscEdit" && wasp303.on && wasp303.part === part) { k = "glide"; set(k, v); show("GLIDE", v); info.bar = v / 127; draw(); return; }
-  if (rec && playing && step >= 0 && k !== "send") motion(k, v);
-  set(k, v); show(name, k === "send" ? (v ? "ON" : "OFF") : v); info.bar = (v - lo) / (hi - lo); draw();
-}
-for (const [k, , lo, hi] of KNOBS) {
-  const e = $(`kn-${k}`); let from = null;
-  e.onpointerdown = ev => { if (k === "send") { turn(k, 1 - P.parts[part][k]); return; } e.setPointerCapture(ev.pointerId); from = [ev.clientY, ev.clientX, P.parts[part][k]]; };
-  e.onpointermove = ev => { if (from) turn(k, from[2] + ((from[0] - ev.clientY) + (ev.clientX - from[1]) * 0.5) * (hi - lo) / 170); };
-  e.onpointerup = e.onpointercancel = () => { from = null; };
-  e.ondblclick = () => turn(k, newPart()[k]);
-  e.onkeydown = ev => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[ev.key]; if (d) { ev.preventDefault(); turn(k, P.parts[part][k] + d); } };
-  e.addEventListener("wheel", ev => { if (document.activeElement !== e) return; ev.preventDefault(); turn(k, P.parts[part][k] - Math.sign(ev.deltaY) * 2); }, { passive: false });
-}
-async function padDown(i) {
-  if (!power) return;
-  await audio();
-  const record = (who, note, more) => { if (rec && playing && step >= 0) setStep(step, { on: 1, note, vel: 96, gate: 60, ...(more ? { more } : {}) }, who); };
-  if (specialPad(i)) { draw(); return; }
-  if (mode === "TRIGGER") { part = i; tell({ trig: [i, P.parts[i].acid ? 36 : 48, 100, 0.2] }); record(i, 48); }
-  else if (mode === "MUTE") { set("mute", P.parts[i].mute ? 0 : 1, i); show(`Part ${i + 1}`, P.parts[i].mute ? "MUTE" : "ON"); }
-  else if (mode === "KEYBOARD") { const n = scaleNote(i); tell({ trig: [part, n, 100, 8] }); record(part, stored(n)); if (!playing) setStep(cursor, { ...P.parts[part].steps[cursor], note: stored(n) }); }
-  else if (mode === "CHORD") { const [n, ...more] = chordNotes(i).map(stored); tell({ trig: [part, chordNotes(i), 100, 8] }); record(part, n, more); if (!playing) setStep(cursor, { ...P.parts[part].steps[cursor], note: n, more }); show("Chord", chordName(i)); }
-  else if (mode === "STEP JUMP") { tell({ jump: bar * 16 + i }); if (!playing) play(); }
-  else if (mode === "PATTERN SET") { if (useShift()) { sets[bar * 16 + i] = pat; store("wasptribe.sets", JSON.stringify(sets)); show("PATTERN SET", `Pad ${i + 1}: ${pat + 1}`); } else goPattern(sets[bar * 16 + i]); }
-  else if (useShift()) cursor = bar * 16 + i;
-  else { const n = bar * 16 + i, s = P.parts[part].steps[n]; remember(); cursor = n; setStep(n, { ...s, on: s.on ? 0 : 1 }); }
-  draw();
-}
-const fingers = new Set();
-const padUp = () => { if (mode === "KEYBOARD" || mode === "CHORD") tell({ off: part }); if (mode === "STEP JUMP") tell({ jump: -1 }); };
-for (let i = 0; i < 16; i++) { const e = $(`pad${i}`); e.onpointerdown = ev => { ev.preventDefault(); fingers.add(ev.pointerId); padDown(i); }; e.onclick = ev => { if (ev.detail === 0) { padDown(i); setTimeout(padUp, 200); } }; }
-// a finger or the mouse may leave the pad before it lets go
-for (const t of ["pointerup", "pointercancel"]) addEventListener(t, ev => { if (fingers.delete(ev.pointerId)) padUp(); });
-const click = (id, f) => { $(id).onclick = () => { f(); draw(); }; };
-MODES.forEach(m => click(`m-${idOf(m)}`, () => { if (mode === m && m === "KEYBOARD") { octave = octave >= 72 ? 24 : octave + 12; show("Oktave", noteName(octave)); } mode = m; }));
-[0, 1, 2, 3].forEach(i => click(`bar${i}`, () => { bar = i; cursor = i * 16 + cursor % 16; }));
-[0, 1, 2].forEach(i => click(`k${i}`, () => { if (useShift()) { const a = P.parts[part]; if (a.filter) { lastFilter[part] = a.filter; set("filter", 0); } else set("filter", lastFilter[part] || [1, 7, 12][i]); show("Filter", FILTER_TYPES[P.parts[part].filter].name); return; } set("filter", nextFilter(i, P.parts[part].filter)); show("Filter", FILTER_TYPES[P.parts[part].filter].name); }));
-$("osc").onchange = e => { set("osc", +e.target.value); set("ampEg", +e.target.value > 500 ? 0 : 1); show(`OSC ${e.target.value}`, oscName(+e.target.value)); draw(); };
-$("mod").onchange = e => { set("mod", +e.target.value); if (!P.parts[part].modDepth) set("modDepth", 60); show("Mod Type", MODS[+e.target.value].name); draw(); };
-$("ifx").onchange = e => { const v = +e.target.value; if (v) set("ifx", v); set("ifxOn", v ? 1 : 0); show("IFX Type", v ? FX[v - 1].name : "OFF"); draw(); };
-$("mfx").onchange = e => { set("mfx", +e.target.value, -1); show("MFX Type", MFX[P.mfx]); draw(); };
-$("len").onchange = e => { set("bars", +e.target.value, -1); if (bar >= P.bars) { bar = 0; cursor %= 16; } draw(); };
-for (const [id, a, b] of [["tempo", 20, 300], ["swing", -48, 48]]) $(id).onchange = e => { const v = clamp(Math.round(+e.target.value || P[id]), a, b); e.target.value = v; set(id, v, -1); draw(); };
-const edit = f => { remember(); const s = { ...P.parts[part].steps[cursor], on: 1 }; f(s); setStep(cursor, s); };
-click("ndn", () => edit(s => { s.note = clamp(s.note - 1, 0, 127); })); click("nup", () => edit(s => { s.note = clamp(s.note + 1, 0, 127); }));
-click("acc", () => edit(s => { s.vel = s.vel > 96 ? 84 : 127; if (!P.parts[part].acid) set("acid", 1); })); click("tie", () => edit(s => { s.gate = s.gate > 96 ? 52 : 127; }));
-click("a303", () => { remember(); acid(); show("WASP 303", `Linie ${++line}`); });
-click("awave", () => { set("osc", P.parts[part].osc === 2 ? 1 : 2); show("WASP 303", oscName(P.parts[part].osc)); });
-click("aacc", () => { accent = (accent + 1) % 4; show("Accent", accent); });
-click("aifx", () => { tb = !tb; if (P.parts[part].acid) { set("ifx", 14); set("ifxOn", tb ? 1 : 0); } });
-click("undo", () => { const q = undo.pop(); if (q) { const o = JSON.parse(q); if (o.at !== undefined && o.at !== pat) { pat = o.at; delete o.at; } loadPattern(q); delete P.at; tell({ load: P }); keep(); } });
-click("demo", () => { remember(); demo(); tell({ load: P }); keep(); bar = 0; cursor = 0; });
-click("clearpart", () => { remember(); P.parts[part].steps = Array.from({ length: 64 }, newStep); tell({ load: P }); keep(); show(`Part ${part + 1}`, "leer"); });
-click("clearall", () => { remember(); const n = newPattern(); n.parts.forEach((q, i) => { q.osc = i < 9 ? 501 + i : [1, 19, 23, 31, 143, 176, 209][i - 9]; q.ampEg = i < 9 ? 0 : 1; }); P = n; tell({ load: P }); keep(); part = 0; });
-async function play() { if (!power) return; await audio(); if (useShift()) { tell({ stop: 1 }); } playing = true; tell({ play: 1 }); draw(); }
-function stop() { playing = false; rec = false; tell({ stop: 1 }); step = -1; draw(); }
-$("play").onclick = play; $("stop").onclick = stop; click("rec", () => { rec = !rec; if (rec && !playing) play(); });
-let taps = [];
-click("tap", () => { if (menuTap()) return; const n = performance.now(); taps = taps.filter(t => n - t < 2500).slice(-4); taps.push(n); if (taps.length > 2) { set("tempo", clamp(Math.round(60000 * (taps.length - 1) / (n - taps[0])), 20, 300), -1); show("Tempo", P.tempo); } });
-
-/* touchpad */
-let holdFx = false, touching = false;
-const fxOn = () => { if (!touchPlay()) set("mfxOn", touching || holdFx ? 1 : 0, -1); };
-const move = (x, y) => { if (touchMove(clamp(x, 0, 1), clamp(y, 0, 1))) { draw(); return; } set("x", clamp(x, 0, 1), -1); set("y", clamp(y, 0, 1), -1); show(MFX[P.mfx], `X ${Math.round(P.x * 127)}  Y ${Math.round(P.y * 127)}`); draw(); };
-const at = ev => { const r = $("touch").getBoundingClientRect(); move((ev.clientX - r.left) / r.width, 1 - (ev.clientY - r.top) / r.height); };
-$("touch").onpointerdown = ev => { $("touch").setPointerCapture(ev.pointerId); touching = true; at(ev); fxOn(); audio(); };
-$("touch").onpointermove = ev => { if (touching) at(ev); };
-$("touch").onpointerup = $("touch").onpointercancel = () => { touching = false; fxOn(); };
-$("touch").onkeydown = ev => { const d = { ArrowLeft: [-.05, 0], ArrowRight: [.05, 0], ArrowUp: [0, .05], ArrowDown: [0, -.05] }[ev.key]; if (d) { ev.preventDefault(); move(P.x + d[0], P.y + d[1]); } };
-click("hold", () => { holdFx = !holdFx; pressed("hold", holdFx); fxOn(); });
-
-/* samples */
-const say = t => { $("msg").textContent = t; };
-function addSamples(list) {
-  for (const w of list) { const data = w.channels.length > 1 ? w.channels[0].map((v, i) => (v + w.channels[1][i]) / 2) : w.channels[0]; samples.set(w.slot, { slot: w.slot, name: cleanName(w.name), rate: w.rate, data }); tell({ sample: [w.slot, w.rate, data] }); }
-  if (list.length) { set("osc", list[0].slot); set("ampEg", 0); set("acid", 0); }
-  oscList(); draw();
-}
-$("wav").onchange = async ev => {
-  const list = [], bad = [], taken = new Set(samples.keys());
-  for (const f of ev.target.files) try { const slot = nextSlot(taken, 517); taken.add(slot); list.push({ slot, name: f.name.replace(/\.\w+$/, ""), ...await decode(f) }); } catch (e) { bad.push(`${f.name}: ${e.message}`); }
-  ev.target.value = ""; addSamples(list); say(`${list.length} geladen${list.length ? `, Part ${part + 1} spielt ${cleanName(list[0].name)}` : ""}.${bad.length ? " " + bad.join(", ") : ""}`);
+const send = (...m) => { if (on) worker.postMessage({ panel: m }); };
+const down = new Map(); let latch = false;                  // SHIFT: a short tap holds it for the next key
+const press = (k, v) => send(0, k, v, 0, 0);
+function shiftOff() { if (latch) { latch = false; press(10, 0); $("shift").classList.remove("down"); $("shift").setAttribute("aria-pressed", "false"); } }
+const letGo = id => { const f = down.get(id); if (f) { down.delete(id); f(); } };
+for (const t of ["pointerup", "pointercancel"]) addEventListener(t, e => letGo(e.pointerId));
+const hold = (e, start, end) => {
+  e.addEventListener("pointerdown", ev => { if (ev.button) return; ev.preventDefault(); e.focus({ preventScroll: true }); audio(); letGo(ev.pointerId); start(); down.set(ev.pointerId, end); });
+  e.addEventListener("click", ev => { if (ev.detail === 0) { audio(); start(); setTimeout(end, 90); } });       // keyboard and screen reader
+  e.addEventListener("contextmenu", ev => ev.preventDefault());
 };
+for (const e of keys) {
+  const k = +e.dataset.k; let since = 0;
+  if (k === 10) hold(e, () => { since = performance.now(); if (latch) { since = -1e9; return; } press(10, 1); e.classList.add("down"); }, () => { if (performance.now() - since < 350) { latch = true; e.setAttribute("aria-pressed", "true"); } else { latch = true; shiftOff(); } });
+  else hold(e, () => press(k, 1), () => { press(k, 0); shiftOff(); });
+}
+pads.forEach((e, i) => hold(e, () => send(4, i, 0, 100, 1), () => { send(4, i, 0, 0, 0); shiftOff(); }));
+
+/* knobs: the firmware takes raw 0 to 255; encoders send steps */
+const s8 = v => (v > 127 ? v - 256 : v), plain = o => h => h[o] * 2 + (h[o] > 63 ? 1 : 0), both = o => h => clamp(Math.round((s8(h[o]) + 63) / 126 * 255), 0, 255);
+const KNOBS = [["osc", "SAMPLE/OSC", 1], ["cutoff", "CUTOFF", 2], ["mod", "MOD TYPE", 3], ["ifx", "IFX TYPE", 4]], TURN = [["pitch", "PITCH", 2, both(36)], ["edit", "OSC EDIT", 9, plain(11)], ["reso", "RESONANCE", 3, plain(14)], ["eg", "EG INT", 4, both(15)], ["speed", "MOD SPEED", 10, plain(17)], ["depth", "MOD DEPTH", 5, plain(18)], ["attack", "ATTACK", 6, plain(20)], ["decay", "DECAY", 8, plain(21)], ["level", "LEVEL", 0, plain(24)], ["pan", "PAN", 1, both(25)], ["iedit", "IFX EDIT", 7, plain(34)]];
+$("knobs").innerHTML = KNOBS.map(([k, n]) => `<div class="kn end" id="kn-${k}" tabindex="0" role="spinbutton" aria-label="${n}"><i></i><span>${n}</span></div>`).join("") + TURN.map(([k, n]) => `<div class="kn" id="kn-${k}" tabindex="0" role="slider" aria-label="${n}" aria-valuemin="0" aria-valuemax="255"><i></i><span>${n}</span></div>`).join("");
+const values = {}, busy = {};
+function knobs() { const h = last.heads?.subarray(chosen * 48, chosen * 48 + 48); if (!h) return; for (const [k, , , f] of TURN) if (!(performance.now() - busy[k] < 600)) set(k, f(h)); }
+const set = (k, v) => { values[k] = v; const e = $(`kn-${k}`); e.style.setProperty("--v", v / 255); e.setAttribute("aria-valuenow", v); };
+const drag = (e, take) => {
+  let from = null; e.onpointerdown = ev => { ev.preventDefault(); e.focus({ preventScroll: true }); audio(); e.setPointerCapture(ev.pointerId); from = [ev.clientX, ev.clientY]; };
+  e.onpointermove = ev => { if (!from) return; const d = (from[1] - ev.clientY) + (ev.clientX - from[0]) * 0.6; from = [ev.clientX, ev.clientY]; take(d); }; e.onpointerup = e.onpointercancel = () => { from = null; };
+  e.onkeydown = ev => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[ev.key]; if (d) { ev.preventDefault(); take(d * 5); } };
+  e.addEventListener("wheel", ev => { if (document.activeElement !== e) return; ev.preventDefault(); take(-Math.sign(ev.deltaY) * 5); }, { passive: false });
+};
+for (const [k, , n, f] of TURN) { set(k, f(new Uint8Array(48).fill(64))); let sent = -1; drag($(`kn-${k}`), d => { busy[k] = performance.now(); const v = clamp(values[k] + d * 1.6, 0, 255); set(k, v); if (Math.round(v) !== sent) { sent = Math.round(v); send(2, n, 0, sent, 0); } }); }
+for (const [k, , n] of KNOBS) { let rest = 0, a = 0; const e = $(`kn-${k}`); drag(e, d => { rest += d / (n === 2 ? 2.4 : 7); const v = Math.trunc(rest); if (v) { rest -= v; a += v * 15; e.style.setProperty("--t", `${a}deg`); send(1, n, 0, clamp(v, -30, 30) & 255, 0); } }); }
+{ const e = $("dial"); let from = null, rest = 0, angle = 0;
+  const go = v => { rest += v; const n = Math.trunc(rest); if (n) { rest -= n; angle += n * 15; e.style.setProperty("--a", `${angle}deg`); send(1, 0, 0, clamp(n, -30, 30) & 255, 0); } };
+  const where = ev => { const b = e.getBoundingClientRect(); return Math.atan2(ev.clientY - b.top - b.height / 2, ev.clientX - b.left - b.width / 2) * 180 / Math.PI; };
+  e.onpointerdown = ev => { audio(); e.setPointerCapture(ev.pointerId); from = where(ev); rest = 0; }; e.onpointerup = e.onpointercancel = () => { from = null; shiftOff(); };
+  e.onpointermove = ev => { if (from === null) return; const a = where(ev); let d = a - from; if (d > 180) d -= 360; if (d < -180) d += 360; from = a; go(d / 15); };
+  e.addEventListener("wheel", ev => { ev.preventDefault(); go(-Math.sign(ev.deltaY)); }, { passive: false });
+  e.onkeydown = ev => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[ev.key]; if (d) { ev.preventDefault(); go(d); } };
+  for (const [id, d] of [["less1", -1], ["more1", 1]]) { let t; hold($(id), () => { go(d); t = setTimeout(() => { t = setInterval(() => go(d), 80); }, 400); }, () => { clearTimeout(t); clearInterval(t); shiftOff(); }); } }
+
+/* touchpad: a finger is a key of its own (0x22) and a position from 0 to 1023 */
+{ const e = $("touch"), dot = e.firstChild;
+  const at = ev => { const r = e.getBoundingClientRect(); x = clamp((ev.clientX - r.left) / r.width, 0, 1); const y = 1 - clamp((ev.clientY - r.top) / r.height, 0, 1), a = Math.round(40 + x * 940), b = Math.round(40 + y * 940); dot.style.left = x * 100 + "%"; dot.style.top = (1 - y) * 100 + "%"; send(5, a >> 8, a & 255, b >> 8, b & 255); };
+  e.onpointerdown = ev => { ev.preventDefault(); audio(); e.setPointerCapture(ev.pointerId); touching = true; at(ev); press(0x22, 1); }; e.onpointermove = ev => { if (touching) at(ev); };
+  e.onpointerup = e.onpointercancel = () => { if (touching) { touching = false; press(0x22, 0); shiftOff(); } }; }
 
 /* computer keyboard: 4 x 4 block, space plays */
-const KEYS = ["Digit1", "Digit2", "Digit3", "Digit4", "KeyQ", "KeyW", "KeyE", "KeyR", "KeyA", "KeyS", "KeyD", "KeyF", "KeyZ", "KeyX", "KeyC", "KeyV"];
-addEventListener("keydown", ev => { if (/INPUT|SELECT|BUTTON/.test(ev.target.tagName) || ev.repeat || ev.ctrlKey || ev.metaKey) return; if (ev.code === "Space") { ev.preventDefault(); playing ? stop() : play(); } const i = KEYS.indexOf(ev.code); if (i >= 0) padDown(i); });
-addEventListener("keyup", ev => { if (KEYS.includes(ev.code)) padUp(); });
+const BLOCK = ["Digit1", "Digit2", "Digit3", "Digit4", "KeyQ", "KeyW", "KeyE", "KeyR", "KeyA", "KeyS", "KeyD", "KeyF", "KeyZ", "KeyX", "KeyC", "KeyV"];
+addEventListener("keydown", ev => { if (/INPUT|SELECT|BUTTON/.test(ev.target.tagName) || ev.repeat || ev.ctrlKey || ev.metaKey || !on) return; if (ev.code === "Space") { ev.preventDefault(); const k = last.leds[9] ? 1 : 2; press(k, 1); setTimeout(() => press(k, 0), 80); } const i = BLOCK.indexOf(ev.code); if (i >= 0) { audio(); send(4, i, 0, 100, 1); } });
+addEventListener("keyup", ev => { const i = BLOCK.indexOf(ev.code); if (i >= 0) send(4, i, 0, 0, 0); });
 
-/* ---------- the front panel: power, volume, dial, menus. Runs inside app.js (tools/build-emulator.mjs puts it there) */
-const SCALES = [["Chromatic", [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]], ["Ionian", [0, 2, 4, 5, 7, 9, 11]], ["Dorian", [0, 2, 3, 5, 7, 9, 10]], ["Phrygian", [0, 1, 3, 5, 7, 8, 10]], ["Lydian", [0, 2, 4, 6, 7, 9, 11]], ["Mixolydian", [0, 2, 4, 5, 7, 9, 10]],
-  ["Aeolian", [0, 2, 3, 5, 7, 8, 10]], ["Locrian", [0, 1, 3, 5, 6, 8, 10]], ["Harm Minor", [0, 2, 3, 5, 7, 8, 11]], ["Melo Minor", [0, 2, 3, 5, 7, 9, 11]], ["Major Blues", [0, 2, 3, 4, 7, 9]], ["Minor Blues", [0, 3, 5, 6, 7, 10]],
-  ["Diminished", [0, 2, 3, 5, 6, 8, 9, 11]], ["Com. Dim", [0, 1, 3, 4, 6, 7, 9, 10]], ["Major Penta", [0, 2, 4, 7, 9]], ["Minor Penta", [0, 3, 5, 7, 10]], ["Raga", [0, 1, 4, 5, 7, 8, 11]], ["Arabic", [0, 2, 4, 5, 6, 8, 10]], ["Spanish", [0, 1, 3, 4, 5, 7, 8, 10]],
-  ["Gypsy", [0, 2, 3, 6, 7, 8, 11]], ["Hawaiian", [0, 2, 3, 7, 9]], ["Pelog", [0, 1, 3, 7, 8]], ["Japanese", [0, 1, 5, 7, 8]], ["Whole Tone", [0, 2, 4, 6, 8, 10]], ["Octave", [0]]];
-const CHORDS = [["Triad", [0, 2, 4]], ["Seventh", [0, 2, 4, 6]], ["Sus 4", [0, 3, 4]], ["Power", [0, 4, 7]], ["Ninth", [0, 2, 4, 8]], ["Octaves", [0, 7, 14]]];
-const OPEN = ["OFF", "ON"], ARPS = ["NOTE", "OCTAVE", "UP DOWN", "FIFTHS", "RANDOM"], three = n => String(n).padStart(3, "0");
-const degree = i => { const s = SCALES[P.scale][1]; return P.key + s[(i % s.length + s.length) % s.length] + 12 * Math.floor(i / s.length); };
-const scaleNote = i => clamp(octave + degree(i), 0, 127), stored = n => clamp(n - (P.parts[part].scaleMode ? P.key : 0), 0, 127);
-const chordNotes = i => CHORDS[P.chord][1].map(d => clamp(octave + degree(i + d), 0, 127)), chordName = i => { const [a, b, c] = chordNotes(i).map(n => n - chordNotes(i)[0]); return NOTE[chordNotes(i)[0] % 12] + (P.chord ? ` ${CHORDS[P.chord][0]}` : b === 3 ? (c === 6 ? " dim" : " m") : b === 4 && c === 8 ? " aug" : ""); };
-const useShift = () => { const on = shift; if (on) { shift = false; } return on; };
-
-/* patterns: a bank of 250 in the browser, a copy in work for each one changed */
-const pack = p => JSON.stringify({ ...p, parts: p.parts.map(a => ({ ...a, steps: a.steps.map((s, i) => (s.on || s.note !== 48 || s.more ? [i, s] : null)).filter(Boolean) })) });
-const unpack = t => { const p = JSON.parse(t); p.parts.forEach(a => { const f = Array.from({ length: 64 }, newStep); for (const [i, s] of a.steps) f[i] = s; a.steps = f; }); return p; };
-let bank = {}; try { bank = JSON.parse(store("wasptribe.bank") ?? "{}") ?? {}; } catch { /* a damaged bank is an empty one */ }
-try { const q = JSON.parse(store("wasptribe.sets") ?? "null"); if (Array.isArray(q) && q.length === 64) q.forEach((n, i) => { sets[i] = n; }); } catch { /* the first 64 stay */ }
-const starter = () => { const n = newPattern(); n.parts.forEach((q, i) => { q.osc = i < 9 ? 501 + i : [1, 19, 23, 31, 143, 176, 209][i - 9]; q.ampEg = i < 9 ? 0 : 1; }); return n; };
-const nameOf = n => edited.get(n)?.name ?? (bank[n] ? (bank[n].match(/"name":"([^"]*)"/)?.[1] ?? "") : n === 0 ? "Wespennest" : "Init");
-function pattern(n) {
-  if (edited.has(n)) return edited.get(n);
-  const keepP = P, keepPart = part; let q; quiet = true;
-  if (bank[n]) { loadPattern(JSON.stringify(unpack(bank[n]))); q = P; } else if (n === 0) { demo(); q = P; } else q = starter();
-  P = keepP; part = keepPart; quiet = false; return q;
-}
-let coming = null;
-function arrived() { if (!coming) return; pat = next; P = coming; coming = null; next = -1; if (bar >= P.bars) bar = 0; draw(); persist(); }
-function goPattern(n) {
-  browse = -1; if (n === pat) { next = -1; coming = null; return; }
-  coming = pattern(n); next = n;
-  if (playing) tell({ queue: coming }); else { arrived(); tell({ load: P }); }
-}
-let times = 1;
-function passed(at) {                                       // once a step, from the sound engine
-  if (at === 0 && playing && P.chainTo >= 0 && next < 0) { if (times >= P.chainRepeat) { times = 1; goPattern(P.chainTo); } else times++; }
-  if (erase && P.parts[part].steps[at].on) { setStep(at, { ...P.parts[part].steps[at], on: 0 }); }
-}
-function motion(k, v) { const a = P.parts[part]; a.mot ??= {}; a.mot[k] ??= Array(64).fill(null); a.mot[k][step] = v; set("mot", a.mot); if (!a.motion) set("motion", 1); }
-
-/* what the display looks like, and the pads */
-const look = { hue: 50, bright: 15, invert: 1, pads: 0 }, PADS = [["RED", "#e2401b"], ["BLUE", "#2f6bff"], ["PINK", "#ff4fb0"], ["YELLOW", "#ffb000"]];
-try { Object.assign(look, JSON.parse(store("wasptribe.look") ?? "{}")); } catch { /* yellow */ }
-const lcdColors = () => { if (!power) return ["#0b0a06", "#0b0a06"]; const f = 0.3 + look.bright / 15 * 0.7, ink = look.hue === 50 ? `rgb(${255 * f | 0} ${212 * f | 0} 0)` : `hsl(${look.hue} 100% ${50 * f}%)`; return look.invert ? ["#1a1503", ink] : [ink, "#1a1503"]; };
-const dress = () => { store("wasptribe.look", JSON.stringify(look)); $("pads").style.setProperty("--r", PADS[look.pads][1]); dirty = true; };
-
-/* the pages: title, what it shows, what the dial does, what ENTER does */
-const pg = (title, v, t, e) => ({ title, v, t, e });
-const pick = (title, key, names, who) => pg(title, () => names[(who() ?? P)[key]] ?? "", d => put(key, clamp((who() ?? P)[key] + Math.sign(d), 0, names.length - 1), who));
-const range = (title, key, lo, hi, who, shown = v => v) => pg(title, () => shown((who() ?? P)[key]), d => put(key, clamp((who() ?? P)[key] + d, lo, hi), who));
-const put = (key, v, who) => set(key, v, who() ? part : -1), ofPattern = () => null, ofPart = () => P.parts[part];
-const stepNow = () => P.parts[part].steps[cursor], stepPut = o => setStep(cursor, { ...stepNow(), ...o });
-const act = (title, e, v = () => "press [Enter]") => pg(title, v, null, e);
-const LETTERS = " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-+.!#&";
-let letter = 0, target = 0, metro = 0, confirmPat = 0, tapMotion = 1, tubeOn = 0, tubeDrive = 5, taking = null, copied = null;
-const metroSet = () => set("metro", metro === 2 || (metro === 1 && rec) ? 1 : 0, -1), tubeSet = () => set("tube", tubeOn ? tubeDrive : 0, -1);
-const done = t => { show(menu ? page().title : "WASP", t); };
-const save = (name, blob) => { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
-const RING = {
-  Pattern: [
-    pg("PATTERN NAME", () => { const n = P.name.padEnd(12).slice(0, 12); return `${n.slice(0, letter)}[${n[letter]}]${n.slice(letter + 1)}`.trimEnd(); }, d => { const n = P.name.padEnd(12).slice(0, 12).split(""); n[letter] = LETTERS[(LETTERS.indexOf(n[letter]) + d + LETTERS.length * 9) % LETTERS.length]; set("name", n.join("").trimEnd() || "A", -1); }, () => { letter = (letter + 1) % 12; }),
-    range("TEMPO", "tempo", 20, 300, ofPattern), range("SWING", "swing", -48, 48, ofPattern), pg("LENGTH", () => `${P.bars} BAR`, d => { set("bars", clamp(P.bars + Math.sign(d), 1, 4), -1); if (bar >= P.bars) { bar = 0; cursor %= 16; } }),
-    pick("BEAT", "beat", BEATS.map(b => b[0]), ofPattern), pick("KEY", "key", NOTE, ofPattern), pick("SCALE", "scale", SCALES.map(s => s[0]), ofPattern), pick("CHORD SET", "chord", CHORDS.map(s => s[0]), ofPattern), range("PATTERN LEVEL", "level", 0, 127, ofPattern),
-    pick("GATE ARP", "arp", ARPS, ofPattern), pick("MFX TYPE", "mfx", MFX, ofPattern), pick("ALT 13/14", "alt1314", OPEN, ofPattern), pick("ALT 15/16", "alt1516", OPEN, ofPattern),
-    pg("CHAIN TO", () => (P.chainTo < 0 ? "OFF" : `${three(P.chainTo + 1)} ${nameOf(P.chainTo)}`.slice(0, 15)), d => set("chainTo", clamp(P.chainTo + d, -1, 249), -1)), range("CHAIN REPEAT", "chainRepeat", 1, 64, ofPattern),
-  ],
-  Part: [
-    pg("PART", () => `${part + 1} ${oscName(P.parts[part].osc)}`.slice(0, 15), d => { part = (part + Math.sign(d) + 16) % 16; }), pg("LAST STEP", () => P.parts[part].lastStep || 16, d => { const v = clamp((P.parts[part].lastStep || 16) + d, 1, 16); set("lastStep", v % 16); }),
-    pick("VOICE ASSIGN", "voice", ["MONO 1", "MONO 2", "POLY 1", "POLY 2"], ofPart), pick("AMP EG", "ampEg", OPEN, ofPart), pick("MFX SEND", "send", OPEN, ofPart), pick("SCALE MODE", "scaleMode", OPEN, ofPart),
-    pick("MOTION SEQ", "motion", ["OFF", "SMOOTH", "TRIG HOLD"], ofPart), pick("GROOVE TYPE", "groove", GROOVES.map(g => g.name), ofPart), range("GROOVE DEPTH", "grooveDepth", 0, 127, ofPart), range("OSC PITCH", "pitch", -63, 63, ofPart), range("OSC GLIDE", "glide", 0, 127, ofPart),
-  ],
-  Step: [
-    pg("STEP", () => `${cursor + 1} ${stepNow().on ? "ON" : "OFF"}`, d => { cursor = clamp(cursor + Math.sign(d), 0, count() - 1); bar = cursor >> 4; }, () => stepPut({ on: stepNow().on ? 0 : 1 })), pg("NOTE", () => noteName(stepNow().note), d => stepPut({ note: clamp(stepNow().note + d, 0, 127) })),
-    ...[2, 3, 4].map(n => pg(`NOTE ${n}`, () => (stepNow().more?.[n - 2] === undefined ? "OFF" : noteName(stepNow().more[n - 2])), d => { const m = [...(stepNow().more ?? [])]; if (m.length < n - 2) return; if (m[n - 2] === undefined) { if (d > 0) m[n - 2] = stepNow().note + 12; } else { m[n - 2] = clamp(m[n - 2] + d, 0, 127); if (d < 0 && m[n - 2] <= stepNow().note) m.splice(n - 2); } stepPut({ more: m }); })),
-    pg("GATE TIME", () => (stepNow().gate > 96 ? "TIE" : `${Math.round(stepNow().gate / 0.96)}%`), d => stepPut({ gate: stepNow().gate > 96 ? (d < 0 ? 96 : 127) : stepNow().gate + d > 96 ? 127 : clamp(stepNow().gate + d, 0, 96) })), pg("VELOCITY", () => stepNow().vel, d => stepPut({ vel: clamp(stepNow().vel + d, 1, 127) })),
-  ],
-  Sample: [
-    act("RECORD SAMPLE", () => micro(), () => (taking ? "REC  [Enter]=STOP" : "press [Enter]")), range("START POINT", "sStart", 0, 126, ofPart, v => `${Math.round(v / 1.27)}%`), range("END POINT", "sEnd", 1, 127, ofPart, v => `${Math.round(v / 1.27)}%`), pick("LOOP", "sLoop", OPEN, ofPart), pick("PLAY LEVEL", "sGain", ["NORMAL", "+12dB"], ofPart),
-    pg("TIME SLICE", () => OPEN[P.parts[part].sSlice], d => { const on = d > 0 ? 1 : 0; if (on && !P.parts[part].sSlice) { remember(); for (let i = 0; i < 16; i++) setStep(i, { ...newStep(), on: 1, gate: 96 }); } set("sSlice", on); }),
-    act("DELETE SAMPLE", () => { const n = P.parts[part].osc; if (n < 517 || !samples.has(n)) return done("only own ones"); samples.delete(n); tell({ sample: [n] }); set("osc", 501); oscList(); done("deleted"); }),
-  ],
-  Global: [
-    pg("METRONOME", () => ["OFF", "REC", "REC/PLAY"][metro], d => { metro = clamp(metro + Math.sign(d), 0, 2); metroSet(); }), pg("CHAIN MODE", () => (P.chainTo < 0 ? "OFF" : "ON"), d => { if (d < 0) set("chainTo", -1, -1); else if (P.chainTo < 0) set("chainTo", (pat + 1) % 250, -1); }),
-    act("MIDI IN", () => midi(), () => midiText), pg("VOLUME", () => volume, d => { volume = clamp(volume + d, 0, 100); loudness(); }),
-  ],
-  Data: [
-    act("INIT PATTERN", () => { remember(); P = starter(); tell({ load: P }); keep(); done("OK"); }), act("INIT PART", () => { remember(); const o = P.parts[part].osc; P.parts[part] = { ...newPart(), osc: o, ampEg: o > 500 ? 0 : 1 }; tell({ load: P }); keep(); done("OK"); }),
-    act("CLEAR SEQUENCE", () => { remember(); P.parts[part].steps = Array.from({ length: 64 }, newStep); tell({ load: P }); keep(); done("OK"); }), act("CLEAR MOTION", () => { set("mot", null); set("motion", 0); done("OK"); }),
-    act("COPY PART", () => { copied = JSON.stringify(P.parts[part]); done(`Part ${part + 1}`); }), act("PASTE PART", () => { if (!copied) return done("nothing copied"); remember(); P.parts[part] = JSON.parse(copied); tell({ load: P }); keep(); done("OK"); }),
-    act("EXPORT PATTERN", () => { save(`wasptribe-${three(pat + 1)}.json`, new Blob([pack(P)], { type: "application/json" })); done("exported"); }), act("IMPORT PATTERN", () => { const f = document.createElement("input"); f.type = "file"; f.accept = ".json"; f.onchange = async () => { try { remember(); const ok = loadPattern(JSON.stringify(unpack(await f.files[0].text()))); if (!ok) throw 0; tell({ load: P }); keep(); done("imported"); } catch { undo.pop(); done("file error"); } draw(); }; f.click(); }),
-    act("EXPORT AUDIO", () => { done("Writing..."); setTimeout(() => { save(`${P.name.replace(/\W+/g, "-")}.wav`, bounce()); done("exported"); }, 60); }),
-    act("FACTORY RESET", () => { if (!menu.sure) { menu.sure = true; return done("Enter = reset"); } bank = {}; edited.clear(); store("wasptribe.bank", "{}"); sets.forEach((_, i) => { sets[i] = i; }); pat = 0; P = null; P = pattern(0); part = 8; tell({ load: P }); done("OK"); }),
-  ],
-  WASP: [act("FEATURES", () => into("Feature")), act("PLUGINS", () => done("no card here")), act("CUSTOMIZATION", () => into("Custom")), act("WASP 303", () => { menu.app = "303"; }), act(`WASPTRIBE ${VERSION}`, null, () => "HACKTRIBE"), act("WESPE", () => { menu.app = "wespe"; })],
-};
-const SUB = {
-  Feature: [pg("PATTERN CONFIRM", () => OPEN[confirmPat], d => { confirmPat = d > 0 ? 1 : 0; }), pg("TAP MOTION", () => OPEN[tapMotion], d => { tapMotion = d > 0 ? 1 : 0; }), pg("TUBE", () => OPEN[tubeOn], d => { tubeOn = d > 0 ? 1 : 0; tubeSet(); }), pg("TUBE DRIVE", () => tubeDrive, d => { tubeDrive = clamp(tubeDrive + Math.sign(d), 1, 7); tubeSet(); })],
-  Custom: [pg("BACKLIGHT HUE", () => (look.hue === 50 ? "STOCK" : look.hue), d => { look.hue = (look.hue + d * 5 + 720) % 360; dress(); }), pg("INTENSITY", () => look.bright, d => { look.bright = clamp(look.bright + Math.sign(d), 0, 15); dress(); }), pg("DISPLAY INVERT", () => OPEN[look.invert], d => { look.invert = d > 0 ? 1 : 0; dress(); }), pg("PAD COLOR", () => PADS[look.pads][0], d => { look.pads = clamp(look.pads + Math.sign(d), 0, PADS.length - 1); dress(); })],
-  Write: [pg("WRITE PATTERN", () => `${three(target + 1)} ${nameOf(target)}`.slice(0, 15), d => { target = clamp(target + d, 0, 249); }, () => { bank[target] = pack(P); store("wasptribe.bank", JSON.stringify(bank)); if (store("wasptribe.bank") !== JSON.stringify(bank)) { done("not saved"); return; } if (target !== pat) { edited.delete(pat); pat = target; } edited.delete(pat); clearTimeout(saver); persist(); menu = null; show("WRITE", `${three(pat + 1)} saved`); })],
-};
-const TABS = Object.keys(RING), pages = () => RING[menu.list] ?? SUB[menu.list], page = () => pages()[menu.i];
-const into = list => { menu = { list, i: 0, back: menu }; };
-let lastMenu = { list: "Pattern", i: 0 };
-function step2(d) {                                        // EDIT < >: through the pages, and on into the next menu
-  if (!menu) { menu = d > 0 ? { list: "Pattern", i: 0 } : { list: "WASP", i: 0 }; return; }
-  menu.sure = false;
-  const at = TABS.indexOf(menu.list), n = pages().length;
-  if (at < 0) { menu.i = (menu.i + d + n) % n; return; }
-  if (useShift()) { menu = { list: TABS[(at + d + TABS.length) % TABS.length], i: 0 }; return; }
-  menu.i += d; if (menu.i < 0 || menu.i >= n) { const list = TABS[(at + d + TABS.length) % TABS.length]; menu = { list, i: d > 0 ? 0 : RING[list].length - 1 }; }
-}
-const ROWS = ["303 MODE", "PART", "GLIDE", "ACCENT", "SOUND", "NEW LINE"];
-const set303 = () => { set("acid", wasp303.on, wasp303.part); set("accent", wasp303.accent, wasp303.part); };
-function dial(d) {
-  if (!power || !d) return; info = null;
-  if (shift) d *= 10;
-  if (menu?.app === "303") {
-    const w = wasp303, a = P.parts[w.part], s = Math.sign(d);
-    if (w.row === 0) { w.on = d > 0 ? 1 : 0; set303(); }
-    if (w.row === 1) { const on = w.on; w.on = 0; set303(); w.part = (w.part + s + 16) % 16; w.on = on; part = w.part; set303(); }
-    if (w.row === 2) set("glide", clamp(a.glide + d, 0, 127), w.part);
-    if (w.row === 3) { w.accent = clamp(w.accent + s, 0, 4); set303(); }
-    if (w.row === 4) { const o = { osc: d > 0 ? 2 : 1, oscEdit: 0, filter: 6, cutoff: 38, reso: 98, egInt: 34, attack: 0, decay: 44, ampEg: 1, level: 100 }; for (const k in o) set(k, o[k], w.part); if (!a.glide) set("glide", 46, w.part); }
-    if (w.row === 5) { remember(); const was = a.acid; set("acid", 1, w.part); acid(w.part); set("acid", w.on || was || 0, w.part); }
-  } else if (menu?.app === "steps") wasp303.kind = 1 - wasp303.kind;
-  else if (menu?.app) return;
-  else if (menu) page().t?.(d);
-  else { const n = clamp((browse >= 0 ? browse : next >= 0 ? next : pat) + d, 0, 249); if (playing && confirmPat) browse = n; else goPattern(n); }
-  draw();
-}
-function enter() {
-  if (menu?.app) return;
-  if (menu) { page().e?.(); if (menu && !menu.app) lastMenu = TABS.includes(menu.list) ? { ...menu } : lastMenu; }
-  else if (browse >= 0) goPattern(browse); else menu = { ...lastMenu };
-}
-function leave() { if (menu?.app) { menu.app = null; return; } if (menu) { if (TABS.includes(menu.list)) lastMenu = { list: menu.list, i: menu.i }; menu = menu.back ?? null; } browse = -1; info = null; }
-function menuTap() {
-  if (menu?.app === "303") { menu.app = "steps"; part = wasp303.part; return true; }
-  if (menu?.app === "steps") { menu.app = "303"; return true; }
-  const a = P.parts[part]; if (tapMotion && a.mot) { set("motion", a.motion ? 0 : 1); show("MOTION SEQ", OPEN[a.motion ? 1 : 0]); return true; }
-  return false;
-}
-function specialPad(i) {
-  if (menu?.app === "steps") {
-    const n = bar * 16 + i, w = wasp303, s = P.parts[w.part].steps[n]; if (!s.on) return true;
-    setStep(n, w.kind ? { ...s, vel: s.vel > 96 ? 90 : 127 } : { ...s, gate: s.gate > 96 ? 72 : 127 }, w.part); if (!w.kind && !P.parts[w.part].glide) set("glide", 46, w.part); return true;
-  }
-  if (erase) { remember(); P.parts[i].steps.forEach((s, n) => { if (s.on) setStep(n, { ...s, on: 0 }, i); }); show("PART ERASE", `Part ${i + 1}`); return true; }
-  return false;
-}
-
-/* menus on the display */
-const animated = () => power && (menu?.app === "wespe" || !!taking);
-const big = (t, x, y) => { for (const ch of String(t)) { const g = FONT[ch.charCodeAt(0) - 32] ?? FONT[31]; for (let c = 0; c < 5; c++) for (let r = 0; r < 7; r++) if (g[c] >> r & 1) box(x + c * 2, y + r * 2, 2, 2); x += 12; } };
-function view(now) {
-  if (!menu) return false;
-  if (menu.app === "wespe") {
-    const f = playing ? [2, 3, 4, 5][(Math.max(0, step) >> 1) % 4] : (now / 300 | 0) % 2, W = WESPE.width, y = playing ? 3 : 8, h = playing ? 57 : 27;
-    WESPE.frames[f].forEach((b, i) => { for (let r = 0; r < 8; r++) if (b >> r & 1) dots[((i / W | 0) * 8 + r) * 128 + i % W] = 1; });
-    box(56, y, 72, h); box(57, y + 1, 70, h - 2, 0); box(53, 20, 3, 1); box(54, 19, 2, 3);
-    (playing ? ["Altaa, dit", "schiebt ja", "richtsch", "meen", "Freund!!!!"] : ["Hauste rinn", "meen Akhi"]).forEach((t, i) => text(t, 60, (playing ? 7 : 12) + i * (playing ? 10 : 11)));
-    return true;
-  }
-  const w = wasp303;
-  if (menu.app) {
-    const a = P.parts[w.part]; text("WASP 303", 0, 0); text(`PART ${w.part + 1}`, 84, 0);
-    if (menu.app === "303") { const v = [OPEN[w.on], w.part + 1, a.glide, w.accent, a.osc === 1 ? "SAW" : a.osc === 2 ? "PULSE" : "-", "TURN"]; text(">", 0, 11 + w.row * 9); ROWS.forEach((t, i) => { text(t, 8, 11 + i * 9); text(v[i], 74, 11 + i * 9); }); return true; }
-    text(w.kind ? "PADS: ACCENT" : "PADS: SLIDE", 0, 11); text(`BAR ${bar + 1}`, 90, 11); text("S", 0, 35); text("A", 0, 47); text("TAP: BACK", 0, 57);
-    for (let i = 0; i < 16; i++) { const s = a.steps[bar * 16 + i], x = 9 + i * 7 + (i >> 2) * 2; if (s.on) box(x, 23, 5, 8); else box(x, 30, 5, 1); if (s.on && s.gate > 96) box(x, 36, 7, 4); if (s.on && s.vel > 96) box(x, 47, 5, 7); }
-    return true;
-  }
-  const v = String(page().v());
-  box(0, 0, 88, 11); text(menu.list, 3, 2, 0); { const t = `${menu.i + 1}/${pages().length}`; text(t, 86 - t.length * 6, 2, 0); } text(P.tempo, 125 - String(P.tempo).length * 6, 2);
-  box(0, 14, 128, 38); box(1, 15, 126, 36, 0); text(page().title, 8, 19); if (v.length <= 9) big(v, 8, 32); else text(v.slice(0, 19), 8, 35);
-  text(`Part:${String(part + 1).padStart(2, "0")} ${oscName(P.parts[part].osc)}`.slice(0, 21), 1, 55);
-  return true;
-}
-
-/* touchpad modes: the master effect, GATE ARP, TOUCH SCALE */
-let tmode = "FX", lastTouch = -1, finger = [0.5, 0.5];
-const touchPlay = () => {
-  if (tmode === "ARP") { set("arpPart", part, -1); set("arpNote", P.parts[part].osc > 500 ? 48 : P.parts[part].steps[cursor].note, -1); set("arpOn", touching || holdFx ? 1 : 0, -1); return true; }
-  if (tmode === "SCALE") { if (!touching) { tell({ off: part }); lastTouch = -1; } return true; }
-  return false;
-};
-function touchMove(x, y) {
-  if (tmode === "FX") return false;
-  finger = [x, y];
-  if (tmode === "ARP") { set("arpX", x, -1); set("arpY", y, -1); show("GATE ARP", `${["1/4", "1/8", "1/8T", "1/16", "1/16T", "1/32"][Math.min(5, x * 6 | 0)]} ${ARPS[P.arp]}`); return true; }
-  const i = Math.round(x * 15), n = clamp(48 + degree(i), 0, 127);
-  if (n !== lastTouch) { lastTouch = n; audio()?.then(() => tell({ trig: [part, n, 40 + Math.round(y * 87), 6] })); if (rec && playing && step >= 0) setStep(step, { on: 1, note: stored(n), vel: 40 + Math.round(y * 87), gate: 60 }); show("TOUCH SCALE", noteName(n)); }
-  return true;
-}
-for (const [id, m] of [["tfx", "FX"], ["tarp", "ARP"], ["tscale", "SCALE"]]) click(id, () => { set("arpOn", 0, -1); set("mfxOn", 0, -1); holdFx = false; pressed("hold", false); tmode = m; show(m === "FX" ? "MASTER FX" : m === "ARP" ? "GATE ARP" : "TOUCH SCALE", m === "FX" ? MFX[P.mfx] : m === "ARP" ? ARPS[P.arp] : SCALES[P.scale][0]); });
-
-/* the keys */
-let erase = false;
-const press = (id, f) => { $(id).onclick = () => { if (!power) return; info = null; f(); draw(); }; };
-press("menu", enter); press("exit", leave); press("shift", () => { shift = !shift; });
-press("write", () => { if (menu?.list === "Write") page().e(); else { target = pat; menu = { list: "Write", i: 0 }; } });
-for (const [id, d] of [["editl", -1], ["editr", 1]]) press(id, () => {
-  if (menu?.app === "303") wasp303.row = (wasp303.row + d + 6) % 6; else if (menu?.app === "steps") bar = (bar + d + P.bars) % P.bars; else if (menu?.app) { menu.app = null; step2(d); } else step2(d);
-});
-for (const [id, d] of [["partl", -1], ["partr", 1]]) press(id, () => { part = (part + d + 16) % 16; show("PART", `${part + 1} ${oscName(P.parts[part].osc)}`); });
-press("erase", () => {
-  if (useShift()) { remember(); const a = P.parts[part]; for (let i = 0; i < count(); i++) setStep(i, { ...newStep(), on: Math.random() < 0.4 ? 1 : 0, note: a.osc > 500 ? 48 : 48 + SCALES[P.scale][1][Math.random() * SCALES[P.scale][1].length | 0], vel: 70 + Math.random() * 57 | 0 }); show("DICE", `Part ${part + 1}`); return; }
-  erase = !erase; if (erase) show("PART ERASE", playing ? "running" : "press a pad");
-});
-press("ampeg", () => { set("ampEg", P.parts[part].ampEg ? 0 : 1); show("AMP EG", OPEN[P.parts[part].ampEg]); });
-press("ifxon", () => { const a = P.parts[part]; if (!a.ifx) set("ifx", 14); set("ifxOn", a.ifxOn ? 0 : 1); show("IFX", a.ifxOn ? FX[a.ifx - 1].name : "OFF"); });
-press("sendon", () => { set("send", P.parts[part].send ? 0 : 1); show("MFX SEND", OPEN[P.parts[part].send]); });
-press("less1", () => dial(-1)); press("more1", () => dial(1));
-{ const e = $("dial"); let from = null, rest = 0, angle = 0;
-  const go = v => { rest += v; const n = Math.trunc(rest); if (n) { rest -= n; angle += n * 15; e.style.setProperty("--a", `${angle}deg`); dial(n); } };
-  const where = ev => { const b = e.getBoundingClientRect(); return Math.atan2(ev.clientY - b.top - b.height / 2, ev.clientX - b.left - b.width / 2) * 180 / Math.PI; };
-  e.onpointerdown = ev => { e.setPointerCapture(ev.pointerId); from = where(ev); rest = 0; };
-  e.onpointermove = ev => { if (from === null) return; const a = where(ev); let d = a - from; if (d > 180) d -= 360; if (d < -180) d += 360; from = a; go(d / 15); };
-  e.onpointerup = e.onpointercancel = () => { from = null; };
-  e.addEventListener("wheel", ev => { ev.preventDefault(); go(-Math.sign(ev.deltaY)); }, { passive: false });
-  e.onkeydown = ev => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 10, PageDown: -10 }[ev.key]; if (d) { ev.preventDefault(); go(d); } if (ev.key === "Enter") { enter(); draw(); } };
-}
-$("vol").oninput = ev => { volume = +ev.target.value; loudness(); if (power) show("VOLUME", volume); draw(); };
-$("power").onclick = () => {
-  if (power) { stop(); power = false; menu = null; info = null; browse = -1; shift = erase = false; loudness(); setTimeout(() => { if (!power) ctx?.suspend(); }, 150); }
-  else { power = true; splash = performance.now() + 2600; audio(); loudness(); }
-  $("machine").classList.toggle("off", !power); draw();
-};
-
-/* sampling, MIDI, audio export */
-async function micro() {
-  if (taking) { taking(); return; }
-  try {
-    await audio(); const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
-    const src = ctx.createMediaStreamSource(s), node = ctx.createScriptProcessor(4096, 1, 1), parts = []; let n = 0;
-    taking = () => { if (!taking) return; taking = null; src.disconnect(); node.disconnect(); s.getTracks().forEach(t => t.stop()); const d = new Float32Array(n); let at = 0; for (const q of parts) { d.set(q, at); at += q.length; } let m = 0; for (const v of d) m = Math.max(m, Math.abs(v)); if (m > 0) for (let i = 0; i < n; i++) d[i] *= 0.9 / m;
-      const slot = nextSlot(new Set(samples.keys()), 517); addSamples([{ slot, name: `REC ${slot}`, rate: ctx.sampleRate, channels: [d] }]); done(`slot ${slot}`); draw(); };
-    node.onaudioprocess = e => { if (!taking) return; const q = e.inputBuffer.getChannelData(0).slice(); parts.push(q); n += q.length; if (n > ctx.sampleRate * 10) taking(); };
-    src.connect(node); node.connect(out);
-  } catch { taking = null; done("no microphone"); }
-  draw();
-}
-let midiText = "press [Enter]";
-async function midi() {
-  try { const m = await navigator.requestMIDIAccess(); let n = 0; for (const p of m.inputs.values()) { n++; p.onmidimessage = e => { const [s, a, v] = e.data, c = s & 15; if ((s & 0xf0) === 0x90 && v) { audio(); tell({ trig: [c, a, v, 8] }); if (rec && playing && step >= 0) setStep(step, { on: 1, note: a, vel: v, gate: 60 }, c); } else if ((s & 0xe0) === 0x80) tell({ off: c }); else if ((s & 0xf0) === 0xb0) { const k = { 74: "cutoff", 71: "reso", 7: "level" }[a]; if (k) { set(k, v, c); draw(); } } }; } midiText = n ? `${n} DEVICE${n > 1 ? "S" : ""}` : "NO DEVICE"; }
-  catch { midiText = "NOT IN BROWSER"; }
-  draw();
-}
-function bounce() {
-  const sr = 44100, e = new Engine(sr, FX); for (const s of samples.values()) e.sample(s.slot, s.rate, s.data); e.load({ ...P, metro: 0, arpOn: 0 }); e.play();
-  let len = 0; for (let i = 0; i < count(); i++) len += e.stepLength(i); const end = Math.ceil(len), n = end + sr, L = new Float32Array(n), R = new Float32Array(n);
-  for (let i = 0; i < n; i += 128) { if (i >= end && e.playing) e.stop(); e.process(L.subarray(i, i + 128), R.subarray(i, i + 128)); }
-  const b = new DataView(new ArrayBuffer(44 + n * 4)), w = (o, t) => [...t].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
-  w(0, "RIFF"); b.setUint32(4, 36 + n * 4, true); w(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 2, true); b.setUint32(24, sr, true); b.setUint32(28, sr * 4, true); b.setUint16(32, 4, true); b.setUint16(34, 16, true); w(36, "data"); b.setUint32(40, n * 4, true);
-  for (let i = 0; i < n; i++) { b.setInt16(44 + i * 4, L[i] * 32767, true); b.setInt16(46 + i * 4, R[i] * 32767, true); }
-  return new Blob([b], { type: "audio/wav" });
-}
-function drawPanel() {
-  const a = P.parts[part];
-  pressed("shift", shift); pressed("erase", erase); pressed("ampeg", a.ampEg); pressed("ifxon", a.ifxOn); pressed("sendon", a.send); pressed("menu", !!menu); pressed("power", power);
-  pressed("tfx", tmode === "FX"); pressed("tarp", tmode === "ARP"); pressed("tscale", tmode === "SCALE"); if (+$("vol").value !== volume) $("vol").value = volume;
-  if (tmode !== "FX") { const d = $("touch").firstChild; d.style.left = finger[0] * 100 + "%"; d.style.top = (1 - finger[1]) * 100 + "%"; }
-  if (!!P.metro !== (metro === 2 || (metro === 1 && !!rec))) metroSet();
-}
-dress(); { const n = +(store("wasptribe.now") ?? 0); if (n >= 0 && n < 250) pat = n; }
-
-const hot = window.claude?.hot;
-if (!loadPattern(hot?.data?.pattern ?? store("wasptribe.pattern2") ?? "")) { quiet = true; demo(); quiet = false; } else if (store("wasptribe.open") !== "0") edited.set(pat, P);
-hot?.snapshot?.(() => ({ pattern: JSON.stringify(P) }));
-oscList(); draw(); requestAnimationFrame(frame);
+show({ screen: new Uint8Array(1024), leds: last.leds, light: [0, 0, 0] });
+load("vsb").then(v => { if (v) { $("need").hidden = true; $("power").disabled = false; say("Firmware liegt bereit. Ein / Aus schaltet ein."); } });
 window.wasp = {
-  get state() { return { power, volume, menu: menu && { list: menu.list, i: menu.i, app: menu.app }, pat, next, wasp303, playing, step, part, mode, cursor, audio: ctx?.state, worklet: !window.waspNode, pattern: P }; },
-  add: addSamples, start: play, stop, lcd: $("lcd"), pads: () => lit,
+  get state() { const h = last.heads?.subarray(chosen * 48, chosen * 48 + 48), l = last.leds; return { on, ready, playing: l[9] > 0, part: chosen, seq: l[0x23] > 0, trigger: l[0x22] > 0, filter: h?.[12] ?? 0, cutoff: h?.[13] ?? 0, ifx: h?.[33] ?? 0, x, touching, steps: last.steps, osc: h ? h[8] | h[9] << 8 : 0, audio: ctx?.state, msg: $("msg").textContent }; },
+  samples, start: take,
 };
 }
 
@@ -1471,7 +1065,7 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer.files); };
   $("prenum").onclick = () => { const seen = new Set(); let from = +$("pfrom").value || 501, rest = 0; for (const s of list) { const slot = nextSlot(seen, from); if (slot === null) { rest++; continue; } s.slot = slot; seen.add(slot); from = slot; } draw(); say(rest ? `${rest} Samples passen nicht mehr.` : "Neu nummeriert. Alte Patterns zeigen jetzt vielleicht auf andere Samples."); };
   $("pclear").onclick = () => { list = []; draw(); say(""); };
-  $("pemu").onclick = () => { try { wasp.add(list.filter(s => allowed(s.slot)).map(sound)); say("Im Emulator. Der gewählte Part spielt das erste Sample, die anderen stehen in der Liste OSC / Sample."); } catch (e) { say(e.message); } };
+  $("pemu").onclick = async () => { try { say("Lege die Karte ein ..."); await wasp.samples(buildSampleFile(list)); say(wasp.state.on ? "Im Emulator: Die Karte liegt drin, er startet neu. Deine Samples stehen am Rad SAMPLE/OSC ab 501." : "Die Karte liegt drin. Schalte den Emulator ein, deine Samples stehen am Rad SAMPLE/OSC ab 501."); } catch (e) { say(e.message); } };
   $("psave").onclick = async () => {
     try {
       const data = new Blob([buildSampleFile(list)], { type: "application/octet-stream" }), done = `Gespeichert. Datei nach KORG/wasptribe/Sample/ auf die Karte legen, die alte vorher sichern, neu einschalten.`;
@@ -1486,14 +1080,13 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
 /* tutorial */
 { let now = -1, start = null, timer = 0;
   $("less").innerHTML = TUTORIAL.map(t => `<li><h3>${t.title}</h3><p>${t.here}</p><p><b>Am Gerät:</b> ${t.device}</p></li>`).join("");
-  const state = () => { const s = wasp.state, a = s.pattern.parts[s.part]; return { playing: s.playing, part: s.part, mode: s.mode, filter: a.filter, cutoff: a.cutoff, ifx: a.ifxOn ? a.ifx : 0, x: s.pattern.x, steps: s.pattern.parts.map(p => p.steps.map(q => q.on + "," + q.note + "," + q.vel).join()).join("|") }; };
+  const state = () => wasp.state;
   const clear = () => document.querySelectorAll(".aim").forEach(e => e.classList.remove("aim"));
   function step(i) {
     clear(); clearInterval(timer); now = i; const t = TUTORIAL[i], g = $("guide"); g.hidden = !t; if (!t) return;
     g.children[0].textContent = `${i + 1} von ${TUTORIAL.length}: ${t.title}`; g.children[1].textContent = t.here; g.children[2].textContent = `Am Gerät: ${t.device}`;
     $("gnext").textContent = i === TUTORIAL.length - 1 ? "Fertig" : "Weiter";
-    if (t.mode) $(`m-${t.mode}`).click();
-    const e = document.querySelector(t.aim); if (t.when) e.classList.add("aim"); e.scrollIntoView({ block: t.when ? "center" : "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const e = [...document.querySelectorAll(t.aim)].filter(n => !n.hidden).pop(); if (t.when) e.classList.add("aim"); e.scrollIntoView({ block: t.when ? "center" : "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     start = state(); if (t.when) timer = setInterval(() => { if (t.when(state(), start)) { clearInterval(timer); clear(); g.children[1].textContent = "Genau so. Weiter geht's gleich."; timer = setTimeout(() => step(i + 1), 1600); } }, 150);
   }
   $("gstart").onclick = () => step(0); $("gnext").onclick = () => step(now + 1); $("gend").onclick = () => step(-1); }

@@ -3,13 +3,10 @@
  * npm run emulator: baut die Webseite docs/ (GitHub Pages: Branch main, Ordner /docs): index.html mit Emulator,
  * Sample-Packer und Tutorial, die Schriften, dazu docs/tutorial.md.
  */
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { kuhler } from "./kuhler.mjs";
 import { ROOT, VERSION } from "./lib.mjs";
-import { FONT } from "../emulator/src/font.mjs";
 import { TUTORIAL } from "../emulator/src/tutorial.mjs";
-import { FILTERS } from "../firmware/filters.mjs";
 
 const read = path => readFileSync(join(ROOT, path), "utf8");
 const REPO = `https://github.com/${JSON.parse(read("package.json")).repo}`;
@@ -21,13 +18,10 @@ const script = `function engineModule() {\n${plain(engine)}\nreturn { ${names.jo
 const E = engineModule();
 ${plain(read("emulator/src/samplefile.mjs"))}
 ${read("site/decode.js")}
-const FILTERS = ${JSON.stringify(FILTERS)};
-const FONT = ${JSON.stringify(FONT.map(g => [...g]))};
 const SPLASH = "${JSON.parse(read("firmware/splash.json")).changes[0].bytes}";
-const WESPE = ${read("firmware/wespe-frames.json").trim()};
-const VERSION = "${VERSION}";
 ${tutorial}
-${read("emulator/src/app.js").replace("/* PANEL */", () => read("emulator/src/panel.js"))}
+${plain(read("emulator/src/demo.mjs"))}
+${read("emulator/src/face.js")}
 ${read("site/page.js")}`.replaceAll("</script", "<\\/script");   // must not end the script
 
 const docs = join(ROOT, "docs");
@@ -57,5 +51,16 @@ writeFileSync(join(docs, "tutorial.md"), `# Tutorial
 Zehn Schritte, im Emulator und am Gerät. Auf der [Webseite](index.html#tutorial) führt dich der Emulator durch.
 
 ${TUTORIAL.map((t, i) => `## ${i + 1}. ${t.title}\n\n**Im Emulator:** ${t.here}\n\n**Am Gerät:** ${t.device}\n`).join("\n")}`);
-kuhler();
+// the machine runs in a worker of its own (GPL-2.0, emulator/arm), the sound in an AudioWorklet
+rmSync(join(docs, "kuhler"), { recursive: true, force: true });
+mkdirSync(join(docs, "arm"), { recursive: true });
+for (const f of ["machine.wasm", "worker.mjs", "card.mjs", "LICENSE"]) copyFileSync(join(ROOT, "emulator/arm", f), join(docs, "arm", f));
+writeFileSync(join(docs, "arm/live.js"), `// Wasptribe, AGPL-3.0-only: emulator/src/engine.mjs and live.mjs
+${plain(engine)}
+${plain(read("emulator/src/live.mjs"))}
+registerProcessor("wasp", class extends AudioWorkletProcessor {
+  constructor() { super(); this.live = new Live(sampleRate); this.port.onmessage = e => { if (e.data.port) { this.line?.close(); this.line = e.data.port; this.line.onmessage = m => this.live.message(m.data); this.live.report = m => this.line.postMessage(m); this.live.message({ reset: 1 }); } else this.live.message(e.data); }; }
+  process(i, o) { this.live.process(o[0][0], o[0][1]); return true; }
+});
+`);
 console.log(`docs/ gebaut (Wasptribe ${VERSION})`);

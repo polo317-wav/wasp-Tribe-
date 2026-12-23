@@ -1,11 +1,12 @@
-<div class="top"><b><a href="#start">WASPTRIBE</a></b><nav aria-label="Seite"><a href="#emulator">Emulator</a><a href="#kuhler">Echte Firmware</a><a href="#packer">Sample-Packer</a><a href="#tutorial">Tutorial</a><a href="#news">Update News</a><a href="#funktionen">Funktionen</a><a href="#aufspielen">Aufspielen</a></nav></div>
+<div class="top"><b><a href="#start">WASPTRIBE</a></b><nav aria-label="Seite"><a href="#emulator">Emulator</a><a href="#packer">Sample-Packer</a><a href="#tutorial">Tutorial</a><a href="#news">Update News</a><a href="#funktionen">Funktionen</a><a href="#aufspielen">Aufspielen</a></nav></div>
+<aside class="alpha" aria-label="Hinweis zur Alpha"><div><strong>Alpha: Die Firmware wird noch getestet</strong><p>Bisher lief sie nur im Emulator, noch auf keiner echten Electribe. Es kann noch Fehler geben, und eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
 <main>
 <section class="tour" id="start">
   <div class="stage">
     <div class="hero"><canvas id="head" width="128" height="64" role="img" aria-label="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
     <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
   <ol class="steps" id="steps">
-    <li><h2>PLAY drücken</h2><p>16 Parts, 16 Pads, bis zu 64 Schritte. Das Demo-Pattern läuft sofort.</p></li>
+    <li><h2>PLAY drücken</h2><p>SYSTEM.VSB wählen, dann läuft die echte Firmware mit einem Demo-Beat.</p></li>
     <li><h2>Filter drehen</h2><p>16 Filter auf den drei Tasten, dazu 17 neue als Insert-Effekt.</p></li>
     <li><h2>Acid würfeln</h2><p>WASP 303 schreibt die Linie, mit Accent und Slide.</p></li>
     <li><h2>Samples packen</h2><p>Ordner reinziehen, e2sSample.all speichern, auf die Karte.</p></li>
@@ -14,15 +15,6 @@
 </section>
 <section id="emulator" aria-label="Emulator"><div class="emu">{{EMULATOR}}</div>
 <div id="guide" role="status" hidden><h3></h3><p></p><p class="dev"></p><div class="cta"><button class="btn go" id="gnext">Weiter</button><button class="btn" id="gend">Beenden</button></div></div></section>
-
-<section class="band" id="kuhler">
-  <h2>Die echte Firmware</h2>
-  <p class="lead">Das ist der Emulator von Kuhler Buhler aus BLECHTRIBE. Auf dem Bild läuft Wasptribe 0.0.2. Er führt den Code deiner <code>SYSTEM.VSB</code> wirklich aus, mit Display, Tasten und Karte, aber ohne Ton. Rechnen muss dein eigener Rechner: Starte dort den Dienst, dann geht das Gerät an.</p>
-  <img id="kimg" src="lib/kuhler.png" width="1180" height="700" loading="lazy" alt="Kuhler Buhlers Emulator mit Wasptribe 0.0.2: gelbes Display mit Init Pattern, Pad 1 leuchtet blau">
-  <pre>npm run setup
-npm run emulator:firmware</pre>
-  <p>Der Befehl nennt dir einen Link, der <a href="kuhler/site/emulator.html">sein Emulator-Fenster</a> verbunden öffnet. Am Handy geht das nicht. Lieber ohne Befehle: Der Emulator steckt auch in <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe/releases/latest">Kuhlers App GELUMPE</a> für Mac, Windows und Linux.</p>
-</section>
 
 <section class="band dark" id="packer">
   <h2>Sample-Packer</h2>
@@ -49,8 +41,10 @@ npm run emulator:firmware</pre>
 
 <section class="band cream" id="news">
   <h2>Update News</h2>
-  <div class="new"><div><b>0.0.4</b><span>23. Dezember 2026, Alpha</span></div>
-  <ul><li>Behoben: Im Reiter WASP 303 wechselte das Hauptrad nebenbei das Pattern, und beim Blättern durch die Patterns konnten Accent-Werte im Part stehen bleiben</li><li>Neuer Reiter Wellenform: Seite 1 zeigt das Sample des gewählten Parts, Seite 2 den Pegel des ganzen Tracks</li><li>Die Wespe tanzt jetzt immer auf der letzten Menüseite. Beim Ausschalten winkt sie und sagt Hauste rinn meen Akhi</li><li>Emulator: Knackser bei Loops, Patternwechsel und Effekten behoben</li></ul></div>
+  <div class="new"><div><b>0.0.5</b><span>23. Dezember 2026, Alpha</span></div>
+  <ul><li>MENU öffnet jetzt neun Oberordner mit Symbolen: PATTERN, PART, STEP, UTIL, SAMPLE, GLOBAL, DATA, EVENT und WASP. Kein Durchscrollen durch 32 Seiten mehr</li><li>MENU zweimal drücken führt wie bisher ins zuletzt benutzte Menü</li><li>Neuer Emulator auf der Webseite: Er führt die echte Firmware aus deiner SYSTEM.VSB aus, mit Ton, Karte und allen Tasten, auch am Handy. Der alte Nachbau ist weg</li><li>Patterns, die du dort mit WRITE speicherst, und deine Samples bleiben in deinem Browser</li></ul></div>
+  <h3>0.0.4</h3>
+  <ul class="old"><li>Behoben: Im Reiter WASP 303 wechselte das Hauptrad nebenbei das Pattern, und beim Blättern durch die Patterns konnten Accent-Werte im Part stehen bleiben</li><li>Neuer Reiter Wellenform: Seite 1 zeigt das Sample des gewählten Parts, Seite 2 den Pegel des ganzen Tracks</li><li>Die Wespe tanzt jetzt immer auf der letzten Menüseite. Beim Ausschalten winkt sie und sagt Hauste rinn meen Akhi</li><li>Emulator: Knackser bei Loops, Patternwechsel und Effekten behoben</li></ul>
   <h3>0.0.3</h3>
   <ul class="old"><li>Wasptribe hat einen eigenen Kartenordner: KORG/wasptribe</li><li>Beim ersten Start fragt es, ob es deinen alten Ordner von BLECHTRIBE oder Hacktribe kopieren soll. MENU kopiert Samples, Patterns, Plugins und Einstellungen, der alte Ordner bleibt</li><li>Sample-Packer: führt mehrere e2sSample.all zusammen</li><li>Emulator mit ganzem Bedienfeld: Ein/Aus, Lautstärke, Hauptrad, MENU, EXIT, SHIFT, WRITE und EDIT, dazu 60 Menüseiten, 250 Patterns, Akkorde, Step Jump, Pattern Set, Gate Arp, Touch Scale, Motion Sequence, Sampling und Audio-Export</li><li>Emulator: 12 weitere Insert-Effekte und 6 weitere Master-Effekte</li><li>Das 3D-Modell auf der Startseite ist weg</li></ul>
   <h3>0.0.2</h3>
@@ -70,11 +64,16 @@ npm run emulator:firmware</pre>
 
 <section class="band yellow" id="aufspielen">
   <h2>Aufs Gerät</h2>
-  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.0.4 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Das Projekt baut dir eine Datei erst, wenn sie die Prüfung im Firmware-Emulator besteht. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
+  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.0.5 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Das Projekt baut dir eine Datei erst, wenn sie die Prüfung im Firmware-Emulator besteht. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
   <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Das Projekt von <a href="{{REPO}}">GitHub</a> laden und am Rechner bauen, siehe unten.</li><li><code>dist/SYSTEM.VSB</code> in den System-Ordner der Karte legen, den Inhalt von <code>dist/card</code> daneben.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <pre>npm run setup
 npm run firmware -- /pfad/SYSTEM.VSB</pre>
   <p>Läuft etwas schief: beim Einschalten EXIT halten, dann startet das Gerät ohne die Umbauten. Alle Ordner und der Weg zurück stehen in der <a href="{{REPO}}/blob/main/docs/flashen.md">Anleitung</a>.</p>
+</section>
+<section class="band dark" id="chopper">
+  <h2>WASP CHOPPER</h2>
+  <p>Meine andere Firmware, für den <b>M-VAVE FM&#8209;1</b>. Aktuell ist Version <b>0.9.0.9</b>.</p>
+  <div class="cta"><a class="btn" href="https://github.com/polo317-wav/wasp-chopper">Zu WASP CHOPPER auf GitHub</a></div>
 </section>
 </main>
 <footer><p>Wasptribe baut auf <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">BLECHTRIBE</a>, <a href="https://github.com/bangcorrupt/hacktribe">Hacktribe</a> und <a href="https://github.com/bangcorrupt/freetribe">Freetribe</a> auf. AGPL-3.0. Der Klang im Browser ist ein Nachbau, am Gerät klingt es anders. Kein Produkt von Korg.</p></footer>
