@@ -3,6 +3,16 @@ const $ = id => document.getElementById(id);
 /* the wasp's head from the start image */
 { const c = $("head").getContext("2d"); c.fillStyle = "#fbd200"; for (let p = 0; p < 8; p++) for (let x = 0; x < 128; x++) { const b = parseInt(SPLASH.substr((p * 128 + x) * 2, 2), 16); for (let r = 0; r < 8; r++) if (!(b >> (7 - r) & 1)) c.fillRect(x, p * 8 + r, 1, 1); } }
 
+/* how far a full turn of CUTOFF and RESONANCE reaches: from, to of LPF, HPF and BPF, as in firmware/filter-types.json */
+const RANGES = [
+  [[24, 127, 0, 60], [0, 96, 0, 64], [34, 104, 24, 76]],
+  [[8, 120, 56, 122], [0, 112, 60, 122], [18, 112, 60, 122]],
+  [[34, 127, 72, 124], [10, 108, 68, 122], [44, 116, 76, 124]],
+];
+document.querySelectorAll(".styles > div").forEach((e, i) => {
+  const bar = (from, to) => `<i style="left:${from / 1.27}%;right:${100 - to / 1.27}%"></i>`;
+  e.insertAdjacentHTML("beforeend", `<ul class="range"><li aria-hidden="true"><b></b><span>CUTOFF</span><span>RESONANCE</span></li>${RANGES[i].map(([a, b, c, d], k) => { const name = ["LPF", "HPF", "BPF"][k]; return `<li><b aria-label="${name}: CUTOFF ${a} bis ${b}, RESONANCE ${c} bis ${d}" role="img">${name}</b><em>${bar(a, b)}</em><em>${bar(c, d)}</em></li>`; }).join("")}</ul>`);
+});
 $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "Hacktribe"], ["none", 226, ""], ["own", 499, "deine Samples"]]]].map(([n, p]) => `<div><b>${n}</b><span>${p.map(([c, w, t]) => `<i class="${c}" style="flex:${w}">${t}</i>`).join("")}</span></div>`).join("");
 
 /* sample packer */

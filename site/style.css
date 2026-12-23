@@ -21,7 +21,7 @@ p{margin:0 0 16px;max-width:64ch}a{color:inherit;text-underline-offset:3px;text-
 .top{position:fixed;inset:0 0 auto;z-index:20;height:56px;display:flex;align-items:center;gap:22px;padding:0 max(16px,env(safe-area-inset-left));background:#000;font-size:15px}
 .top b{color:var(--y);font-size:16px}.top b a,.top nav a{text-decoration:none}
 .lang{display:flex;flex:none;border:1px solid #77756a;border-radius:8px;overflow:hidden}.lang button{min-width:44px;height:40px;border:0;background:#000;color:var(--t2);font:600 14px "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}.lang button[aria-pressed=true]{background:var(--y);color:#000}
-.top nav{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;flex:1}.top nav a{color:var(--t2);white-space:nowrap;padding:14px 0;flex:none}.top nav a:hover{color:var(--y)}
+.top nav{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;flex:1}.top nav a{color:var(--t2);white-space:nowrap;padding:14px 0;flex:none}.top nav a:hover{color:var(--y)}@media(max-width:900px){.top nav{gap:12px;font-size:14px}}
 /* the hero: the wasp's head large, the name beside it, four steps below */
 .tour{position:relative;background:#000}
 .stage{padding:72px max(20px,calc((100% - 1300px)/2)) 24px}.hero{display:grid;gap:20px 48px;align-items:center}
@@ -80,7 +80,10 @@ footer{padding:40px max(20px,calc((100% - 1160px)/2)) 60px;color:var(--t2);font-
 .alpha{margin-top:56px;padding:16px max(20px,calc((100% - 1300px)/2));background:var(--y);color:#000;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between}
 .alpha div{flex:1 1 320px}.alpha strong{font:400 clamp(20px,2.4vw,28px)/1.15 "Dela Gothic One","Arial Black",sans-serif}.alpha p{margin:6px 0 0;max-width:80ch;line-height:1.4}.alpha :focus-visible{outline-color:#000}.alpha+*.tour .stage,.alpha+* .stage{padding-top:28px}
 
-.styles{display:grid;gap:24px 40px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:0 0 48px}.styles h3{margin:0 0 6px;font-size:22px;color:var(--y)}.styles p{margin:0}
+.styles>div{display:grid;grid-template-rows:auto 1fr auto}.styles{display:grid;gap:24px 40px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:0 0 48px}.styles h3{margin:0 0 6px;font-size:22px;color:var(--y)}.styles p{margin:0}
+
+.range{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;font-size:14px}.range li{display:grid;grid-template-columns:36px 1fr 1fr;gap:12px;align-items:center}.range span{color:var(--t2)}.range b{font-weight:600}.range em{position:relative;height:14px;border-radius:4px;background:#34332d;overflow:hidden}.range em i{position:absolute;inset-block:0;background:var(--y)}
+.styles+.lead{font-size:15px;margin-top:-24px}
 
 /* baukasten */
 #baukasten h3{font-size:26px;margin:40px 0 10px}#baukasten #fxneed{margin-top:16px}#baukasten .keys{display:flex;gap:8px}#baukasten .keys .btn{flex:1;padding:0 6px}#baukasten [aria-pressed=true]{background:var(--y);color:#000;border-color:var(--y)}

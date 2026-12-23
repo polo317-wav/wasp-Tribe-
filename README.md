@@ -28,6 +28,8 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 - Die Seite lädt weniger Daten
 - Baukasten: Die Felder für Effekte erscheinen erst, wenn eine Firmware da ist
 - Alles zurücksetzen fragt jetzt immer erst nach
+- Balken zeigen, wie weit CUTOFF und RESONANCE bei GABBER, TRIBE und FRENCH reichen
+- Bessere Lesbarkeit und Bedienung mit Vorleseprogrammen, Menüleiste passt aufs iPad
 
 **0.3.0.4 Alpha** (23. Dezember 2026)
 

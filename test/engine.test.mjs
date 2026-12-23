@@ -65,9 +65,9 @@ test("303: a slide glides without a new attack, an accent is louder", () => {
 });
 
 test("16 parts render at least four times faster than they play", () => {
-  const t = performance.now();
+  const t = process.cpuUsage();                               // CPU time: another program beside it does not count
   render(e => { const p = newPattern(); p.mfxOn = 1; p.mfx = 2; p.parts.forEach((a, i) => { Object.assign(a, { osc: 19 + i, filter: 6, ifx: 14, ifxOn: 1, decay: 127 }); a.steps.forEach(s => { s.on = 1; }); }); e.load(p); e.play(); }, 2);
-  const load = (performance.now() - t) / 2000; console.log(`Auslastung ${(load * 100).toFixed(0)} %`);
+  const load = process.cpuUsage(t).user / 2e6; console.log(`Auslastung ${(load * 100).toFixed(0)} %`);
   assert.ok(load < 0.25 || process.env.CI, `${load}`);
 });
 

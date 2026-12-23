@@ -28,7 +28,7 @@ p{margin:0 0 16px;max-width:64ch}a{color:inherit;text-underline-offset:3px;text-
 .top{position:fixed;inset:0 0 auto;z-index:20;height:56px;display:flex;align-items:center;gap:22px;padding:0 max(16px,env(safe-area-inset-left));background:#000;font-size:15px}
 .top b{color:var(--y);font-size:16px}.top b a,.top nav a{text-decoration:none}
 .lang{display:flex;flex:none;border:1px solid #77756a;border-radius:8px;overflow:hidden}.lang button{min-width:44px;height:40px;border:0;background:#000;color:var(--t2);font:600 14px "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}.lang button[aria-pressed=true]{background:var(--y);color:#000}
-.top nav{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;flex:1}.top nav a{color:var(--t2);white-space:nowrap;padding:14px 0;flex:none}.top nav a:hover{color:var(--y)}
+.top nav{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;flex:1}.top nav a{color:var(--t2);white-space:nowrap;padding:14px 0;flex:none}.top nav a:hover{color:var(--y)}@media(max-width:900px){.top nav{gap:12px;font-size:14px}}
 /* the hero: the wasp's head large, the name beside it, four steps below */
 .tour{position:relative;background:#000}
 .stage{padding:72px max(20px,calc((100% - 1300px)/2)) 24px}.hero{display:grid;gap:20px 48px;align-items:center}
@@ -87,7 +87,10 @@ footer{padding:40px max(20px,calc((100% - 1160px)/2)) 60px;color:var(--t2);font-
 .alpha{margin-top:56px;padding:16px max(20px,calc((100% - 1300px)/2));background:var(--y);color:#000;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between}
 .alpha div{flex:1 1 320px}.alpha strong{font:400 clamp(20px,2.4vw,28px)/1.15 "Dela Gothic One","Arial Black",sans-serif}.alpha p{margin:6px 0 0;max-width:80ch;line-height:1.4}.alpha :focus-visible{outline-color:#000}.alpha+*.tour .stage,.alpha+* .stage{padding-top:28px}
 
-.styles{display:grid;gap:24px 40px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:0 0 48px}.styles h3{margin:0 0 6px;font-size:22px;color:var(--y)}.styles p{margin:0}
+.styles>div{display:grid;grid-template-rows:auto 1fr auto}.styles{display:grid;gap:24px 40px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:0 0 48px}.styles h3{margin:0 0 6px;font-size:22px;color:var(--y)}.styles p{margin:0}
+
+.range{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;font-size:14px}.range li{display:grid;grid-template-columns:36px 1fr 1fr;gap:12px;align-items:center}.range span{color:var(--t2)}.range b{font-weight:600}.range em{position:relative;height:14px;border-radius:4px;background:#34332d;overflow:hidden}.range em i{position:absolute;inset-block:0;background:var(--y)}
+.styles+.lead{font-size:15px;margin-top:-24px}
 
 /* baukasten */
 #baukasten h3{font-size:26px;margin:40px 0 10px}#baukasten #fxneed{margin-top:16px}#baukasten .keys{display:flex;gap:8px}#baukasten .keys .btn{flex:1;padding:0 6px}#baukasten [aria-pressed=true]{background:var(--y);color:#000;border-color:var(--y)}
@@ -125,7 +128,7 @@ button{cursor:pointer;touch-action:manipulation}
 #touch i{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;background:var(--y);left:50%;top:60%;pointer-events:none}
 .file{display:inline-grid;place-items:center;position:relative;cursor:pointer}.file{text-decoration:none}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .glass{position:relative}#need{position:absolute;inset:0;display:grid;gap:8px;place-content:center;justify-items:center;text-align:center;padding:18px;background:#15130d;border:3px solid var(--y);border-radius:8px;font-size:15px;line-height:1.35}#need strong{font:400 22px/1.15 "Dela Gothic One","Arial Black",sans-serif;color:var(--y)}#need .file{color:#000;background:var(--y);border-color:var(--y);min-width:220px}#need[hidden]{display:none}
-.off .ctl,.off section:first-of-type,.off #filterkeys,.off #knobs,.off #touch,.off nav button{opacity:.35;pointer-events:none}.row{display:flex;gap:16px;align-items:end;flex-wrap:wrap}.row.pw{flex-wrap:nowrap;align-items:center}.grow{flex:1}
+.off .ctl,.off section:first-of-type,.off #filterkeys,.off #knobs,.off #touch,.off nav button{opacity:.6;pointer-events:none}.row{display:flex;gap:16px;align-items:end;flex-wrap:wrap}.row.pw{flex-wrap:nowrap;align-items:center}.grow{flex:1}
 .face>.glass{align-self:start}
 [data-k]{touch-action:manipulation;user-select:none;-webkit-user-select:none;font-size:15px;padding-inline:4px}[data-k]::after{content:"";display:block;width:26px;height:5px;border-radius:3px;margin:6px auto 0;background:var(--c,rgba(136,136,136,.4))}[data-k]:active,[data-k].down{transform:translateY(2px)}[data-k].down{outline:3px solid currentColor;outline-offset:1px}
 #modes,#bars{flex-wrap:wrap}#modes button{flex:1 1 100px}
@@ -144,7 +147,7 @@ nav #play.go{background:var(--y);color:#000}
 }
 </style></head>
 <body>
-<div class="top"><b><a href="#start">WASPTRIBE</a></b><nav aria-label="Seite"><a href="#emulator">Emulator</a><a href="#packer">Sample-Packer</a><a href="#baukasten">Baukasten</a><a href="#tutorial">Tutorial</a><a href="#news">Update News</a><a href="#funktionen">Funktionen</a><a href="#aufspielen">Aufspielen</a></nav><div class="lang" role="group" aria-label="Sprache"><button data-lang="de" aria-pressed="true" aria-label="Deutsch">DE</button><button data-lang="en" aria-pressed="false" aria-label="Englisch">EN</button></div></div>
+<header class="top"><b><a href="#start">WASPTRIBE</a></b><nav aria-label="Seite"><a href="#emulator">Emulator</a><a href="#packer">Sample-Packer</a><a href="#baukasten">Baukasten</a><a href="#tutorial">Tutorial</a><a href="#news">Update News</a><a href="#funktionen">Funktionen</a><a href="#aufspielen">Aufspielen</a></nav><div class="lang" role="group" aria-label="Sprache"><button data-lang="de" aria-pressed="true" aria-label="Deutsch">DE</button><button data-lang="en" aria-pressed="false" aria-label="Englisch">EN</button></div></header>
 <aside class="alpha" aria-label="Hinweis zur Alpha"><div><strong>Alpha 0.3.0.5: Die Firmware wird noch getestet</strong><p>Bisher lief sie nur im Emulator, noch auf keiner echten Electribe. Es kann noch Fehler geben, und eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
 <main>
 <section class="tour" id="start">
@@ -264,7 +267,7 @@ nav #play.go{background:var(--y);color:#000}
 <section class="band cream" id="news">
   <h2>Update News</h2>
   <div class="new"><div><b>0.3.0.5</b><span>Alpha, 23. Dezember 2026.</span></div>
-  <div class="groups"><h3>Am Gerät</h3><ul><li>SHIFT und eine Filtertaste schaltet jetzt auch GABBER, TRIBE und FRENCH aus und wieder ein</li><li>Die Lampe der Filtertaste bleibt an, wenn du zwischen zwei Parts mit neuen Filtern wechselst</li></ul><h3>Auf der Webseite</h3><ul><li>Wählst du eine andere Firmware, bleiben deine Patterns erhalten. Eine falsche Datei ersetzt nichts mehr</li><li>Der Emulator braucht weniger Arbeitsspeicher, vor allem mit vielen Samples</li><li>Die Seite lädt weniger Daten</li><li>Baukasten: Die Felder für Effekte erscheinen erst, wenn eine Firmware da ist</li><li>Alles zurücksetzen fragt jetzt immer erst nach</li></ul></div></div>
+  <div class="groups"><h3>Am Gerät</h3><ul><li>SHIFT und eine Filtertaste schaltet jetzt auch GABBER, TRIBE und FRENCH aus und wieder ein</li><li>Die Lampe der Filtertaste bleibt an, wenn du zwischen zwei Parts mit neuen Filtern wechselst</li></ul><h3>Auf der Webseite</h3><ul><li>Wählst du eine andere Firmware, bleiben deine Patterns erhalten. Eine falsche Datei ersetzt nichts mehr</li><li>Der Emulator braucht weniger Arbeitsspeicher, vor allem mit vielen Samples</li><li>Die Seite lädt weniger Daten</li><li>Baukasten: Die Felder für Effekte erscheinen erst, wenn eine Firmware da ist</li><li>Alles zurücksetzen fragt jetzt immer erst nach</li><li>Balken zeigen, wie weit CUTOFF und RESONANCE bei GABBER, TRIBE und FRENCH reichen</li><li>Bessere Lesbarkeit und Bedienung mit Vorleseprogrammen, Menüleiste passt aufs iPad</li></ul></div></div>
   <details class="older"><summary>Frühere Versionen</summary>
   <div class="new"><div><b>0.3.0.4</b><span>Alpha, 23. Dezember 2026.</span></div>
   <div class="groups"><h3>Klang</h3><ul><li>GABBER, TRIBE und FRENCH liegen direkt auf den Tasten LPF, HPF und BPF, hinter den bekannten 16 Filtern. CUTOFF, RESONANCE und EG INT steuern sie, der Insert-Effekt bleibt frei</li><li>Die Filter auf den Insert-Plätzen ab 75 sind wieder raus</li></ul><h3>Am Gerät</h3><ul><li>Neue Pixelschrift im Stil alter Handheld-Rollenspiele</li></ul><h3>Auf der Webseite</h3><ul><li>Schalter für Deutsch und Englisch oben rechts</li><li>Beim Start des Emulators laufen die Regler nicht mehr sichtbar durch</li><li>Der Emulator sagt Bescheid, wenn deine gespeicherte Firmware älter ist als die Seite</li></ul></div></div>
@@ -279,8 +282,9 @@ nav #play.go{background:var(--y);color:#000}
   <h3>Neun Filter mehr</h3>
   <p class="lead">Drei Stile, je als LPF, HPF und BPF. Drück die Filtertaste weiter, hinter Acid kommen GABBER, TRIBE und FRENCH. Der Insert-Effekt des Parts bleibt dabei frei, zum Beispiel für eine Zerre dahinter.</p>
   <div class="styles"><div><h3>GABBER</h3><p>Bauart MS20 mit wenig Resonanz. Der Tiefpass macht nie ganz zu, die Kick bleibt dick.</p></div><div><h3>TRIBE</h3><p>Bauart MG und P5, immer mit kräftiger Resonanz. Für rollende Bässe und lange Aufbauten.</p></div><div><h3>FRENCH</h3><p>Bauart Acid mit schneidender Resonanz, greift höher. Für schnelle Kicks und Screeches.</p></div></div>
+  <p class="lead">Die Balken zeigen, welchen Bereich der volle Reglerweg abdeckt, auf Korgs Skala von 0 bis 127.</p>
   <div class="feat"><div class="slots" id="slotmap"></div><div><h3>Samples wie bei Hacktribe</h3><p>Vorne liegen Korgs und Hacktribes Oszillatoren, deine eigenen Samples auf 501 bis 999. Deine Hacktribe-Patterns und deine Sample-Datei passen damit weiter.</p></div></div>
-  <div class="scroll"><table><caption>Im Vergleich</caption><thead><tr><th></th><th>Hacktribe</th><th>BLECHTRIBE</th><th>Wasptribe</th></tr></thead><tbody>
+  <div class="scroll"><table><caption>Im Vergleich</caption><thead><tr><td></td><th>Hacktribe</th><th>BLECHTRIBE</th><th>Wasptribe</th></tr></thead><tbody>
   <tr><th>Filter auf den Tasten</th><td>16</td><td>16</td><td>25</td></tr><tr><th>Oszillatoren</th><td>256 extra</td><td>76 extra, mit Hacktribe 256</td><td>256 extra</td></tr><tr><th>Extra Grooves und Skalen</th><td>ja</td><td>mit Hacktribe</td><td>ja</td></tr><tr><th>Plugins, zweiter Master-Effekt</th><td>nein</td><td>ja</td><td>ja</td></tr><tr><th>Displaylicht</th><td>weiß</td><td>weiß, einstellbar</td><td>gelb, einstellbar</td></tr></tbody></table></div>
 </section>
 
@@ -666,6 +670,16 @@ const $ = id => document.getElementById(id);
 /* the wasp's head from the start image */
 { const c = $("head").getContext("2d"); c.fillStyle = "#fbd200"; for (let p = 0; p < 8; p++) for (let x = 0; x < 128; x++) { const b = parseInt(SPLASH.substr((p * 128 + x) * 2, 2), 16); for (let r = 0; r < 8; r++) if (!(b >> (7 - r) & 1)) c.fillRect(x, p * 8 + r, 1, 1); } }
 
+/* how far a full turn of CUTOFF and RESONANCE reaches: from, to of LPF, HPF and BPF, as in firmware/filter-types.json */
+const RANGES = [
+  [[24, 127, 0, 60], [0, 96, 0, 64], [34, 104, 24, 76]],
+  [[8, 120, 56, 122], [0, 112, 60, 122], [18, 112, 60, 122]],
+  [[34, 127, 72, 124], [10, 108, 68, 122], [44, 116, 76, 124]],
+];
+document.querySelectorAll(".styles > div").forEach((e, i) => {
+  const bar = (from, to) => `<i style="left:${from / 1.27}%;right:${100 - to / 1.27}%"></i>`;
+  e.insertAdjacentHTML("beforeend", `<ul class="range"><li aria-hidden="true"><b></b><span>CUTOFF</span><span>RESONANCE</span></li>${RANGES[i].map(([a, b, c, d], k) => { const name = ["LPF", "HPF", "BPF"][k]; return `<li><b aria-label="${name}: CUTOFF ${a} bis ${b}, RESONANCE ${c} bis ${d}" role="img">${name}</b><em>${bar(a, b)}</em><em>${bar(c, d)}</em></li>`; }).join("")}</ul>`);
+});
 $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "Hacktribe"], ["none", 226, ""], ["own", 499, "deine Samples"]]]].map(([n, p]) => `<div><b>${n}</b><span>${p.map(([c, w, t]) => `<i class="${c}" style="flex:${w}">${t}</i>`).join("")}</span></div>`).join("");
 
 /* sample packer */
@@ -795,6 +809,7 @@ const TEXTS = {
   "Eigene Samples": "Your own samples", "Pack im Sample-Packer deine Samples in eine e2sSample.all. Mit In den Emulator liegen sie gleich auf der Karte.": "Pack your samples into an e2sSample.all in the sample packer. Send to emulator puts them right on the card.", "Datei nach KORG/wasptribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 501 findest du am Rad SAMPLE/OSC.": "Put the file into KORG/wasptribe/Sample/ on the card and switch the Electribe on again. You find samples from slot 501 on the SAMPLE/OSC dial.",
   // news
   "Baukasten: Die Felder für Effekte erscheinen erst, wenn eine Firmware da ist": "Builder: the fields for effects only appear once there is a firmware", "Alles zurücksetzen fragt jetzt immer erst nach": "Reset everything now always asks first",
+  "Balken zeigen, wie weit CUTOFF und RESONANCE bei GABBER, TRIBE und FRENCH reichen": "Bars show how far CUTOFF and RESONANCE reach with GABBER, TRIBE and FRENCH", "Bessere Lesbarkeit und Bedienung mit Vorleseprogrammen, Menüleiste passt aufs iPad": "Easier to read and to use with screen readers, and the menu bar fits the iPad",
   "Frühere Versionen": "Earlier versions",
   "SHIFT und eine Filtertaste schaltet jetzt auch GABBER, TRIBE und FRENCH aus und wieder ein": "SHIFT and a filter key now also switches GABBER, TRIBE and FRENCH off and on again", "Die Lampe der Filtertaste bleibt an, wenn du zwischen zwei Parts mit neuen Filtern wechselst": "The light of the filter key stays on when you change between two parts with new filters",
   "Alpha, 23. Dezember 2026.": "Alpha, 23 December 2026.", "Alpha, 23. Dezember 2026. Der erste halböffentliche Release.": "Alpha, 23 December 2026. The first semi-public release.", "Am Gerät": "On the device", "Auf der Webseite": "On the website",
@@ -809,6 +824,7 @@ const TEXTS = {
   // features
   "Was Wasptribe dazupackt": "What Wasptribe adds", "Neun Filter mehr": "Nine more filters", "Drei Stile, je als LPF, HPF und BPF. Drück die Filtertaste weiter, hinter Acid kommen GABBER, TRIBE und FRENCH. Der Insert-Effekt des Parts bleibt dabei frei, zum Beispiel für eine Zerre dahinter.": "Three styles, each as LPF, HPF and BPF. Keep pressing the filter key: behind Acid come GABBER, TRIBE and FRENCH. The part's insert effect stays free, for a distortion behind it for example.",
   "Bauart MS20 mit wenig Resonanz. Der Tiefpass macht nie ganz zu, die Kick bleibt dick.": "MS20 type with little resonance. The low-pass never closes completely, so the kick stays fat.", "Bauart MG und P5, immer mit kräftiger Resonanz. Für rollende Bässe und lange Aufbauten.": "MG and P5 type, always with strong resonance. For rolling basses and long builds.", "Bauart Acid mit schneidender Resonanz, greift höher. Für schnelle Kicks und Screeches.": "Acid type with cutting resonance that works higher up. For fast kicks and screeches.",
+  "Die Balken zeigen, welchen Bereich der volle Reglerweg abdeckt, auf Korgs Skala von 0 bis 127.": "The bars show the range that a full turn of the knob covers, on Korg's scale from 0 to 127.",
   "Samples wie bei Hacktribe": "Samples as in Hacktribe", "Vorne liegen Korgs und Hacktribes Oszillatoren, deine eigenen Samples auf 501 bis 999. Deine Hacktribe-Patterns und deine Sample-Datei passen damit weiter.": "Korg's and Hacktribe's oscillators come first, your own samples are on 501 to 999. Your Hacktribe patterns and your sample file still fit.", "Platz 1 bis 999": "Slots 1 to 999", "deine Samples": "your samples",
   "Im Vergleich": "Compared", "Filter auf den Tasten": "Filters on the keys", "Oszillatoren": "Oscillators", "256 extra": "256 extra", "76 extra, mit Hacktribe 256": "76 extra, 256 with Hacktribe", "Extra Grooves und Skalen": "Extra grooves and scales", "ja": "yes", "nein": "no", "mit Hacktribe": "with Hacktribe", "Plugins, zweiter Master-Effekt": "Plugins, second master effect", "Displaylicht": "Display light", "weiß": "white", "weiß, einstellbar": "white, adjustable", "gelb, einstellbar": "yellow, adjustable",
   // install
@@ -880,7 +896,7 @@ const PATTERNS = [
   [/^Lese (\d+) von (\d+): (.*)$/, "Reading $1 of $2: $3"], [/^(\d+) von (\d+): (.*)$/, "$1 of $2: $3"], [/^Am Gerät: (.*)$/, "On the device: $1"],
   [/^(\d+) dazugekommen\.(.*)$/, (_, n, rest) => `${n} added.${rest.replace(/(\d+) Samples aus (\S+) auf freie Plätze gelegt\./g, "$1 samples from $2 moved to free slots.").replace("Nicht geklappt:", "Did not work:").replace("alle Plätze sind voll", "all slots are full").replace(/(\d+) Einträge aus (\S+) sind kaputt/g, "$1 entries from $2 are broken")}`],
   [/^Nicht gespeichert: (.*)$/, "Not saved: $1"], [/^Kein Ton: (.*)$/, "No sound: $1"], [/^Angehalten: (.*?)(?: Zeile (\d+))?$/, (_, t, n) => `Stopped: ${t}${n ? ` line ${n}` : ""}`], [/^Der Emulator startet hier nicht: (.*)$/, "The emulator does not start here: $1"],
-  [/^([\d.,]+) s, (Stereo|Mono)$/, (_, s, m) => `${s.replace(",", ".")} s, ${m.toLowerCase()}`], [/^Platz von (.*)$/, "Slot of $1"], [/^Name auf Platz (\d+)$/, "Name in slot $1"],
+  [/^([\d.,]+) s, (Stereo|Mono)$/, (_, s, m) => `${s.replace(",", ".")} s, ${m.toLowerCase()}`], [/^([LHB]PF): CUTOFF (\d+) bis (\d+), RESONANCE (\d+) bis (\d+)$/, "$1: CUTOFF $2 to $3, RESONANCE $4 to $5"], [/^Platz von (.*)$/, "Slot of $1"], [/^Name auf Platz (\d+)$/, "Name in slot $1"],
   [/^(\d+) frei( \(geändert\))?$/, "$1 free"], [/^(\d+ .*) \(geändert\)$/, "$1 (changed)"], [/^Nummer (\S+)$/, "Number $1"], [/^Verbindung (\d+)$/, "Connection $1"], [/^Baustein (\d+)$/, "Building block $1"], [/^([12]): (.+)$/, "$1: $2"],
   [/^(.*) liegt auf Platz (\d+), am Gerät am Rad (.*)\.$/, "$1 is in slot $2, on the device on the $3 dial."], [/^(.*) weg$/, "Remove $1"], [/^(.*) lässt sich nicht laden \((\d+)\)$/, "$1 cannot be loaded ($2)"],
 ];

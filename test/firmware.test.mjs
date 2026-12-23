@@ -46,6 +46,13 @@ test("the insert list ends with BLECHTRIBE's own effects: 38 of Korg's and the c
   assert.ok(added.every(p => !/GABBER|TRIBE|FRENCH/.test(p.name)));
 });
 
+test("the page's bars show the ranges of cutoff and resonance the firmware sets", () => {
+  const read = f => readFileSync(new URL(`../${f}`, import.meta.url), "utf8"), page = read("site/page.js").match(/const RANGES = (\[[\s\S]*?\n\]);/)[1].replace(/,\n\]/, "\n]");
+  const code = Buffer.from(JSON.parse(read("firmware/filter-types.json")).changes[0].bytes, "hex"), at = code.indexOf("GABBER LPF") - 36;
+  const top = n => Math.min(127, n), built = [0, 1, 2].map(style => [0, 1, 2].map(key => { const [a, w, c, v] = code.subarray(at + 4 * (3 * key + style)); return [a, top(a + w), c, top(c + v)]; }));
+  assert.deepEqual(JSON.parse(page), built);
+});
+
 test("start image and version are Wasptribe's", () => {
   const splash = JSON.parse(readFileSync(new URL("../firmware/splash.json", import.meta.url), "utf8"));
   assert.equal(splash.changes[0].bytes.length, 2048);
