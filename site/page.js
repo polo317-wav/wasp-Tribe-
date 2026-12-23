@@ -81,3 +81,5 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
   }
   $("gstart").onclick = () => step(0); $("gnext").onclick = () => step(now + 1); $("gend").onclick = () => step(-1); }
 }
+/* WASP CHOPPER's version as its own site names it; the one in the page stays if that cannot be read */
+fetch("/wasp-chopper/emulator/fw/firmware.json").then(r => r.json()).then(j => { if (/^\d+(\.\d+){2,3}$/.test(j.version)) document.getElementById("chv").textContent = j.version; }).catch(() => {});

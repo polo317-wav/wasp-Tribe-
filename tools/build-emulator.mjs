@@ -64,6 +64,7 @@ new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { 
 </script>
 </body></html>
 `);
+writeFileSync(join(docs, "version.json"), JSON.stringify({ version: VERSION }) + "\n");   // WASP CHOPPER's site reads it
 writeFileSync(join(docs, "tutorial.md"), `# Tutorial
 
 Zehn Schritte, im Emulator und am Gerät. Auf der [Webseite](index.html#tutorial) führt dich der Emulator durch.
