@@ -23,7 +23,7 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 - Eigener Kartenordner `KORG/wasptribe`
 - Beim ersten Start fragt Wasptribe, ob es den alten Ordner von BLECHTRIBE oder Hacktribe kopieren soll. MENU kopiert Samples, Patterns, Plugins und Einstellungen, der alte Ordner bleibt
 - Sample-Packer: führt mehrere `e2sSample.all` zusammen, doppelte Plätze löst er selbst
-- Das 3D-Gerät der Webseite ist neu gebaut: eine Wespe mit Facettenaugen, Flügeln und Waben als Pads
+- Das 3D-Modell auf der Webseite ist weg
 
 **0.0.2** (23. Dezember 2026)
 - Basis ist jetzt Hacktribe: alle seine Oszillatoren, Grooves, Skalen und Menüs, eigene Samples wie dort auf 501 bis 999
@@ -34,7 +34,7 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 - WASP 303 ist fest eingebaut und hat einen eigenen Reiter im Menü: OSC EDIT wird Glide, Slides und Accents je Step
 - Statt Blechy tanzt eine Wespe auf der letzten Menüseite
 - Alles andere bleibt wie bei Hacktribe + BLECHTRIBE: Einstellungen, Plugins, Patterns und Samples der Karte laufen weiter
-- Kuhler Buhlers Emulator ist auf der Webseite, das 3D-Gerät ist schwarz
+- Kuhler Buhlers Emulator ist auf der Webseite
 
 **0.0.1** (23. Dezember 2026)
 - Alle Funktionen von BLECHTRIBE 1.4.11, dazu Hacktribes Oszillatoren, Inserts und Master-Effekte
@@ -110,7 +110,6 @@ mischen. Sie dient hier als Wissensquelle.
 Gebraucht werden Node.js 20, Python 3.10 und git.
 
 ```bash
-npm install                                 # nur für die Webseite und die Tests
 npm run setup                               # holt BLECHTRIBE 1.4.11, einmalig
 npm run firmware -- /pfad/SYSTEM.VSB        # baut, prüft im Emulator, legt dist/SYSTEM.VSB an
 npm run samples -- MeineWavs                # e2sSample.all ab Platz 501

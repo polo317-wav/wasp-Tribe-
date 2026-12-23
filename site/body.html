@@ -2,9 +2,8 @@
 <main>
 <section class="tour" id="start">
   <div class="stage">
-    <canvas id="head" width="128" height="64" role="img" aria-label="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
-    <canvas id="box" aria-hidden="true"></canvas>
-    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div>
+    <div class="hero"><canvas id="head" width="128" height="64" role="img" aria-label="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
+    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
   <ol class="steps" id="steps">
     <li><h2>PLAY drücken</h2><p>16 Parts, 16 Pads, bis zu 64 Schritte. Das Demo-Pattern läuft sofort.</p></li>
     <li><h2>Filter drehen</h2><p>16 Filter auf den drei Tasten, dazu 17 neue als Insert-Effekt.</p></li>
@@ -51,9 +50,9 @@ npm run emulator:firmware</pre>
 <section class="band cream" id="news">
   <h2>Update News</h2>
   <div class="new"><div><b>0.0.3</b><span>23. Dezember 2026, Alpha</span></div>
-  <ul><li>Wasptribe hat einen eigenen Kartenordner: KORG/wasptribe</li><li>Beim ersten Start fragt es, ob es deinen alten Ordner von BLECHTRIBE oder Hacktribe kopieren soll. MENU kopiert Samples, Patterns, Plugins und Einstellungen, der alte Ordner bleibt</li><li>Sample-Packer: führt mehrere e2sSample.all zusammen</li><li>Das 3D-Gerät ist neu gebaut: eine Wespe mit Facettenaugen als Reglern, Flügeln und Waben als Pads</li></ul></div>
+  <ul><li>Wasptribe hat einen eigenen Kartenordner: KORG/wasptribe</li><li>Beim ersten Start fragt es, ob es deinen alten Ordner von BLECHTRIBE oder Hacktribe kopieren soll. MENU kopiert Samples, Patterns, Plugins und Einstellungen, der alte Ordner bleibt</li><li>Sample-Packer: führt mehrere e2sSample.all zusammen</li><li>Das 3D-Modell auf der Startseite ist weg</li></ul></div>
   <h3>0.0.2</h3>
-  <ul class="old"><li>Basis ist jetzt Hacktribe: alle seine Oszillatoren, Grooves, Skalen und Menüs sind dabei, eigene Samples liegen wie dort auf 501 bis 999</li><li>Zum ersten Mal mit Korgs echter Firmware gebaut und im Firmware-Emulator gestartet</li><li>Sample-Packer: Samples ab Platz 601 spielten falsche Töne, behoben</li><li>Der Wespenkopf bleibt auch beim Laden der Samples stehen, mit Prozentanzeige</li><li>Das Display ist vom ersten Moment an gelb</li><li>Der Emulator von Kuhler Buhler ist auf der Seite</li><li>WASP 303 hat einen eigenen Reiter im Menü: OSC EDIT wird Glide, Slides und Accents setzt du mit den Pads</li><li>Statt Blechy tanzt eine Wespe auf der letzten Menüseite</li><li>Kommst du von Hacktribe mit BLECHTRIBE, laufen Einstellungen, Plugins, Patterns und Samples weiter</li><li>Das 3D-Gerät ist schwarz, mit Waben als Pads und Wespenstreifen</li></ul>
+  <ul class="old"><li>Basis ist jetzt Hacktribe: alle seine Oszillatoren, Grooves, Skalen und Menüs sind dabei, eigene Samples liegen wie dort auf 501 bis 999</li><li>Zum ersten Mal mit Korgs echter Firmware gebaut und im Firmware-Emulator gestartet</li><li>Sample-Packer: Samples ab Platz 601 spielten falsche Töne, behoben</li><li>Der Wespenkopf bleibt auch beim Laden der Samples stehen, mit Prozentanzeige</li><li>Das Display ist vom ersten Moment an gelb</li><li>Der Emulator von Kuhler Buhler ist auf der Seite</li><li>WASP 303 hat einen eigenen Reiter im Menü: OSC EDIT wird Glide, Slides und Accents setzt du mit den Pads</li><li>Statt Blechy tanzt eine Wespe auf der letzten Menüseite</li><li>Kommst du von Hacktribe mit BLECHTRIBE, laufen Einstellungen, Plugins, Patterns und Samples weiter</li></ul>
   <div class="shots"><img src="lib/wespe.gif" width="512" height="256" loading="lazy" alt="Die Wespe winkt und sagt Hauste rinn meen Akhi, dann tanzt sie und sagt Altaa, dit schiebt ja richtsch meen Freund"><img src="lib/303.png" width="512" height="256" loading="lazy" alt="Reiter WASP 303 mit Mode, Part, Glide, Accent, Sound und New Line"><img src="lib/303-steps.png" width="512" height="256" loading="lazy" alt="Step-Seite von WASP 303 mit Slides und Accents"></div>
   <h3>0.0.1</h3>
   <p>17 neue Filter, WASP 303, gelbes Display, Wespenkopf als Startbild, diese Webseite mit Emulator, Sample-Packer und Tutorial.</p>

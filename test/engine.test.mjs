@@ -1,7 +1,7 @@
 /** The sound engine, rendered offline: slopes of the filters, slide and accent, no runaway numbers. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { Engine, FILTER_TYPES, Ladder, MFX, MODS, OSCS, Svf, drumKit, newPattern, nextFilter } from "../emulator/src/engine.mjs";
+import { BEATS, Engine, FILTER_TYPES, GROOVES, INSERTS, Ladder, MFX, MODS, OSCS, Svf, drumKit, newPattern, nextFilter } from "../emulator/src/engine.mjs";
 import { FILTERS } from "../firmware/filters.mjs";
 const SR = 48000;
 
@@ -39,7 +39,7 @@ test("oscillators sit on the slots of the firmware, without a gap or a double", 
 });
 
 function render(setup, seconds = 1) {
-  const e = new Engine(SR, FILTERS); for (const s of drumKit(SR)) e.sample(s.slot, s.rate, s.data);
+  const e = new Engine(SR, [...FILTERS, ...INSERTS]); for (const s of drumKit(SR)) e.sample(s.slot, s.rate, s.data);
   setup(e);
   const L = new Float32Array(SR * seconds), R = new Float32Array(SR * seconds);
   for (let i = 0; i < L.length; i += 128) e.process(L.subarray(i, i + 128), R.subarray(i, i + 128));

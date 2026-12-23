@@ -20,23 +20,17 @@ p{margin:0 0 16px;max-width:64ch}a{color:inherit;text-underline-offset:3px;text-
 .top{position:fixed;inset:0 0 auto;z-index:20;height:56px;display:flex;align-items:center;gap:22px;padding:0 max(16px,env(safe-area-inset-left));background:#000;font-size:15px}
 .top b{color:var(--y);font-size:16px}.top b a,.top nav a{text-decoration:none}
 .top nav{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;flex:1}.top nav a{color:var(--t2);white-space:nowrap;padding:14px 0;flex:none}.top nav a:hover{color:var(--y)}
-/* the hero: his wasp's head large, the machine before it, four steps while scrolling */
+/* the hero: the wasp's head large, the name beside it, four steps below */
 .tour{position:relative;background:#000}
-.stage{position:relative;padding:56px 20px 24px;min-height:100svh;overflow:clip}
+.stage{padding:72px max(20px,calc((100% - 1300px)/2)) 24px}.hero{display:grid;gap:20px 48px;align-items:center}
+@media(min-width:821px){.hero{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);min-height:calc(78svh - 72px)}}
+@media(max-width:820px){.copy p{margin-bottom:14px}.copy .btn{padding:0 14px;font-size:15px}.top{gap:14px}.top b{font-size:14px}}
 #head{display:block;width:min(100%,900px);image-rendering:pixelated}
-#box{display:none}
 .copy{position:relative;max-width:620px}
 h1{color:var(--y);font-size:clamp(44px,6.4vw,100px);line-height:.95;margin:0 0 14px}
 .copy p{max-width:min(100%,34em);font-size:clamp(18px,1.7vw,22px);line-height:1.35;margin-bottom:20px}
 .steps{list-style:none;margin:0;padding:48px 0 32px;display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
 .steps h2{font-size:clamp(30px,4.4vw,60px);margin-bottom:10px}.steps p{max-width:30ch;margin:0;font-size:18px}
-.has3d .tour{height:520svh}.has3d .stage{position:sticky;top:0;height:100svh;padding:0}
-.has3d #box{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
-.has3d #head{position:absolute;left:-3vw;top:56px;width:min(62vw,calc((100svh - 56px)*1.15));opacity:.96}
-.has3d .copy{position:absolute;left:max(20px,calc((100% - 1300px)/2));bottom:5svh;pointer-events:none}.has3d .copy a{pointer-events:auto}
-.has3d .steps{display:block;padding:0;position:absolute;inset:0;pointer-events:none}
-.has3d .steps li{position:absolute;left:max(20px,calc((100% - 1300px)/2));top:34%;width:min(38vw,460px);visibility:hidden}
-@media(max-width:820px){.has3d #head{width:112vw;left:-6vw}.has3d .steps li{top:auto;bottom:9svh;width:auto;right:20px}.has3d .copy{right:20px;bottom:max(16px,env(safe-area-inset-bottom))}.copy p{margin-bottom:14px}.copy .btn{padding:0 14px;font-size:15px}.top{gap:14px}.top b{font-size:14px}}
 /* update news */
 .new{display:grid;gap:20px 48px;grid-template-columns:auto minmax(0,1fr)}.new b{font-size:clamp(64px,13vw,170px);line-height:.9}.new span{display:block;margin-top:10px;color:var(--t2)}
 .new ul{margin:0;padding-left:20px;display:grid;gap:10px;align-content:center}
@@ -75,7 +69,6 @@ footer{padding:40px max(20px,calc((100% - 1160px)/2)) 60px;color:var(--t2);font-
 #kimg{display:block;width:100%;height:auto;border-radius:12px;margin-bottom:24px}
 .cream h3{margin:40px 0 6px;font-size:22px}
 .slots .none{background:#1d1c19}
-@media(min-width:821px){.has3d .copy{max-width:38vw}}
 .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:32px 0}.shots img{display:block;width:100%;height:auto;border-radius:8px;image-rendering:pixelated}
 @media(max-width:820px){.shots{grid-template-columns:1fr}}
 .old{padding-left:20px;display:grid;gap:8px;max-width:72ch}

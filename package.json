@@ -16,9 +16,5 @@
     "emulator": "node tools/build-emulator.mjs",
     "emulator:firmware": "node tools/firmware-emulator.mjs",
     "test": "node --test --test-concurrency=1 test/*.test.mjs"
-  },
-  "devDependencies": {
-    "esbuild": "0.25.0",
-    "three": "0.170.0"
   }
 }
