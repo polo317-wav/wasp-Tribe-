@@ -1,18 +1,20 @@
 <header class="top"><b><a href="#start">WASPTRIBE</a></b><nav aria-label="Seite"><a href="#emulator">Emulator</a><a href="#packer">Sample-Packer</a><a href="#baukasten">Baukasten</a><a href="#tutorial">Tutorial</a><a href="#news">Update News</a><a href="#funktionen">Funktionen</a><a href="#aufspielen">Aufspielen</a></nav><div class="lang" role="group" aria-label="Sprache"><button data-lang="de" aria-pressed="true" aria-label="Deutsch">DE</button><button data-lang="en" aria-pressed="false" aria-label="Englisch">EN</button></div></header>
-<aside class="alpha" aria-label="Hinweis zur Alpha"><div><strong>Alpha 0.3.0.5: Die Firmware wird noch getestet</strong><p>Bisher lief sie nur im Emulator, noch auf keiner echten Electribe. Es kann noch Fehler geben, und eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
 <main>
 <section class="tour" id="start">
   <div class="stage">
+    <canvas id="swarm" aria-hidden="true"></canvas>
     <div class="hero"><canvas id="head" width="128" height="64" role="img" aria-label="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
-    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
+    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><p class="tested"><b>Alpha 0.3.0.5</b> <a href="#aufspielen">Wird noch getestet, lief noch auf keinem Gerät</a></p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
   <ol class="steps" id="steps">
     <li><h2>PLAY drücken</h2><p>ZIP wählen, dann läuft die echte Firmware mit einem Demo-Beat.</p></li>
     <li><h2>Filter drehen</h2><p>25 Filter auf den drei Tasten, neu sind GABBER, TRIBE und FRENCH.</p></li>
     <li><h2>Acid würfeln</h2><p>WASP 303 schreibt die Linie, mit Accent und Slide.</p></li>
     <li><h2>Samples packen</h2><p>Ordner reinziehen, e2sSample.all speichern, auf die Karte.</p></li>
+    <li class="you"><h2>Jetzt du</h2><p>Direkt hier drunter wartet der Emulator.</p></li>
   </ol>
   </div>
 </section>
+<aside class="alpha" aria-label="Hinweis zur Alpha"><div><strong>Alpha 0.3.0.5: Die Firmware wird noch getestet</strong><p>Bisher lief sie nur im Emulator, noch auf keiner echten Electribe. Es kann noch Fehler geben, und eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
 <section id="emulator" aria-label="Emulator"><div class="emu">{{EMULATOR}}</div>
 <div id="guide" role="status" hidden><h3></h3><p></p><p class="dev"></p><div class="cta"><button class="btn go" id="gnext">Weiter</button><button class="btn" id="gend">Beenden</button></div></div></section>
 

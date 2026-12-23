@@ -35,6 +35,7 @@ ${tutorial}
 ${plain(read("emulator/src/demo.mjs"))}
 ${read("emulator/src/face.js")}
 ${read("site/page.js")}
+${read("site/film.js")}
 ${plain(read("site/english.mjs"))}
 ${read("site/language.js")}`.replaceAll("</script", "<\\/script");   // must not end the script
 

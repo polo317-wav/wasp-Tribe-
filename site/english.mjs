@@ -14,6 +14,7 @@ export const TEXTS = {
   "Filter drehen": "Turn the filters", "25 Filter auf den drei Tasten, neu sind GABBER, TRIBE und FRENCH.": "25 filters on the three keys. GABBER, TRIBE and FRENCH are new.",
   "Acid würfeln": "Roll some acid", "WASP 303 schreibt die Linie, mit Accent und Slide.": "WASP 303 writes the line, with accents and slides.",
   "Ordner reinziehen, e2sSample.all speichern, auf die Karte.": "Drop in a folder, save e2sSample.all, put it on the card.",
+  "Wird noch getestet, lief noch auf keinem Gerät": "Still being tested, has not run on a device yet", "Jetzt du": "Your turn", "Direkt hier drunter wartet der Emulator.": "The emulator is waiting right below.",
   // packer
   "Zieh deine Samples rein, vergib Plätze und Namen, speicher die": "Drop in your samples, give them slots and names, and save", "für die Karte. Alles passiert in deinem Browser, nichts wird hochgeladen.": "for the card. Everything happens in your browser, nothing is uploaded.",
   "Samples hierher ziehen oder antippen": "Drop samples here or tap",
