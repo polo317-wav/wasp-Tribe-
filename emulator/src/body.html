@@ -1,12 +1,23 @@
+<div id="machine">
 <div class="b">
   <div class="face">
-    <canvas id="lcd" width="512" height="256" role="img" aria-label="Display der Electribe"></canvas>
-    <div class="enc">
-      <label>OSC / Sample<select id="osc"></select></label>
-      <div class="keys" id="filterkeys" role="group" aria-label="Filter"><button id="k0">LPF</button><button id="k1">HPF</button><button id="k2">BPF</button></div>
-      <label>Insert-Effekt (IFX)<select id="ifx"></select></label>
-      <label>Modulation<select id="mod"></select></label>
+    <div>
+      <canvas id="lcd" width="512" height="256" role="img" aria-label="Display der Electribe"></canvas>
+      <div class="row pw"><button id="power" aria-pressed="true">Ein / Aus</button><label class="grow">Lautstärke<input id="vol" type="range" min="0" max="100" value="100"></label></div>
     </div>
+    <div class="ctl" role="group" aria-label="Menü">
+      <button id="less1" aria-label="Hauptrad links">&minus;</button><div id="dial" tabindex="0" role="spinbutton" aria-label="Hauptrad"><i></i></div><button id="more1" aria-label="Hauptrad rechts">+</button>
+      <button id="editl" aria-label="EDIT zurück">&lt; EDIT</button><button id="menu" aria-pressed="false">MENU ENTER</button><button id="editr" aria-label="EDIT weiter">EDIT &gt;</button>
+      <button id="shift" aria-pressed="false">SHIFT</button><button id="exit">EXIT</button><button id="write">WRITE</button>
+      <button id="partl" aria-label="Part zurück">&lt; PART</button><button id="erase" aria-pressed="false">PART ERASE</button><button id="partr" aria-label="Part weiter">PART &gt;</button>
+    </div>
+  </div>
+  <div class="enc">
+    <label>OSC / Sample<select id="osc"></select></label>
+    <label>Insert-Effekt (IFX)<select id="ifx"></select></label>
+    <label>Modulation<select id="mod"></select></label>
+    <div class="keys" id="filterkeys" role="group" aria-label="Filter"><button id="k0">LPF</button><button id="k1">HPF</button><button id="k2">BPF</button></div>
+    <div class="keys" role="group" aria-label="Part schalten"><button id="ampeg" aria-pressed="false">Amp EG</button><button id="ifxon" aria-pressed="false">IFX an</button><button id="sendon" aria-pressed="false">MFX Send</button></div>
   </div>
 </div>
 
@@ -46,8 +57,9 @@
 
 <section class="b two">
   <div>
-    <h3>Master-Effekt</h3>
-    <div class="row"><label class="grow">Typ<select id="mfx"></select></label><button id="hold" aria-pressed="false">Halten</button></div>
+    <h3>Touchpad</h3>
+    <div class="row"><label class="grow">Master-Effekt<select id="mfx"></select></label><button id="hold" aria-pressed="false">Halten</button></div>
+    <div class="keys" role="group" aria-label="Touchpad-Modus"><button id="tfx">Master FX</button><button id="tarp">Gate Arp</button><button id="tscale">Touch Scale</button></div>
     <div id="touch" tabindex="0" role="application" aria-label="Touchpad: X und Y des Master-Effekts, Pfeiltasten bewegen"><i></i></div>
   </div>
   <div>
@@ -59,3 +71,4 @@
 </section>
 
 <nav aria-label="Transport"><button id="rec" aria-pressed="false">REC</button><button id="stop">STOP</button><button id="play">PLAY</button><button id="tap">TAP</button></nav>
+</div>

@@ -23,6 +23,8 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 - Eigener Kartenordner `KORG/wasptribe`
 - Beim ersten Start fragt Wasptribe, ob es den alten Ordner von BLECHTRIBE oder Hacktribe kopieren soll. MENU kopiert Samples, Patterns, Plugins und Einstellungen, der alte Ordner bleibt
 - Sample-Packer: führt mehrere `e2sSample.all` zusammen, doppelte Plätze löst er selbst
+- Emulator mit ganzem Bedienfeld: Ein/Aus, Lautstärke, Hauptrad, MENU, EXIT, SHIFT, WRITE und EDIT, dazu 60 Menüseiten, 250 Patterns, Akkorde, Step Jump, Pattern Set, Gate Arp, Touch Scale, Motion Sequence, Sampling und Audio-Export
+- Emulator: 12 weitere Insert-Effekte und 6 weitere Master-Effekte
 - Das 3D-Modell auf der Webseite ist weg
 
 **0.0.2** (23. Dezember 2026)
@@ -98,7 +100,8 @@ mischen. Sie dient hier als Wissensquelle.
 
 `docs/` ist die fertige Webseite: Settings, Pages, Branch `main`, Ordner `/docs`.
 
-- **Emulator** mit Ton. Der Klang ist ein Nachbau, Korgs DSP läuft nicht mit.
+- **Emulator** mit Ton, Bedienfeld und Menüs. Klang, Effekte und Menüs sind nachgebaut, Korgs Firmware und DSP laufen nicht mit.
+  Nicht dabei: USB, MIDI Clock und Sync, SD-Karte, Plugins und Doom. MIDI-Noten gehen in Chrome und Edge.
 - **Sample-Packer:** WAV, MP3 und andere reinziehen, Plätze und Namen vergeben, `e2sSample.all` speichern. Eine vorhandene
   Datei lässt sich laden und ergänzen, Loops und Slices bleiben. Alles läuft im Browser.
 - **Tutorial:** zehn Schritte, die der Emulator zeigt und selbst abhakt.

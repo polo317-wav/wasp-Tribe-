@@ -24,8 +24,10 @@ ${read("site/decode.js")}
 const FILTERS = ${JSON.stringify(FILTERS)};
 const FONT = ${JSON.stringify(FONT.map(g => [...g]))};
 const SPLASH = "${JSON.parse(read("firmware/splash.json")).changes[0].bytes}";
+const WESPE = ${read("firmware/wespe-frames.json").trim()};
+const VERSION = "${VERSION}";
 ${tutorial}
-${read("emulator/src/app.js")}
+${read("emulator/src/app.js").replace("/* PANEL */", () => read("emulator/src/panel.js"))}
 ${read("site/page.js")}`.replaceAll("</script", "<\\/script");   // must not end the script
 
 const docs = join(ROOT, "docs");

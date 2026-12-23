@@ -1,36 +1,39 @@
 {
-const { Engine, OSCS, FILTER_TYPES, MODS, MFX, nextFilter, newPart, newPattern, newStep, drumKit } = E;
+const { Engine, OSCS, FILTER_TYPES, MODS, MFX, INSERTS, BEATS, GROOVES, nextFilter, newPart, newPattern, newStep, drumKit } = E, FX = [...FILTERS, ...INSERTS];
 const $ = id => document.getElementById(id), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const NOTE = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"], noteName = n => NOTE[n % 12] + (Math.floor(n / 12) - 1);
 const samples = new Map(drumKit(48000).map(s => [s.slot, s]));
 const oscName = slot => OSCS.find(o => o.slot === slot)?.name ?? samples.get(slot)?.name ?? "leer";
 let P, part = 0, mode = "TRIGGER", bar = 0, cursor = 0, step = -1, playing = false, rec = false, octave = 48, info = null, splash = performance.now() + 1700, dirty = true;
-let accent = 2, tb = true, line = 0;
+let accent = 2, tb = true, line = 0, pat = 0, next = -1, browse = -1, menu = null, shift = false;
+const edited = new Map(), lastFilter = [], wasp303 = { on: 0, part: 0, accent: 2, kind: 0, row: 0 }, sets = Array.from({ length: 64 }, (_, i) => i);
 const undo = [];
 
 /* ---------- audio: a worklet, or a ScriptProcessor where the page may not load one */
-let ctx = null, port = null, starting = null;
-const tell = m => { if (port) port(m); };
+let ctx = null, port = null, starting = null, out = null, volume = 100, power = true;
+const loudness = () => { if (out) out.gain.setTargetAtTime(power ? (volume / 100) ** 2 : 0, ctx.currentTime, 0.015); };
+let quiet = false;                                          // a pattern is made that nobody plays yet
+const tell = m => { if (port && !quiet) port(m); };
 function handle(engine, m) {
   if (m.load) engine.load(m.load); if (m.set) engine.set(...m.set); if (m.step) engine.setStep(...m.step); if (m.sample) engine.sample(...m.sample);
-  if (m.trig) engine.trigger(...m.trig); if (m.off !== undefined) engine.release(m.off); if (m.play) engine.play(); if (m.stop) engine.stop();
+  if (m.trig) engine.trigger(...m.trig); if (m.off !== undefined) engine.release(m.off); if (m.play) engine.play(); if (m.stop) engine.stop(); if (m.queue) engine.queue(m.queue); if (m.jump !== undefined) engine.jump(m.jump);
 }
 const processor = `const E=(${engineModule})(),handle=${handle};registerProcessor("wasp",class extends AudioWorkletProcessor{constructor(o){super();this.e=new E.Engine(sampleRate,o.processorOptions.fx);this.e.report=m=>this.port.postMessage(m);this.port.onmessage=m=>handle(this.e,m.data)}process(i,o){this.e.process(o[0][0],o[0][1]);return true}})`;
 function audio() {
   if (ctx) { if (ctx.state !== "running") ctx.resume(); return starting; }
   ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "interactive" });
-  ctx.resume();
+  ctx.resume(); out = ctx.createGain(); out.gain.value = (volume / 100) ** 2; out.connect(ctx.destination);
   starting = (async () => {
-    const heard = m => { step = m.step; dirty = true; if (m.step >= 0 && rec === "wait") rec = true; };
+    const heard = m => { step = m.step; dirty = true; if (m.loaded) arrived(); if (step >= 0) passed(step); if (m.step >= 0 && rec === "wait") rec = true; };
     try {
       const url = URL.createObjectURL(new Blob([processor], { type: "text/javascript" }));
       await ctx.audioWorklet.addModule(url);
-      const node = new AudioWorkletNode(ctx, "wasp", { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { fx: FILTERS } });
-      node.port.onmessage = e => heard(e.data); node.connect(ctx.destination); port = m => node.port.postMessage(m);
+      const node = new AudioWorkletNode(ctx, "wasp", { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { fx: FX } });
+      node.port.onmessage = e => heard(e.data); node.connect(out); port = m => node.port.postMessage(m);
     } catch {
-      const engine = new Engine(ctx.sampleRate, FILTERS), node = ctx.createScriptProcessor(1024, 0, 2);
+      const engine = new Engine(ctx.sampleRate, FX), node = ctx.createScriptProcessor(1024, 0, 2);
       engine.report = heard; node.onaudioprocess = e => engine.process(e.outputBuffer.getChannelData(0), e.outputBuffer.getChannelData(1));
-      node.connect(ctx.destination); port = m => handle(engine, m); window.waspNode = node;
+      node.connect(out); port = m => handle(engine, m); window.waspNode = node;
     }
     for (const s of samples.values()) tell({ sample: [s.slot, s.rate, s.data] });
     tell({ load: P });
@@ -41,8 +44,9 @@ function audio() {
 /* ---------- state */
 let saver = 0;
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
-const keep = () => { clearTimeout(saver); saver = setTimeout(() => store("wasptribe.pattern2", JSON.stringify(P)), 400); };
-const remember = () => { undo.push(JSON.stringify(P)); if (undo.length > 40) undo.shift(); };
+const persist = () => { store("wasptribe.pattern2", JSON.stringify(P)); store("wasptribe.now", pat); store("wasptribe.open", edited.has(pat) ? 1 : 0); };
+const keep = () => { if (quiet) return; edited.set(pat, P); clearTimeout(saver); saver = setTimeout(persist, 400); };
+const remember = () => { undo.push(JSON.stringify({ ...P, at: pat })); if (undo.length > 40) undo.shift(); };
 function set(key, value, who = part) { if (who < 0) P[key] = value; else P.parts[who][key] = value; tell({ set: [who, key, value] }); keep(); }
 function setStep(i, s, who = part) { P.parts[who].steps[i] = s; tell({ step: [who, i, s] }); keep(); }
 function show(title, value) { info = { title, value: String(value), until: performance.now() + 1300 }; dirty = true; }
@@ -82,22 +86,26 @@ const text = (t, x, y, on = 1) => { for (const ch of String(t)) { const g = FONT
 const box = (x, y, w, h, on = 1) => { for (let j = Math.max(0, y); j < Math.min(64, y + h); j++) for (let i = Math.max(0, x); i < Math.min(128, x + w); i++) dots[j * 128 + i] = on; };
 function screen(now) {
   dots.fill(0);
+  if (!power) { paint(); return; }
   const a = P.parts[part];
-  if (now < splash) { for (let p = 0; p < 8; p++) for (let c = 0; c < 128; c++) { const b = parseInt(SPLASH.substr((p * 128 + c) * 2, 2), 16); for (let r = 0; r < 8; r++) dots[(p * 8 + r) * 128 + c] = b >> (7 - r) & 1; } }
+  if (now < splash) { for (let p = 0; p < 8; p++) for (let c = 0; c < 128; c++) { const b = parseInt(SPLASH.substr((p * 128 + c) * 2, 2), 16); for (let r = 0; r < 8; r++) dots[(p * 8 + r) * 128 + c] = b >> (7 - r) & 1 ^ 1; } if (now > splash - 1100) { const t = `${Math.min(100, Math.round((now - splash + 1100) / 9))}%`; text(t, 126 - t.length * 6, 56); } }
   else if (info && now < info.until) {
     box(6, 10, 116, 44); box(8, 12, 112, 40, 0);
     text(info.title.slice(0, 18), 14, 18); text(info.value.slice(0, 18), 14, 32);
     if (info.bar !== undefined) box(14, 44, Math.round(info.bar * 100), 4);
-  } else {
-    box(0, 0, 128, 11); text(P.name.slice(0, 15), 3, 2, 0); text(P.tempo, 125 - String(P.tempo).length * 6, 2, 0);
-    text(`Part:${String(part + 1).padStart(2, "0")}`, 3, 15); text(mode.slice(0, 9), 125 - mode.slice(0, 9).length * 6, 15);
+  } else if (view(now)) { /* a menu or an app is on the display */ }
+  else {
+    const head = `${String(pat + 1).padStart(3, "0")}${edited.has(pat) ? "*" : " "}${P.name}`;
+    box(0, 0, 128, 11); text(head.slice(0, 17), 3, 2, 0); text(P.tempo, 125 - String(P.tempo).length * 6, 2, 0);
+    text(`Part:${String(part + 1).padStart(2, "0")}`, 3, 15); { const t = next >= 0 ? `NEXT:${String(next + 1).padStart(3, "0")}` : browse >= 0 ? `VIEW:${String(browse + 1).padStart(3, "0")}` : mode.slice(0, 9); text(t, 125 - t.length * 6, 15); }
     text(`OSC ${a.osc} ${oscName(a.osc)}`.slice(0, 20), 3, 26); text(`FLT ${FILTER_TYPES[a.filter].name}`, 3, 36);
-    text(`IFX ${a.ifxOn && a.ifx ? FILTERS[a.ifx - 1].name : "OFF"}`, 3, 46);
+    text(`IFX ${a.ifxOn && a.ifx ? FX[a.ifx - 1].name : "OFF"}`, 3, 46);
     for (let i = 0; i < 16; i++) { const s = (step >= 0 ? step - step % 16 : bar * 16) + i, on = a.steps[s].on; box(3 + i * 8 - 2, 57, 6, on ? 6 : 2); if (s === step) box(1 + i * 8, 55, 6, 1); }
   }
-  // DISPLAY INVERT is on by default: lit dots on dark. The start image comes with its own polarity, a set bit is a dark dot.
-  if (now < splash) for (let i = 0; i < 8192; i++) dots[i] ^= 1;
-  lcd.fillStyle = "#1a1503"; lcd.fillRect(0, 0, 512, 256); lcd.fillStyle = "#ffd400";
+  paint();
+}
+function paint() {
+  const [paper, ink] = lcdColors(); lcd.fillStyle = paper; lcd.fillRect(0, 0, 512, 256); lcd.fillStyle = ink;
   for (let y = 0; y < 64; y++) for (let x = 0; x < 128; x++) if (dots[y * 128 + x]) lcd.fillRect(x * 4, y * 4, 4, 4);
 }
 
@@ -105,13 +113,13 @@ function screen(now) {
 const KNOBS = [["cutoff", "Cutoff", 0, 127], ["reso", "Resonanz", 0, 127], ["egInt", "EG Int", -63, 63], ["decay", "Decay", 0, 127], ["attack", "Attack", 0, 127], ["oscEdit", "Osc Edit", 0, 127], ["ifxEdit", "IFX Edit", 0, 127],
   ["level", "Level", 0, 127], ["pan", "Pan", -63, 63], ["pitch", "Pitch", -63, 63], ["glide", "Glide", 0, 127], ["modSpeed", "Mod Speed", 0, 127], ["modDepth", "Mod Depth", 0, 127], ["send", "MFX Send", 0, 1]];
 $("knobs").innerHTML = KNOBS.map(([k, n, a, b]) => `<div class="kn" id="kn-${k}" tabindex="0" role="slider" aria-label="${n}" aria-valuemin="${a}" aria-valuemax="${b}"><i></i><span>${n}</span><b></b></div>`).join("");
-const MODES = ["TRIGGER", "SEQUENCER", "KEYBOARD", "MUTE"];
-$("modes").innerHTML = MODES.map(m => `<button id="m-${m}">${{ TRIGGER: "Trigger", SEQUENCER: "Steps", KEYBOARD: "Tasten", MUTE: "Mute" }[m]}</button>`).join("");
+const MODES = ["TRIGGER", "SEQUENCER", "KEYBOARD", "CHORD", "STEP JUMP", "PATTERN SET", "MUTE"], idOf = m => m.replace(" ", "");
+$("modes").innerHTML = MODES.map(m => `<button id="m-${idOf(m)}">${{ TRIGGER: "Trigger", SEQUENCER: "Steps", KEYBOARD: "Tasten", CHORD: "Akkorde", "STEP JUMP": "Step Jump", "PATTERN SET": "Pattern Set", MUTE: "Part Mute" }[m]}</button>`).join("");
 $("bars").innerHTML = [0, 1, 2, 3].map(i => `<button id="bar${i}" aria-label="Takt ${i + 1}">${i + 1}</button>`).join("");
 $("pads").innerHTML = Array.from({ length: 16 }, (_, i) => `<button id="pad${i}"><span>${i + 1}</span><small></small></button>`).join("");
 $("mod").innerHTML = MODS.map((m, i) => `<option value="${i}">${m.name}</option>`).join("");
 $("mfx").innerHTML = MFX.map((m, i) => `<option value="${i}">${m}</option>`).join("");
-$("ifx").innerHTML = `<option value="0">OFF</option>` + ["LPF", "HPF", "BPF", "ACID"].map(g => `<optgroup label="${g}">${FILTERS.map((f, i) => f.group === g ? `<option value="${i + 1}">${f.name}</option>` : "").join("")}</optgroup>`).join("");
+$("ifx").innerHTML = `<option value="0">OFF</option>` + ["LPF", "HPF", "BPF", "ACID", "MEHR"].map(g => `<optgroup label="${g === "MEHR" ? "Weitere Effekte" : g}">${FX.map((f, i) => f.group === g ? `<option value="${i + 1}">${f.name}</option>` : "").join("")}</optgroup>`).join("");
 function oscList() {
   const s = $("osc"); s.textContent = "";
   const add = (label, list) => { const g = document.createElement("optgroup"); g.label = label; for (const [v, n] of list) { const o = document.createElement("option"); o.value = v; o.textContent = `${v} ${n}`; g.append(o); } s.append(g); };
@@ -124,12 +132,12 @@ function draw() {
   $("osc").value = a.osc; $("mod").value = a.mod; $("ifx").value = a.ifxOn ? a.ifx : 0; $("mfx").value = P.mfx; $("len").value = P.bars;
   for (const id of ["tempo", "swing"]) if (document.activeElement !== $(id)) $(id).value = P[id];
   const fam = a.filter ? (a.filter <= 6 ? 0 : a.filter <= 11 ? 1 : 2) : -1; [0, 1, 2].forEach(i => pressed(`k${i}`, i === fam));
-  MODES.forEach(m => pressed(`m-${m}`, m === mode)); [0, 1, 2, 3].forEach(i => { pressed(`bar${i}`, i === bar); $(`bar${i}`).disabled = i >= P.bars; $(`bar${i}`).style.opacity = i >= P.bars ? 0.35 : 1; });
+  MODES.forEach(m => pressed(`m-${idOf(m)}`, m === mode)); [0, 1, 2, 3].forEach(i => { const off = i >= P.bars && mode !== "PATTERN SET"; pressed(`bar${i}`, i === bar); $(`bar${i}`).disabled = off; $(`bar${i}`).style.opacity = off ? 0.35 : 1; });
   const s = a.steps[cursor]; $("stepedit").style.display = mode === "SEQUENCER" ? "" : "none";
   $("stepname").textContent = `Step ${cursor + 1}`; $("note").textContent = noteName(s.note); pressed("acc", s.vel > 96); pressed("tie", s.gate > 96);
   $("awave").textContent = a.osc === 2 ? "PULSE" : "SAW"; $("aacc").textContent = `Accent ${accent}`; $("aifx").textContent = tb ? "TB Acid an" : "TB Acid aus"; pressed("aifx", tb);
   pressed("rec", rec); $("play").classList.toggle("go", playing); $("undo").disabled = !undo.length;
-  const d = $("touch").firstChild; d.style.left = P.x * 100 + "%"; d.style.top = (1 - P.y) * 100 + "%"; dirty = true;
+  const d = $("touch").firstChild; d.style.left = P.x * 100 + "%"; d.style.top = (1 - P.y) * 100 + "%"; drawPanel(); dirty = true;
 }
 let lit = "";
 function pads() {
@@ -137,17 +145,23 @@ function pads() {
   const state = Array.from({ length: 16 }, (_, i) => {
     let c = "", t = "";
     if (mode === "SEQUENCER") { const n = bar * 16 + i, s = a.steps[n]; if (s.on) c = "on"; if (n === cursor) c += " sel"; if (n === step) c = "now"; t = s.on ? noteName(s.note) + (s.gate > 96 ? " ~" : "") + (s.vel > 96 ? " !" : "") : ""; }
-    else if (mode === "KEYBOARD") { t = noteName(octave + i); if (a.steps[cursor]?.note === octave + i) c = "sel"; }
+    else if (mode === "KEYBOARD") { const n = scaleNote(i); t = noteName(n); if (a.steps[cursor]?.note === n) c = "sel"; }
+    else if (mode === "CHORD") t = chordName(i);
+    else if (mode === "STEP JUMP") { const n = bar * 16 + i; t = `Step ${n + 1}`; if (a.steps[n].on) c = "on"; if (n === step) c = "now"; }
+    else if (mode === "PATTERN SET") { const n = sets[bar * 16 + i]; t = `${String(n + 1).padStart(3, "0")} ${nameOf(n)}`; if (n === pat) c = "sel"; if (n === next) c += " on"; }
     else { const q = P.parts[i]; t = oscName(q.osc); if (i === part) c = "sel"; if (q.mute) c += " off"; if (step >= 0 && q.steps[step].on && !q.mute) c += " on"; }
+    if (menu?.app === "steps") { const n = bar * 16 + i, q = P.parts[wasp303.part].steps[n]; return [q.on && (wasp303.kind ? q.vel > 96 : q.gate > 96) ? "on" : "", q.on ? noteName(q.note) : ""]; }
     return [c, t];
   });
   const key = JSON.stringify(state); if (key === lit) return; lit = key;
   state.forEach(([c, t], i) => { const e = $(`pad${i}`); e.className = c; e.lastChild.textContent = t; });
 }
-function frame(now) { if (dirty || now < splash + 100 || (info && now < info.until + 60)) { dirty = false; screen(now); pads(); } requestAnimationFrame(frame); }
+function frame(now) { if (animated()) dirty = true; if (dirty || now < splash + 100 || (info && now < info.until + 60)) { dirty = false; screen(now); pads(); } requestAnimationFrame(frame); }
 
 function turn(k, v) {
   const [, name, lo, hi] = KNOBS.find(x => x[0] === k); v = clamp(Math.round(v), lo, hi); if (v === P.parts[part][k]) return;
+  if (k === "oscEdit" && wasp303.on && wasp303.part === part) { k = "glide"; set(k, v); show("GLIDE", v); info.bar = v / 127; draw(); return; }
+  if (rec && playing && step >= 0 && k !== "send") motion(k, v);
   set(k, v); show(name, k === "send" ? (v ? "ON" : "OFF") : v); info.bar = (v - lo) / (hi - lo); draw();
 }
 for (const [k, , lo, hi] of KNOBS) {
@@ -160,23 +174,29 @@ for (const [k, , lo, hi] of KNOBS) {
   e.addEventListener("wheel", ev => { if (document.activeElement !== e) return; ev.preventDefault(); turn(k, P.parts[part][k] - Math.sign(ev.deltaY) * 2); }, { passive: false });
 }
 async function padDown(i) {
+  if (!power) return;
   await audio();
-  const record = (who, note) => { if (rec && playing && step >= 0) setStep(step, { on: 1, note, vel: 96, gate: 60 }, who); };
+  const record = (who, note, more) => { if (rec && playing && step >= 0) setStep(step, { on: 1, note, vel: 96, gate: 60, ...(more ? { more } : {}) }, who); };
+  if (specialPad(i)) { draw(); return; }
   if (mode === "TRIGGER") { part = i; tell({ trig: [i, P.parts[i].acid ? 36 : 48, 100, 0.2] }); record(i, 48); }
   else if (mode === "MUTE") { set("mute", P.parts[i].mute ? 0 : 1, i); show(`Part ${i + 1}`, P.parts[i].mute ? "MUTE" : "ON"); }
-  else if (mode === "KEYBOARD") { const n = octave + i; tell({ trig: [part, n, 100, 8] }); record(part, n); if (!playing) setStep(cursor, { ...P.parts[part].steps[cursor], note: n }); }
+  else if (mode === "KEYBOARD") { const n = scaleNote(i); tell({ trig: [part, n, 100, 8] }); record(part, stored(n)); if (!playing) setStep(cursor, { ...P.parts[part].steps[cursor], note: stored(n) }); }
+  else if (mode === "CHORD") { const [n, ...more] = chordNotes(i).map(stored); tell({ trig: [part, chordNotes(i), 100, 8] }); record(part, n, more); if (!playing) setStep(cursor, { ...P.parts[part].steps[cursor], note: n, more }); show("Chord", chordName(i)); }
+  else if (mode === "STEP JUMP") { tell({ jump: bar * 16 + i }); if (!playing) play(); }
+  else if (mode === "PATTERN SET") { if (useShift()) { sets[bar * 16 + i] = pat; store("wasptribe.sets", JSON.stringify(sets)); show("PATTERN SET", `Pad ${i + 1}: ${pat + 1}`); } else goPattern(sets[bar * 16 + i]); }
+  else if (useShift()) cursor = bar * 16 + i;
   else { const n = bar * 16 + i, s = P.parts[part].steps[n]; remember(); cursor = n; setStep(n, { ...s, on: s.on ? 0 : 1 }); }
   draw();
 }
-const padUp = () => { if (mode === "KEYBOARD") tell({ off: part }); };
+const padUp = () => { if (mode === "KEYBOARD" || mode === "CHORD") tell({ off: part }); if (mode === "STEP JUMP") tell({ jump: -1 }); };
 for (let i = 0; i < 16; i++) { const e = $(`pad${i}`); e.onpointerdown = ev => { ev.preventDefault(); padDown(i); }; e.onpointerup = e.onpointercancel = padUp; e.onclick = ev => { if (ev.detail === 0) { padDown(i); setTimeout(padUp, 200); } }; }
 const click = (id, f) => { $(id).onclick = () => { f(); draw(); }; };
-MODES.forEach(m => click(`m-${m}`, () => { if (mode === m && m === "KEYBOARD") { octave = octave >= 72 ? 24 : octave + 12; show("Oktave", noteName(octave)); } mode = m; }));
+MODES.forEach(m => click(`m-${idOf(m)}`, () => { if (mode === m && m === "KEYBOARD") { octave = octave >= 72 ? 24 : octave + 12; show("Oktave", noteName(octave)); } mode = m; }));
 [0, 1, 2, 3].forEach(i => click(`bar${i}`, () => { bar = i; cursor = i * 16 + cursor % 16; }));
-[0, 1, 2].forEach(i => click(`k${i}`, () => { set("filter", nextFilter(i, P.parts[part].filter)); show("Filter", FILTER_TYPES[P.parts[part].filter].name); }));
+[0, 1, 2].forEach(i => click(`k${i}`, () => { if (useShift()) { const a = P.parts[part]; if (a.filter) { lastFilter[part] = a.filter; set("filter", 0); } else set("filter", lastFilter[part] || [1, 7, 12][i]); show("Filter", FILTER_TYPES[P.parts[part].filter].name); return; } set("filter", nextFilter(i, P.parts[part].filter)); show("Filter", FILTER_TYPES[P.parts[part].filter].name); }));
 $("osc").onchange = e => { set("osc", +e.target.value); set("ampEg", +e.target.value > 500 ? 0 : 1); show(`OSC ${e.target.value}`, oscName(+e.target.value)); draw(); };
 $("mod").onchange = e => { set("mod", +e.target.value); if (!P.parts[part].modDepth) set("modDepth", 60); show("Mod Type", MODS[+e.target.value].name); draw(); };
-$("ifx").onchange = e => { const v = +e.target.value; if (v) set("ifx", v); set("ifxOn", v ? 1 : 0); show("IFX Type", v ? FILTERS[v - 1].name : "OFF"); draw(); };
+$("ifx").onchange = e => { const v = +e.target.value; if (v) set("ifx", v); set("ifxOn", v ? 1 : 0); show("IFX Type", v ? FX[v - 1].name : "OFF"); draw(); };
 $("mfx").onchange = e => { set("mfx", +e.target.value, -1); show("MFX Type", MFX[P.mfx]); draw(); };
 $("len").onchange = e => { set("bars", +e.target.value, -1); if (bar >= P.bars) { bar = 0; cursor %= 16; } draw(); };
 for (const [id, a, b] of [["tempo", 20, 300], ["swing", -48, 48]]) $(id).onchange = e => { const v = clamp(Math.round(+e.target.value || P[id]), a, b); e.target.value = v; set(id, v, -1); draw(); };
@@ -187,20 +207,20 @@ click("a303", () => { remember(); acid(); show("WASP 303", `Linie ${++line}`); }
 click("awave", () => { set("osc", P.parts[part].osc === 2 ? 1 : 2); show("WASP 303", oscName(P.parts[part].osc)); });
 click("aacc", () => { accent = (accent + 1) % 4; show("Accent", accent); });
 click("aifx", () => { tb = !tb; if (P.parts[part].acid) { set("ifx", 14); set("ifxOn", tb ? 1 : 0); } });
-click("undo", () => { const q = undo.pop(); if (q) { loadPattern(q); tell({ load: P }); keep(); } });
+click("undo", () => { const q = undo.pop(); if (q) { const o = JSON.parse(q); if (o.at !== undefined && o.at !== pat) { pat = o.at; delete o.at; } loadPattern(q); delete P.at; tell({ load: P }); keep(); } });
 click("demo", () => { remember(); demo(); tell({ load: P }); keep(); bar = 0; cursor = 0; });
 click("clearpart", () => { remember(); P.parts[part].steps = Array.from({ length: 64 }, newStep); tell({ load: P }); keep(); show(`Part ${part + 1}`, "leer"); });
 click("clearall", () => { remember(); const n = newPattern(); n.parts.forEach((q, i) => { q.osc = i < 9 ? 501 + i : [1, 19, 23, 31, 143, 176, 209][i - 9]; q.ampEg = i < 9 ? 0 : 1; }); P = n; tell({ load: P }); keep(); part = 0; });
-async function play() { await audio(); playing = true; tell({ play: 1 }); draw(); }
+async function play() { if (!power) return; await audio(); if (useShift()) { tell({ stop: 1 }); } playing = true; tell({ play: 1 }); draw(); }
 function stop() { playing = false; rec = false; tell({ stop: 1 }); step = -1; draw(); }
 $("play").onclick = play; $("stop").onclick = stop; click("rec", () => { rec = !rec; if (rec && !playing) play(); });
 let taps = [];
-click("tap", () => { const n = performance.now(); taps = taps.filter(t => n - t < 2500).slice(-4); taps.push(n); if (taps.length > 2) { set("tempo", clamp(Math.round(60000 * (taps.length - 1) / (n - taps[0])), 20, 300), -1); show("Tempo", P.tempo); } });
+click("tap", () => { if (menuTap()) return; const n = performance.now(); taps = taps.filter(t => n - t < 2500).slice(-4); taps.push(n); if (taps.length > 2) { set("tempo", clamp(Math.round(60000 * (taps.length - 1) / (n - taps[0])), 20, 300), -1); show("Tempo", P.tempo); } });
 
 /* touchpad */
 let holdFx = false, touching = false;
-const fxOn = () => set("mfxOn", touching || holdFx ? 1 : 0, -1);
-const move = (x, y) => { set("x", clamp(x, 0, 1), -1); set("y", clamp(y, 0, 1), -1); show(MFX[P.mfx], `X ${Math.round(P.x * 127)}  Y ${Math.round(P.y * 127)}`); draw(); };
+const fxOn = () => { if (!touchPlay()) set("mfxOn", touching || holdFx ? 1 : 0, -1); };
+const move = (x, y) => { if (touchMove(clamp(x, 0, 1), clamp(y, 0, 1))) { draw(); return; } set("x", clamp(x, 0, 1), -1); set("y", clamp(y, 0, 1), -1); show(MFX[P.mfx], `X ${Math.round(P.x * 127)}  Y ${Math.round(P.y * 127)}`); draw(); };
 const at = ev => { const r = $("touch").getBoundingClientRect(); move((ev.clientX - r.left) / r.width, 1 - (ev.clientY - r.top) / r.height); };
 $("touch").onpointerdown = ev => { $("touch").setPointerCapture(ev.pointerId); touching = true; at(ev); fxOn(); audio(); };
 $("touch").onpointermove = ev => { if (touching) at(ev); };
@@ -226,12 +246,13 @@ const KEYS = ["Digit1", "Digit2", "Digit3", "Digit4", "KeyQ", "KeyW", "KeyE", "K
 addEventListener("keydown", ev => { if (/INPUT|SELECT|BUTTON/.test(ev.target.tagName) || ev.repeat || ev.ctrlKey || ev.metaKey) return; if (ev.code === "Space") { ev.preventDefault(); playing ? stop() : play(); } const i = KEYS.indexOf(ev.code); if (i >= 0) padDown(i); });
 addEventListener("keyup", ev => { if (KEYS.includes(ev.code)) padUp(); });
 
+/* PANEL */
 const hot = window.claude?.hot;
-if (!loadPattern(hot?.data?.pattern ?? store("wasptribe.pattern2") ?? "")) demo();
+if (!loadPattern(hot?.data?.pattern ?? store("wasptribe.pattern2") ?? "")) { quiet = true; demo(); quiet = false; } else if (store("wasptribe.open") !== "0") edited.set(pat, P);
 hot?.snapshot?.(() => ({ pattern: JSON.stringify(P) }));
 oscList(); draw(); requestAnimationFrame(frame);
 window.wasp = {
-  get state() { return { playing, step, part, mode, cursor, audio: ctx?.state, worklet: !window.waspNode, pattern: P }; },
+  get state() { return { power, volume, menu: menu && { list: menu.list, i: menu.i, app: menu.app }, pat, next, wasp303, playing, step, part, mode, cursor, audio: ctx?.state, worklet: !window.waspNode, pattern: P }; },
   add: addSamples, start: play, stop, lcd: $("lcd"), pads: () => lit,
 };
 }
