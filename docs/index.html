@@ -171,7 +171,7 @@ nav #play.go{background:var(--y);color:#000}
   <div class="stage">
     <canvas id="swarm" aria-hidden="true"></canvas>
     <div class="hero"><canvas id="head" width="128" height="64" role="img" aria-label="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
-    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><p class="tested"><b>Alpha 0.3.0.6</b> <a href="#aufspielen">Wird noch getestet, lief noch auf keinem Gerät</a></p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
+    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><p class="tested"><b>Alpha 0.3.0.7</b> <a href="#aufspielen">Wird noch getestet, lief noch auf keinem Gerät</a></p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
   <ol class="steps" id="steps">
     <li><h2>PLAY drücken</h2><p>ZIP wählen, dann läuft die echte Firmware mit einem Demo-Beat.</p></li>
     <li><h2>Filter drehen</h2><p>25 Filter auf den drei Tasten, neu sind GABBER, TRIBE und FRENCH.</p></li>
@@ -181,7 +181,7 @@ nav #play.go{background:var(--y);color:#000}
   </ol>
   </div>
 </section>
-<aside class="alpha" aria-label="Hinweis zur Alpha"><div><strong>Alpha 0.3.0.6: Die Firmware wird noch getestet</strong><p>Bisher lief sie nur im Emulator, noch auf keiner echten Electribe. Es kann noch Fehler geben, und eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
+<aside class="alpha" aria-label="Hinweis zur Alpha"><div><strong>Alpha 0.3.0.7: Die Firmware wird noch getestet</strong><p>Bisher lief sie nur im Emulator, noch auf keiner echten Electribe. Es kann noch Fehler geben, und eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
 <section id="emulator" aria-label="Emulator"><div class="emu"><div id="machine" class="off">
 <div class="b">
   <div class="face">
@@ -224,7 +224,7 @@ nav #play.go{background:var(--y);color:#000}
   <div>
     <h3>Karte und Firmware</h3>
     <p id="msg" role="status">Noch keine Firmware geladen.</p>
-    <div class="keys wrap" id="own"><button data-go="1,3">WASP 303 öffnen</button><button data-go="1,4">Wellenform</button><button data-go="3,0">Tanzende Wespe</button></div>
+    <div class="keys wrap" id="own"><button data-go="1,3">WASP 303 öffnen</button><button data-go="1,4">EUCLID</button><button data-go="1,5">Wellenform</button><button data-go="3,0">Tanzende Wespe</button></div>
     <div class="keys wrap"><button id="demo">Demo-Beat laden</button><label class="file">e2sSample.all einlegen<input id="all" type="file" aria-label="e2sSample.all wählen"></label><label class="file">Andere Firmware<input id="vsb2" type="file" aria-label="Andere SYSTEM.VSB wählen"></label><button id="wipe">Alles zurücksetzen</button></div>
     <p class="small">Der Code der Firmware läuft wirklich, mit Menüs, Sequencer und Karte. Das Rechenwerk ist nach <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">Kuhler Buhlers Emulator</a> gebaut. Der Klang ist nachgebaut, am Gerät klingt es anders.</p>
   </div>
@@ -286,9 +286,11 @@ nav #play.go{background:var(--y);color:#000}
 
 <section class="band cream" id="news">
   <h2>Update News</h2>
+  <div class="new"><div><b>0.3.0.7</b><span>Alpha, 24. Dezember 2026.</span></div>
+  <div class="groups"><h3>Am Gerät</h3><ul><li>Menü im Stil moderner Grooveboxen: WASP-Seiten als Liste, mit heller Kopfzeile, heller Auswahl und allen Werten auf einen Blick</li><li>Korgs Seiten für Pattern, Part und Global bekommen einen hellen Titelbalken</li><li>Neuer Reiter EUCLID: verteilt Schläge gleichmäßig auf 2 bis 32 Schritte, mit Drehung, Accents und Anzeige im Kreis. TAP holt deine alten Steps zurück</li><li>WASP 303 mit Kacheln und kleinen Drehreglern statt Textzeilen</li><li>Von eigenen Karten-Plugins mit Bildschirm passen jetzt 9 statt 10 ins Menü</li></ul></div></div>
+  <details class="older"><summary>Frühere Versionen</summary>
   <div class="new"><div><b>0.3.0.6</b><span>Alpha, 24. Dezember 2026.</span></div>
   <div class="groups"><h3>WASP 303</h3><ul><li>Accents treffen jetzt jede Note ganz, in jedem Tempo. Vorher endeten sie nach etwa 60 ms</li><li>Slides gleiten nur noch in die Note hinter dem Slide, auch gleich nach PLAY</li><li>Dein Pattern bleibt beim Spielen unverändert, und es gehen keine zusätzlichen MIDI-Befehle mehr raus</li><li>TAP blättert durch NOTES, SLIDE und ACCENT: Noten mit den Pads setzen, Tonhöhe am Hauptrad</li><li>NEW LINE lässt sich zurückdrehen, bis zu den Steps, die vorher da waren</li><li>SOUND, NEW LINE und Slides schalten die 303 von selbst ein und stellen den Part auf Mono</li></ul></div></div>
-  <details class="older"><summary>Frühere Versionen</summary>
   <div class="new"><div><b>0.3.0.5</b><span>Alpha, 23. Dezember 2026.</span></div>
   <div class="groups"><h3>Am Gerät</h3><ul><li>SHIFT und eine Filtertaste schaltet jetzt auch GABBER, TRIBE und FRENCH aus und wieder ein</li><li>Die Lampe der Filtertaste bleibt an, wenn du zwischen zwei Parts mit neuen Filtern wechselst</li></ul><h3>Auf der Webseite</h3><ul><li>Wählst du eine andere Firmware, bleiben deine Patterns erhalten. Eine falsche Datei ersetzt nichts mehr</li><li>Der Emulator braucht weniger Arbeitsspeicher, vor allem mit vielen Samples</li><li>Die Seite lädt weniger Daten</li><li>Baukasten: Die Felder für Effekte erscheinen erst, wenn eine Firmware da ist</li><li>Alles zurücksetzen fragt jetzt immer erst nach</li><li>Balken zeigen, wie weit CUTOFF und RESONANCE bei GABBER, TRIBE und FRENCH reichen</li><li>Bessere Lesbarkeit und Bedienung mit Vorleseprogrammen, Menüleiste passt aufs iPad</li></ul></div></div>
   <div class="new"><div><b>0.3.0.4</b><span>Alpha, 23. Dezember 2026.</span></div>
@@ -296,7 +298,7 @@ nav #play.go{background:var(--y);color:#000}
   <div class="new"><div><b>0.3.0.3</b><span>Alpha, 23. Dezember 2026. Der erste halböffentliche Release.</span></div>
   <div class="groups"><h3>Klang</h3><ul><li>WASP 303 mit eigenem Reiter im Menü: OSC EDIT wird Glide, dazu Slides, Accents und gewürfelte Acid-Linien</li><li>Alle Oszillatoren, Effekte, Grooves und Skalen von Hacktribe und alle Funktionen von BLECHTRIBE</li></ul><h3>Am Gerät</h3><ul><li>Neuer Reiter Wellenform: der aktuelle Part und der ganze Track</li><li>Gelbes Display und ein Wespenkopf als Startbild</li><li>Die Wespe tanzt im Tempo: ein Bild je Sechzehntel, je schneller der Beat, desto schneller sie. Beim Ausschalten sagt sie Tschüss</li><li>Eigener Kartenordner KORG/wasptribe. Beim ersten Start übernimmt Wasptribe auf Wunsch deine Samples, Patterns, Plugins und Einstellungen</li><li>Menü wie bei BLECHTRIBE, eigene Samples wie bei Hacktribe auf 501 bis 999</li></ul><h3>Auf der Webseite</h3><ul><li>Emulator: führt die echte Firmware im Browser aus, mit Ton und allen Tasten</li><li>Sample-Packer: packt und vereint Samples in eine e2sSample.all</li><li>Baukasten: baut die Firmware aus Korgs Datei und macht eigene Insert-Effekte, Master-Effekte und Modulationen für die Karte</li><li>Tutorial in zehn Schritten</li></ul></div></div>
   </details>
-  <div class="shots"><img src="lib/wespe.gif" width="512" height="256" loading="lazy" alt="Die Wespe winkt und sagt Hauste rinn meen Akhi, dann tanzt sie und sagt Altaa, dit schiebt ja richtsch meen Freund"><img src="lib/303.png" width="512" height="256" loading="lazy" alt="Reiter WASP 303 mit Mode, Part, Glide, Accent, Sound und New Line"><img src="lib/303-steps.png" width="512" height="256" loading="lazy" alt="Step-Seite von WASP 303 mit Noten, Slides und Accents"></div>
+  <div class="shots"><img src="lib/wespe.gif" width="512" height="256" loading="lazy" alt="Die Wespe winkt und sagt Hauste rinn meen Akhi, dann tanzt sie und sagt Altaa, dit schiebt ja richtsch meen Freund"><img src="lib/menu.png" width="512" height="256" loading="lazy" alt="Menü WASP als Liste mit heller Auswahl"><img src="lib/euclid.png" width="512" height="256" loading="lazy" alt="Reiter EUCLID mit den Schlägen im Kreis"><img src="lib/303.png" width="512" height="256" loading="lazy" alt="Reiter WASP 303 mit Mode, Part, Glide, Accent, Sound und New Line"><img src="lib/303-steps.png" width="512" height="256" loading="lazy" alt="Step-Seite von WASP 303 mit Noten, Slides und Accents"></div>
 </section>
 
 <section class="band" id="funktionen">
@@ -312,7 +314,7 @@ nav #play.go{background:var(--y);color:#000}
 
 <section class="band yellow" id="aufspielen">
   <h2>Aufs Gerät</h2>
-  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.3.0.6 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
+  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.3.0.7 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
   <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Im <a href="#baukasten">Baukasten</a> aus Korgs Datei die Wasptribe-Datei bauen und speichern.</li><li>Die neue <code>SYSTEM.VSB</code> in den System-Ordner der Karte legen. Welcher das ist, steht in der <a href="https://github.com/polo317-wav/wasp-Tribe-/blob/main/docs/flashen.md">Anleitung</a>.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <p>Wer lieber am Rechner baut:</p>
   <pre>npm run setup
@@ -496,7 +498,7 @@ async function decode(file) {
   return { rate: audio.sampleRate, channels: Array.from({ length: Math.min(2, audio.numberOfChannels) }, (_, i) => audio.getChannelData(i).slice()) };
 }
 
-const VERSION = "0.3.0.6", STAMP = "88032ccc";
+const VERSION = "0.3.0.7", STAMP = "88032ccc";
 const SPLASH = "fffffffffffffffffffffffffffffffffffffffffffffefefefef0f0f0f0ffc3c3c3c3ffc3c3c3c3ffe1e1e1e1fffefcf8fcfefefffffffffffffffffffffffffffffffffffffffffffffffffefefcf8fcfeffe1e1e1e1ffc3c3c3c3ffc3c3c3c3fff0f0f0f0fefefefeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe1e1e1011f1f1ffffffffffffffffffffffffffffffffffefefefefefc7c3c1c040084e6f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7e68400041c3c7cfcfefefefefeffffffffffffffffffffffffffffffff1f1f1f01e1e1e1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcf0e0e1c78f8e1c1c183830783c1e0f07030100000080c02038feffffe7e7fffffe3820c0800000000103070f1e3c783038181c1c8e8fc7e1e0f0fcffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff8f030060feffbf1f0d1f1f3b3f7ff7feffeffdffef7f3f0600181e3c8ce0f0f0e08c3c1e1800063f7feffffdeffffef77f3f3b1f1f0d1fbffffe6000038fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f1f0f87c1e0f8bcfeff77ffffedfffffffce0c30c304000010303ffffffff0303010040300cc3e0fcffffffedffff77fffebcf8e0c1870f1f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f3f1f1f0f86c4e2c181800000f008040242c2c1e1e1f1f1e1e1c1c242020408f000008081c1e2c4860f1f1f3f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc78000300c0300804040202030303e3e3f3f3f1f1f3f3f3f3e3e3030202040408000030c300080c7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f3f1f0f8f474723030101016171797dfefffffe7d797161010101032347478f0f1f3f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
 /** The guided tour: one list for the page (site/page.js) and for docs/tutorial.md. `when` gets the state now and at the start of the step. */
 const TUTORIAL = [
@@ -937,6 +939,12 @@ const TEXTS = {
   "TAP blättert durch NOTES, SLIDE und ACCENT: Noten mit den Pads setzen, Tonhöhe am Hauptrad": "TAP steps through NOTES, SLIDE and ACCENT: set notes with the pads, pitch on the main dial",
   "NEW LINE lässt sich zurückdrehen, bis zu den Steps, die vorher da waren": "NEW LINE can be turned back, all the way to the steps that were there before",
   "SOUND, NEW LINE und Slides schalten die 303 von selbst ein und stellen den Part auf Mono": "SOUND, NEW LINE and slides switch the 303 on by themselves and set the part to mono",
+  "Menü im Stil moderner Grooveboxen: WASP-Seiten als Liste, mit heller Kopfzeile, heller Auswahl und allen Werten auf einen Blick": "Menu in the style of modern grooveboxes: WASP pages as a list, with a bright head line, a bright selection and all values at a glance",
+  "Korgs Seiten für Pattern, Part und Global bekommen einen hellen Titelbalken": "Korg's pages for pattern, part and global get a bright title bar",
+  "Neuer Reiter EUCLID: verteilt Schläge gleichmäßig auf 2 bis 32 Schritte, mit Drehung, Accents und Anzeige im Kreis. TAP holt deine alten Steps zurück": "New tab EUCLID: spreads hits evenly over 2 to 32 steps, with rotation, accents and a circle display. TAP brings your old steps back",
+  "WASP 303 mit Kacheln und kleinen Drehreglern statt Textzeilen": "WASP 303 with tiles and small dials instead of lines of text",
+  "Von eigenen Karten-Plugins mit Bildschirm passen jetzt 9 statt 10 ins Menü": "The menu now holds 9 instead of 10 card plugins with a screen",
+  "Menü WASP als Liste mit heller Auswahl": "WASP menu as a list with a bright selection", "Reiter EUCLID mit den Schlägen im Kreis": "The EUCLID tab with the hits in a circle",
   "Alpha, 24. Dezember 2026.": "Alpha, 24 December 2026.", "Alpha, 23. Dezember 2026.": "Alpha, 23 December 2026.", "Alpha, 23. Dezember 2026. Der erste halböffentliche Release.": "Alpha, 23 December 2026. The first semi-public release.", "Am Gerät": "On the device", "Auf der Webseite": "On the website",
   "Wählst du eine andere Firmware, bleiben deine Patterns erhalten. Eine falsche Datei ersetzt nichts mehr": "Your patterns stay when you choose another firmware. A wrong file no longer replaces anything", "Der Emulator braucht weniger Arbeitsspeicher, vor allem mit vielen Samples": "The emulator needs less memory, above all with many samples", "Die Seite lädt weniger Daten": "The page loads less data",
   "GABBER, TRIBE und FRENCH liegen direkt auf den Tasten LPF, HPF und BPF, hinter den bekannten 16 Filtern. CUTOFF, RESONANCE und EG INT steuern sie, der Insert-Effekt bleibt frei": "GABBER, TRIBE and FRENCH are right on the LPF, HPF and BPF keys, behind the 16 filters you know. CUTOFF, RESONANCE and EG INT control them, and the insert effect stays free",
@@ -1062,6 +1070,6 @@ function english(text) {
 </script>
 <script type="module">
 // loaded when the section comes near
-new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { o.disconnect(); import("./bau.js?v=0.3.0.6").then(m => m.start({ hacktribeUrl: "https://raw.githubusercontent.com/bangcorrupt/hacktribe/94c8e608e6918c432cac90b2c19042b2d65ae626/patch/hacktribe-2.patch" })); } }, { rootMargin: "800px" }).observe(document.getElementById("baukasten"));
+new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { o.disconnect(); import("./bau.js?v=0.3.0.7").then(m => m.start({ hacktribeUrl: "https://raw.githubusercontent.com/bangcorrupt/hacktribe/94c8e608e6918c432cac90b2c19042b2d65ae626/patch/hacktribe-2.patch" })); } }, { rootMargin: "800px" }).observe(document.getElementById("baukasten"));
 </script>
 </body></html>

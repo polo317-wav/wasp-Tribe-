@@ -14,10 +14,18 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha 0.3.0.6. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
+> **Alpha 0.3.0.7. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 ## Update News
+
+**0.3.0.7 Alpha** (24. Dezember 2026), neues Menü und EUCLID
+
+- Menü im Stil moderner Grooveboxen: WASP-Seiten als Liste, mit heller Kopfzeile, heller Auswahl und allen Werten auf einen Blick
+- Korgs Seiten für Pattern, Part und Global bekommen einen hellen Titelbalken
+- Neuer Reiter EUCLID: verteilt Schläge gleichmäßig auf 2 bis 32 Schritte, mit Drehung, Accents und Anzeige im Kreis. TAP holt deine alten Steps zurück
+- WASP 303 mit Kacheln und kleinen Drehreglern statt Textzeilen
+- Von eigenen Karten-Plugins mit Bildschirm passen jetzt 9 statt 10 ins Menü
 
 **0.3.0.6 Alpha** (24. Dezember 2026), überarbeitete WASP 303
 
@@ -79,6 +87,8 @@ Auf der Webseite:
 | **9 weitere Filter** auf denselben Tasten: GABBER, TRIBE und FRENCH, je als LPF, HPF und BPF | neu | im Emulator geprüft |
 | **Pixelschrift** im Stil alter Handheld-Rollenspiele, selbst gezeichnet | neu | im Emulator geprüft |
 | **WASP 303**, eigener Reiter im Menü: OSC EDIT als Glide, Slides, Accents, Acid-Linien | neu | im Emulator geprüft |
+| **EUCLID**, eigener Reiter im Menü: Schläge gleichmäßig auf 2 bis 32 Schritte verteilen, drehen, betonen | neu | im Emulator geprüft |
+| **Menü** als Liste mit heller Kopfzeile und heller Auswahl | neu | im Emulator geprüft |
 | Tanzende Wespe statt Blechy, winkt beim Ausschalten | neu | im Emulator geprüft |
 | **Wellenform** vom Sample des Parts und vom ganzen Track | neu | im Emulator geprüft |
 | **Gelbes Displaylicht** ab dem Einschalten statt weiß, weiter einstellbar unter MENU, WASP, CUSTOMIZATION, DISPLAY | neu | im Emulator geprüft |
@@ -113,11 +123,20 @@ Im Menü WASP steht hinter CUSTOMIZATION der Reiter **WASP 303**, ENTER öffnet 
 - ACCENT: ein Pad betont seinen Step
 
 EDIT geht Step für Step weiter, auch in den nächsten Takt. EXIT schließt, Modus, Part und Accent bleiben auf der Karte. Akkorde
-behalten ihre Töne. Slide ist im Pattern ein TIE, Accent eine Velocity ab 120: WRITE speichert beides mit. Von Karten-Plugins mit eigenem Bildschirm passen 10 statt 12 ins Menü, zwei Plätze brauchen WASP 303 und die Wellenform.
+behalten ihre Töne. Slide ist im Pattern ein TIE, Accent eine Velocity ab 120: WRITE speichert beides mit. Von Karten-Plugins mit eigenem Bildschirm passen 9 statt 12 ins Menü, drei Plätze brauchen WASP 303, EUCLID und die Wellenform.
+
+### EUCLID
+
+![Reiter EUCLID](docs/lib/euclid.png) ![Menü WASP](docs/lib/menu.png)
+
+Im Menü WASP hinter WASP 303. EUCLID verteilt HITS Schläge so gleichmäßig wie möglich auf STEPS Schritte (2 bis 32) und schreibt sie in die
+Steps des gewählten Parts, über das ganze Pattern. ROTATE verschiebt den Anfang, ACCENT betont einen Teil der Schläge, NOTE ist die Tonhöhe.
+EDIT wählt die Zeile, das Hauptrad ändert sie, ein Pad im Modus TRIGGER wählt den Part. **TAP** holt die alten Steps zurück, noch einmal TAP
+den Kreis. Das geht, bis du den Part, das Pattern oder die Seite wechselst.
 
 ### Wellenform
 
-Im Menü WASP hinter WASP 303. **Seite 1** zeigt das ganze Sample des gewählten Parts, leise Samples werden auf volle Höhe gezogen. Ein
+Im Menü WASP hinter EUCLID. **Seite 1** zeigt das ganze Sample des gewählten Parts, leise Samples werden auf volle Höhe gezogen. Ein
 Pad wählt einen anderen Part. Oszillatoren erscheinen als Skizze, ihr Klang entsteht im DSP und ist für die Firmware unsichtbar.
 **Seite 2** (EDIT) zeichnet den Pegel des ganzen Tracks mit, links oben, rechts unten, mit einem Strich je Viertel.
 Das Laden der Samples dauert dafür beim Einschalten etwas länger, bei voller Karte geschätzt eine halbe Sekunde.

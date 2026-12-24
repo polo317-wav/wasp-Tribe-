@@ -66,7 +66,7 @@ rows = []
 for _ in range(8):
     rows.append(mc.texts_of(dev)[0].upper())
     mc.press(dev, "edit_next")
-check("the menu has BLECHTRIBE's rows and WASP 303", rows[:6] == ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "WELLENFORM", "TOOLS"] and rows[6].startswith("WASP 0."), rows)
+check("the menu has BLECHTRIBE's rows and WASP 303", rows[:7] == ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "EUCLID", "WELLENFORM", "TOOLS"] and rows[7].startswith("WASP 0."), rows)
 mc.goto_plugin(dev)
 check("the card's plugin is loaded", mc.texts_of(dev)[0].upper() == "CARD TOOL", mc.texts_of(dev))
 
@@ -184,10 +184,64 @@ check("303 off: the sound has the part's own values again", engine() == stopped,
 knob(9, 200)
 check("303 off again: OSC EDIT is back", (byte(OSC_EDIT), byte(GLIDE)) == (100, glide), (byte(OSC_EDIT), byte(GLIDE)))
 
+# EUCLID: the steps of the part, against the rule written down here again
+def circle(steps, hits, rot, acc):
+    k = [(i % steps - rot) % steps * hits for i in range(16)]
+    return [0 if v % steps >= hits else 127 if acc and v // steps * acc % hits < acc else 90 for v in k]
+
+
+there = line()
+mc.goto_top(dev, 4)
+mc.press(dev, "menu", wait=0.8)
+picture(dev, "euclid")
+check("EUCLID leaves the steps alone until the dial turns", line() == there)
+dev.turn(1, wait=0.3)
+heard_steps = lambda: [step(s)[2] if step(s)[0] else 0 for s in range(16)]
+check("HITS 5 of 16", heard_steps() == circle(16, 5, 0, 0), heard_steps())
+mc.press(dev, "edit_next", wait=0.12)
+dev.turn(1, wait=0.2)
+dev.turn(1, wait=0.2)
+mc.press(dev, "edit_next", wait=0.12)
+dev.turn(1, wait=0.2)
+dev.turn(1, wait=0.3)
+check("ROTATE 2 and ACCENT 2", heard_steps() == circle(16, 5, 2, 2) and heard_steps().count(127) == 2, heard_steps())
+picture(dev, "euclid_turned")
+mc.press(dev, KEYS["tap"], wait=0.4)
+check("TAP gives the old steps back", line() == there)
+mc.press(dev, KEYS["tap"], wait=0.4)
+check("and TAP again the circle", heard_steps() == circle(16, 5, 2, 2))
+mc.press(dev, KEYS["tap"], wait=0.4)
+mc.press(dev, "exit", wait=0.6)
+
+# the list of the menu: the row chosen is the band, the text under it dark; the state of the page stays what it was
+def band(y, h, x1=124):
+    fb = dev.fb()
+    return sum(fb[(r // 8) * 128 + x] >> (r % 8) & 1 for r in range(y, y + h) for x in range(x1)) / (h * x1)
+
+
+mc.goto_group(dev, 4, 6)
+dev.run(0.4)
+check("menu: the chosen row is inverted, the others are not", band(29, 9) > 0.6 and band(20, 9) < 0.4 and band(38, 9) < 0.4 and band(0, 9, 128) > 0.6, [round(band(y, 9), 2) for y in (0, 11, 20, 29, 38, 47)])
+def orig():
+    fb = dev.fb()
+    return sum(fb[(r // 8) * 128 + x] >> (r % 8) & 1 for r in range(57, 64) for x in range(100, 124)) > 30
+
+
+stored = orig()
+was = mc.texts_of(dev)
+dev.turn(1 if was[1] == "OFF" else -1, wait=0.4)
+changed = mc.texts_of(dev)
+check("menu: ORIG stands under the stored value, not under a changed one", stored and not orig(), (stored, orig()))
+check("menu: the dial changes that page and no other", changed[0] == was[0] and changed[1] != was[1], (was, changed))
+dev.turn(-1 if was[1] == "OFF" else 1, wait=0.4)
+mc.press(dev, "exit", wait=0.4)
+mc.press(dev, "exit", wait=0.4)
+mc.press(dev, "exit", wait=0.6)
+
 # the waveform page: the highest peaks of the part's sample, taken from the file, against the columns on the display
 columns = lambda: [sum(dev.fb()[(y // 8) * 128 + x] >> (y % 8) & 1 for y in range(11, 62)) for x in range(128)]
 box.set_sample(500)
-mc.goto_top(dev, 4)
+mc.goto_top(dev, 5)
 mc.press(dev, "menu", wait=1.2)
 picture(dev, "wave_sample")
 at = struct.unpack_from("<I", samples, 16 + 4 * 500)[0]
@@ -203,7 +257,7 @@ picture(dev, "wave_track")
 check("page 2 draws the level of the whole track", sum(v > 0 for v in columns()) > 30, sum(v > 0 for v in columns()))
 mc.press(dev, "exit", wait=0.8)
 box.set_sample(1)
-mc.goto_top(dev, 4)
+mc.goto_top(dev, 5)
 mc.press(dev, "menu", wait=1.2)
 picture(dev, "wave_osc")
 check("an oscillator is drawn as a sketch", all(columns()), columns()[:8])

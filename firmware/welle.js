@@ -44,13 +44,14 @@ function sketch(x) {
 function head() {
   korg.display.clear();
   if (page == 0) {
-    korg.display.textNumber("PART ", part + 1, 0, 0);
-    korg.display.textNumber(slot >= 274 || real == 1 ? "SMP " : "OSC ", slot + 1, 54, 0);
+    korg.display.textNumber("PART ", part + 1, 2, 1);
+    korg.display.textNumber(slot >= 274 || real == 1 ? "SMP " : "OSC ", slot + 1, 54, 1);
     if (real == 0 && slot >= 274) korg.display.text("LEER", 52, 32);
   } else {
-    korg.display.text("GANZER TRACK", 0, 0);
+    korg.display.text("GANZER TRACK", 2, 1);
   }
-  korg.display.text(page == 0 ? "1/2" : "2/2", 110, 0);
+  korg.display.text(page == 0 ? "1/2" : "2/2", 108, 1);
+  korg.file.frame(buf, 103, 128 * 8192 + 9 * 2097152);
 }
 
 function load() {

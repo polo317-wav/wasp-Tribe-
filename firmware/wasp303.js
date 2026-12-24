@@ -125,10 +125,25 @@ function name(n) {
   korg.display.number(n / 12 - 1, 12, 57);
 }
 
+// Feld umkehren und Drehregler: firmware/wasp_menu.s
+function inv(x, y, w, h) {
+  korg.file.frame(old, 103, x + y * 128 + w * 8192 + h * 2097152);
+}
+
+function dial(x, y, v) {
+  korg.file.frame(old, 104, x + y * 128 + v * 8192);
+}
+
 function drawSteps() {
   let bar = cur / 16;
-  korg.display.text(page == 1 ? "PADS: NOTES" : page == 2 ? "PADS: SLIDE" : "PADS: ACCENT", 0, 11);
-  korg.display.textNumber("BAR ", bar + 1, 98, 11);
+  korg.display.textNumber("BAR ", bar + 1, 96, 1);
+  inv(0, 0, 128, 9);
+  korg.display.text("NOTE", 3, 11);
+  korg.display.text("SLIDE", 41, 11);
+  korg.display.text("ACCENT", 85, 11);
+  if (page == 1) inv(0, 10, 30, 9);
+  if (page == 2) inv(38, 10, 36, 9);
+  if (page == 3) inv(82, 10, 42, 9);
   let low = 127;
   for (let i = 0; i < 16; i += 1) {
     let s = bar * 16 + i;
@@ -139,7 +154,7 @@ function drawSteps() {
     let x = 1 + i * 8;
     if (korg.seq.getOn(part, s) == 1) {
       let y = korg.seq.getNote(part, s, 0) - low;
-      if (y > 24) y = 24;
+      if (y > 22) y = 22;
       y = 44 - y;
       korg.display.rect(x, y, 5, 3);
       if (slid(s)) korg.display.rect(x + 5, y + 1, 3, 1);
@@ -148,22 +163,36 @@ function drawSteps() {
     if (s == cur) korg.display.rect(x, 54, 5, 1);
   }
   if (korg.seq.getOn(part, cur) == 1) name(korg.seq.getNote(part, cur, 0));
-  korg.display.text(page == 1 ? "TAP: SLIDE" : page == 2 ? "TAP: ACCENT" : "TAP: BACK", 60, 57);
+  korg.display.text(page == 3 ? "TAP: BACK" : "TAP: NEXT", 73, 57);
 }
 
+// Sechs Kacheln, drei nebeneinander: EDIT geht durch, die gewaehlte hat einen vollen Titel
 function draw() {
   korg.display.clear();
-  korg.display.text("WASP 303", 0, 1);
-  korg.display.textNumber("PART ", part + 1, 84, 1);
+  korg.display.text("WASP 303", 2, 1);
   if (page > 0) { drawSteps(); return; }
-  korg.display.text(">", 0, 11 + row * 9);
-  korg.display.text(on == 1 ? "303 MODE   ON" : "303 MODE   OFF", 8, 11);
-  korg.display.textNumber("PART       ", part + 1, 8, 20);
-  korg.display.textNumber("GLIDE      ", korg.parts[part].glide, 8, 29);
-  korg.display.textNumber("ACCENT     ", accent, 8, 38);
-  korg.display.text(wave == 0 ? "SOUND      -" : wave == 1 ? "SOUND      SAW" : "SOUND      PULSE", 8, 47);
-  if (nr == 0) korg.display.text("NEW LINE   TURN", 8, 56);
-  else korg.display.textNumber("NEW LINE   ", nr, 8, 56);
+  korg.display.textNumber("PART ", part + 1, 84, 1);
+  inv(0, 0, 128, 9);
+  korg.display.rect(42, 10, 1, 54);
+  korg.display.rect(85, 10, 1, 54);
+  korg.display.rect(0, 36, 128, 1);
+  korg.display.text("MODE", 3, 11);
+  korg.display.text(on == 1 ? "ON" : "OFF", 3, 24);
+  korg.display.text("PART", 46, 11);
+  korg.display.number(part + 1, 46, 24);
+  korg.display.text("GLIDE", 89, 11);
+  dial(88, 21, korg.parts[part].glide);
+  korg.display.number(korg.parts[part].glide, 106, 25);
+  korg.display.text("ACCENT", 3, 38);
+  dial(3, 48, accent * 31);
+  korg.display.number(accent, 22, 52);
+  korg.display.text("SOUND", 46, 38);
+  korg.display.text(wave == 0 ? "TURN" : wave == 1 ? "SAW" : "PULSE", 46, 51);
+  korg.display.text("LINE", 89, 38);
+  if (nr == 0) korg.display.text("NEW", 89, 51);
+  else korg.display.number(nr, 89, 51);
+  if (on == 1) inv(0, 21, 18, 13);
+  inv(row % 3 * 43, 10 + row / 3 * 27, 42, 9);
 }
 
 function lights() {

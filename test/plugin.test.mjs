@@ -21,7 +21,7 @@ function open(which) {
 }
 
 test("both draw, and fit the place in the image", () => {
-  for (const which of [0, 1]) assert.ok(open(which).shown.some(Boolean));
+  for (const which of [0, 1, 2, 3]) assert.ok(open(which).shown.some(Boolean));
   const size = apps().reduce((n, [name, source]) => n + compile(source, { name }).blob.length, 0);
   assert.ok(size <= 16384, String(size));
 });
@@ -55,5 +55,19 @@ test("every row, the step page, EXIT and a running sequencer raise no fault", ()
   d.post("partChange", 4);
   d.post("patternChange", 3);
   d.post("stop");
+  assert.deepEqual(d.run(5), []);
+});
+
+test("EUCLID: every row at both ends, TAP, a part change and a running sequencer raise no fault", () => {
+  const d = open(3);
+  for (let row = 0; row < 5; row++) {
+    for (const delta of [-1, 1]) for (let i = 0; i < 40; i++) { d.post("encoder", 0, delta); assert.deepEqual(d.run(2), []); }
+    d.post("buttonPress", KEY.RIGHT);
+  }
+  d.post("buttonPress", KEY.TAP); d.post("buttonPress", KEY.TAP);
+  for (let s = 0; s < 64; s++) { d.post("step", s); assert.deepEqual(d.run(2), []); }
+  d.post("partChange", 4); d.post("patternChange", 3); d.post("stop");
+  assert.deepEqual(d.run(5), []);
+  d.closeApp();
   assert.deepEqual(d.run(5), []);
 });
