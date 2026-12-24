@@ -1,6 +1,7 @@
 // WASP 303: der eigene Reiter im Menue. MODE ON macht aus OSC EDIT des 303-Parts Glide und spielt Slides und Accents;
 // das macht firmware/wasp_303.s bei jeder Note, hier wird nur eingestellt. EDIT waehlt die Zeile, das Hauptrad aendert sie.
-// TAP: NOTES, SLIDE, ACCENT und zurueck. Dort setzen die Pads, EDIT waehlt den Step, das Hauptrad seine Note. EXIT schliesst.
+// TAP: FX, NOTES, SLIDE, ACCENT und zurueck. FX: der eigene Effekt der 303 hinter dem Insert-Effekt (nach dem Einschalten immer aus), und der
+// Cutoff, der von Note zu Note wandert. Auf den Stepseiten setzen die Pads, EDIT waehlt den Step, das Hauptrad seine Note. EXIT schliesst.
 korg.app("WASP 303", "TOOLS");
 
 const OSC_EDIT = 9;
@@ -24,6 +25,15 @@ let job = -1;
 let tie = 0;
 let saw = 0;
 let paint = 0;
+let kind = 0;
+let amount = 6;
+let tint = 64;
+let loud = 7;
+let sweep = 0;
+let span = 16;
+let stray = 0;
+let load = 0;
+let cell = 0;
 
 function rnd(n) {
   seed = (seed * 1103 + 12345) & 0xFFFFFF;
@@ -146,6 +156,95 @@ function dial(x, y, v) {
   korg.file.frame(old, 104, x + y * 128 + v * 8192);
 }
 
+// Das Wertefenster der Firmware zu, sobald hier jemand weiterarbeitet
+function shut() {
+  korg.file.frame(old, 105, 0);
+}
+
+// Ein Byte in den Zustand der Maschinenroutine: 0 Baustein, 1 bis 9 seine Werte, 16 bis 18 der wandernde Cutoff, 255 laden
+function put(place, v) {
+  korg.file.frame(old, 106, place + v * 256);
+}
+
+function wander() {
+  put(16, sweep);
+  put(17, span);
+  put(18, stray);
+}
+
+function unit(k) {
+  return k == 0 ? 0 : k == 1 ? 16 : k == 2 ? 5 : k == 3 ? 6 : 10;
+}
+
+// Nicht jeder Baustein vertraegt jeden anderen hinter sich, Limiter und Filter hinter Distortion stuerzen ab (w3_fits)
+function fits(k) {
+  return korg.file.frame(old, 105, part + 1 + unit(k) * 16);
+}
+
+// 1 DRIVE, 2 LOUD, 3 EQ, 4 bis 6 LPF, HPF, BPF. Werte im Bereich, den Korgs eigene Effekte auf dieser Stufe haben
+function effect() {
+  for (let i = 1; i < 10; i += 1) put(i, 255);
+  put(0, unit(kind));
+  if (kind == 1) { put(1, 27 + amount * 10); put(2, (41 - amount * 3) * (3 + loud) / 10); }
+  if (kind == 2) { put(3, 48 - amount); put(7, amount * 127 / 10); put(8, 50 + amount + loud * 2); }
+  if (kind == 3) { put(1, 57 + loud * 7); put(6, 36 + amount); put(9, 26 + tint / 6); }
+  if (kind > 3) { put(1, 100); put(2, kind == 4 ? 2 : 9 - kind); put(3, tint); put(4, amount * 10); }
+  put(255, 0);
+}
+
+// Acht Kacheln, vier nebeneinander: EDIT geht durch, die gewaehlte hat einen vollen Titel
+function grid() {
+  korg.display.textNumber("PART ", part + 1, 84, 1);
+  inv(0, 0, 128, 9);
+  for (let i = 1; i < 4; i += 1) korg.display.rect(i * 32, 10, 1, 54);
+  korg.display.rect(0, 36, 128, 1);
+}
+
+function round(i, v, most) {
+  let x = i % 4 * 32 + 1;
+  let y = i / 4 * 27 + 21;
+  dial(x, y, v * 127 / most);
+  korg.display.number(v, x + 14, y + 4);
+}
+
+function fxName() {
+  if (fits(kind) == 0) { korg.display.text("---", 3, 24); return; }
+  korg.display.text(kind == 0 ? "OFF" : kind == 1 ? "DRIVE" : kind == 2 ? "LOUD" : kind == 3 ? "EQ" : kind == 4 ? "LPF" : kind == 5 ? "HPF" : "BPF", kind == 1 ? 1 : 3, 24);
+}
+
+function drawIfx() {
+  korg.display.text("IFX", 99, 38);
+  if (korg.parts[part].ifxOn == 1) korg.display.number(korg.parts[part].ifxType + 1, 99, 51);
+  else korg.display.text("OFF", 99, 51);
+}
+
+function mark(i) {
+  inv(i % 4 * 32 + (i % 4 > 0 ? 1 : 0), 10 + i / 4 * 27, i % 4 > 0 ? 31 : 32, 9);
+}
+
+function drawFx() {
+  korg.display.text("FX", 60, 1);
+  grid();
+  korg.display.text("TYPE", 2, 11);
+  fxName();
+  korg.display.text(kind == 3 ? "BASS" : kind > 3 ? "RESO" : "AMT", 35, 11);
+  round(1, amount, 10);
+  korg.display.text(kind == 3 ? "HIGH" : kind > 3 ? "FREQ" : "TONE", 66, 11);
+  if (kind > 2) round(2, tint, 127);
+  else korg.display.text("---", 67, 24);
+  korg.display.text("VOL", 99, 11);
+  if (kind < 4) round(3, loud, 10);
+  else korg.display.text("---", 99, 24);
+  korg.display.text("SWEEP", 1, 38);
+  round(4, sweep, 10);
+  korg.display.text("TIME", 35, 38);
+  korg.display.number(span, 35, 51);
+  korg.display.text("RAND", 66, 38);
+  round(6, stray, 10);
+  drawIfx();
+  mark(cell);
+}
+
 function drawSteps() {
   let bar = cur / 16;
   korg.display.textNumber("BAR ", bar + 1, 96, 1);
@@ -153,9 +252,9 @@ function drawSteps() {
   korg.display.text("NOTE", 3, 11);
   korg.display.text("SLIDE", 41, 11);
   korg.display.text("ACCENT", 85, 11);
-  if (page == 1) inv(0, 10, 30, 9);
-  if (page == 2) inv(38, 10, 36, 9);
-  if (page == 3) inv(82, 10, 42, 9);
+  if (page == 2) inv(0, 10, 30, 9);
+  if (page == 3) inv(38, 10, 36, 9);
+  if (page == 4) inv(82, 10, 42, 9);
   let low = 127;
   for (let i = 0; i < 16; i += 1) {
     let s = bar * 16 + i;
@@ -175,44 +274,42 @@ function drawSteps() {
     if (s == cur) korg.display.rect(x, 54, 5, 1);
   }
   if (korg.seq.getOn(part, cur) == 1) name(korg.seq.getNote(part, cur, 0));
-  korg.display.text(page == 3 ? "TAP: BACK" : "TAP: NEXT", 73, 57);
+  korg.display.text(page == 4 ? "TAP: BACK" : "TAP: NEXT", 73, 57);
 }
 
-// Sechs Kacheln, drei nebeneinander: EDIT geht durch, die gewaehlte hat einen vollen Titel
 function draw() {
   korg.display.clear();
   korg.display.text("WASP 303", 2, 1);
-  if (page > 0) { drawSteps(); return; }
-  korg.display.textNumber("PART ", part + 1, 84, 1);
-  inv(0, 0, 128, 9);
-  korg.display.rect(42, 10, 1, 54);
-  korg.display.rect(85, 10, 1, 54);
-  korg.display.rect(0, 36, 128, 1);
-  korg.display.text("MODE", 3, 11);
+  if (page == 1) { drawFx(); return; }
+  if (page > 1) { drawSteps(); return; }
+  korg.display.text(on == 1 ? "ON" : "OFF", 60, 1);
+  grid();
+  korg.display.text("MODE", 2, 11);
   korg.display.text(on == 1 ? "ON" : "OFF", 3, 24);
-  korg.display.text("PART", 46, 11);
-  korg.display.number(part + 1, 46, 24);
-  korg.display.text("GLIDE", 89, 11);
-  dial(88, 21, korg.parts[part].glide);
-  korg.display.number(korg.parts[part].glide, 106, 25);
-  korg.display.text("ACCENT", 3, 38);
-  dial(3, 48, accent * 31);
-  korg.display.number(accent, 22, 52);
-  korg.display.text("SOUND", 46, 38);
-  korg.display.text(wave == 0 ? "TURN" : wave == 1 ? "SAW" : "PULSE", 46, 51);
-  korg.display.text("LINE", 89, 38);
-  if (nr == 0) korg.display.text("NEW", 89, 51);
-  else korg.display.number(nr, 89, 51);
+  korg.display.text("PART", 35, 11);
+  korg.display.number(part + 1, 35, 24);
+  korg.display.text("GLIDE", 66, 11);
+  round(2, korg.parts[part].glide, 127);
+  korg.display.text("ACC", 99, 11);
+  round(3, accent, 4);
+  korg.display.text("SOUND", 1, 38);
+  korg.display.text(wave == 0 ? "TURN" : wave == 1 ? "SAW" : "PULSE", 1, 51);
+  korg.display.text("LINE", 35, 38);
+  if (nr == 0) korg.display.text("NEW", 35, 51);
+  else korg.display.number(nr, 35, 51);
+  korg.display.text("FX", 67, 38);
+  korg.display.text("TAP", 67, 51);
+  drawIfx();
   if (on == 1) inv(0, 21, 18, 13);
-  inv(row % 3 * 43, 10 + row / 3 * 27, 42, 9);
+  mark(row);
 }
 
 function lights() {
-  if (page == 0) return;
+  if (page < 2) return;
   let bar = cur / 16;
   for (let i = 0; i < 16; i += 1) {
     let s = bar * 16 + i;
-    let lit = page == 1 ? s == cur : page == 2 ? slid(s) : hot(s);
+    let lit = page == 2 ? s == cur : page == 3 ? slid(s) : hot(s);
     korg.led(korg.led.PAD_1_RED + i * 2, lit ? 255 : 0);
     korg.led(korg.led.PAD_1_BLUE + i * 2, lit == 0 && korg.seq.getOn(part, s) == 1 ? 255 : 0);
   }
@@ -224,6 +321,7 @@ function show() {
 
 // Hoechstens eine Arbeit je Bild
 korg.onEvent("frame", () => {
+  if (load > 0) { load -= 1; if (load == 0) { effect(); return; } }
   if (saw == 1) { saw = 0; sound(); setup(); return; }
   if (job >= 0) { some(); if (paint == 0 || job % 16 != 8) return; }
   if (shown == 0 || paint == 0) return;
@@ -233,8 +331,8 @@ korg.onEvent("frame", () => {
 
 function flip(to) {
   page = to;
-  korg.padHold(page > 0 ? 1 : 0);
-  korg.ledHold(page > 0 ? 1 : 0);
+  korg.padHold(page > 1 ? 1 : 0);
+  korg.ledHold(page > 1 ? 1 : 0);
   if (cur >= korg.current.length * 16) cur = 0;
   show();
 }
@@ -252,6 +350,10 @@ korg.onEvent("ready", () => {
   on = korg.store.get(0, 0);
   part = korg.store.get(1, 0);
   accent = korg.store.get(2, 2);
+  sweep = korg.store.get(3, 0);
+  span = korg.store.get(4, 16);
+  stray = korg.store.get(5, 0);
+  wander();
   setup();
 });
 
@@ -272,53 +374,103 @@ korg.onEvent("open", () => {
 korg.onEvent("close", () => {
   shown = 0;
   korg.keyHold(korg.key.TAP, 0);
-  if (page > 0) { korg.ledHold(0); korg.padHold(0); }
+  if (page > 1) { korg.ledHold(0); korg.padHold(0); }
   page = 0;
   korg.store.set(0, on);
   korg.store.set(1, part);
   korg.store.set(2, accent);
+  korg.store.set(3, sweep);
+  korg.store.set(4, span);
+  korg.store.set(5, stray);
   korg.store.save();
 });
+
+// 0 ist IFX aus, darueber die Nummern wie am Rad IFX TYPE. Das Fenster der Firmware zeigt den Namen
+function turnIfx(d) {
+  let t = korg.parts[part].ifxOn == 1 ? korg.parts[part].ifxType + 1 + d : d > 0 ? korg.parts[part].ifxType + 1 : 0;
+  if (t < 1) korg.parts[part].ifxOn = 0;
+  else if (t <= 100) {
+    korg.parts[part].ifxOn = 1;
+    korg.display.popups(1);
+    korg.parts[part].ifxType = t - 1;
+    korg.display.popups(0);
+  }
+}
+
+function to(v, d, most) {
+  v += d;
+  return v < 0 ? 0 : v > most ? most : v;
+}
+
+// Der Effekt sitzt hinter dem Insert-Effekt des Parts und braucht ihn eingeschaltet
+function fxTurn(d) {
+  if (cell == 7) { turnIfx(d); return; }
+  if (cell > 3) {
+    if (cell == 4) sweep = to(sweep, d, 10);
+    if (cell == 5) { if (d > 0 && span < 64) span *= 2; if (d < 0 && span > 4) span = span / 2; }
+    if (cell == 6) stray = to(stray, d, 10);
+    wander();
+    if (on == 0) start();
+    return;
+  }
+  if (cell == 0) {
+    let k = kind + d;
+    while (k > 0 && k < 7 && fits(k) == 0) k += d;
+    if (k < 0 || k > 6) return;
+    kind = k;
+    if (kind > 0) { if (korg.parts[part].ifxOn == 0) korg.parts[part].ifxOn = 1; if (on == 0) start(); }
+  }
+  if (cell == 1) amount = to(amount, d, 10);
+  if (cell == 2) tint = to(tint, d * 4, 127);
+  if (cell == 3) loud = to(loud, d, 10);
+  load = 6;
+}
 
 korg.onEvent("encoder", (index, delta) => {
   if (shown == 0 || index != 0) return;
   let d = delta > 0 ? 1 : -1;
-  if (page > 0) { tone(d); show(); return; }
+  shut();
+  if (page == 1) { fxTurn(d); setup(); show(); return; }
+  if (page > 1) { tone(d); show(); return; }
   if (row == 0) { if (d > 0) start(); else on = 0; }
   if (row == 1 && job < 0) { part = (part + d + 16) % 16; wave = 0; nr = 0; }
   if (row == 2) setGlide(korg.parts[part].glide + delta);
   if (row == 3) { accent += d; if (accent < 0) accent = 0; if (accent > 4) accent = 4; }
   if (row == 4) { wave += d; if (wave < 1) wave = 1; if (wave > 2) wave = 2; saw = 1; }
   if (row == 5) { line(d); if (nr > 0) start(); }
+  if (row == 6) { flip(1); return; }
+  if (row == 7) turnIfx(d);
   setup();
   show();
 });
 
 korg.onEvent("buttonPress", (key) => {
   if (shown == 0) return;
-  if (key == korg.key.TAP) { flip((page + 1) % 4); return; }
+  shut();
+  if (key == korg.key.TAP) { flip((page + 1) % 5); return; }
   let d = 0;
   if (key == korg.key.EDIT_RIGHT) d = 1;
   if (key == korg.key.EDIT_LEFT) d = -1;
   if (d == 0) return;
   let n = korg.current.length * 16;
-  if (page > 0) cur = (cur + d + n) % n;
-  else row = (row + d + 6) % 6;
+  if (page == 1) cell = (cell + d + 8) % 8;
+  else if (page > 1) cur = (cur + d + n) % n;
+  else row = (row + d + 8) % 8;
   show();
 });
 
 korg.onEvent("pad", (index, down, velocity) => {
-  if (page == 0 || down == 0) return;
+  if (page < 2 || down == 0) return;
   let s = cur / 16 * 16 + index;
   let same = s == cur;
   cur = s;
   if (korg.seq.getOn(part, s) == 0) {
-    if (page == 1) { korg.seq.setStep(part, s, last, 84); korg.seq.setGate(part, s, 72); }
-  } else if (page == 1) {
+    if (page == 2) { korg.seq.setStep(part, s, last, 84); korg.seq.setGate(part, s, 72); }
+  } else if (page == 2) {
     // der erste Druck waehlt den Step, der zweite schaltet ihn aus
     if (same) korg.seq.setStep(part, s, -1, 0);
     else last = korg.seq.getNote(part, s, 0);
-  } else if (page == 2) {
+  } else if (page == 3) {
     korg.seq.setGate(part, s, slid(s) ? 72 : 127);
     let n = after(s);
     renew(n, korg.seq.getVelocity(part, n));

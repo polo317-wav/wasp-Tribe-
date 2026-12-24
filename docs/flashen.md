@@ -1,6 +1,6 @@
 # Wasptribe aufspielen und zurück
 
-**Eigene Gefahr.** Version 0.3.0.8 (Alpha) startet im Firmware-Emulator, ist aber noch auf keinem Gerät gelaufen. Eine Firmware, die nicht startet, kann das Gerät
+**Eigene Gefahr.** Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Version 0.3.0.9 (Alpha) ist nur im Firmware-Emulator geprüft. Eine Firmware, die nicht startet, kann das Gerät
 unbrauchbar machen, bis man es über JTAG rettet.
 
 ## Vorher

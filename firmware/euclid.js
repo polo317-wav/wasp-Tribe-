@@ -128,6 +128,7 @@ korg.onEvent("close", () => {
 korg.onEvent("encoder", (index, delta) => {
   if (shown == 0 || index != 0) return;
   let d = delta > 0 ? 1 : -1;
+  korg.file.frame(old, 105, 0);
   if (row == 0) { steps += d; if (steps < 2) steps = 2; if (steps > 32) steps = 32; }
   if (row == 1) hits += d;
   if (hits < 0) hits = 0;
@@ -144,6 +145,7 @@ korg.onEvent("encoder", (index, delta) => {
 
 korg.onEvent("buttonPress", (key) => {
   if (shown == 0) return;
+  korg.file.frame(old, 105, 0);
   if (key == korg.key.TAP) {
     if (wrote == 1) { job = -1; korg.seq.writeSteps(old, part, 0); wrote = 0; }
     else write();

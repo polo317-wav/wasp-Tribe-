@@ -1,20 +1,21 @@
-<header class="top"><b><a href="#start">WASPTRIBE</a></b><nav aria-label="Seite"><a href="#emulator">Emulator</a><a href="#packer">Sample-Packer</a><a href="#baukasten">Baukasten</a><a href="#tutorial">Tutorial</a><a href="#news">Update News</a><a href="#funktionen">Funktionen</a><a href="#aufspielen">Aufspielen</a></nav><div class="lang" role="group" aria-label="Sprache"><button data-lang="de" aria-pressed="true" aria-label="Deutsch">DE</button><button data-lang="en" aria-pressed="false" aria-label="Englisch">EN</button></div></header>
+<header class="top"><a class="name" href="#start">WASPTRIBE</a><span class="where" id="where" aria-hidden="true"></span><div class="lang" role="group" aria-label="Sprache"><button data-lang="de" aria-pressed="true" aria-label="Deutsch">DE</button><button data-lang="en" aria-pressed="false" aria-label="Englisch">EN</button></div><button class="open" id="mopen" aria-haspopup="dialog">MENU</button></header>
+<dialog id="mlist" aria-label="Menü der Seite"><div class="mtop"><b>MENU</b><button id="mexit">EXIT</button></div><nav aria-label="Seite"><ul><li><a href="#emulator"><b>Emulator</b><span>echte Firmware</span></a></li><li><a href="#packer"><b>Sample-Packer</b><span>Platz 501 bis 999</span></a></li><li><a href="#baukasten"><b>Baukasten</b><span>3 Schritte</span></a></li><li><a href="#tutorial"><b>Tutorial</b><span>10 Schritte</span></a></li><li><a href="#news"><b>Update News</b><span>0.3.0.9</span></a></li><li><a href="#funktionen"><b>Funktionen</b><span>25 Filter</span></a></li><li><a href="#aufspielen"><b>Aufspielen</b><span>SD-Karte</span></a></li><li><a href="#chopper"><b>WASP CHOPPER</b><span>für die FM-1</span></a></li></ul></nav></dialog>
 <main>
 <section class="tour" id="start">
   <div class="stage">
     <canvas id="swarm" aria-hidden="true"></canvas>
     <div class="hero"><canvas id="head" width="128" height="64" role="img" aria-label="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
-    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><p class="tested"><b>Alpha 0.3.0.8</b> <a href="#aufspielen">Wird noch getestet, lief noch auf keinem Gerät</a></p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
+    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
   <ol class="steps" id="steps">
-    <li><h2>PLAY drücken</h2><p>ZIP wählen, dann läuft die echte Firmware mit einem Demo-Beat.</p></li>
-    <li><h2>Filter drehen</h2><p>25 Filter auf den drei Tasten, neu sind GABBER, TRIBE und FRENCH.</p></li>
-    <li><h2>Acid würfeln</h2><p>WASP 303 schreibt die Linie, mit Accent und Slide.</p></li>
-    <li><h2>Samples packen</h2><p>Ordner reinziehen, e2sSample.all speichern, auf die Karte.</p></li>
-    <li class="you"><h2>Jetzt du</h2><p>Direkt hier drunter wartet der Emulator.</p></li>
+    <li><img src="lib/303.png" width="512" height="256" alt="Seite WASP 303 mit Mode, Part, Glide, Accent, Sound, Line, FX und IFX"><h2>Acid würfeln</h2><p>WASP 303 baut den Sound und schreibt die Linie dazu, mit Slides und Accents.</p></li>
+    <li><img src="lib/303-fx.png" width="512" height="256" alt="FX-Seite von WASP 303 mit Type, Amount, Tone, Volume, Sweep, Time, Random und IFX"><h2>Nochmal verzerren</h2><p>Die 303 hat ihren eigenen Effekt hinter dem Insert-Effekt: DRIVE, LOUD, EQ oder ein Filter.</p></li>
+    <li><img src="lib/euclid.png" width="512" height="256" alt="Reiter EUCLID mit den Schlägen im Kreis"><h2>Im Kreis denken</h2><p>EUCLID verteilt Schläge gleichmäßig auf 2 bis 32 Schritte, mit Drehung und Accents.</p></li>
+    <li><img src="lib/welle.png" width="512" height="256" alt="Reiter Wellenform mit der Welle des Samples"><h2>Samples sehen</h2><p>Der Reiter Wellenform zeichnet den aktuellen Part oder den ganzen Track.</p></li>
+    <li class="you"><img src="lib/wespe.gif" width="512" height="256" alt="Die Wespe tanzt auf dem Display"><h2>Jetzt du</h2><p>Direkt hier drunter wartet der Emulator.</p></li>
   </ol>
   </div>
 </section>
-<aside class="alpha" aria-label="Hinweis zur Alpha"><div><strong>Alpha 0.3.0.8: Die Firmware wird noch getestet</strong><p>Bisher lief sie nur im Emulator, noch auf keiner echten Electribe. Es kann noch Fehler geben, und eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
+<aside class="alpha" aria-label="Hinweis zur Alpha"><strong>Alpha 0.3.0.9: Die Firmware wird noch getestet</strong><p>Seit dem 24. Dezember 2026 läuft Wasptribe auf einer echten Electribe. Bisher ist es ein einziges Gerät, neue Versionen prüfe ich vorher nur im Emulator. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
 <section id="emulator" aria-label="Emulator"><div class="emu">{{EMULATOR}}</div>
 <div id="guide" role="status" hidden><h3></h3><p></p><p class="dev"></p><div class="cta"><button class="btn go" id="gnext">Weiter</button><button class="btn" id="gend">Beenden</button></div></div></section>
 
@@ -37,11 +38,13 @@
 <section class="band" id="baukasten">
   <h2>Baukasten</h2>
   <p class="lead">Bau dir Wasptribe direkt im Browser und stell dir deine Effekte und Modulationen selbst zusammen. Alles passiert auf deinem Gerät, nichts wird hochgeladen.</p>
-  <h3>1. Firmware bauen</h3>
+  <ol class="kit">
+  <li><h3>Firmware bauen</h3>
   <p>Nimm Korgs ZIP „electribe sampler System v2.02“ oder die <code>SYSTEM.VSB</code> daraus. Die Seite macht daraus Wasptribe und gibt die Datei nur heraus, wenn sie genau der geprüften entspricht.</p>
   <div class="cta"><label class="btn go pick">Korgs Datei wählen<input id="bfile" type="file" aria-label="Korgs ZIP oder SYSTEM.VSB"></label><button class="btn" id="bsave" disabled>SYSTEM.VSB speichern</button><button class="btn" id="bemu" disabled>In den Emulator</button></div>
   <p class="note" id="bmsg" role="status"></p>
-  <h3>2. Effekte und Modulationen</h3>
+  </li>
+  <li><h3>Effekte und Modulationen</h3>
   <p>Hier entsteht <code>e2sFx.all</code>, die Datei mit Insert-Effekten, Master-Effekten und Modulationen. Sie gehört auf die Karte nach <code>KORG/wasptribe/Presets/</code> und wird bei jedem Einschalten geladen. Die Firmware bleibt dabei, wie sie ist.</p>
   <div id="fxneed"><p>Dafür braucht die Seite deine Wasptribe-Firmware. Bau sie oben oder nimm die aus dem Emulator.</p><button class="btn" id="fxuse">Aus dem Emulator nehmen</button></div>
   <div id="fxedit" class="pack" hidden>
@@ -58,7 +61,8 @@
   </div>
   <p class="note" id="fxmsg" role="status"></p>
   <p>Die Effekte und Modulationen sind eigene Einstellungen der Bausteine, die schon in der Electribe stecken. Der Emulator bildet sie nur grob nach, am Gerät klingen sie anders. Dreh neue Verzerrer erst leise auf.</p>
-  <h3>3. Alles auf die SD-Karte</h3>
+  </li>
+  <li><h3>Alles auf die SD-Karte</h3>
   <p>Legt den Ordner <code>KORG/wasptribe</code> an und packt alles hinein: die Firmware von oben, deine Samples und deine Patterns. Was im Ordner deiner jetzigen Firmware liegt, zum Beispiel <code>e2sSample.all</code> und alle Pattern-Dateien, wird mitkopiert. Dein alter Ordner bleibt, wie er ist.</p>
   <div class="pack"><div class="opts"><label>Jetzt auf dem Gerät<select id="cnow"></select></label></div>
   <p id="cnone">Noch leer. Bau oben die Firmware oder leg eigene Dateien dazu.</p>
@@ -67,20 +71,24 @@
   <p class="note" id="cwhy">Direkt auf die Karte schreiben können nur Chrome und Edge am Computer. Hier geht es mit der ZIP: entpacken und den Ordner KORG auf die Karte kopieren. Alte Samples und Patterns holt die Electribe beim ersten Start selbst, wenn du MENU drückst.</p>
   <p class="note" id="cmsg" role="status"></p>
   <p id="chow">Beim Schreiben fragt der Browser nach der Karte: Wähl die SD-Karte selbst oder ihren Ordner <code>KORG</code>. Mach vorher eine Kopie der Karte.</p>
+  </li>
+  </ol>
 </section>
 
-<section class="band" id="tutorial">
+<section class="band yellow" id="tutorial">
   <h2>Tutorial</h2>
   <p class="lead">Zehn kurze Schritte im Emulator. Die Seite zeigt dir, was zu drücken ist, und geht von selbst weiter. Unter jedem Schritt steht, wie es am Gerät geht.</p>
   <p><button class="btn go" id="gstart">Tutorial starten</button></p>
   <ol class="less" id="less"></ol>
 </section>
 
-<section class="band cream" id="news">
+<section class="band" id="news">
   <h2>Update News</h2>
+  <div class="new"><div><b>0.3.0.9</b><span>Alpha, 24. Dezember 2026.</span></div>
+  <div class="groups"><h3>Am Gerät</h3><ul><li>Wasptribe läuft auf einer echten Electribe</li><li>WASP 303 hat eine eigene Seite für Effekte: einmal TAP drücken. DRIVE, LOUD, EQ, LPF, HPF oder BPF sitzen hinter dem Insert-Effekt des Parts, so geht auch Distortion auf Distortion. Paare, die abstürzen können, sind gesperrt</li><li>SWEEP öffnet und schließt den Cutoff der 303 über 4 bis 64 Noten, RAND versetzt ihn bei jeder Note ein wenig. Dein Pattern bleibt dabei, wie es ist</li><li>Den Insert-Effekt wählst du jetzt auch direkt in WASP 303, auf der Kachel IFX</li><li>Behoben: Der Master-Effekt blieb stehen, wenn du auf einer WASP-Seite den Finger vom Touchpad genommen hast</li><li>Behoben: WASP 303, EUCLID und Wellenform zeigen jetzt Sample-Namen und Werte, wenn du an den Reglern drehst</li></ul><h3>Auf der Webseite</h3><ul><li>Komplett neue Webseite: das Display als Relief aus Pixeln, Überschriften in der Schrift der Firmware, ein Menü wie am Gerät</li></ul></div></div>
+  <details class="older"><summary>Frühere Versionen</summary>
   <div class="new"><div><b>0.3.0.8</b><span>Alpha, 24. Dezember 2026.</span></div>
   <div class="groups"><h3>Am Gerät</h3><ul><li>Behoben: WASP 303 und EUCLID brachen bei Patterns mit mehreren Takten mit FUEL oder TIME ab, wenn du am Hauptrad gedreht hast</li></ul><h3>Auf der Webseite</h3><ul><li>Neu im Baukasten: Alles auf die SD-Karte. Legt KORG/wasptribe an und packt Firmware, Samples und Patterns hinein</li><li>Der Emulator braucht deutlich weniger Rechenleistung. Vorher lief der Beat auf langsamen Geräten mal schneller, mal langsamer, obwohl die BPM-Zahl stimmte</li><li>Der Emulator sagt Bescheid, wenn dein Gerät nicht mitkommt</li></ul></div></div>
-  <details class="older"><summary>Frühere Versionen</summary>
   <div class="new"><div><b>0.3.0.7</b><span>Alpha, 24. Dezember 2026.</span></div>
   <div class="groups"><h3>Am Gerät</h3><ul><li>Menü im Stil moderner Grooveboxen: WASP-Seiten als Liste, mit heller Kopfzeile, heller Auswahl und allen Werten auf einen Blick</li><li>Korgs Seiten für Pattern, Part und Global bekommen einen hellen Titelbalken</li><li>Neuer Reiter EUCLID: verteilt Schläge gleichmäßig auf 2 bis 32 Schritte, mit Drehung, Accents und Anzeige im Kreis. TAP holt deine alten Steps zurück</li><li>WASP 303 mit Kacheln und kleinen Drehreglern statt Textzeilen</li><li>Von eigenen Karten-Plugins mit Bildschirm passen jetzt 9 statt 10 ins Menü</li></ul></div></div>
   <div class="new"><div><b>0.3.0.6</b><span>Alpha, 24. Dezember 2026.</span></div>
@@ -92,15 +100,15 @@
   <div class="new"><div><b>0.3.0.3</b><span>Alpha, 23. Dezember 2026. Der erste halböffentliche Release.</span></div>
   <div class="groups"><h3>Klang</h3><ul><li>WASP 303 mit eigenem Reiter im Menü: OSC EDIT wird Glide, dazu Slides, Accents und gewürfelte Acid-Linien</li><li>Alle Oszillatoren, Effekte, Grooves und Skalen von Hacktribe und alle Funktionen von BLECHTRIBE</li></ul><h3>Am Gerät</h3><ul><li>Neuer Reiter Wellenform: der aktuelle Part und der ganze Track</li><li>Gelbes Display und ein Wespenkopf als Startbild</li><li>Die Wespe tanzt im Tempo: ein Bild je Sechzehntel, je schneller der Beat, desto schneller sie. Beim Ausschalten sagt sie Tschüss</li><li>Eigener Kartenordner KORG/wasptribe. Beim ersten Start übernimmt Wasptribe auf Wunsch deine Samples, Patterns, Plugins und Einstellungen</li><li>Menü wie bei BLECHTRIBE, eigene Samples wie bei Hacktribe auf 501 bis 999</li></ul><h3>Auf der Webseite</h3><ul><li>Emulator: führt die echte Firmware im Browser aus, mit Ton und allen Tasten</li><li>Sample-Packer: packt und vereint Samples in eine e2sSample.all</li><li>Baukasten: baut die Firmware aus Korgs Datei und macht eigene Insert-Effekte, Master-Effekte und Modulationen für die Karte</li><li>Tutorial in zehn Schritten</li></ul></div></div>
   </details>
-  <div class="shots"><img src="lib/wespe.gif" width="512" height="256" loading="lazy" alt="Die Wespe winkt und sagt Hauste rinn meen Akhi, dann tanzt sie und sagt Altaa, dit schiebt ja richtsch meen Freund"><img src="lib/menu.png" width="512" height="256" loading="lazy" alt="Menü WASP als Liste mit heller Auswahl"><img src="lib/euclid.png" width="512" height="256" loading="lazy" alt="Reiter EUCLID mit den Schlägen im Kreis"><img src="lib/303.png" width="512" height="256" loading="lazy" alt="Reiter WASP 303 mit Mode, Part, Glide, Accent, Sound und New Line"><img src="lib/303-steps.png" width="512" height="256" loading="lazy" alt="Step-Seite von WASP 303 mit Noten, Slides und Accents"></div>
 </section>
 
-<section class="band" id="funktionen">
+<section class="band dark" id="funktionen">
   <h2>Was Wasptribe dazupackt</h2>
   <h3>Neun Filter mehr</h3>
   <p class="lead">Drei Stile, je als LPF, HPF und BPF. Drück die Filtertaste weiter, hinter Acid kommen GABBER, TRIBE und FRENCH. Der Insert-Effekt des Parts bleibt dabei frei, zum Beispiel für eine Zerre dahinter.</p>
   <div class="styles"><div><h3>GABBER</h3><p>Bauart MS20 mit wenig Resonanz. Der Tiefpass macht nie ganz zu, die Kick bleibt dick.</p></div><div><h3>TRIBE</h3><p>Bauart MG und P5, immer mit kräftiger Resonanz. Für rollende Bässe und lange Aufbauten.</p></div><div><h3>FRENCH</h3><p>Bauart Acid mit schneidender Resonanz, greift höher. Für schnelle Kicks und Screeches.</p></div></div>
   <p class="lead">Die Balken zeigen, welchen Bereich der volle Reglerweg abdeckt, auf Korgs Skala von 0 bis 127.</p>
+  <div class="pair"><figure><img src="lib/menu.png" width="512" height="256" loading="lazy" alt="Das Menü mit den Seiten von Wasptribe"><figcaption>Alle Seiten in einer Liste, die Werte stehen gleich daneben.</figcaption></figure><figure><img src="lib/303-steps.png" width="512" height="256" loading="lazy" alt="Step-Seite von WASP 303 mit Noten, Slides und Accents"><figcaption>Noten, Slides und Accents der 303 setzt du mit den Pads.</figcaption></figure></div>
   <div class="feat"><div class="slots" id="slotmap"></div><div><h3>Samples wie bei Hacktribe</h3><p>Vorne liegen Korgs und Hacktribes Oszillatoren, deine eigenen Samples auf 501 bis 999. Deine Hacktribe-Patterns und deine Sample-Datei passen damit weiter.</p></div></div>
   <div class="scroll"><table><caption>Im Vergleich</caption><thead><tr><td></td><th>Hacktribe</th><th>BLECHTRIBE</th><th>Wasptribe</th></tr></thead><tbody>
   <tr><th>Filter auf den Tasten</th><td>16</td><td>16</td><td>25</td></tr><tr><th>Oszillatoren</th><td>256 extra</td><td>76 extra, mit Hacktribe 256</td><td>256 extra</td></tr><tr><th>Extra Grooves und Skalen</th><td>ja</td><td>mit Hacktribe</td><td>ja</td></tr><tr><th>Plugins, zweiter Master-Effekt</th><td>nein</td><td>ja</td><td>ja</td></tr><tr><th>Displaylicht</th><td>weiß</td><td>weiß, einstellbar</td><td>gelb, einstellbar</td></tr></tbody></table></div>
@@ -108,14 +116,14 @@
 
 <section class="band yellow" id="aufspielen">
   <h2>Aufs Gerät</h2>
-  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.3.0.8 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
+  <p class="warn"><b>Auf eigene Gefahr.</b> Wasptribe läuft auf einer echten Electribe, aber erst auf einer einzigen. Version 0.3.0.9 ist neu und nur im Firmware-Emulator geprüft. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde. Eine Firmware, die nicht startet, kann das Gerät lahmlegen.</p>
   <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Im <a href="#baukasten">Baukasten</a> aus Korgs Datei die Wasptribe-Datei bauen und speichern.</li><li>Die neue <code>SYSTEM.VSB</code> in den System-Ordner der Karte legen. Welcher das ist, steht in der <a href="{{REPO}}/blob/main/docs/flashen.md">Anleitung</a>.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <p>Wer lieber am Rechner baut:</p>
   <pre>npm run setup
 npm run firmware -- /pfad/SYSTEM.VSB</pre>
   <p>Läuft etwas schief: beim Einschalten EXIT halten, dann startet das Gerät ohne die Umbauten. Alle Ordner und der Weg zurück stehen in der <a href="{{REPO}}/blob/main/docs/flashen.md">Anleitung</a>.</p>
 </section>
-<section class="band dark" id="chopper">
+<section class="band" id="chopper">
   <h2>WASP CHOPPER</h2>
   <p>Meine andere Firmware, für den <b>M-VAVE FM&#8209;1</b>. Aktuell ist Version <b id="chv">0.9.1.1</b> (Beta).</p>
   <div class="cta"><a class="btn go" href="https://polo317-wav.github.io/wasp-chopper/emulator/">WASP CHOPPER ansehen</a><a class="btn" href="https://github.com/polo317-wav/wasp-chopper">Zu WASP CHOPPER auf GitHub</a></div>

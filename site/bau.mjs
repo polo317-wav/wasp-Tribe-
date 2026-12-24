@@ -72,7 +72,7 @@ export function start({ hacktribeUrl }) {
 
   $("bfile").onchange = async e => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return; $("bsave").disabled = $("bemu").disabled = true;
-    try { built = await buildFirmware(new Uint8Array(await f.arrayBuffer()), { patches, hacktribe, say }); say(`Wasptribe ${built.version} ist fertig. Die Prüfsumme ist dieselbe wie bei der Datei, die im Emulator geprüft wurde. Auf einem Gerät lief sie noch nicht: Lies erst „Aufs Gerät“, bevor du sie aufspielst.`); $("bsave").disabled = $("bemu").disabled = false; await use(built.bytes); sd.draw(); }
+    try { built = await buildFirmware(new Uint8Array(await f.arrayBuffer()), { patches, hacktribe, say }); say(`Wasptribe ${built.version} ist fertig. Die Prüfsumme ist dieselbe wie bei der Datei, die im Emulator geprüft wurde. Sie ist noch eine Alpha: Lies erst „Aufs Gerät“, bevor du sie aufspielst.`); $("bsave").disabled = $("bemu").disabled = false; await use(built.bytes); sd.draw(); }
     catch (x) { say(x instanceof TypeError ? "Das hat nicht geklappt. Bist du online?" : x.message); }
   };
   $("bsave").onclick = () => save("SYSTEM.VSB", built.bytes);

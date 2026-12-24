@@ -3,8 +3,10 @@
 <title>Wasptribe</title>
 <meta name="description" content="Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE. Emulator, Sample-Packer und Tutorial im Browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="lib/wasp-pixel.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"Dela Gothic One";src:url(lib/dela-gothic-one-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Wasp Pixel";src:url(lib/wasp-pixel.woff2) format("woff2");font-display:block}
 @font-face{font-family:"Hanken Grotesk";font-weight:400;src:url(lib/hanken-grotesk-latin-400-normal.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Hanken Grotesk";font-weight:500 800;src:url(lib/hanken-grotesk-latin-600-normal.woff2) format("woff2");font-display:swap}
 :root{color-scheme:dark;--y:#fbd200;--t1:#ecebe6;--t2:#b0afa7;--line:rgba(236,235,230,.2)}
@@ -12,8 +14,9 @@
 [hidden]{display:none!important}   /* also where a class sets display */
 html{scroll-padding-top:64px;background:#000}
 body{margin:0;background:#000;color:var(--t1);font:400 17px/1.55 "Hanken Grotesk","Segoe UI",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.top b,.new b,.how li::before{font-family:"Dela Gothic One","Arial Black",sans-serif;font-weight:400}
-h2{font-size:clamp(32px,5vw,64px);line-height:1.05;margin:0 0 20px;max-width:18ch;text-wrap:balance}
+h1,h2,h3,.new b,.how li::before{font-family:"Wasp Pixel","Arial Black",sans-serif;font-weight:400;font-synthesis:none}
+h2{font-size:40px;line-height:1;margin:0 0 24px;overflow-wrap:break-word}h3{font-size:20px;line-height:1.2}
+@media(min-width:700px){h2{font-size:70px}}@media(min-width:1200px){h2{font-size:100px;margin-bottom:32px}}
 p{margin:0 0 16px;max-width:64ch}a{color:inherit;text-underline-offset:3px;text-decoration-thickness:2px}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}.cream :focus-visible,.yellow :focus-visible{outline-color:#000}
 .band{padding:clamp(56px,8vw,110px) max(20px,calc((100% - 1160px)/2))}
@@ -21,105 +24,118 @@ p{margin:0 0 16px;max-width:64ch}a{color:inherit;text-underline-offset:3px;text-
 .cream{--t1:#14120a;--t2:#3d392b;--line:rgba(20,18,10,.25);background:#fff7d7;color:var(--t1)}
 .yellow{--t1:#0d0c06;--t2:#2b2606;--line:rgba(13,12,6,.3);background:var(--y);color:var(--t1)}
 .dark{background:#171714}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:8px;border:1px solid #77756a;background:#000;color:#ecebe6;font:600 16px/1.1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:0;border:2px solid #77756a;background:#000;color:#ecebe6;font:600 16px/1.1 "Hanken Grotesk",system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .btn.go{background:var(--y);color:#000;border-color:var(--y)}.btn:disabled{opacity:.45;cursor:default}.btn:hover:not(:disabled){border-color:#fff}
+.yellow .btn.go{background:#0d0c06;color:var(--y);border-color:#0d0c06}
 .cta{display:flex;flex-wrap:wrap;gap:12px}
-.top{position:fixed;inset:0 0 auto;z-index:20;height:56px;display:flex;align-items:center;gap:22px;padding:0 max(16px,env(safe-area-inset-left));background:rgba(0,0,0,.94);font-size:15px}
-.top b{color:var(--y);font-size:16px}.top b a,.top nav a{text-decoration:none}
-.lang{display:flex;flex:none;border:1px solid #77756a;border-radius:8px;overflow:hidden}.lang button{min-width:44px;height:40px;border:0;background:#000;color:var(--t2);font:600 14px "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}.lang button[aria-pressed=true]{background:var(--y);color:#000}
-.top nav{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;flex:1}.top nav a{color:var(--t2);white-space:nowrap;padding:14px 0;flex:none}.top nav a:hover{color:var(--y)}@media(max-width:900px){.top nav{gap:12px;font-size:14px}}
-/* the hero: the wasp's head large, the name beside it, four steps below */
-.tour{position:relative;background:#000}
-.stage{padding:72px max(20px,calc((100% - 1300px)/2)) 24px}.hero{display:grid;gap:20px 48px;align-items:center}
-@media(min-width:821px){.hero{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);min-height:calc(78svh - 72px)}}
-@media(max-width:820px){.copy p{margin-bottom:14px}.copy .btn{padding:0 14px;font-size:15px}.top{gap:14px}.top b{font-size:14px}}
+/* the title band of the firmware, as the bar on top */
+.top{position:fixed;inset:0 0 auto;z-index:20;height:56px;display:flex;align-items:center;gap:16px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));background:#000;color:var(--y);font:400 20px/1 "Wasp Pixel","Arial Black",sans-serif;font-synthesis:none}
+.top a{text-decoration:none}.top button{font:inherit;color:inherit;background:none;border:0;height:44px;cursor:pointer;padding:0 10px}.where{flex:1;white-space:nowrap;overflow:hidden;text-align:right;padding-right:8px}
+.top.lit{background:var(--y);color:#000}.top.lit :focus-visible{outline-color:#000}
+.lang{display:flex;flex:none}.lang button{min-width:44px;opacity:.72}.lang button[aria-pressed=true]{opacity:1;box-shadow:inset 0 -4px 0 -0px currentColor}
+.top .open{background:var(--y);color:#000;flex:none;padding:0 14px}.top.lit .open{background:#000;color:var(--y)}
+@media(max-width:700px){.where{display:none}.lang{margin-left:auto}.top{gap:8px}}
+#mlist{border:0;padding:0;margin:0 0 0 auto;width:min(100%,760px);max-width:none;height:100dvh;max-height:none;background:#000;color:var(--y);font:400 30px/1 "Wasp Pixel","Arial Black",sans-serif;font-synthesis:none;overflow-y:auto;overscroll-behavior:contain}
+#mlist::backdrop{background:rgba(0,0,0,.6)}.mtop{display:flex;justify-content:space-between;align-items:center;background:var(--y);color:#000;height:56px;padding:0 12px 0 20px;font-size:20px;position:sticky;top:0}.mtop b,#mlist a b{font-weight:400}.mtop button{font:inherit;height:44px;padding:0 14px;border:0;background:#000;color:var(--y);cursor:pointer}
+#mlist ul{list-style:none;margin:0;padding:12px 0}#mlist a{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 20px;min-height:clamp(52px,10.4dvh,84px);padding:8px 20px;text-decoration:none;color:var(--y)}#mlist span{font-size:20px}
+#mlist a:hover,#mlist a:focus,#mlist a:focus-visible{background:var(--y);color:#000;outline:0}#mlist a[aria-current] b::before{content:"> "}
+@media(max-width:480px){#mlist span{font:400 15px/1.3 "Hanken Grotesk",system-ui,sans-serif}}
+@media(prefers-reduced-motion:no-preference){#mlist[open] li{animation:row .16s steps(4) both}#mlist li:nth-child(2){animation-delay:.03s}#mlist li:nth-child(3){animation-delay:.06s}#mlist li:nth-child(4){animation-delay:.09s}#mlist li:nth-child(5){animation-delay:.12s}#mlist li:nth-child(6){animation-delay:.15s}#mlist li:nth-child(7){animation-delay:.18s}#mlist li:nth-child(8){animation-delay:.21s}}@keyframes row{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+/* the hero: the display fills the first screen, the name stands on it */
+.tour{position:relative;background:var(--y);color:#13100a}.tour :focus-visible{outline-color:#000}
+.stage{padding:80px max(20px,calc((100% - 1300px)/2)) 40px}.hero{display:grid;gap:20px 48px;align-items:center}
 #head{display:block;width:min(100%,900px);image-rendering:pixelated}
-.copy{position:relative;max-width:620px}
-h1{color:var(--y);font-size:clamp(44px,6.4vw,100px);line-height:.95;margin:0 0 14px}
-.copy p{max-width:min(100%,34em);font-size:clamp(18px,1.7vw,22px);line-height:1.35;margin-bottom:20px}
-.steps{list-style:none;margin:0;padding:48px 0 32px;display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-.steps h2{font-size:clamp(30px,4.4vw,60px);margin-bottom:10px}.steps p{max-width:30ch;margin:0;font-size:18px}
+h1{font-size:min(17vw,200px);line-height:.9;margin:0 0 16px;letter-spacing:0}
+.copy p{max-width:32em;font-size:clamp(18px,1.6vw,22px);line-height:1.35;margin-bottom:20px}
+.tour .btn{border-color:#13100a;background:transparent;color:#13100a}.tour .btn.go{background:#13100a;color:var(--y)}.tour .btn:hover{border-color:#13100a;background:#13100a;color:var(--y)}
+.steps{list-style:none;margin:0;padding:64px 0 32px;display:grid;gap:48px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.steps img{width:100%;height:auto;aspect-ratio:2;object-fit:contain;background:#1a1503;image-rendering:pixelated;margin-bottom:18px}
+.steps h2{font-size:30px;margin-bottom:10px}.steps p{max-width:34ch;margin:0;font-size:18px}
 /* update news */
-.new .groups h3{margin:0;font-size:22px}.new .groups{display:grid;gap:12px;align-content:center}.new .groups ul{margin:0 0 14px}.new{display:grid;gap:20px 48px;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.new b{font-size:clamp(48px,7.2vw,96px);line-height:.9}.new span{display:block;margin-top:10px;color:var(--t2)}
-.older summary{cursor:pointer;font-weight:600;font-size:20px;padding:14px 0;border-block:1px solid var(--line);margin-top:40px}.older .new{margin-top:48px}
+.new .groups h3{margin:0}.new .groups{display:grid;gap:12px;align-content:center}.new .groups ul{margin:0 0 14px}.new{display:grid;gap:20px 48px;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.new b{font-size:60px;line-height:.9;color:var(--y)}@media(min-width:1000px){.new b{font-size:90px}}.new span{display:block;margin-top:10px;color:var(--t2)}
+.older summary{cursor:pointer;font:400 20px/1.2 "Wasp Pixel","Arial Black",sans-serif;padding:14px 0;border-block:1px solid var(--line);margin-top:40px}.older .new{margin-top:48px}
 .new ul{margin:0;padding-left:20px;display:grid;gap:10px;align-content:center}
 @media(max-width:820px){.new{grid-template-columns:1fr}}
 /* functions */
-#funktionen>h3{font-size:clamp(26px,3vw,34px);line-height:1.2;margin:0 0 8px}
-.feat{display:grid;gap:40px 56px;grid-template-columns:1.15fr 1fr;align-items:center;margin-bottom:64px}.feat h3{font-size:26px;line-height:1.2;margin:0 0 12px}.feat p{color:var(--t2)}
+#funktionen>h3{font-size:30px;margin:0 0 12px}
+.feat{display:grid;gap:40px 56px;grid-template-columns:1.15fr 1fr;align-items:center;margin-bottom:64px}.feat h3{font-size:30px;margin:0 0 12px}
+.pair{display:grid;gap:28px clamp(24px,4vw,56px);grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));margin:0 0 72px}.pair figure{margin:0}.pair img{display:block;width:100%;height:auto;aspect-ratio:2;image-rendering:pixelated}.pair figcaption{margin-top:12px;color:var(--t2)}
+.feat h3+p{margin:0}.feat p{color:var(--t2)}
 
 @media(max-width:820px){.feat{grid-template-columns:1fr}}
-.slots{display:grid;gap:14px}.slots div{display:grid;gap:5px}.slots span{display:flex;height:46px;border-radius:6px;overflow:hidden}.slots i{display:grid;place-items:center;font-style:normal;font-weight:600;font-size:14px;overflow:hidden;white-space:nowrap}
+.slots{display:grid;gap:14px}.slots div{display:grid;gap:5px}.slots span{display:flex;height:46px;border-radius:0;overflow:hidden}.slots i{display:grid;place-items:center;font-style:normal;font-weight:600;font-size:14px;overflow:hidden;white-space:nowrap}
 .slots .own{background:var(--y);color:#000}.slots .osc{background:#4a4538;color:#fff}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px}caption{text-align:left;font-weight:600;padding-bottom:8px}th,td{text-align:left;padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{color:var(--t2)}
 @media(max-width:600px){table{font-size:14px;table-layout:fixed;hyphens:auto}th,td{padding-right:8px;overflow-wrap:break-word}}
 /* sample packer */
 .pack{display:grid;gap:14px}
 .pack label{display:grid;gap:4px;font-size:15px;font-weight:600}
-.pack input,.pack select{font:500 16px/1.2 "Hanken Grotesk",sans-serif;min-height:44px;border-radius:8px;border:1px solid #77756a;background:#000;color:#ecebe6;padding:8px 10px;width:100%}
-.drop{position:relative;display:grid!important;place-items:center;gap:4px;min-height:170px;border:2px dashed var(--y);border-radius:12px;text-align:center;padding:20px;cursor:pointer;background:#0b0b0a}.drop strong{font-size:22px}.drop span{color:var(--t2);font-weight:400}
+.pack input,.pack select{font:500 16px/1.2 "Hanken Grotesk",sans-serif;min-height:44px;border-radius:0;border:1px solid #77756a;background:#000;color:#ecebe6;padding:8px 10px;width:100%}
+.drop{position:relative;display:grid!important;place-items:center;gap:4px;min-height:170px;border:2px dashed var(--y);border-radius:0;text-align:center;padding:20px;cursor:pointer;background:#0b0b0a}.drop strong{font-size:22px}.drop span{color:var(--t2);font-weight:400}
 .drop.over{background:var(--y);color:#000}.drop input,.pick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}.pick{position:relative}
 .opts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
-.mem{height:12px;border-radius:6px;background:#34332d;overflow:hidden}.mem i{display:block;height:100%;background:var(--y);width:0}
+.mem{height:12px;border-radius:0;background:#34332d;overflow:hidden}.mem i{display:block;height:100%;background:var(--y);width:0}
 #plist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
 #plist li{display:grid;grid-template-columns:78px minmax(0,1fr) auto auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 #plist small{color:var(--t2);font-size:14px;white-space:nowrap}#plist .btn{min-height:44px;padding:0 12px}#plist .bad input{border-color:#ff7a59}
 @media(max-width:600px){#plist li{grid-template-columns:70px minmax(0,1fr) auto auto}#plist small{grid-column:2;grid-row:2;margin-top:-4px}}
 .note{min-height:1.6em}
 /* tutorial */
-#guide{position:sticky;bottom:76px;z-index:5;margin:0 auto;width:min(100% - 24px,720px);background:#fff7d7;color:#14120a;border-radius:12px;padding:16px 18px;box-shadow:0 10px 40px #000a}
+#guide{position:sticky;bottom:76px;z-index:5;margin:0 auto;width:min(100% - 24px,720px);background:#fff7d7;color:#14120a;border-radius:0;padding:16px 18px;box-shadow:0 10px 40px #000a}
 #guide h3{margin:0 0 4px;font-size:20px}#guide p{margin:0 0 10px}#guide .dev{font-size:15px;color:#3d392b}#guide .btn{min-height:44px}
-.less{list-style:none;margin:0 0 32px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px 40px}.less li{border-top:1px solid var(--line);padding-top:14px}.less h3{margin:0 0 6px;font-size:20px}.less p{margin:0 0 8px;color:var(--t2)}
-.how{list-style:none;counter-reset:s;margin:0 0 32px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px 48px}.how li{counter-increment:s;position:relative;padding-left:60px;min-height:52px}.how li::before{content:counter(s);position:absolute;left:0;top:-2px;font-size:42px;line-height:1}
-.warn{border:3px solid #0d0c06;border-radius:12px;padding:16px 18px;margin-bottom:32px;max-width:none}
-code{font-size:.92em;overflow-wrap:anywhere}pre{overflow-x:auto;background:#0d0c06;color:#ecebe6;border-radius:10px;padding:16px;font-size:15px}
+/* ten steps on a strip that runs out of the page */
+.less{list-style:none;margin:40px calc(-1*max(20px,(100vw - 1160px)/2)) 0;padding:0 max(20px,calc((100vw - 1160px)/2)) 20px;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-left:max(20px,calc((100vw - 1160px)/2));counter-reset:l;scrollbar-color:#13100a transparent}
+.less li{counter-increment:l;flex:0 0 min(80vw,340px);scroll-snap-align:start;border-left:4px solid #13100a;padding:0 28px 8px 20px}.less li::before{content:counter(l);font:400 60px/1 "Wasp Pixel","Arial Black",sans-serif;display:block;margin-bottom:18px}.less h3{margin:0 0 10px;min-height:2.4em}.less p{margin:0 0 10px;font-size:16px}
+.how{list-style:none;counter-reset:s;margin:0 0 32px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:24px 48px}.how li{counter-increment:s;position:relative;padding-left:60px;min-height:52px}.how li::before{content:counter(s);position:absolute;left:0;top:0;font-size:50px;line-height:1}
+.warn{background:#0d0c06;color:#ecebe6;padding:20px 22px;margin-bottom:32px;max-width:none}
+code{font-size:.92em;overflow-wrap:anywhere}pre{overflow-x:auto;background:#0d0c06;color:#ecebe6;border-radius:0;padding:16px;font-size:15px}
 footer{padding:40px max(20px,calc((100% - 1160px)/2)) 60px;color:var(--t2);font-size:15px}
 @keyframes aim{to{outline-offset:9px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.cream h3{margin:40px 0 6px;font-size:22px}
 .slots .none{background:#1d1c19}
-.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:32px 0}.shots img{display:block;width:100%;height:auto;border-radius:8px;image-rendering:pixelated}
-@media(max-width:820px){.shots{grid-template-columns:1fr}}
 .old{padding-left:20px;display:grid;gap:8px;max-width:72ch}
 
-/* the alpha notice right under the bar */
-.alpha{padding:16px max(20px,calc((100% - 1300px)/2));background:var(--y);color:#000;display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center;justify-content:space-between}
-.alpha div{flex:1 1 320px}.alpha strong{font:400 clamp(20px,2.4vw,28px)/1.15 "Dela Gothic One","Arial Black",sans-serif}.alpha p{margin:6px 0 0;max-width:80ch;line-height:1.4}.alpha :focus-visible{outline-color:#000}
+/* the alpha notice right under the film */
+.alpha{padding:36px max(20px,calc((100% - 1160px)/2));background:#171714;display:grid;gap:14px 48px;align-items:center}
+.alpha strong{font:400 20px/1.25 "Wasp Pixel","Arial Black",sans-serif;color:var(--y)}.alpha p{margin:0;max-width:70ch}.alpha .btn{justify-self:start}@media(min-width:900px){.alpha{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}.alpha strong{font-size:30px;grid-row:span 2}}
 
-.styles>div{display:grid;grid-template-rows:auto 1fr auto}.styles{display:grid;gap:24px 40px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:0 0 48px}.styles h3{margin:0 0 6px;font-size:22px;color:var(--y)}.styles p{margin:0}
+.styles>div{display:grid;grid-template-rows:auto 1fr auto}.styles{display:grid;gap:24px 40px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:0 0 48px}.styles h3{margin:0 0 10px;font-size:40px;line-height:1;color:var(--y)}.styles p{margin:0}
 
 .range{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px;font-size:14px}.range li{display:grid;grid-template-columns:36px 1fr 1fr;gap:12px;align-items:center}.range span{color:var(--t2)}.range b{font-weight:600}.range em{position:relative;height:14px;border-radius:4px;background:#34332d;overflow:hidden}.range em i{position:absolute;inset-block:0;background:var(--y)}
 .styles+.lead{font-size:15px;margin-top:-24px}
 
-/* baukasten */
-#baukasten h3{font-size:26px;margin:40px 0 10px}#baukasten #fxneed{margin-top:16px}#baukasten .keys{display:flex;gap:8px}#baukasten .keys .btn{flex:1;padding:0 6px}#baukasten [aria-pressed=true]{background:var(--y);color:#000;border-color:var(--y)}
-#fxform{display:grid;gap:18px}#fxform fieldset{border:1px solid var(--line);border-radius:10px;padding:12px 14px 16px;margin:0;display:grid;gap:14px}#fxform legend{font-weight:700;padding:0 6px;font-size:18px}
+/* baukasten: three steps, each under a line of its own */
+.kit{list-style:none;counter-reset:k;margin:0;padding:0}
+.kit>li{counter-increment:k;position:relative;border-top:4px solid var(--y);padding:36px 0 64px clamp(90px,16vw,220px)}.kit>li:last-child{padding-bottom:0}
+.kit>li::before{content:counter(k);position:absolute;left:0;top:30px;font:400 100px/1 "Wasp Pixel","Arial Black",sans-serif;color:var(--y)}
+#baukasten .kit h3{margin-top:0}.kit>li>:last-child{margin-bottom:0}.kit .note{margin:14px 0 0;min-height:0}.kit .note:empty{display:none}.kit .cta{margin-bottom:14px}
+@media(max-width:700px){.kit>li{padding:22px 0 48px}.kit>li::before{position:static;display:block;font-size:60px;margin-bottom:14px}}
+#baukasten h3{font-size:30px;margin:40px 0 14px}#baukasten #fxneed{margin-top:16px}#baukasten .keys{display:flex;gap:8px}#baukasten .keys .btn{flex:1;padding:0 6px}#baukasten [aria-pressed=true]{background:var(--y);color:#000;border-color:var(--y)}
+#fxform{display:grid;gap:18px}#fxform fieldset{border:1px solid var(--line);border-radius:0;padding:12px 14px 16px;margin:0;display:grid;gap:14px}#fxform legend{font-weight:700;padding:0 6px;font-size:18px}
 .fxs{display:grid;gap:12px 22px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-items:end}.fxs+.fxs{border-top:1px solid var(--line);padding-top:12px}
 .fxp span{display:flex;justify-content:space-between;gap:10px}.fxp output{color:var(--y);font-variant-numeric:tabular-nums}.pack .fxp input[type=range]{padding:0;border:0;min-height:32px;accent-color:var(--y);background:transparent}
 #fxwarn{color:var(--y)}#fxlist,#clist{list-style:none;margin:0;padding:0;display:grid;gap:8px}#fxlist li,#clist li{align-items:center;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#fxlist li .btn:first-child{justify-content:flex-start;text-align:left}
 
 /* the film (site/film.js): the stage stands still while the page scrolls through its six pictures */
-#swarm{display:none}.you{display:none}
-.tested{font-size:15px!important;color:var(--t2)}.tested b{display:inline-block;background:var(--y);color:#000;border-radius:6px;padding:3px 9px;margin-right:8px;font-weight:600}.tested a{display:inline-block;padding:6px 0}
-.film .tour{height:640vh;height:640svh}.film .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip;padding:0}
-.film #swarm{display:block;position:absolute;inset:0;width:100%;height:100%}.film #head{display:none}.film .hero{display:contents}
-.film .copy{position:absolute;left:max(32px,calc((100% - 1300px)/2));bottom:6svh;max-width:min(48vw,640px);will-change:transform,opacity}
-.film h1{font-size:clamp(50px,8.4vw,140px);line-height:1;margin-bottom:22px}
+#swarm{display:none}
+.film .tour{height:560vh;height:560svh}.film .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:clip;padding:0}
+.film #swarm{display:block;position:absolute;left:0;top:56px;width:100%;height:calc(100% - 56px)}.film #head,.film .steps img{display:none}.film .hero{display:contents}
+.film .copy{position:absolute;left:max(24px,calc((100% - 1400px)/2));bottom:5svh;right:24px;will-change:transform,opacity;pointer-events:none}.film .copy .cta{pointer-events:auto;width:fit-content}.film .copy p{max-width:min(100%,30em)}
+.film h1{font-size:min(17vw,30svh)}
 .film .steps{display:block;padding:0;position:absolute;inset:0;pointer-events:none}
-.film .steps li{display:block;position:absolute;left:max(32px,calc((100% - 1300px)/2));top:34%;width:min(38vw,540px);visibility:hidden;will-change:transform,opacity}
-.film .steps h2{font-size:clamp(38px,6vw,98px);line-height:.98;margin-bottom:16px}.film .steps p{font-size:clamp(18px,1.5vw,22px);color:var(--t1)}
-.film .steps .you{left:0;width:100%;top:auto;bottom:7svh;text-align:center}.film .you h2{max-width:none;font-size:clamp(34px,4vw,60px);color:var(--y);margin-bottom:8px}.film .you p{max-width:none}
-@media(max-width:820px){.film .copy{left:20px;right:20px;max-width:none;bottom:max(20px,env(safe-area-inset-bottom))}.film .copy h1{font-size:clamp(44px,14.4vw,110px)}.film .steps li{left:20px;right:20px;width:auto;top:62%}.film .steps .you{left:0;right:0;top:66%;bottom:auto;padding:0 20px}}
+.film .steps li{display:block;position:absolute;left:max(24px,calc((100% - 1400px)/2));top:32%;width:min(32vw,520px);visibility:hidden;will-change:transform,opacity}
+.film .steps h2{font-size:clamp(40px,5vw,80px);margin-bottom:20px}.film .steps p{font-size:clamp(18px,1.5vw,22px)}
+.film .steps .you{left:0;width:100%;top:auto;bottom:7svh;text-align:center}.film .you p{max-width:none}
+@media(max-width:820px),(orientation:portrait){.film .copy{left:20px;right:20px;bottom:max(24px,env(safe-area-inset-bottom))}.film .steps li{left:20px;right:20px;width:auto;top:60%}.film .steps .you{left:0;right:0;bottom:auto;top:68%;padding:0 20px}}
+html.lenis,html.lenis body{height:auto}.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}
 /* headings and bars come in with the scroll, where the browser can tie them to it */
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
-.band>h2{animation:wipe linear both;animation-timeline:view();animation-range:entry 10% cover 24%}
-.range em i{transform-origin:0 50%;animation:grow linear both;animation-timeline:view();animation-range:entry 0% cover 28%}
-.shots img{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 24%}}}
-@keyframes wipe{from{clip-path:inset(-10% 100% -20% 0)}to{clip-path:inset(-10% -5% -20% 0)}}@keyframes grow{from{transform:scaleX(0)}}@keyframes rise{from{transform:translateY(60px) rotate(-2deg)}}
+.range em i{transform-origin:0 50%;animation:grow linear both;animation-timeline:view();animation-range:entry 0% cover 28%}}}
+@keyframes grow{from{transform:scaleX(0)}}
 
 .emu {
 --y:#fbd200;--b:#15130d;--b2:#2a261a;--p:#f5efdd;--r:#e2401b;font-size:16px;line-height:1.5;
-h3{font:400 24px/1.1 "Dela Gothic One","Arial Black",sans-serif;margin:0 0 10px}p{margin:0 0 12px;max-width:62ch}
+h3{font:400 30px/1.1 "Wasp Pixel","Arial Black",sans-serif;margin:0 0 10px}p{margin:0 0 12px;max-width:62ch}
 >#machine>div,>#machine>section{padding:22px max(16px,calc((100% - 1080px)/2))}
 .b{background:var(--b);color:var(--p)}.y{background:var(--y);color:var(--b)}
 .face{display:grid;gap:16px;}
@@ -145,7 +161,7 @@ button{cursor:pointer;touch-action:manipulation}
 #touch{margin-top:12px;height:210px;border-radius:8px;background:linear-gradient(#f6c5001c,#f6c50000),repeating-linear-gradient(90deg,#ffffff14 0 1px,transparent 1px 12.5%),repeating-linear-gradient(0deg,#ffffff14 0 1px,transparent 1px 25%),#000;position:relative;touch-action:none;overflow:hidden}
 #touch i{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;background:var(--y);left:50%;top:60%;pointer-events:none}
 .file{display:inline-grid;place-items:center;position:relative;cursor:pointer}.file{text-decoration:none}.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
-.glass{position:relative}#need{position:absolute;inset:0;display:grid;gap:8px;place-content:center;justify-items:center;text-align:center;padding:18px;background:#15130d;border:3px solid var(--y);border-radius:8px;font-size:15px;line-height:1.35}#need strong{font:400 22px/1.15 "Dela Gothic One","Arial Black",sans-serif;color:var(--y)}#need .file{color:#000;background:var(--y);border-color:var(--y);min-width:220px}#need[hidden]{display:none}
+.glass{position:relative}#need{position:absolute;inset:0;display:grid;gap:8px;place-content:center;justify-items:center;text-align:center;padding:18px;background:#15130d;border:3px solid var(--y);border-radius:8px;font-size:15px;line-height:1.35}#need strong{font:400 20px/1.2 "Wasp Pixel","Arial Black",sans-serif;color:var(--y)}#need .file{color:#000;background:var(--y);border-color:var(--y);min-width:220px}#need[hidden]{display:none}
 .off .ctl,.off section:first-of-type,.off #filterkeys,.off #knobs,.off #touch,.off nav button{opacity:.6;pointer-events:none}.row{display:flex;gap:16px;align-items:end;flex-wrap:wrap}.row.pw{flex-wrap:nowrap;align-items:center}.grow{flex:1}
 .face>.glass{align-self:start}
 [data-k]{touch-action:manipulation;user-select:none;-webkit-user-select:none;font-size:15px;padding-inline:4px}[data-k]::after{content:"";display:block;width:26px;height:5px;border-radius:3px;margin:6px auto 0;background:var(--c,rgba(136,136,136,.4))}[data-k]:active,[data-k].down{transform:translateY(2px)}[data-k].down{outline:3px solid currentColor;outline-offset:1px}
@@ -165,23 +181,24 @@ nav #play.go{background:var(--y);color:#000}
 }
 </style></head>
 <body>
-<header class="top"><b><a href="#start">WASPTRIBE</a></b><nav aria-label="Seite"><a href="#emulator">Emulator</a><a href="#packer">Sample-Packer</a><a href="#baukasten">Baukasten</a><a href="#tutorial">Tutorial</a><a href="#news">Update News</a><a href="#funktionen">Funktionen</a><a href="#aufspielen">Aufspielen</a></nav><div class="lang" role="group" aria-label="Sprache"><button data-lang="de" aria-pressed="true" aria-label="Deutsch">DE</button><button data-lang="en" aria-pressed="false" aria-label="Englisch">EN</button></div></header>
+<header class="top"><a class="name" href="#start">WASPTRIBE</a><span class="where" id="where" aria-hidden="true"></span><div class="lang" role="group" aria-label="Sprache"><button data-lang="de" aria-pressed="true" aria-label="Deutsch">DE</button><button data-lang="en" aria-pressed="false" aria-label="Englisch">EN</button></div><button class="open" id="mopen" aria-haspopup="dialog">MENU</button></header>
+<dialog id="mlist" aria-label="Menü der Seite"><div class="mtop"><b>MENU</b><button id="mexit">EXIT</button></div><nav aria-label="Seite"><ul><li><a href="#emulator"><b>Emulator</b><span>echte Firmware</span></a></li><li><a href="#packer"><b>Sample-Packer</b><span>Platz 501 bis 999</span></a></li><li><a href="#baukasten"><b>Baukasten</b><span>3 Schritte</span></a></li><li><a href="#tutorial"><b>Tutorial</b><span>10 Schritte</span></a></li><li><a href="#news"><b>Update News</b><span>0.3.0.9</span></a></li><li><a href="#funktionen"><b>Funktionen</b><span>25 Filter</span></a></li><li><a href="#aufspielen"><b>Aufspielen</b><span>SD-Karte</span></a></li><li><a href="#chopper"><b>WASP CHOPPER</b><span>für die FM-1</span></a></li></ul></nav></dialog>
 <main>
 <section class="tour" id="start">
   <div class="stage">
     <canvas id="swarm" aria-hidden="true"></canvas>
     <div class="hero"><canvas id="head" width="128" height="64" role="img" aria-label="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
-    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><p class="tested"><b>Alpha 0.3.0.8</b> <a href="#aufspielen">Wird noch getestet, lief noch auf keinem Gerät</a></p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
+    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
   <ol class="steps" id="steps">
-    <li><h2>PLAY drücken</h2><p>ZIP wählen, dann läuft die echte Firmware mit einem Demo-Beat.</p></li>
-    <li><h2>Filter drehen</h2><p>25 Filter auf den drei Tasten, neu sind GABBER, TRIBE und FRENCH.</p></li>
-    <li><h2>Acid würfeln</h2><p>WASP 303 schreibt die Linie, mit Accent und Slide.</p></li>
-    <li><h2>Samples packen</h2><p>Ordner reinziehen, e2sSample.all speichern, auf die Karte.</p></li>
-    <li class="you"><h2>Jetzt du</h2><p>Direkt hier drunter wartet der Emulator.</p></li>
+    <li><img src="lib/303.png" width="512" height="256" alt="Seite WASP 303 mit Mode, Part, Glide, Accent, Sound, Line, FX und IFX"><h2>Acid würfeln</h2><p>WASP 303 baut den Sound und schreibt die Linie dazu, mit Slides und Accents.</p></li>
+    <li><img src="lib/303-fx.png" width="512" height="256" alt="FX-Seite von WASP 303 mit Type, Amount, Tone, Volume, Sweep, Time, Random und IFX"><h2>Nochmal verzerren</h2><p>Die 303 hat ihren eigenen Effekt hinter dem Insert-Effekt: DRIVE, LOUD, EQ oder ein Filter.</p></li>
+    <li><img src="lib/euclid.png" width="512" height="256" alt="Reiter EUCLID mit den Schlägen im Kreis"><h2>Im Kreis denken</h2><p>EUCLID verteilt Schläge gleichmäßig auf 2 bis 32 Schritte, mit Drehung und Accents.</p></li>
+    <li><img src="lib/welle.png" width="512" height="256" alt="Reiter Wellenform mit der Welle des Samples"><h2>Samples sehen</h2><p>Der Reiter Wellenform zeichnet den aktuellen Part oder den ganzen Track.</p></li>
+    <li class="you"><img src="lib/wespe.gif" width="512" height="256" alt="Die Wespe tanzt auf dem Display"><h2>Jetzt du</h2><p>Direkt hier drunter wartet der Emulator.</p></li>
   </ol>
   </div>
 </section>
-<aside class="alpha" aria-label="Hinweis zur Alpha"><div><strong>Alpha 0.3.0.8: Die Firmware wird noch getestet</strong><p>Bisher lief sie nur im Emulator, noch auf keiner echten Electribe. Es kann noch Fehler geben, und eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
+<aside class="alpha" aria-label="Hinweis zur Alpha"><strong>Alpha 0.3.0.9: Die Firmware wird noch getestet</strong><p>Seit dem 24. Dezember 2026 läuft Wasptribe auf einer echten Electribe. Bisher ist es ein einziges Gerät, neue Versionen prüfe ich vorher nur im Emulator. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
 <section id="emulator" aria-label="Emulator"><div class="emu"><div id="machine" class="off">
 <div class="b">
   <div class="face">
@@ -195,7 +212,7 @@ nav #play.go{background:var(--y);color:#000}
       </div>
     </div>
     <div class="ctl" role="group" aria-label="Menü">
-      <button id="less1" aria-label="Hauptrad links">&minus;</button><div id="dial" tabindex="0" role="spinbutton" aria-label="Hauptrad"><i></i></div><button id="more1" aria-label="Hauptrad rechts">+</button>
+      <button id="less1" aria-label="Hauptrad links">&minus;</button><div id="dial" data-lenis-prevent-wheel tabindex="0" role="spinbutton" aria-label="Hauptrad"><i></i></div><button id="more1" aria-label="Hauptrad rechts">+</button>
       <button data-k="8" id="editl" aria-label="EDIT zurück">&lt; EDIT</button><button data-k="9" id="menu">MENU ENTER</button><button data-k="12" id="editr" aria-label="EDIT weiter">EDIT &gt;</button>
       <button data-k="10" id="shift" aria-pressed="false">SHIFT</button><button data-k="13" id="exit">EXIT</button><button data-k="14" id="write">WRITE</button>
       <button data-k="11" aria-label="Part zurück">&lt; PART</button><button data-k="17">PART ERASE</button><button data-k="15" aria-label="Part weiter">PART &gt;</button>
@@ -212,7 +229,7 @@ nav #play.go{background:var(--y);color:#000}
 
 <section class="b" aria-label="Klang">
   <div class="keys wrap" id="filterkeys"><button data-k="18">LPF</button><button data-k="20">HPF</button><button data-k="22">BPF</button><button data-k="32">AMP EG</button><button data-k="33">IFX ON</button><button data-k="26">MFX SEND</button></div>
-  <div id="knobs"></div>
+  <div id="knobs" data-lenis-prevent-wheel></div>
 </section>
 
 <section class="y two">
@@ -254,11 +271,13 @@ nav #play.go{background:var(--y);color:#000}
 <section class="band" id="baukasten">
   <h2>Baukasten</h2>
   <p class="lead">Bau dir Wasptribe direkt im Browser und stell dir deine Effekte und Modulationen selbst zusammen. Alles passiert auf deinem Gerät, nichts wird hochgeladen.</p>
-  <h3>1. Firmware bauen</h3>
+  <ol class="kit">
+  <li><h3>Firmware bauen</h3>
   <p>Nimm Korgs ZIP „electribe sampler System v2.02“ oder die <code>SYSTEM.VSB</code> daraus. Die Seite macht daraus Wasptribe und gibt die Datei nur heraus, wenn sie genau der geprüften entspricht.</p>
   <div class="cta"><label class="btn go pick">Korgs Datei wählen<input id="bfile" type="file" aria-label="Korgs ZIP oder SYSTEM.VSB"></label><button class="btn" id="bsave" disabled>SYSTEM.VSB speichern</button><button class="btn" id="bemu" disabled>In den Emulator</button></div>
   <p class="note" id="bmsg" role="status"></p>
-  <h3>2. Effekte und Modulationen</h3>
+  </li>
+  <li><h3>Effekte und Modulationen</h3>
   <p>Hier entsteht <code>e2sFx.all</code>, die Datei mit Insert-Effekten, Master-Effekten und Modulationen. Sie gehört auf die Karte nach <code>KORG/wasptribe/Presets/</code> und wird bei jedem Einschalten geladen. Die Firmware bleibt dabei, wie sie ist.</p>
   <div id="fxneed"><p>Dafür braucht die Seite deine Wasptribe-Firmware. Bau sie oben oder nimm die aus dem Emulator.</p><button class="btn" id="fxuse">Aus dem Emulator nehmen</button></div>
   <div id="fxedit" class="pack" hidden>
@@ -275,7 +294,8 @@ nav #play.go{background:var(--y);color:#000}
   </div>
   <p class="note" id="fxmsg" role="status"></p>
   <p>Die Effekte und Modulationen sind eigene Einstellungen der Bausteine, die schon in der Electribe stecken. Der Emulator bildet sie nur grob nach, am Gerät klingen sie anders. Dreh neue Verzerrer erst leise auf.</p>
-  <h3>3. Alles auf die SD-Karte</h3>
+  </li>
+  <li><h3>Alles auf die SD-Karte</h3>
   <p>Legt den Ordner <code>KORG/wasptribe</code> an und packt alles hinein: die Firmware von oben, deine Samples und deine Patterns. Was im Ordner deiner jetzigen Firmware liegt, zum Beispiel <code>e2sSample.all</code> und alle Pattern-Dateien, wird mitkopiert. Dein alter Ordner bleibt, wie er ist.</p>
   <div class="pack"><div class="opts"><label>Jetzt auf dem Gerät<select id="cnow"></select></label></div>
   <p id="cnone">Noch leer. Bau oben die Firmware oder leg eigene Dateien dazu.</p>
@@ -284,20 +304,24 @@ nav #play.go{background:var(--y);color:#000}
   <p class="note" id="cwhy">Direkt auf die Karte schreiben können nur Chrome und Edge am Computer. Hier geht es mit der ZIP: entpacken und den Ordner KORG auf die Karte kopieren. Alte Samples und Patterns holt die Electribe beim ersten Start selbst, wenn du MENU drückst.</p>
   <p class="note" id="cmsg" role="status"></p>
   <p id="chow">Beim Schreiben fragt der Browser nach der Karte: Wähl die SD-Karte selbst oder ihren Ordner <code>KORG</code>. Mach vorher eine Kopie der Karte.</p>
+  </li>
+  </ol>
 </section>
 
-<section class="band" id="tutorial">
+<section class="band yellow" id="tutorial">
   <h2>Tutorial</h2>
   <p class="lead">Zehn kurze Schritte im Emulator. Die Seite zeigt dir, was zu drücken ist, und geht von selbst weiter. Unter jedem Schritt steht, wie es am Gerät geht.</p>
   <p><button class="btn go" id="gstart">Tutorial starten</button></p>
   <ol class="less" id="less"></ol>
 </section>
 
-<section class="band cream" id="news">
+<section class="band" id="news">
   <h2>Update News</h2>
+  <div class="new"><div><b>0.3.0.9</b><span>Alpha, 24. Dezember 2026.</span></div>
+  <div class="groups"><h3>Am Gerät</h3><ul><li>Wasptribe läuft auf einer echten Electribe</li><li>WASP 303 hat eine eigene Seite für Effekte: einmal TAP drücken. DRIVE, LOUD, EQ, LPF, HPF oder BPF sitzen hinter dem Insert-Effekt des Parts, so geht auch Distortion auf Distortion. Paare, die abstürzen können, sind gesperrt</li><li>SWEEP öffnet und schließt den Cutoff der 303 über 4 bis 64 Noten, RAND versetzt ihn bei jeder Note ein wenig. Dein Pattern bleibt dabei, wie es ist</li><li>Den Insert-Effekt wählst du jetzt auch direkt in WASP 303, auf der Kachel IFX</li><li>Behoben: Der Master-Effekt blieb stehen, wenn du auf einer WASP-Seite den Finger vom Touchpad genommen hast</li><li>Behoben: WASP 303, EUCLID und Wellenform zeigen jetzt Sample-Namen und Werte, wenn du an den Reglern drehst</li></ul><h3>Auf der Webseite</h3><ul><li>Komplett neue Webseite: das Display als Relief aus Pixeln, Überschriften in der Schrift der Firmware, ein Menü wie am Gerät</li></ul></div></div>
+  <details class="older"><summary>Frühere Versionen</summary>
   <div class="new"><div><b>0.3.0.8</b><span>Alpha, 24. Dezember 2026.</span></div>
   <div class="groups"><h3>Am Gerät</h3><ul><li>Behoben: WASP 303 und EUCLID brachen bei Patterns mit mehreren Takten mit FUEL oder TIME ab, wenn du am Hauptrad gedreht hast</li></ul><h3>Auf der Webseite</h3><ul><li>Neu im Baukasten: Alles auf die SD-Karte. Legt KORG/wasptribe an und packt Firmware, Samples und Patterns hinein</li><li>Der Emulator braucht deutlich weniger Rechenleistung. Vorher lief der Beat auf langsamen Geräten mal schneller, mal langsamer, obwohl die BPM-Zahl stimmte</li><li>Der Emulator sagt Bescheid, wenn dein Gerät nicht mitkommt</li></ul></div></div>
-  <details class="older"><summary>Frühere Versionen</summary>
   <div class="new"><div><b>0.3.0.7</b><span>Alpha, 24. Dezember 2026.</span></div>
   <div class="groups"><h3>Am Gerät</h3><ul><li>Menü im Stil moderner Grooveboxen: WASP-Seiten als Liste, mit heller Kopfzeile, heller Auswahl und allen Werten auf einen Blick</li><li>Korgs Seiten für Pattern, Part und Global bekommen einen hellen Titelbalken</li><li>Neuer Reiter EUCLID: verteilt Schläge gleichmäßig auf 2 bis 32 Schritte, mit Drehung, Accents und Anzeige im Kreis. TAP holt deine alten Steps zurück</li><li>WASP 303 mit Kacheln und kleinen Drehreglern statt Textzeilen</li><li>Von eigenen Karten-Plugins mit Bildschirm passen jetzt 9 statt 10 ins Menü</li></ul></div></div>
   <div class="new"><div><b>0.3.0.6</b><span>Alpha, 24. Dezember 2026.</span></div>
@@ -309,15 +333,15 @@ nav #play.go{background:var(--y);color:#000}
   <div class="new"><div><b>0.3.0.3</b><span>Alpha, 23. Dezember 2026. Der erste halböffentliche Release.</span></div>
   <div class="groups"><h3>Klang</h3><ul><li>WASP 303 mit eigenem Reiter im Menü: OSC EDIT wird Glide, dazu Slides, Accents und gewürfelte Acid-Linien</li><li>Alle Oszillatoren, Effekte, Grooves und Skalen von Hacktribe und alle Funktionen von BLECHTRIBE</li></ul><h3>Am Gerät</h3><ul><li>Neuer Reiter Wellenform: der aktuelle Part und der ganze Track</li><li>Gelbes Display und ein Wespenkopf als Startbild</li><li>Die Wespe tanzt im Tempo: ein Bild je Sechzehntel, je schneller der Beat, desto schneller sie. Beim Ausschalten sagt sie Tschüss</li><li>Eigener Kartenordner KORG/wasptribe. Beim ersten Start übernimmt Wasptribe auf Wunsch deine Samples, Patterns, Plugins und Einstellungen</li><li>Menü wie bei BLECHTRIBE, eigene Samples wie bei Hacktribe auf 501 bis 999</li></ul><h3>Auf der Webseite</h3><ul><li>Emulator: führt die echte Firmware im Browser aus, mit Ton und allen Tasten</li><li>Sample-Packer: packt und vereint Samples in eine e2sSample.all</li><li>Baukasten: baut die Firmware aus Korgs Datei und macht eigene Insert-Effekte, Master-Effekte und Modulationen für die Karte</li><li>Tutorial in zehn Schritten</li></ul></div></div>
   </details>
-  <div class="shots"><img src="lib/wespe.gif" width="512" height="256" loading="lazy" alt="Die Wespe winkt und sagt Hauste rinn meen Akhi, dann tanzt sie und sagt Altaa, dit schiebt ja richtsch meen Freund"><img src="lib/menu.png" width="512" height="256" loading="lazy" alt="Menü WASP als Liste mit heller Auswahl"><img src="lib/euclid.png" width="512" height="256" loading="lazy" alt="Reiter EUCLID mit den Schlägen im Kreis"><img src="lib/303.png" width="512" height="256" loading="lazy" alt="Reiter WASP 303 mit Mode, Part, Glide, Accent, Sound und New Line"><img src="lib/303-steps.png" width="512" height="256" loading="lazy" alt="Step-Seite von WASP 303 mit Noten, Slides und Accents"></div>
 </section>
 
-<section class="band" id="funktionen">
+<section class="band dark" id="funktionen">
   <h2>Was Wasptribe dazupackt</h2>
   <h3>Neun Filter mehr</h3>
   <p class="lead">Drei Stile, je als LPF, HPF und BPF. Drück die Filtertaste weiter, hinter Acid kommen GABBER, TRIBE und FRENCH. Der Insert-Effekt des Parts bleibt dabei frei, zum Beispiel für eine Zerre dahinter.</p>
   <div class="styles"><div><h3>GABBER</h3><p>Bauart MS20 mit wenig Resonanz. Der Tiefpass macht nie ganz zu, die Kick bleibt dick.</p></div><div><h3>TRIBE</h3><p>Bauart MG und P5, immer mit kräftiger Resonanz. Für rollende Bässe und lange Aufbauten.</p></div><div><h3>FRENCH</h3><p>Bauart Acid mit schneidender Resonanz, greift höher. Für schnelle Kicks und Screeches.</p></div></div>
   <p class="lead">Die Balken zeigen, welchen Bereich der volle Reglerweg abdeckt, auf Korgs Skala von 0 bis 127.</p>
+  <div class="pair"><figure><img src="lib/menu.png" width="512" height="256" loading="lazy" alt="Das Menü mit den Seiten von Wasptribe"><figcaption>Alle Seiten in einer Liste, die Werte stehen gleich daneben.</figcaption></figure><figure><img src="lib/303-steps.png" width="512" height="256" loading="lazy" alt="Step-Seite von WASP 303 mit Noten, Slides und Accents"><figcaption>Noten, Slides und Accents der 303 setzt du mit den Pads.</figcaption></figure></div>
   <div class="feat"><div class="slots" id="slotmap"></div><div><h3>Samples wie bei Hacktribe</h3><p>Vorne liegen Korgs und Hacktribes Oszillatoren, deine eigenen Samples auf 501 bis 999. Deine Hacktribe-Patterns und deine Sample-Datei passen damit weiter.</p></div></div>
   <div class="scroll"><table><caption>Im Vergleich</caption><thead><tr><td></td><th>Hacktribe</th><th>BLECHTRIBE</th><th>Wasptribe</th></tr></thead><tbody>
   <tr><th>Filter auf den Tasten</th><td>16</td><td>16</td><td>25</td></tr><tr><th>Oszillatoren</th><td>256 extra</td><td>76 extra, mit Hacktribe 256</td><td>256 extra</td></tr><tr><th>Extra Grooves und Skalen</th><td>ja</td><td>mit Hacktribe</td><td>ja</td></tr><tr><th>Plugins, zweiter Master-Effekt</th><td>nein</td><td>ja</td><td>ja</td></tr><tr><th>Displaylicht</th><td>weiß</td><td>weiß, einstellbar</td><td>gelb, einstellbar</td></tr></tbody></table></div>
@@ -325,14 +349,14 @@ nav #play.go{background:var(--y);color:#000}
 
 <section class="band yellow" id="aufspielen">
   <h2>Aufs Gerät</h2>
-  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.3.0.8 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
+  <p class="warn"><b>Auf eigene Gefahr.</b> Wasptribe läuft auf einer echten Electribe, aber erst auf einer einzigen. Version 0.3.0.9 ist neu und nur im Firmware-Emulator geprüft. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde. Eine Firmware, die nicht startet, kann das Gerät lahmlegen.</p>
   <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Im <a href="#baukasten">Baukasten</a> aus Korgs Datei die Wasptribe-Datei bauen und speichern.</li><li>Die neue <code>SYSTEM.VSB</code> in den System-Ordner der Karte legen. Welcher das ist, steht in der <a href="https://github.com/polo317-wav/wasp-Tribe-/blob/main/docs/flashen.md">Anleitung</a>.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <p>Wer lieber am Rechner baut:</p>
   <pre>npm run setup
 npm run firmware -- /pfad/SYSTEM.VSB</pre>
   <p>Läuft etwas schief: beim Einschalten EXIT halten, dann startet das Gerät ohne die Umbauten. Alle Ordner und der Weg zurück stehen in der <a href="https://github.com/polo317-wav/wasp-Tribe-/blob/main/docs/flashen.md">Anleitung</a>.</p>
 </section>
-<section class="band dark" id="chopper">
+<section class="band" id="chopper">
   <h2>WASP CHOPPER</h2>
   <p>Meine andere Firmware, für den <b>M-VAVE FM&#8209;1</b>. Aktuell ist Version <b id="chv">0.9.1.1</b> (Beta).</p>
   <div class="cta"><a class="btn go" href="https://polo317-wav.github.io/wasp-chopper/emulator/">WASP CHOPPER ansehen</a><a class="btn" href="https://github.com/polo317-wav/wasp-chopper">Zu WASP CHOPPER auf GitHub</a></div>
@@ -340,6 +364,7 @@ npm run firmware -- /pfad/SYSTEM.VSB</pre>
 </main>
 <footer><p>Wasptribe baut auf <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">BLECHTRIBE</a>, <a href="https://github.com/bangcorrupt/hacktribe">Hacktribe</a> und <a href="https://github.com/bangcorrupt/freetribe">Freetribe</a> auf. AGPL-3.0. Der Klang im Browser ist ein Nachbau, am Gerät klingt es anders. Kein Produkt von Korg.</p></footer>
 
+<script src="lib/lenis.min.js"></script>
 <script>
 /** Drums of our own for slots 501 to 516, made by formula. */
 function drumKit(sr = 48000) {
@@ -509,7 +534,7 @@ async function decode(file) {
   return { rate: audio.sampleRate, channels: Array.from({ length: Math.min(2, audio.numberOfChannels) }, (_, i) => audio.getChannelData(i).slice()) };
 }
 
-const VERSION = "0.3.0.8", STAMP = "54188a11";
+const VERSION = "0.3.0.9", STAMP = "54188a11";
 const SPLASH = "fffffffffffffffffffffffffffffffffffffffffffffefefefef0f0f0f0ffc3c3c3c3ffc3c3c3c3ffe1e1e1e1fffefcf8fcfefefffffffffffffffffffffffffffffffffffffffffffffffffefefcf8fcfeffe1e1e1e1ffc3c3c3c3ffc3c3c3c3fff0f0f0f0fefefefeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffe1e1e1011f1f1ffffffffffffffffffffffffffffffffffefefefefefc7c3c1c040084e6f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7e68400041c3c7cfcfefefefefeffffffffffffffffffffffffffffffff1f1f1f01e1e1e1fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffcf0e0e1c78f8e1c1c183830783c1e0f07030100000080c02038feffffe7e7fffffe3820c0800000000103070f1e3c783038181c1c8e8fc7e1e0f0fcffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff8f030060feffbf1f0d1f1f3b3f7ff7feffeffdffef7f3f0600181e3c8ce0f0f0e08c3c1e1800063f7feffffdeffffef77f3f3b1f1f0d1fbffffe6000038fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f1f0f87c1e0f8bcfeff77ffffedfffffffce0c30c304000010303ffffffff0303010040300cc3e0fcffffffedffff77fffebcf8e0c1870f1f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f3f1f1f0f86c4e2c181800000f008040242c2c1e1e1f1f1e1e1c1c242020408f000008081c1e2c4860f1f1f3f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffc78000300c0300804040202030303e3e3f3f3f1f1f3f3f3f3e3e3030202040408000030c300080c7ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f3f1f0f8f474723030101016171797dfefffffe7d797161010101032347478f0f1f3f7fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff";
 /** The guided tour: one list for the page (site/page.js) and for docs/tutorial.md. `when` gets the state now and at the start of the step. */
 const TUTORIAL = [
@@ -520,7 +545,7 @@ const TUTORIAL = [
   { title: "Zur Acid-Stimme", here: "Drück wieder TRIGGER und wähle Pad 9.", aim: "#pad8", when: s => s.part === 8, device: "Ein Pad im Modus TRIGGER wählt den Part gleich mit." },
   { title: "Filter wechseln", here: "Drück LPF, HPF oder BPF. Jeder weitere Druck nimmt den nächsten Filter.", aim: "#filterkeys", when: (s, a) => s.filter !== a.filter, device: "Die Tasten LPF, HPF und BPF tun genau dasselbe: electribe, MS20, MG, P5, OB, Acid, GABBER, TRIBE, FRENCH." },
   { title: "Cutoff drehen", here: "Zieh CUTOFF nach oben und unten.", aim: "#kn-cutoff", when: (s, a) => Math.abs(s.cutoff - a.cutoff) > 8, device: "Encoder CUTOFF, daneben RESONANCE und EG INT." },
-  { title: "WASP 303", here: "Drück WASP 303 öffnen. Geh mit EDIT zu NEW LINE und dreh am Hauptrad: Jede Raste würfelt eine Linie.", aim: "#own", when: (s, a) => s.steps !== a.steps, device: "MENU, mit EDIT bis WASP, MENU, mit EDIT bis WASP 303, MENU. TAP blättert zu Noten, Slides und Accents, die Pads setzen sie." },
+  { title: "WASP 303", here: "Drück WASP 303 öffnen. Geh mit EDIT zu LINE und dreh am Hauptrad: Jede Raste würfelt eine Linie.", aim: "#own", when: (s, a) => s.steps !== a.steps, device: "MENU, mit EDIT bis WASP, MENU, mit EDIT bis WASP 303, MENU. TAP blättert zu Noten, Slides und Accents, die Pads setzen sie." },
   { title: "Effekt mit dem Finger", here: "Halt den Finger auf das Touchpad und zieh ihn herum.", aim: "#touch", when: (s, a) => s.touching && s.x !== a.x, device: "Taste MASTER FX, dann das Touchpad. MFX HOLD hält den Effekt." },
   { title: "Eigene Samples", here: "Pack im Sample-Packer deine Samples in eine e2sSample.all. Mit In den Emulator liegen sie gleich auf der Karte.", aim: "#packer", device: "Datei nach KORG/wasptribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 501 findest du am Rad SAMPLE/OSC." },
 ];
@@ -704,7 +729,7 @@ window.wasp = {
 {
 const $ = id => document.getElementById(id);
 /* the wasp's head from the start image */
-{ const c = $("head").getContext("2d"); c.fillStyle = "#fbd200"; for (let p = 0; p < 8; p++) for (let x = 0; x < 128; x++) { const b = parseInt(SPLASH.substr((p * 128 + x) * 2, 2), 16); for (let r = 0; r < 8; r++) if (!(b >> (7 - r) & 1)) c.fillRect(x, p * 8 + r, 1, 1); } }
+{ const c = $("head").getContext("2d"); c.fillStyle = "#13100a"; for (let p = 0; p < 8; p++) for (let x = 0; x < 128; x++) { const b = parseInt(SPLASH.substr((p * 128 + x) * 2, 2), 16); for (let r = 0; r < 8; r++) if (!(b >> (7 - r) & 1)) c.fillRect(x, p * 8 + r, 1, 1); } }
 
 /* how far a full turn of CUTOFF and RESONANCE reaches: from, to of LPF, HPF and BPF, as in firmware/filter-types.json */
 const RANGES = [
@@ -770,6 +795,16 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
   };
   draw(); }
 
+/* the bar on top is the firmware's title band: it names the section you are in, dark on yellow and yellow on dark; MENU opens the list */
+{ const list = $("mlist"), rows = [...list.querySelectorAll("a")], bar = document.querySelector(".top"), parts = rows.map(a => document.querySelector(a.hash)), smooth = window.Lenis && new Lenis({ autoRaf: true, lerp: .13, anchors: true });
+  let at = -2;
+  const where = () => { const y = innerHeight * .4; let i = parts.findLastIndex(e => e.getBoundingClientRect().top < y); if (i === at) return; at = i; $("where").textContent = i < 0 ? "" : rows[i].firstChild.textContent; rows.forEach((a, k) => a.toggleAttribute("aria-current", k === i)); };
+  const ground = () => bar.classList.toggle("lit", !document.elementsFromPoint(innerWidth / 2, 60).some(e => e.matches(".tour,.yellow,.y")));
+  let due = false; const look = () => { due = false; where(); ground(); }; addEventListener("scroll", () => { if (!due) { due = true; requestAnimationFrame(look); } }, { passive: true }); addEventListener("resize", look); look();
+  $("mopen").onclick = () => { list.showModal(); smooth?.stop(); rows[Math.max(0, at)].focus(); }; $("mexit").onclick = () => list.close(); list.onclose = () => smooth?.start();
+  list.onclick = e => { if (e.target === list || e.target.closest("a")) { list.close(); smooth?.start(); } };
+  list.onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); rows[(rows.indexOf(document.activeElement) + d + rows.length) % rows.length].focus(); } }; }
+
 /* tutorial */
 { let now = -1, start = null, timer = 0;
   $("less").innerHTML = TUTORIAL.map(t => `<li><h3>${t.title}</h3><p>${t.here}</p><p><b>Am Gerät:</b> ${t.device}</p></li>`).join("");
@@ -787,100 +822,99 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
 /* WASP CHOPPER's version as its own site names it; the one in the page stays if that cannot be read */
 fetch("/wasp-chopper/emulator/fw/firmware.json").then(r => r.json()).then(j => { if (/^\d+(\.\d+){2,3}$/.test(j.version)) document.getElementById("chv").textContent = j.version; }).catch(() => {});
 
-/* The film on top: one swarm of 3D pixels, WebGL without a library. It is the wasp's head of the start image, then pads, a
- * filter's curve, an acid line, a memory card and the dancing wasp, as far as you have scrolled. Without WebGL 2, or when
- * less motion is asked for, the page keeps its still hero and the four steps under each other. */
+/* The film on top: the display as a relief. Every lit pixel of the firmware's pages stands up as a block, in WebGL without a library;
+ * scrolling turns one page into the next, a finger or the mouse presses the blocks down. Without WebGL 2, or when less motion is asked
+ * for, the page keeps its still hero and shows the pages as pictures under each other. */
 {
 const tour = document.getElementById("start"), cv = document.getElementById("swarm"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const gl = calm ? null : cv.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" });
+const gl = calm ? null : cv.getContext("webgl2", { alpha: false, antialias: true });
 // the wasp dancing in lib/wespe.gif: four pictures, 48 x 64, 12 hex digits a row
 const DANCE = ["000000000000000000000000000000000000000000000000000c00003000000fe003f00000001004000000001004000000000808000000000410000000001ffc000000007ffe000000007fff000000003ffe000000001ffc0000000107f0400000c123e24180032107f042600c10c7f184183008effb880614047bef101413023dde206408821e3c208808411ffc4108043080008610040840010810030623e2306000c11ffc41800030980c860000087c1f080000065c1f300000013e3ec0000000ee3e000000078f7f8000001c3f7cf00000183ffe1e0000181ffc060000180ff80600001803e0060000303006030000303ffe030000707fff070000700000070000700000070000007fff00000000ffff80000000ffff800000000000000000000000000000007fff000000007ffe00000001bfff000000070000c00000060000780000061ffc180000060ff81800000607f01800000603e01800000603e01800000601c01800000600801800003e00801800003e00801e00000000801e00", "00000000000000c00000000000fe003000000001004f00000001004300000000808000000000410000000001ffc000000007ffe000000007fff000000003ffe000000001ffc0000000107f04000000123e24000000107f040000006c7f180300018effb804c00787bef008301b83dde0100c0b81e3c020280981ffc040c805800000831004d04001041002cc23e2182002c21ffc20600061980cc18000607c1f060000301c1f1800003ffe3e600000003e3e000000005f7f800000007f7cf00000003ffe1e0000001ffc060000000ff80600000003e0060000000007e300000003ffe300000007fff700000000000700000000000700000007fff00000000ffff80000000ffff80000000000000000000000000000007ffff000000063ffe000000063fff000000060000c00000060000780000061ffc180000060ff81800000607f01800003e03e01800003e03e01800000001c01800000000801800000000801800000000801800000000801800000000001800000000001e00000000001e0", "000000000000000000000000000000000000000000000000000c00003000000fe003f00000001004000000001004000000000808000000000410000000001ffc000000007ffe000000007fff000000003ffe000000001ffc0000000107f04000000123e24000000107f040000000c7f180000000effb800003807bef00e003803dde00e003981e3c0ce001a61ffc318001810000418006c08000833002c063e3032002c81ffc0b200166180c36400161fc1fc64000b01c1f0c8000bffe3c0d8000003e3ffc0000005f7e000000007f7d000000003ffe000000001ffc000000000ff80000000003e0000000003006000000003ffe000000007fff000000000000000000000000000000007fff00000000ffff80000000ffff800000000000000000000000000000007fff000000007ffe00000001bfff000000070000c00000060000780000061ffc180000060ff81800000607f01800000603e01800000603e01800000601c01800000600801800003e00801800003e00801e00000000801e00", "000000000000000000000300000006003f000000d90040000000e1004000000000808000000000410000000001ffc000000007ffe000000007fff000000003ffe000000001ffc0000000107f04000000123e24000000107f040000600c7f1b0001900effb8c0060807bef0f0180403dde0ec0a0201e3c0e8098101ffc188046080000190041040010310020c23e21b2003021ffc236000c1980cc60000307c1f0600000c5c1f0c0000033e3c0c000000ee3ffc0000078f7e0000001c3f7d000000183ffe000000181ffc000000180ff80000001803e000000033f00000000033ffe000000077fff000000070000000000070000000000007fff00000000ffff80000000ffff800000000000000000000000000000007fff000000007ffff8000001bffe180000070000180000060000180000061ffc180000060ff81800000607f01800000603e01800000603e01e00000601c01e00000600800000000600800000000600800000000600800000003e00000000003e000000000000000000000"];
-const VS = `#version 300 es
-layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec4 at; layout(location=3) in vec2 lk;
-uniform mat3 rot; uniform vec4 view; uniform vec2 asp; out vec3 col; out float far;
-void main() { vec3 w = rot * (at.xyz + p * at.w), m = rot * n; w = w * view.w + view.xyz;
-  float z = 300. - w.z; gl_Position = vec4(w.xy * asp, z * 1.004 - 2., z);
-  vec3 hot = lk.y < .5 ? vec3(.985, .74, 0.) : lk.y < 1.5 ? vec3(1., .3, .06) : vec3(1., .93, .74);
-  float d = max(dot(m, normalize(vec3(-.35, .6, .8))), 0.), r = pow(max(dot(m, normalize(vec3(.8, -.1, -.35))), 0.), 1.5);
-  col = hot * lk.x * (.2 + 1.2 * d) + vec3(1., .3, .06) * r * .6 * min(1., lk.x); far = clamp((z - 230.) / 190., 0., 1.); }`;
-const FS = `#version 300 es
-precision highp float; in vec3 col; in float far; out vec4 o; void main() { o = vec4(pow(col * (1. - far * .8), vec3(1. / 2.2)), 1.); }`;
+/* shared by blocks and ground: how high the block of a place stands. A page changes into the next from left to right */
+const HIGH = `precision highp sampler2DArray; uniform sampler2DArray pages; uniform vec3 mix2; uniform vec3 finger;
+float rnd(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+float high(ivec2 c) { if (c.x < 0 || c.y < 0 || c.x > 127 || c.y > 63) return 0.;
+  float m = clamp(mix2.z * 1.7 - float(c.x) / 128. * .5 - rnd(vec2(c)) * .2, 0., 1.); m = m * m * (3. - 2. * m);
+  float a = texelFetch(pages, ivec3(c, int(mix2.x)), 0).r, b = texelFetch(pages, ivec3(c, int(mix2.y)), 0).r;
+  vec2 d = vec2(c) + .5 - finger.xy; return (mix(a, b, m) * 2.6 + max(a, b) * sin(3.1416 * m) * 5.) * (1. - .85 * finger.z * exp(-dot(d, d) / 60.)); }`;
+const BLOCK = `#version 300 es
+layout(location=0) in vec3 p; layout(location=1) in vec3 n; uniform mat4 cam; out vec3 col; ${HIGH}
+void main() { ivec2 c = ivec2(gl_InstanceID & 127, gl_InstanceID >> 7); float h = high(c);
+  vec3 w = vec3(float(c.x) - 64. + p.x, 32. - float(c.y) - p.y, p.z * h); gl_Position = h < .03 ? vec4(2., 2., 2., 1.) : cam * vec4(w, 1.);
+  col = n.z > .5 ? vec3(.075, .063, .02) : n.x < -.5 ? vec3(.62, .45, .0) : n.y > .5 ? vec3(.4, .28, 0.) : n.x > .5 ? vec3(.2, .13, 0.) : vec3(.27, .18, 0.);
+  if (n.z < .5) col *= .55 + .45 * p.z; }`;
+const COL = `#version 300 es
+precision highp float; in vec3 col; out vec4 o; void main() { o = vec4(col, 1.); }`;
+const GROUND = `#version 300 es
+layout(location=0) in vec2 p; uniform mat4 cam; out vec2 at; void main() { at = vec2(p.x + 64., 32. - p.y); gl_Position = cam * vec4(p, 0., 1.); }`;
+const SHADE = `#version 300 es
+precision highp float; in vec2 at; out vec4 o; ${HIGH}
+void main() { vec3 y = vec3(251., 210., 0.) / 255.; float s = 0.;
+  for (int i = 1; i < 15; i++) { float t = float(i) * .5; if (high(ivec2(floor(at + vec2(-.8, -.6) * t))) > t * .62) { s = 1.; break; } }
+  vec2 e = max(vec2(0.), abs(at - vec2(64., 32.)) - vec2(64., 32.)), f = abs(fract(at) - .5), w = fwidth(at);
+  float line = max(smoothstep(.5 - w.x * 1.2, .5, f.x), smoothstep(.5 - w.y * 1.2, .5, f.y)) * step(max(e.x, e.y), 0.) * clamp(1. - max(w.x, w.y) * 2.2, 0., 1.);
+  o = vec4(y * (1. - .2 * s - .07 * line), 1.); }`;
 
-function film() {
-  const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s); }, prog = gl.createProgram();
-  make(gl.VERTEX_SHADER, VS); make(gl.FRAGMENT_SHADER, FS); gl.linkProgram(prog); if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
-  gl.useProgram(prog); const U = n => gl.getUniformLocation(prog, n), uRot = U("rot"), uView = U("view"), uAsp = U("asp");
-  // a cube a little smaller than its place: a gap between the pixels
-  const cube = []; for (let a = 0; a < 3; a++) for (const s of [-1, 1]) { const n = [0, 0, 0]; n[a] = s; for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) { const q = [0, 0, 0]; q[a] = s * .44; q[(a + 1) % 3] = u * .44 * s; q[(a + 2) % 3] = v * .44; cube.push(...q, ...n); } }
-  const N = 1800, data = new Float32Array(N * 6);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(cube), gl.STATIC_DRAW);
-  for (const [i, o] of [[0, 0], [1, 12]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 3, gl.FLOAT, false, 24, o); }
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
-  for (const [i, k, o] of [[2, 4, 0], [3, 2, 16]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, k, gl.FLOAT, false, 24, o); gl.vertexAttribDivisor(i, 1); }
-  gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); gl.clearColor(0, 0, 0, 1);
+async function film() {
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), soft = v => v * v * (3 - 2 * v);
+  const copy = document.getElementById("copy"), steps = [...document.querySelectorAll("#steps li")], N = 128 * 64;
+  /* the pages, a byte a pixel: nothing, the head, four pages of the firmware from their pictures, the wasp's four */
+  const head = new Uint8Array(N); for (let p = 0; p < 8; p++) for (let x = 0; x < 128; x++) { const b = parseInt(SPLASH.substr((p * 128 + x) * 2, 2), 16); for (let r = 0; r < 8; r++) if (!(b >> (7 - r) & 1)) head[(p * 8 + r) * 128 + x] = 255; }
+  const shot = async img => { if (!img.complete) await new Promise((ok, no) => { img.onload = ok; img.onerror = no; }); const c = document.createElement("canvas"); c.width = 128; c.height = 64; const g = c.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(img, 0, 0, 128, 64); const d = g.getImageData(0, 0, 128, 64).data; return Uint8Array.from({ length: N }, (_, i) => d[i * 4] > 128 ? 255 : 0); };
+  const wasp = DANCE.map(f => { const l = new Uint8Array(N); for (let y = 0; y < 64; y++) { const row = parseInt(f.substr(y * 12, 12), 16); for (let x = 0; x < 48; x++) if (Math.floor(row / 2 ** (47 - x)) % 2) l[y * 128 + x + 40] = 255; } return l; });
+  const pages = [new Uint8Array(N), head, ...await Promise.all(steps.slice(0, -1).map(e => shot(e.querySelector("img")))), ...wasp], LAST = steps.length;
 
-  let seed = 23; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  const S = Array.from({ length: N }, () => [rnd(), rnd(), rnd(), rnd()]), out = [0, 0, 0, 0, 0, 0], clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), soft = v => v * v * (3 - 2 * v);
-  const put = (x, y, z, s, c, h) => { out[0] = x; out[1] = y; out[2] = z; out[3] = s; out[4] = c; out[5] = h; };
-  const dust = (i, t) => { const [a, b, c, d] = S[i]; put((a - .5) * 260 + Math.sin(t * .2 + d * 40) * 6, (b - .5) * 170 + Math.sin(t * .27 + a * 50) * 6, (c - .5) * 200 - 20, .35 + d * .5, .3 + d * .3, 0); };
+  const program = (vs, fs) => { const p = gl.createProgram(); for (const [t, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || "WebGL"); return { p, u: Object.fromEntries(["cam", "mix2", "finger", "pages"].map(n => [n, gl.getUniformLocation(p, n)])) }; };
+  const blocks = program(BLOCK, COL), ground = program(GROUND, SHADE);
+  const mesh = (data, sizes) => { const a = gl.createVertexArray(); gl.bindVertexArray(a); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); let o = 0; const all = sizes.reduce((x, y) => x + y) * 4; sizes.forEach((n, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, all, o); o += n * 4; }); return a; };
+  const cube = [], a = .04, b = .96, face = (n, q) => { for (const i of [0, 1, 2, 0, 2, 3]) cube.push(...q[i], ...n); };
+  face([0, 0, 1], [[a, a, 1], [b, a, 1], [b, b, 1], [a, b, 1]]); face([-1, 0, 0], [[a, a, 0], [a, a, 1], [a, b, 1], [a, b, 0]]); face([1, 0, 0], [[b, a, 0], [b, b, 0], [b, b, 1], [b, a, 1]]); face([0, 1, 0], [[a, a, 0], [b, a, 0], [b, a, 1], [a, a, 1]]); face([0, -1, 0], [[a, b, 0], [a, b, 1], [b, b, 1], [b, b, 0]]);
+  const cubes = mesh(cube, [3, 3]), floor = mesh([-80, -48, 80, -48, 80, 48, -80, -48, 80, 48, -80, 48], [2]);
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture()); gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.R8, 128, 64, pages.length, 0, gl.RED, gl.UNSIGNED_BYTE, Uint8Array.from(pages.flatMap(p => [...p])));
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, gl.NEAREST);
+  gl.enable(gl.DEPTH_TEST); gl.clearColor(251 / 255, 210 / 255, 0, 1);
 
-  /* the shapes: where pixel i belongs at time t. One unit is one pixel of the wasp's head */
-  const head = []; for (let p = 0; p < 8; p++) for (let x = 0; x < 128; x++) { const b = parseInt(SPLASH.substr((p * 128 + x) * 2, 2), 16); for (let r = 0; r < 8; r++) if (!(b >> (7 - r) & 1)) head.push([x - 63.5, 31.5 - p * 8 - r]); }
-  const wasps = DANCE.map(f => { const l = []; for (let y = 0; y < 64; y++) { const row = parseInt(f.substr(y * 12, 12), 16); for (let x = 0; x < 48; x++) if (Math.floor(row / 2 ** (47 - x)) % 2) l.push([x - 24, 31.5 - y]); } return l; });
-  const KICK = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0], HAT = [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0], STEP = 60 / 160 / 4;
-  const LINE = [0, 0, 12, 0, 3, 0, 10, 12, 0, 0, 15, 12, 3, 5, 0, 7], SLIDE = [0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1], ACCENT = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0];
-  const SHAPES = [
-    (i, t) => { const q = head[i]; if (!q) return dust(i, t); const [x, y] = q, dome = 13 * Math.sqrt(Math.max(0, 1 - (x / 34) ** 2 - ((y + 1) / 34) ** 2)), feel = y > 18 && Math.abs(x) > 12 ? (Math.abs(x) - 12) / 33 : 0;
-      put(x, y + feel * Math.sin(t * 2.1 + (x > 0 ? .9 : 0)) * 2.4, dome + feel * (8 + Math.sin(t * 1.7 + (x > 0 ? 2 : 0)) * 5), 1, 1, 0); },
-    (i, t) => { if (i >= 1600) return dust(i, t); const pad = i / 100 | 0, k = i % 100, beat = t / STEP, now = Math.floor(beat) % 16, age = ((beat - pad) % 16 + 16) % 16, hit = KICK[pad] || HAT[pad], pop = hit ? Math.exp(-age * .75) : 0;
-      put((pad % 4 - 1.5) * 14 + k % 10 * 1.12 - 5, (1.5 - (pad >> 2)) * 14 + 5 - (k / 10 | 0) * 1.12, pop * 11, 1.12, pad === now ? 1.3 : hit ? .75 + pop * .6 : .045, pad === now && !hit ? 2 : KICK[pad] ? 0 : hit ? 1 : 2); },
-    (i, t) => { const c = i % 50, r = i / 50 | 0, f = c / 49, cut = .5 + .27 * Math.sin(t * .8), q = f / cut, gain = 1 / Math.sqrt((1 - q ** 4) ** 2 + (q * q / 2.6) ** 2), wob = 1 + .16 * Math.sin(t * 9 + c * 1.7) * Math.sin(t * 5.3 + c * .6), h = clamp(gain * 13 * wob, .6, 35), on = r < h, top = h > 2 && r + 1 >= h;
-      put(c * 2.2 - 54, r * 1.6 - 27, 0, on ? 1.5 : 0, top ? 1.3 : .35 + .65 * r / h, top ? 1 : 0); },
-    (i, t) => { const k = i / 9 | 0, a = i % 9, u = k / 199 * 15.999, s = u | 0, f = u - s, next = LINE[(s + 1) % 16], y = LINE[s] + (SLIDE[s] ? (next - LINE[s]) * soft(clamp((f - .1) / .9)) : 0), on = SLIDE[s] || f < .74, play = t / (STEP * 1.25) % 16, d = play - u, lit = d > 0 ? Math.exp(-d * .9) : 0, acc = ACCENT[s];
-      const w = acc ? 2.5 : 1.75; put(u * 7.4 - 59, y * 3.6 - 25 + (a % 3 - 1) * w, (a / 3 | 0) * w - w + lit * 9 + Math.sin(u * .8 + t) * 5, on ? w * 1.02 : 0, .7 + lit * .8, acc ? 1 : lit > .75 ? 2 : 0); },
-    (i, t) => { if (i >= 1716) return dust(i, t); const c = i % 39, r = i / 39 | 0, e = c === 0 || r === 0 || c === 38 || r === 43 || c + (43 - r) < 9, cutoff = c > 38 - 8 && r < 8 && (c - 30) + (7 - r) > 7, pin = r > 1 && r < 8 && c > 2 && c < 29 && c % 4 !== 2, amp = r > 14 && r < 38 && c > 3 && c < 35 ? 11.5 * Math.abs(Math.sin(c * .9 + 2) * Math.cos(c * .37) * (.72 + .28 * Math.sin(t * 5 + c))) + .5 : 0, wave = Math.abs(r - 26) < amp;
-      put((c - 19) * 1.42, (21.5 - r) * 1.42, wave ? 3 : pin ? 1.5 : 0, cutoff ? 0 : 1.42, wave ? 1.15 : pin ? 1 : e ? .45 : .035, wave ? 0 : pin ? 1 : 2); },
-    (i, t) => { const f = wasps[Math.floor(t / (STEP * 4) * 2) % 4], n = f.length, l = i / n | 0, q = f[i % n]; if (l > 1) return dust(i, t); put(q[0] * 1.08, q[1] * 1.08, l * -1.08 + 6 * (1 - Math.abs(q[0]) / 24), 1.08, l ? .5 : 1.05, 0); },
-  ];
-  /* how it is looked at, by shape: turn up, turn round, where on the screen (halves of it), its size against the view */
-  const wide = () => innerWidth > 820, LOOK = [
-    [[-.12, -.36, .42, .3, 1.32], [-.86, -.52, .42, -.02, .98], [-.16, -.42, .42, 0, 1.18], [-.3, -.5, .42, .04, 1.14], [-.2, -.52, .42, -.04, .86], [-.06, -.3, 0, .2, .7]],
-    [[-.1, -.32, 0, .42, 1.42], [-.8, -.45, 0, .36, .98], [-.16, -.42, 0, .36, 1.3], [-.3, -.4, 0, .38, 1.26], [-.2, -.5, 0, .36, .92], [-.06, -.3, 0, .3, .98]]];
-  const SIZE = [128, 60, 112, 122, 60, 54];
-  let W = 1, H = 1, seen = true, now = 0, born = 0, last = 0; const mouse = [0, 0], ease = [0, 0];
-  const copy = document.getElementById("copy"), steps = [...document.querySelectorAll("#steps li")];
+  /* how the display is looked at, by stop: up from the table, round, where on the screen (halves of it), its width against the screen's */
+  const wide = () => innerWidth > 820 && innerWidth > innerHeight;
+  const LOOK = [[[46, -22, .34, .36, .56], [58, 16, .36, 0, .6], [44, -22, .36, 0, .62], [70, 9, .36, .02, .58], [36, -26, .36, -.02, .64], [66, 0, 0, .28, .74]],
+    [[46, -20, 0, .34, 1.04], [62, 12, 0, .36, .94], [50, -16, 0, .36, .94], [72, 8, 0, .36, .92], [34, -22, 0, .36, 1], [66, 0, 0, .3, 1.7]]];
+  const FOV = Math.tan(14 * Math.PI / 180); let W = 1, H = 1, seen = false, now = 0, born = 0, last = 0, cam = null; const finger = [64, 32, 0], aim = [64, 32, 0];
   function size() { const r = Math.min(devicePixelRatio, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * r; cv.height = H * r; gl.viewport(0, 0, cv.width, cv.height); }
-  const LAST = SHAPES.length - 1, show = (e, o, y) => { e.style.opacity = o; e.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`; e.style.visibility = o < .01 ? "hidden" : "visible"; };
+  /* eye on a ball round the middle of the display: right, up and back of it, then the screen */
+  function look([up, round, ox, oy, width]) {
+    const p = up * Math.PI / 180, r = round * Math.PI / 180, asp = W / H, d = 64 / (FOV * asp * width) + 6, back = [Math.sin(r) * Math.cos(p), -Math.cos(r) * Math.cos(p), Math.sin(p)], right = [Math.cos(r), Math.sin(r), 0], top = [-Math.sin(p) * Math.sin(r), Math.sin(p) * Math.cos(r), Math.cos(p)];
+    const fx = 1 / (FOV * asp), fy = 1 / FOV, n = 10, f = 2000, z = -(f + n) / (f - n), m = [];
+    for (let i = 0; i < 3; i++) { const w = -back[i]; m.push(right[i] * fx + w * ox, top[i] * fy + w * oy, back[i] * z, w); }
+    m.push(d * ox, d * oy, -d * z - 2 * f * n / (f - n), d);
+    cam = { m, d, back, right, top, fx, fy, ox, oy };
+  }
+  /* where a finger on the glass meets the display */
+  function under(e) {
+    const q = cv.getBoundingClientRect(), u = ((e.clientX - q.left) / W * 2 - 1 - cam.ox) / cam.fx, v = (1 - (e.clientY - q.top) / H * 2 - cam.oy) / cam.fy, ray = [0, 1, 2].map(i => cam.right[i] * u + cam.top[i] * v - cam.back[i]), t = -cam.back[2] * cam.d / ray[2];
+    aim[0] = cam.back[0] * cam.d + ray[0] * t + 64; aim[1] = 32 - (cam.back[1] * cam.d + ray[1] * t); aim[2] = t > 0 ? 1 : 0;
+  }
+  const show = (e, o, y) => { e.style.opacity = o; e.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`; e.style.visibility = o < .01 ? "hidden" : "visible"; };
   function frame(ms) {
     if (!seen) return; requestAnimationFrame(frame);
     const t = ms / 1000, dt = Math.min(.05, t - last); last = t; born ||= t;
-    const goal = clamp((scrollY - tour.offsetTop) / Math.max(1, tour.offsetHeight - innerHeight)) * LAST; now += (goal - now) * (1 - Math.exp(-dt * 7)); if (Math.abs(goal - now) > 1.6) now = goal;
-    const a = Math.min(LAST - 1, Math.floor(now)), f = clamp((now - a - .3) / .62), come = clamp((t - born - .15) / 2.1);
-    for (let i = 0; i < N; i++) {
-      const [r0, r1, r2, r3] = S[i], m = soft(clamp(f * 1.55 - r0 * .55)), o = i * 6; let x, y, z, s, c, h;
-      if (m < 1) { SHAPES[a](i, t); [x, y, z, s, c, h] = out; }
-      if (m > 0) { SHAPES[a + 1](i, t); if (m >= 1) [x, y, z, s, c, h] = out; else { x += (out[0] - x) * m; y += (out[1] - y) * m; z += (out[2] - z) * m; s += (out[3] - s) * m; c += (out[4] - c) * m; if (m > .5) h = out[5]; } }
-      // under way it is a swarm: every pixel on its own curve, buzzing
-      const fly = Math.sin(Math.PI * m), q = 1 - soft(clamp(come * 1.5 - r3 * .5)), b = fly + q * 2.2;
-      if (b > .002) { const w = t * (1.3 + r1) + r2 * 6.28; x += b * (Math.sin(w) * 26 + (r1 - .5) * 62); y += b * (Math.cos(w * 1.2) * 18 + (r2 - .5) * 46); z += b * (Math.sin(w * .8 + r0 * 6) * 40 + r3 * 34); s = Math.max(s, .5 * Math.min(1, b)) * (1 - .3 * Math.min(1, b)); }
-      data[o] = x; data[o + 1] = y; data[o + 2] = z; data[o + 3] = s; data[o + 4] = c * soft(come); data[o + 5] = h;
-    }
-    gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
-    ease[0] += (mouse[0] - ease[0]) * Math.min(1, dt * 4); ease[1] += (mouse[1] - ease[1]) * Math.min(1, dt * 4);
-    const k = soft(f), L = LOOK[wide() ? 0 : 1], v = L[a].map((q, j) => q + (L[a + 1][j] - q) * k), px = SIZE[a] + (SIZE[a + 1] - SIZE[a]) * k, asp = W / H;
-    const half = 300 * .24, room = wide() ? Math.min(half * asp * 1.02, half * 1.7 * px / 62) : Math.min(half * asp * 1.86, half * .92 * px / 62), sc = room * v[4] / px;
-    const rx = v[0] + ease[1] * .12, ry = v[1] + ease[0] * .28 + Math.sin(t * .35) * .1 + Math.sin(Math.PI * k) * .9, cx = Math.cos(rx), sx = Math.sin(rx), cy = Math.cos(ry), sy = Math.sin(ry);
-    gl.uniformMatrix3fv(uRot, false, [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy]); gl.uniform4f(uView, v[2] * half * asp, v[3] * half, 0, sc); gl.uniform2f(uAsp, 1 / (.24 * asp), 1 / .24);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.drawArraysInstanced(gl.TRIANGLES, 0, 36, N);
+    const goal = clamp((scrollY - tour.offsetTop) / Math.max(1, tour.offsetHeight - innerHeight)) * LAST; now += (goal - now) * (1 - Math.exp(-dt * 9)); if (Math.abs(goal - now) > 1.6) now = goal;
+    const at = Math.min(LAST - 1, Math.floor(now)), f = clamp((now - at - .3) / .6), come = clamp((t - born - .1) / 1.5), L = LOOK[wide() ? 0 : 1], k = soft(f);
+    const dance = 2 + LAST - 1 + Math.floor(t * 160 / 60 * 2) % 4, page = i => i === LAST ? dance : i + 1;
+    look(L[at].map((q, j) => q + (L[at + 1][j] - q) * k + (j === 1 ? Math.sin(t * .4) * 1.6 : 0)));
+    const go = 1 - Math.exp(-dt * 10); if (finger[2] < .02) { finger[0] = aim[0]; finger[1] = aim[1]; } for (let i = 0; i < 3; i++) finger[i] += (aim[i] - finger[i]) * go;
+    const change = come < 1 && now < .3 ? [0, 1, come] : [page(at), page(at + 1), f];
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    for (const [g, a, n] of [[ground, floor, 0], [blocks, cubes, N]]) { gl.useProgram(g.p); gl.uniformMatrix4fv(g.u.cam, false, cam.m); gl.uniform3fv(g.u.mix2, change); gl.uniform3fv(g.u.finger, finger); gl.bindVertexArray(a); if (n) gl.drawArraysInstanced(gl.TRIANGLES, 0, 30, n); else gl.drawArrays(gl.TRIANGLES, 0, 6); }
     show(copy, 1 - clamp(now / .32), -now * 150);
     steps.forEach((e, i) => { const d = now - (i + 1), o = d < 0 ? clamp(1 + (d + .08) / .24) : i === LAST - 1 ? 1 : clamp(1 - (d - .2) / .2); show(e, o, d < 0 ? (1 - o) * 60 : (o - 1) * 60); });
   }
   document.documentElement.classList.add("film"); size(); new ResizeObserver(size).observe(cv);
-  addEventListener("pointermove", e => { if (e.pointerType !== "touch") { mouse[0] = e.clientX / W * 2 - 1; mouse[1] = e.clientY / H * 2 - 1; } }, { passive: true });
+  tour.addEventListener("pointermove", e => { if (cam) under(e); }, { passive: true });
+  for (const n of ["pointerleave", "pointerup", "pointercancel"]) tour.addEventListener(n, e => { if (n === "pointerleave" || e.pointerType !== "mouse") aim[2] = 0; });
   cv.addEventListener("webglcontextlost", () => { seen = false; document.documentElement.classList.remove("film"); for (const e of [copy, ...steps]) e.removeAttribute("style"); });
-  seen = false; new IntersectionObserver(e => { const was = seen; seen = e[e.length - 1].isIntersecting; if (seen && !was) { last = performance.now() / 1000; requestAnimationFrame(frame); } }).observe(tour);
+  new IntersectionObserver(e => { const was = seen; seen = e[e.length - 1].isIntersecting; if (seen && !was) { last = performance.now() / 1000; requestAnimationFrame(frame); } }).observe(tour);
 }
-if (gl) try { film(); } catch (e) { console.warn("Film:", e); document.documentElement.classList.remove("film"); }
+if (gl) film().catch(e => { console.warn("Film:", e); document.documentElement.classList.remove("film"); });
 }
 
 /**
@@ -889,6 +923,32 @@ if (gl) try { film(); } catch (e) { console.warn("Film:", e); document.documentE
  * finds texts of the page that are missing.
  */
 const TEXTS = {
+  // the menu and the film
+  "für die FM-1": "for the FM-1",
+  "echte Firmware": "real firmware",
+  "Platz 501 bis 999": "slots 501 to 999",
+  "3 Schritte": "3 steps",
+  "10 Schritte": "10 steps",
+  "25 Filter": "25 filters",
+  "SD-Karte": "SD card",
+  "Nochmal verzerren": "Distort it again",
+  "Im Kreis denken": "Think in circles",
+  "Samples sehen": "See your samples",
+  "WASP 303 baut den Sound und schreibt die Linie dazu, mit Slides und Accents.": "WASP 303 builds the sound and writes the line to go with it, slides and accents included.",
+  "Die 303 hat ihren eigenen Effekt hinter dem Insert-Effekt: DRIVE, LOUD, EQ oder ein Filter.": "The 303 has an effect of its own behind the insert effect: DRIVE, LOUD, EQ or a filter.",
+  "EUCLID verteilt Schläge gleichmäßig auf 2 bis 32 Schritte, mit Drehung und Accents.": "EUCLID spreads hits evenly over 2 to 32 steps, with rotation and accents.",
+  "Der Reiter Wellenform zeichnet den aktuellen Part oder den ganzen Track.": "The waveform tab draws the current part or the whole track.",
+  "WASP 303 hat eine eigene Seite für Effekte: einmal TAP drücken. DRIVE, LOUD, EQ, LPF, HPF oder BPF sitzen hinter dem Insert-Effekt des Parts, so geht auch Distortion auf Distortion. Paare, die abstürzen können, sind gesperrt": "WASP 303 has a page of its own for effects: press TAP once. DRIVE, LOUD, EQ, LPF, HPF or BPF sit behind the part's insert effect, so distortion on distortion works too. Pairs that can crash are blocked",
+  "SWEEP öffnet und schließt den Cutoff der 303 über 4 bis 64 Noten, RAND versetzt ihn bei jeder Note ein wenig. Dein Pattern bleibt dabei, wie es ist": "SWEEP opens and closes the 303's cutoff over 4 to 64 notes, RAND shifts it a little with every note. Your pattern stays as it is",
+  "Komplett neue Webseite: das Display als Relief aus Pixeln, Überschriften in der Schrift der Firmware, ein Menü wie am Gerät": "A completely new website: the display as a relief of pixels, headlines in the firmware's own font, a menu like the one on the device",
+  "Alle Seiten in einer Liste, die Werte stehen gleich daneben.": "Every page in one list, with the values right beside it.",
+  "Noten, Slides und Accents der 303 setzt du mit den Pads.": "You set the 303's notes, slides and accents with the pads.",
+  "Menü der Seite": "The site's menu",
+  "Seite WASP 303 mit Mode, Part, Glide, Accent, Sound, Line, FX und IFX": "WASP 303 page with mode, part, glide, accent, sound, line, FX and IFX",
+  "FX-Seite von WASP 303 mit Type, Amount, Tone, Volume, Sweep, Time, Random und IFX": "FX page of WASP 303 with type, amount, tone, volume, sweep, time, random and IFX",
+  "Reiter Wellenform mit der Welle des Samples": "Waveform tab with the sample's wave",
+  "Die Wespe tanzt auf dem Display": "The wasp dances on the display",
+  "Das Menü mit den Seiten von Wasptribe": "The menu with Wasptribe's pages",
   // top, alpha, hero
   "Seite": "Page", "Sprache": "Language", "Deutsch": "German", "Englisch": "English", "Emulator": "Emulator", "Sample-Packer": "Sample packer", "Baukasten": "Builder", "Funktionen": "Features", "Aufspielen": "Install", "Update News": "Update news",
   "Hinweis zur Alpha": "Alpha notice", "Vor dem Aufspielen lesen": "Read before installing",
@@ -937,7 +997,7 @@ const TEXTS = {
   "Zur Acid-Stimme": "Go to the acid voice", "Drück wieder TRIGGER und wähle Pad 9.": "Press TRIGGER again and choose pad 9.", "Ein Pad im Modus TRIGGER wählt den Part gleich mit.": "A pad in TRIGGER mode selects the part as well.",
   "Filter wechseln": "Change the filter", "Drück LPF, HPF oder BPF. Jeder weitere Druck nimmt den nächsten Filter.": "Press LPF, HPF or BPF. Each further press takes the next filter.", "Die Tasten LPF, HPF und BPF tun genau dasselbe: electribe, MS20, MG, P5, OB, Acid, GABBER, TRIBE, FRENCH.": "The LPF, HPF and BPF keys do just the same: electribe, MS20, MG, P5, OB, Acid, GABBER, TRIBE, FRENCH.",
   "Cutoff drehen": "Turn the cutoff", "Zieh CUTOFF nach oben und unten.": "Drag CUTOFF up and down.", "Encoder CUTOFF, daneben RESONANCE und EG INT.": "CUTOFF encoder, with RESONANCE and EG INT beside it.",
-  "Drück WASP 303 öffnen. Geh mit EDIT zu NEW LINE und dreh am Hauptrad: Jede Raste würfelt eine Linie.": "Press Open WASP 303. Go to NEW LINE with EDIT and turn the main dial: each click rolls a new line.", "MENU, mit EDIT bis WASP, MENU, mit EDIT bis WASP 303, MENU. TAP blättert zu Noten, Slides und Accents, die Pads setzen sie.": "MENU, EDIT to WASP, MENU, EDIT to WASP 303, MENU. TAP steps to notes, slides and accents, the pads set them.",
+  "Drück WASP 303 öffnen. Geh mit EDIT zu LINE und dreh am Hauptrad: Jede Raste würfelt eine Linie.": "Press Open WASP 303. Go to NEW LINE with EDIT and turn the main dial: each click rolls a new line.", "MENU, mit EDIT bis WASP, MENU, mit EDIT bis WASP 303, MENU. TAP blättert zu Noten, Slides und Accents, die Pads setzen sie.": "MENU, EDIT to WASP, MENU, EDIT to WASP 303, MENU. TAP steps to notes, slides and accents, the pads set them.",
   "Effekt mit dem Finger": "An effect by finger", "Halt den Finger auf das Touchpad und zieh ihn herum.": "Hold your finger on the touchpad and move it around.", "Taste MASTER FX, dann das Touchpad. MFX HOLD hält den Effekt.": "MASTER FX key, then the touchpad. MFX HOLD keeps the effect on.",
   "Eigene Samples": "Your own samples", "Pack im Sample-Packer deine Samples in eine e2sSample.all. Mit In den Emulator liegen sie gleich auf der Karte.": "Pack your samples into an e2sSample.all in the sample packer. Send to emulator puts them right on the card.", "Datei nach KORG/wasptribe/Sample/ auf die Karte legen, Electribe neu einschalten. Samples ab Platz 501 findest du am Rad SAMPLE/OSC.": "Put the file into KORG/wasptribe/Sample/ on the card and switch the Electribe on again. You find samples from slot 501 on the SAMPLE/OSC dial.",
   // news
@@ -982,6 +1042,31 @@ const TEXTS = {
   "und alle Pattern-Dateien, wird mitkopiert. Dein alter Ordner bleibt, wie er ist.": "and all pattern files, is copied along. Your old folder stays as it is.",
   "Beim Schreiben fragt der Browser nach der Karte: Wähl die SD-Karte selbst oder ihren Ordner": "When writing, the browser asks for the card: pick the SD card itself or its folder",
   ". Mach vorher eine Kopie der Karte.": ". Make a copy of the card first.",
+  "Wasptribe läuft auf einer echten Electribe": "Wasptribe runs on a real Electribe",
+  "WASP 303 hat eine zweite Distortion: DRIVE sitzt hinter dem Insert-Effekt des Parts. So gehen Distortion auf Distortion oder ein anderer Effekt plus Distortion": "WASP 303 has a second distortion: DRIVE sits behind the part's insert effect. So you can stack distortion on distortion, or another effect plus distortion",
+  "Den Insert-Effekt wählst du jetzt auch direkt in WASP 303, auf der Kachel IFX": "You can now also choose the insert effect right in WASP 303, on the IFX tile",
+  "Behoben: Der Master-Effekt blieb stehen, wenn du auf einer WASP-Seite den Finger vom Touchpad genommen hast": "Fixed: the master effect got stuck when you took your finger off the touchpad on a WASP page",
+  "Behoben: WASP 303, EUCLID und Wellenform zeigen jetzt Sample-Namen und Werte, wenn du an den Reglern drehst": "Fixed: WASP 303, EUCLID and the waveform page now show sample names and values when you turn the knobs",
+  "Schaubühne mit den Seiten der Firmware, Baukasten in drei klaren Schritten": "Showcase with the firmware's pages, the kit in three clear steps",
+  "Läuft auf echter Hardware, wird noch getestet": "Runs on real hardware, still being tested",
+  "Seit dem 24. Dezember 2026 läuft Wasptribe auf einer echten Electribe. Bisher ist es ein einziges Gerät, neue Versionen prüfe ich vorher nur im Emulator. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.": "Wasptribe has been running on a real Electribe since 24 December 2026. So far that is a single device, and I check new versions only in the emulator beforehand. A firmware that does not start can disable the device. Trying it in the browser is safe.",
+  "Auf eigene Gefahr.": "At your own risk.",
+  "Das steckt im Display": "What the display holds",
+  "Seiten der Firmware": "Pages of the firmware",
+  "Seiten": "Pages",
+  "Slides": "Slides",
+  "Wespe": "Wasp",
+  "Acht Kacheln für die ganze Acid-Stimme: Glide, Accent, Sound, Insert-Effekt und dahinter mit DRIVE noch eine zweite Distortion.": "Eight tiles for the whole acid voice: glide, accent, sound, insert effect and, with DRIVE, a second distortion behind it.",
+  "Seite WASP 303 mit Mode, Part, Glide, Accent, Sound, IFX, Drive und Line": "The WASP 303 page with mode, part, glide, accent, sound, IFX, drive and line",
+  "TAP blättert durch Noten, Slides und Accents. Die Pads setzen sie, das Hauptrad ändert die Tonhöhe.": "TAP steps through notes, slides and accents. The pads set them, the main dial changes the pitch.",
+  "Verteilt Schläge gleichmäßig auf 2 bis 32 Schritte. Drehen, betonen, und TAP holt deine alten Steps zurück.": "Spreads hits evenly over 2 to 32 steps. Rotate, accent, and TAP brings your old steps back.",
+  "Zeigt die Welle vom gewählten Part oder vom ganzen Track, während er läuft.": "Shows the wave of the chosen part or of the whole track while it plays.",
+  "Seite Wellenform mit der Welle eines Parts": "The waveform page with the wave of a part",
+  "Alle WASP-Seiten als Liste. EDIT geht durch, ENTER öffnet, EXIT geht zurück.": "All WASP pages as a list. EDIT moves through it, ENTER opens, EXIT goes back.",
+  "Tanzt im Tempo deines Beats und hat zu allem etwas zu sagen.": "Dances to the tempo of your beat and has something to say about everything.",
+  "Firmware bauen": "Build the firmware",
+  "Effekte und Modulationen": "Effects and modulations",
+  "Alles auf die SD-Karte": "Everything onto the SD card",
   "Alpha, 24. Dezember 2026.": "Alpha, 24 December 2026.", "Alpha, 23. Dezember 2026.": "Alpha, 23 December 2026.", "Alpha, 23. Dezember 2026. Der erste halböffentliche Release.": "Alpha, 23 December 2026. The first semi-public release.", "Am Gerät": "On the device", "Auf der Webseite": "On the website",
   "Wählst du eine andere Firmware, bleiben deine Patterns erhalten. Eine falsche Datei ersetzt nichts mehr": "Your patterns stay when you choose another firmware. A wrong file no longer replaces anything", "Der Emulator braucht weniger Arbeitsspeicher, vor allem mit vielen Samples": "The emulator needs less memory, above all with many samples", "Die Seite lädt weniger Daten": "The page loads less data",
   "GABBER, TRIBE und FRENCH liegen direkt auf den Tasten LPF, HPF und BPF, hinter den bekannten 16 Filtern. CUTOFF, RESONANCE und EG INT steuern sie, der Insert-Effekt bleibt frei": "GABBER, TRIBE and FRENCH are right on the LPF, HPF and BPF keys, behind the 16 filters you know. CUTOFF, RESONANCE and EG INT control them, and the insert effect stays free",
@@ -1060,11 +1145,12 @@ const PATTERNS = [
   [/^Schreibe (.+) \.\.\. Karte nicht rausziehen\.$/, "Writing $1 ... Do not take the card out."],
   [/^Damit kann die Electribe nichts anfangen: (.+)$/, "The Electribe has no use for this: $1"],
   [/^Fertig\. (\d+) Dateien aus dem Ordner von (.+) übernommen, (\d+) neu dazugelegt, (\d+) waren schon da\.(?: Die alte Firmware liegt daneben als (.+)\.)? Karte jetzt sicher auswerfen\.$/, (_, a, b, c, d, e) => `Done. ${a} files taken over from the folder of ${b === "Korgs Original" ? "Korg's original" : b}, ${c} added, ${d} were there already.${e ? ` The old firmware lies beside it as ${e}.` : ""} Now eject the card safely.`],
+  [/^Wasptribe läuft auf einer echten Electribe, aber erst auf einer einzigen\. Version ([\d.]+) ist neu.*$/, "Wasptribe runs on a real Electribe, but so far only on a single one. Version $1 is new and has only been checked in the firmware emulator. The file from the builder is exactly the one checked there. A firmware that does not start can disable the device."],
   [/^Alpha ([\d.]+): Die Firmware wird noch getestet$/, "Alpha $1: the firmware is still being tested"],
   [/^Wasptribe ([\d.]+) startet im Firmware-Emulator, lief aber noch auf keinem Gerät\..*$/, "Wasptribe $1 starts in the firmware emulator but has not run on a device yet. The file from the builder is exactly the one checked in the firmware emulator. A firmware that does not start can disable the device. You do this at your own risk."],
   [/^Hier läuft noch Wasptribe ([\d.]+)\. Neu ist ([\d.]+): .*$/, "Wasptribe $1 is still running here. The new version is $2: get it in the builder and choose it with Other firmware."],
   [/^Wasptribe ([\d.]+) läuft\. PLAY startet den Beat\.$/, "Wasptribe $1 is running. PLAY starts the beat."],
-  [/^Wasptribe ([\d.]+) ist fertig\. .*$/, "Wasptribe $1 is ready. Its checksum is the same as that of the file checked in the emulator. It has not run on a device yet: read \"Onto the device\" before you install it."],
+  [/^Wasptribe ([\d.]+) ist fertig\. .*$/, "Wasptribe $1 is ready. Its checksum is the same as that of the file checked in the emulator. It is still an alpha: read \"Onto the device\" before you install it."],
   [/^(\d+) Samples liegen auf der Karte\.$/, "$1 samples are on the card."], [/^(\d+) Samples passen nicht mehr\.$/, "$1 samples no longer fit."], [/^(\d+) Einträge geladen\.$/, "$1 entries loaded."],
   [/^(\d+) Samples, ([\d.,]+) von 25 MB(\. Zu viel: .*?Mono\.)?(?:\. (\d+) auf einem Platz.*)?$/, (_, n, mb, much, bad) => `${n} samples, ${mb.replace(",", ".")} of 25 MB${much ? ". Too much: remove samples or convert to mono." : ""}${bad ? `. ${bad} in a slot that does not work or is taken twice: change it or renumber.` : ""}`],
   [/^Lese (\d+) von (\d+): (.*)$/, "Reading $1 of $2: $3"], [/^(\d+) von (\d+): (.*)$/, "$1 of $2: $3"], [/^Am Gerät: (.*)$/, "On the device: $1"],
@@ -1111,6 +1197,6 @@ function english(text) {
 </script>
 <script type="module">
 // loaded when the section comes near
-new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { o.disconnect(); import("./bau.js?v=0.3.0.8").then(m => m.start({ hacktribeUrl: "https://raw.githubusercontent.com/bangcorrupt/hacktribe/94c8e608e6918c432cac90b2c19042b2d65ae626/patch/hacktribe-2.patch" })); } }, { rootMargin: "800px" }).observe(document.getElementById("baukasten"));
+new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { o.disconnect(); import("./bau.js?v=0.3.0.9").then(m => m.start({ hacktribeUrl: "https://raw.githubusercontent.com/bangcorrupt/hacktribe/94c8e608e6918c432cac90b2c19042b2d65ae626/patch/hacktribe-2.patch" })); } }, { rootMargin: "800px" }).observe(document.getElementById("baukasten"));
 </script>
 </body></html>

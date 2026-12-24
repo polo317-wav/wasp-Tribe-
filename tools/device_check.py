@@ -129,6 +129,8 @@ check("and at last what was there", line() == before, bytes(line()[:12]))
 dev.turn(1, wait=0.6)
 beat = tempo()
 mc.press(dev, KEYS["tap"], wait=0.3)
+picture(dev, "fx")
+mc.press(dev, KEYS["tap"], wait=0.3)
 picture(dev, "notes")
 free = next(s for s in range(16) if step(s)[0] == 0)
 pad(free)
@@ -238,30 +240,186 @@ mc.press(dev, "exit", wait=0.4)
 mc.press(dev, "exit", wait=0.4)
 mc.press(dev, "exit", wait=0.6)
 
+# the first reports from a real device: with a page open the firmware missed the finger leaving the touchpad, and its value window never showed
+master = []
+hook = dev.m.uc.hook_add(UC_HOOK_CODE, lambda uc, a, n, x: master.append(uc.reg_read(UC_ARM_REG_R0)), begin=0xC003EA5C, end=0xC003EA5C)
+mc.press(dev, KEYS["master_fx"], wait=0.3) if "master_fx" in KEYS else None
+for name, page in (("main screen", None), ("WASP 303", 3), ("EUCLID", 4), ("WELLENFORM", 5)):
+    if page:
+        mc.goto_top(dev, page)
+        mc.press(dev, "menu", wait=0.8)
+    dev.m.send([0, 34, 1, 0, 0])
+    dev.run(0.05)
+    for x in (100, 500, 900):
+        dev.m.send([5, x >> 8, x & 255, 1, 200])
+        dev.run(0.05)
+    down = len(master)
+    dev.m.send([0, 34, 0, 0, 0])
+    dev.run(0.2)
+    check(f"touchpad on {name}: letting go reaches the master effect", len(master) - down == 4 or not down, (down, len(master) - down))
+    if page:
+        closed = bytes(dev.fb())
+        dev.m.send([2, 0, 0, 40 * page, 0])
+        dev.run(0.4)
+        picture(dev, f"window{page}")
+        check(f"{name}: a knob shows the firmware's value window", band(0, 9, 128) < 0.5 or bytes(dev.fb())[256:768] != closed[256:768])
+        if page < 5:
+            dev.turn(1, wait=0.4)
+            check(f"{name}: the main dial brings the page back", band(0, 9, 128) > 0.5, round(band(0, 9, 128), 2))
+        mc.press(dev, "exit", wait=0.6)
+        mc.press(dev, "exit", wait=0.3)
+dev.m.uc.hook_del(hook)
+
+# FX: the 303's own effect on the free second stage of the part's insert effect; stage 2 of part 1 as it goes to the DSP
+stage = lambda n: (lambda b: (b[0], b[3], b[5]))(dev.read(0xC03478A8 + n * 0x72, 6))
+ifx = lambda: (byte(0x20), byte(0x21))
+cutoff = lambda: dev.read(dev.u32(0xC0348930) + 0x23, 1)[0]
+screen(7)
+while ifx() != (1, 2):                                # IFX 3, Distortion
+    was = ifx()
+    dev.turn(1 if was[0] == 0 or was[1] < 2 else -1, wait=0.15)
+    if ifx() == was and was[0]:
+        break
+check("IFX on the page sets the part's insert effect", ifx() == (1, 2) and stage(0)[0] == 0x0F, (ifx(), stage(0)))
+mc.press(dev, KEYS["tap"], wait=0.3)
+check("without an effect its second stage is empty", stage(1)[0] == 0, stage(1))
+for name, unit in (("DRIVE", (0x10, 87, 23)), ("EQ", (6, 106, 2)), ("nothing else", (6, 106, 2))):
+    dev.turn(1, wait=0.5)
+    check(f"FX behind Distortion: {name}", stage(0)[0] == 0x0F and stage(1) == unit, (stage(0), stage(1)))
+mc.press(dev, "edit_prev", wait=0.2)
+for _ in range(6):
+    dev.turn(1, wait=0.15)                            # on to IFX 9, an equalizer: everything may stand behind it
+mc.press(dev, "edit_next", wait=0.2)
+for _ in range(3):
+    dev.turn(-1, wait=0.15)
+dev.run(0.4)
+check("FX off", ifx() == (1, 8) and stage(1)[0] == 0, (ifx(), stage(1)))
+# which units may stand behind which: from BLECHTRIBE's simulation of all pairs, less what failed on a device
+AFTER = {0x10: {2, 3, 4, 5, 6, 7, 0x0A, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15}, 6: {2, 3, 4, 5, 6, 7, 0x0A, 0x0F, 0x10, 0x13, 0x14, 0x15},
+         0x0A: {2, 3, 4, 5, 6, 7, 0x0A, 0x10, 0x13, 0x14, 0x15}, 5: {2, 3, 4, 5, 6, 0x0A, 0x10, 0x14, 0x15}}
+own = {i: record[372 + 0] for i in range(100) for record in [dev.read(0xC00A80F0 + i * 0x20C, 380)]}
+for name, unit in (("DRIVE", (0x10, 87, 23)), ("LOUD", (5, 100, 0)), ("EQ", (6, 106, 2)), ("LPF", (0x0A, 100, 2)), ("HPF", (0x0A, 100, 4)), ("BPF", (0x0A, 100, 3))):
+    dev.turn(1, wait=0.5)
+    picture(dev, "fx_" + name.lower())
+    check(f"FX {name}: its unit and values", stage(1) == unit, (stage(0), stage(1)))
+    if name in ("HPF", "BPF"):
+        continue
+    mc.press(dev, "edit_prev", wait=0.15)
+    wrong, got = [], 0
+    for d in [-1] * 8 + [1] * 73:
+        dev.turn(d, wait=0.06)
+        i, a, b = ifx()[1], stage(0)[0], stage(1)[0]
+        good = b == own[i] if own[i] or a not in AFTER[unit[0]] else b == unit[0]
+        got += b == unit[0]
+        if not good:
+            wrong.append((i + 1, hex(a), hex(b)))
+    check(f"FX {name}: only behind what bears it, in all presets up to 74", not wrong and got > 20, (wrong, got))
+    while ifx()[1] != 8:
+        dev.turn(-1, wait=0.04)
+    dev.run(0.2)
+    mc.press(dev, "edit_next", wait=0.15)
+mc.press(dev, "edit_prev", wait=0.2)
+for _ in range(6):
+    dev.turn(-1, wait=0.15)
+dev.run(0.3)
+check("a filter does not stay behind Distortion", ifx() == (1, 2) and stage(0)[0] == 0x0F and stage(1)[0] == 0, (ifx(), stage(0), stage(1)))
+picture(dev, "fx_none")
+mc.press(dev, "edit_next", wait=0.2)
+for _ in range(2):
+    dev.turn(-1, wait=0.4)
+for _ in range(2):
+    dev.turn(-1, wait=0.4)
+check("the dial back finds DRIVE", stage(1)[0] in (0x10, 0), stage(1))
+if stage(1)[0] == 0:
+    dev.turn(1, wait=0.5)
+mc.press(dev, "edit_next", wait=0.2)
+for _ in range(5):
+    dev.turn(1, wait=0.12)
+dev.run(0.4)
+check("DRIVE 10 is Korg's own pair of values", stage(1) == (0x10, 127, 11), stage(1))
+check("the other parts keep their second stage", all(stage(2 * n + 1)[0] != 0x10 for n in range(1, 16)), [hex(stage(2 * n + 1)[0]) for n in range(16)])
+mc.press(dev, "edit_prev", wait=0.2)
+mc.press(dev, "edit_prev", wait=0.2)
+dev.turn(1, wait=0.6)                                 # IFX 4, Decimator: it crashes the DSP with anything behind it
+picture(dev, "fx_no")
+check("a decimator gets nothing behind it", ifx() == (1, 3) and stage(0)[0] == 9 and stage(1)[0] == 0, (ifx(), stage(0), stage(1)))
+dev.turn(-1, wait=0.6)
+check("back on Distortion the effect is back", stage(1)[0] == 0x10, stage(1))
+# SWEEP and RAND: the cutoff of each note, while the pattern's own stays
+kept = line()
+for s in range(16):
+    dev.m.uc.mem_write(dev.a(part + 48 + 12 * s), bytes([1, 72, 84, 1, 49, 0, 0, 0]))
+own = byte(13)
+heard = []
+hook = dev.m.uc.hook_add(UC_HOOK_CODE, lambda uc, a, n, x: heard.append(cutoff()) if uc.reg_read(UC_ARM_REG_R0) == 0 else None, begin=0xC005AD48, end=0xC005AD48)
+
+
+def cutoffs():
+    heard.clear()
+    mc.press(dev, KEYS["play"], wait=2.3)
+    mc.press(dev, KEYS["stop"], wait=0.4)
+    return heard[:16]
+
+
+for _ in range(3):
+    mc.press(dev, "edit_prev", wait=0.12)             # SWEEP
+for _ in range(10):
+    dev.turn(1, wait=0.1)
+got = cutoffs()
+turn = [min(i, 16 - i) for i in range(16)]
+check("SWEEP 10 over 16 notes: up to 80 more and back", any(got == [min(127, own + 10 * t) for t in turn[k:] + turn[:k]] for k in range(16)), (own, got))
+check("and the pattern keeps its cutoff", byte(13) == own, (own, byte(13)))
+for _ in range(10):
+    dev.turn(-1, wait=0.1)
+check("without it every note has the part's own", set(cutoffs()) == {own}, got)
+mc.press(dev, "edit_next", wait=0.12)
+mc.press(dev, "edit_next", wait=0.12)                 # RAND
+for _ in range(4):
+    dev.turn(1, wait=0.1)
+got = cutoffs()
+picture(dev, "fx_rand")
+check("RAND 4: each note a little off, by 20 at most", len(set(got)) > 6 and max(abs(v - own) for v in got) <= 20, (own, got))
+dev.m.uc.hook_del(hook)
+dev.m.uc.mem_write(dev.a(part + 48), bytes(kept))
+mc.press(dev, "exit", wait=0.6)
+mc.press(dev, "exit", wait=0.3)
+screen()
+dev.turn(-1, wait=0.4)
+check("303 off takes the effect out and gives the cutoff back", stage(1)[0] == 0 and cutoff() == own, (stage(1), cutoff(), own))
+dev.turn(1, wait=0.4)
+mc.press(dev, "exit", wait=0.6)
+mc.press(dev, "exit", wait=0.3)
+
 # the most a page can be asked for: four bars, every row turned fast while it plays, and all other knobs with it. A fault would stand on
 # the display instead of the page, without its inverted head.
 bars = dev.read(dev.u32(0xC033E6A4) + 4 + 37, 1)[0]
 dev.call(0xC004A560, dev.u32(0xC033E6A4), 3, 1)      # the pattern's length, as its page sets it
 mc.press(dev, KEYS["play"], wait=0.2)
-for name, page, rows_ in (("WASP 303", 3, 6), ("EUCLID", 4, 5)):
+for name, page, rows_ in (("WASP 303", 3, 8), ("EUCLID", 4, 5)):
     mc.goto_top(dev, page)
     mc.press(dev, "menu", wait=0.8)
     broken = []
-    for turn_ in range(2):
+    for turn_ in range(3 if name == "WASP 303" else 2):
+        if turn_ == 2:
+            mc.press(dev, KEYS["tap"], wait=0.4)      # its FX page, eight fields as well
         for row in range(rows_):
             for d in (1, 1, 5, 12, 12, -3, 12, 1, 1, 1):
+                if turn_ < 2 and name == "WASP 303" and row == 6:
+                    break                             # FX: the dial goes to that page
                 dev.turn(d, wait=0.02)
             for k in range(12):
                 dev.m.send([2, k, 0, 40 + 15 * k, 0])
                 dev.run(0.01)
-            dev.run(0.7)
+            dev.run(0.5)
+            mc.press(dev, "edit_next", wait=0.4)      # also shuts the firmware's window of the last knob
             if band(0, 9, 128) < 0.5:
                 broken.append((turn_, row))
-            mc.press(dev, "edit_next", wait=0.1)
     if name == "WASP 303":
-        for _ in range(3):
+        mc.press(dev, "exit", wait=0.4)
+        screen()
+        for page_ in range(4):
             mc.press(dev, KEYS["tap"], wait=0.2)
-            for n in range(16):
+            for n in range(16 if page_ else 0):       # on FX the pads stay the firmware's
                 pad(n)
             dev.turn(3, wait=0.2)
             if band(0, 9, 128) < 0.5:

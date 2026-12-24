@@ -1,7 +1,7 @@
 {
 const $ = id => document.getElementById(id);
 /* the wasp's head from the start image */
-{ const c = $("head").getContext("2d"); c.fillStyle = "#fbd200"; for (let p = 0; p < 8; p++) for (let x = 0; x < 128; x++) { const b = parseInt(SPLASH.substr((p * 128 + x) * 2, 2), 16); for (let r = 0; r < 8; r++) if (!(b >> (7 - r) & 1)) c.fillRect(x, p * 8 + r, 1, 1); } }
+{ const c = $("head").getContext("2d"); c.fillStyle = "#13100a"; for (let p = 0; p < 8; p++) for (let x = 0; x < 128; x++) { const b = parseInt(SPLASH.substr((p * 128 + x) * 2, 2), 16); for (let r = 0; r < 8; r++) if (!(b >> (7 - r) & 1)) c.fillRect(x, p * 8 + r, 1, 1); } }
 
 /* how far a full turn of CUTOFF and RESONANCE reaches: from, to of LPF, HPF and BPF, as in firmware/filter-types.json */
 const RANGES = [
@@ -66,6 +66,16 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
     } catch (e) { say(`Nicht gespeichert: ${e.message ?? e}`); }
   };
   draw(); }
+
+/* the bar on top is the firmware's title band: it names the section you are in, dark on yellow and yellow on dark; MENU opens the list */
+{ const list = $("mlist"), rows = [...list.querySelectorAll("a")], bar = document.querySelector(".top"), parts = rows.map(a => document.querySelector(a.hash)), smooth = window.Lenis && new Lenis({ autoRaf: true, lerp: .13, anchors: true });
+  let at = -2;
+  const where = () => { const y = innerHeight * .4; let i = parts.findLastIndex(e => e.getBoundingClientRect().top < y); if (i === at) return; at = i; $("where").textContent = i < 0 ? "" : rows[i].firstChild.textContent; rows.forEach((a, k) => a.toggleAttribute("aria-current", k === i)); };
+  const ground = () => bar.classList.toggle("lit", !document.elementsFromPoint(innerWidth / 2, 60).some(e => e.matches(".tour,.yellow,.y")));
+  let due = false; const look = () => { due = false; where(); ground(); }; addEventListener("scroll", () => { if (!due) { due = true; requestAnimationFrame(look); } }, { passive: true }); addEventListener("resize", look); look();
+  $("mopen").onclick = () => { list.showModal(); smooth?.stop(); rows[Math.max(0, at)].focus(); }; $("mexit").onclick = () => list.close(); list.onclose = () => smooth?.start();
+  list.onclick = e => { if (e.target === list || e.target.closest("a")) { list.close(); smooth?.start(); } };
+  list.onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); rows[(rows.indexOf(document.activeElement) + d + rows.length) % rows.length].focus(); } }; }
 
 /* tutorial */
 { let now = -1, start = null, timer = 0;

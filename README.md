@@ -14,10 +14,20 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha 0.3.0.8. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
+> **Alpha 0.3.0.9. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Diese Version ist nur im Firmware-Emulator geprüft.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 ## Update News
+
+**0.3.0.9 Alpha** (24. Dezember 2026)
+
+- Wasptribe läuft auf einer echten Electribe
+- WASP 303 hat eine eigene Seite für Effekte: einmal TAP drücken. DRIVE, LOUD, EQ, LPF, HPF oder BPF sitzen hinter dem Insert-Effekt des Parts, so geht auch Distortion auf Distortion. Paare, die abstürzen können, sind gesperrt
+- SWEEP öffnet und schließt den Cutoff der 303 über 4 bis 64 Noten, RAND versetzt ihn bei jeder Note ein wenig. Dein Pattern bleibt dabei, wie es ist
+- Den Insert-Effekt wählst du jetzt auch direkt in WASP 303, auf der Kachel IFX
+- Behoben: Der Master-Effekt blieb stehen, wenn du auf einer WASP-Seite den Finger vom Touchpad genommen hast
+- Behoben: WASP 303, EUCLID und Wellenform zeigen jetzt Sample-Namen und Werte, wenn du an den Reglern drehst
+- Komplett neue Webseite: das Display als Relief aus Pixeln, Überschriften in der Schrift der Firmware, ein Menü wie am Gerät
 
 **0.3.0.8 Alpha** (24. Dezember 2026)
 
@@ -112,18 +122,40 @@ Electribe. Korgs Samples liegen hier nicht bei.
 
 ![Die tanzende Wespe](docs/lib/wespe.gif) ![Reiter WASP 303](docs/lib/303.png)
 
-Im Menü WASP steht hinter CUSTOMIZATION der Reiter **WASP 303**, ENTER öffnet ihn. EDIT wählt die Zeile, das Hauptrad ändert sie.
+Im Menü WASP steht hinter CUSTOMIZATION der Reiter **WASP 303**, ENTER öffnet ihn. EDIT wählt die Kachel, das Hauptrad ändert sie.
 
-| Zeile | Wirkung |
+| Kachel | Wirkung |
 |---|---|
-| 303 MODE | ON: für den 303-Part ist OSC EDIT jetzt Glide, und er spielt Slides und Accents. SOUND, NEW LINE und ein Slide schalten sie selbst ein. OFF: alles wie bei BLECHTRIBE |
+| MODE | ON: für den 303-Part ist OSC EDIT jetzt Glide, und er spielt Slides und Accents. SOUND, NEW LINE und ein Slide schalten sie selbst ein. OFF: alles wie bei BLECHTRIBE |
 | PART | der 303-Part, 1 bis 16 |
 | GLIDE | wie lange ein Slide gleitet, derselbe Wert wie OSC EDIT |
-| ACCENT | 0 bis 4: mehr EG INT, kürzeres DECAY, lauter. Mehrere Accents hintereinander steigern sich etwas |
+| ACC | 0 bis 4: mehr EG INT, kürzeres DECAY, lauter. Mehrere Accents hintereinander steigern sich etwas |
 | SOUND | stellt den Part auf SAW oder PULSE mit Acid LPF, einstimmig |
-| NEW LINE | jede Raste würfelt eine neue Linie über die Steps des Parts. Zurückdrehen holt die vorige, am Ende deine alten Steps. Das geht, bis du die Seite schließt |
+| LINE | jede Raste würfelt eine neue Linie über die Steps des Parts. Zurückdrehen holt die vorige, am Ende deine alten Steps. Das geht, bis du die Seite schließt |
+| FX | das Rad oder TAP öffnet die Seite für Effekte |
+| IFX | der Insert-Effekt des Parts, wie das Rad IFX TYPE. Ganz links ist er aus |
 
-**TAP** blättert durch drei Step-Seiten und zurück:
+**TAP** blättert durch vier weitere Seiten und zurück: FX, NOTES, SLIDE und ACCENT.
+
+![FX-Seite von WASP 303](docs/lib/303-fx.png)
+
+| Kachel auf FX | Wirkung |
+|---|---|
+| TYPE | der eigene Effekt der 303, hinter dem Insert-Effekt: DRIVE (Verzerrer), LOUD (Limiter mit Röhre), EQ, LPF, HPF, BPF. Was hinter dem Insert-Effekt nicht läuft, überspringt das Rad. `---` heißt, dass der gewählte dort gesperrt ist oder der Insert-Effekt schon zwei Stufen hat |
+| AMT, BASS, RESO | wie stark: Verzerrung, Bass beim EQ, Resonanz beim Filter |
+| HIGH, FREQ | Höhen beim EQ, Frequenz beim Filter |
+| VOL | Lautstärke hinter DRIVE, LOUD und EQ |
+| SWEEP | 0 bis 10: der Cutoff geht Note für Note auf und wieder zu |
+| TIME | in 4, 8, 16, 32 oder 64 Noten |
+| RAND | 0 bis 10: jede Note bekommt einen etwas anderen Cutoff |
+| IFX | der Insert-Effekt, wie auf der ersten Seite |
+
+Der Effekt nutzt die freie zweite Stufe des Insert-Effekts, mit Bausteinen und Werten, die Korg oder BLECHTRIBE dort selbst einsetzen. Die
+Presets bleiben unverändert. Nicht jedes Paar läuft: Limiter oder Filter hinter Distortion stürzen ab. WASP 303 lässt darum nur Paare zu, die
+nach [BLECHTRIBEs Messungen und Simulation](https://github.com/KuhlerBuhler/kuhlers-gelumpe) laufen. Hinter Distortion sind das DRIVE und EQ. Am Gerät gehört sind sie nicht alle:
+Bleibt der Ton weg, hilft Aus- und Einschalten, danach steht TYPE wieder auf OFF. SWEEP, TIME und RAND bleiben auf der Karte. Sie ändern nur, was klingt: im Pattern steht weiter dein eigener Cutoff.
+
+Auf den drei Step-Seiten:
 
 - NOTES: ein Pad setzt oder wählt einen Step, noch einmal drücken löscht ihn. Das Hauptrad ändert die Tonhöhe
 - SLIDE: ein Pad lässt seinen Step in den nächsten gleiten
@@ -212,3 +244,5 @@ Beim Programmieren wurde Claude, eine KI von Anthropic, als Werkzeug benutzt.
 ## Mehr von mir
 
 [WASP CHOPPER](https://github.com/polo317-wav/wasp-chopper): Firmware für den M-VAVE FM-1, aktuell Version 0.9.1.1 (Beta). [Webseite mit Emulator](https://polo317-wav.github.io/wasp-chopper/emulator/).
+
+Die Webseite nutzt [Lenis](https://github.com/darkroomengineering/lenis) (MIT, © 2024 darkroom.engineering) und die Schrift Hanken Grotesk (OFL). Die Pixelschrift ist unsere eigene, gebaut aus `firmware/schrift.mjs` mit `tools/webfont.py`.

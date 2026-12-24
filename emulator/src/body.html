@@ -11,7 +11,7 @@
       </div>
     </div>
     <div class="ctl" role="group" aria-label="Menü">
-      <button id="less1" aria-label="Hauptrad links">&minus;</button><div id="dial" tabindex="0" role="spinbutton" aria-label="Hauptrad"><i></i></div><button id="more1" aria-label="Hauptrad rechts">+</button>
+      <button id="less1" aria-label="Hauptrad links">&minus;</button><div id="dial" data-lenis-prevent-wheel tabindex="0" role="spinbutton" aria-label="Hauptrad"><i></i></div><button id="more1" aria-label="Hauptrad rechts">+</button>
       <button data-k="8" id="editl" aria-label="EDIT zurück">&lt; EDIT</button><button data-k="9" id="menu">MENU ENTER</button><button data-k="12" id="editr" aria-label="EDIT weiter">EDIT &gt;</button>
       <button data-k="10" id="shift" aria-pressed="false">SHIFT</button><button data-k="13" id="exit">EXIT</button><button data-k="14" id="write">WRITE</button>
       <button data-k="11" aria-label="Part zurück">&lt; PART</button><button data-k="17">PART ERASE</button><button data-k="15" aria-label="Part weiter">PART &gt;</button>
@@ -28,7 +28,7 @@
 
 <section class="b" aria-label="Klang">
   <div class="keys wrap" id="filterkeys"><button data-k="18">LPF</button><button data-k="20">HPF</button><button data-k="22">BPF</button><button data-k="32">AMP EG</button><button data-k="33">IFX ON</button><button data-k="26">MFX SEND</button></div>
-  <div id="knobs"></div>
+  <div id="knobs" data-lenis-prevent-wheel></div>
 </section>
 
 <section class="y two">

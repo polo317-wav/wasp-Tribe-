@@ -57,8 +57,8 @@ export const EDITS = [
   // WASP 303, the second app built into the image: behind Blechy's block, record 1 of the app table, a row of its own in the menu
   ["data/script/contract.mjs", [
     // the app table keeps its 13 places, all RAM behind it is taken: 4 built in, 9 from the card (12 with BLECHTRIBE)
-    ['int("file", 0, 99)', 'int("file", 0, 104)', 1],                     // 100 and 101 are the waveform's (firmware/wasp_wave.s), 102 is WASP 303's (wasp_303.s), 103 and 104 draw (wasp_menu.s)
-    ['int("file", 0, 104), int("index", 0, 65535)', 'int("file", 0, 104), int("index", 0, 134217727)', 1],
+    ['int("file", 0, 99)', 'int("file", 0, 106)', 1],                     // 100 and 101 are the waveform's (firmware/wasp_wave.s), 102 is WASP 303's (wasp_303.s), 103 and 104 draw (wasp_menu.s)
+    ['int("file", 0, 106), int("index", 0, 65535)', 'int("file", 0, 106), int("index", 0, 134217727)', 1],
     ["  max: 12,\n  builtin: 1,\n  slots: 12 + 1,", "  max: 9,\n  builtin: 4,\n  slots: 9 + 4,", 1],
   ]],
   ["tools/patch/script_hooks.py", [
@@ -71,9 +71,9 @@ export const EDITS = [
     euclid_at=len(block)
     block+=bytes.fromhex(BLECHY_FILE.with_name('euclid-block.hex').read_text())\n`, 1],
     // the overview of the samples, made while they load (firmware/wasp_wave.s)
-    ["SITES = (", "SITES = ((0xC003631C,0xEB006301,'wave_load_a'),(0xC00363E0,0xEB0062D0,'wave_load_b'),(0xC005AD44,0xE92D4FF0,'w3_note_on'),(0xC008552C,0xE59F00B0,'wm_title'),\n         ", 1],
+    ["SITES = (", "SITES = ((0xC003631C,0xEB006301,'wave_load_a'),(0xC00363E0,0xEB0062D0,'wave_load_b'),(0xC005AD44,0xE92D4FF0,'w3_note_on'),(0xC003ED94,0xEBFFFE67,'w3_stage2'),(0xC008552C,0xE59F00B0,'wm_title'),\n         ", 1],
     ["'script_timer.s','script_led.s']", "'script_timer.s','script_led.s']+([] if build == 'synth' else ['wasp_wave.s','wasp_keys.s','wasp_303.s','wasp_menu.s'])", 1],
-    ["            ('script_save_hook',", "            ('wave_load_a','wave_note_end','Die Uebersicht der Samples fuer die Wellenform: zwei Schreibaufrufe des Laders gehen erst durch diese Schleife, die alle Register erhaelt.'),\n            ('wm_title','wm_title_end','Der Balken hinter dem Titel: Korgs Textfeld zeichnet auch beim Start mit gehaltenen Tasten. Der Teil dreht nur Pixel im Displaybild um und haelt alle Register.'),\n            ('script_save_hook',", 1],
+    ["            ('script_save_hook',", "            ('wave_load_a','wave_note_end','Die Uebersicht der Samples fuer die Wellenform: zwei Schreibaufrufe des Laders gehen erst durch diese Schleife, die alle Register erhaelt.'),\n            ('w3_stage2','w3_fits','Die Laderoutine fuer Insert-Effekte laeuft beim Start fuer jeden Part. Solange WASP 303 aus ist, fragt der Teil nur wie Korgs Befehl nach dem Datensatz.'),\n            ('wm_title','wm_title_end','Der Balken hinter dem Titel: Korgs Textfeld zeichnet auch beim Start mit gehaltenen Tasten. Der Teil dreht nur Pixel im Displaybild um und haelt alle Register.'),\n            ('script_save_hook',", 1],
     ["            area(MENU_STATE,0x200,", "            area(0xC3F00000,0x40000,'overview of the samples for the waveform page, one byte per 128 bytes','firmware/wasp_wave.s:WAVE_MAP'),\n            area(MENU_STATE,0x200,", 1],
     [".equ BLECHY_SIZE, {len(block)}\\n", ".equ BLECHY_SIZE, {blechy_size}\\n.equ WASP_BLOCK, {BLECHY_BLOCK+blechy_size}\\n.equ WASP_SIZE, {wave_at-blechy_size}\\n.equ WAVE_BLOCK, {BLECHY_BLOCK+wave_at}\\n.equ WAVE_SIZE, {euclid_at-wave_at}\\n.equ EUCLID_BLOCK, {BLECHY_BLOCK+euclid_at}\\n.equ EUCLID_SIZE, {len(block)-euclid_at}\\n", 1],
   ]],
@@ -162,9 +162,19 @@ boot_failed:`, 1],
     ["    ldr r2, [r1, #SCRIPT_ENTRY_BLOB]\n    ldr r3, =HOOK_POOL", "    ldr r2, [r1, #SCRIPT_ENTRY_BLOB]\n    ldr r3, =WASP_BLOCK", 1],
   ]],
   // what is a plugin's right is WASP 303's too: its screen, the LEDs, its kept values
+  // the model gave korg.display.popups to the display's list and lost whose choice it is
+  ["src/script/runtime.mjs", [
+    ['if (name.startsWith("korg.display."))', 'if (name.startsWith("korg.display.") && !HOLD_CALLS.includes(name))', 1],
+  ]],
+  // the firmware's value window (sample, knobs) also stands over our own pages; a plugin of the card keeps the whole display as before
+  ["tools/patch/script_display.s", [
+    ["    cmp r1, #1\n    beq blit_go\n    cmp r1, #MENU_SCREEN\n", "    cmp r1, #1\n    bne blit_app_menu\n    ldr r2, [r3, #SCRIPT_ENTRY_BLOB]\n    ldr r3, =WASP_BLOCK\n    cmp r2, r3\n    bhs blit_menu\n    b blit_go\nblit_app_menu:\n    cmp r1, #MENU_SCREEN\n", 1],
+  ]],
   ["tools/patch/script_hooks.s", [
     // the keys LPF, HPF and BPF go on to GABBER, TRIBE and FRENCH (firmware/wasp_keys.s)
     ["    bl shortcut_input\n    cmp r0, #0\n    ldr r0, [sp, #8]\n    bne input_drop\n", "    bl shortcut_input\n    cmp r0, #0\n    ldr r0, [sp, #8]\n    bne input_drop\n    bl wasp_keys_input\n    cmp r0, #0\n    ldr r0, [sp, #8]\n    bne input_drop\n", 1],
+    // the firmware must see the finger leave the touchpad while a page is open, or the master effect stays where it was; not when the page has the pad
+    ["    cmp r1, #13\n    beq input_pass\ninput_mask:\n", "    cmp r1, #13\n    beq input_pass\n    cmp r1, #34\n    bne input_mask\n    ldr r1, [r4, #RT_CAPTURE_MASK]\n    tst r1, #32\n    beq input_pass\ninput_mask:\n", 1],
     ["    bl menu_ask_frame            ; the question", "    bl wasp_keys_frame\n    bl menu_ask_frame            ; the question", 1],
     ["    ldr r3, =HOOK_POOL\n    cmp r2, r3\n    blo frame_app_ok", "    ldr r3, =WASP_BLOCK\n    cmp r2, r3\n    blo frame_app_ok", 1],
     // the main dial belongs to WASP 303 while its screen is open; the firmware would choose another pattern with it

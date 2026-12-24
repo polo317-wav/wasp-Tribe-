@@ -47,6 +47,8 @@ writeFileSync(join(docs, "index.html"), `<!DOCTYPE html>
 <title>Wasptribe</title>
 <meta name="description" content="Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE. Emulator, Sample-Packer und Tutorial im Browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
+<link rel="preload" href="lib/wasp-pixel.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 ${read("site/style.css")}
 .emu {
@@ -55,6 +57,7 @@ ${read("emulator/src/style.css").replace(":root{color-scheme:dark;", "{")}
 </style></head>
 <body>
 ${read("site/body.html").replace("{{EMULATOR}}", read("emulator/src/body.html")).replaceAll("{{REPO}}", REPO)}
+<script src="lib/lenis.min.js"></script>
 <script>
 ${script}
 </script>
