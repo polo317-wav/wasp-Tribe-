@@ -104,7 +104,7 @@ Auf der Webseite:
 | **9 weitere Filter** auf denselben Tasten: GABBER, TRIBE und FRENCH, je als LPF, HPF und BPF | neu | im Emulator geprüft |
 | **Pixelschrift** im Stil alter Handheld-Rollenspiele, selbst gezeichnet | neu | im Emulator geprüft |
 | **WASP 303**, eigener Reiter im Menü: OSC EDIT als Glide, Slides, Accents, Acid-Linien | neu | im Emulator geprüft |
-| **WASP KICK**, eigener Reiter im Menü: PUNCH, zweite Modulation und zweiter Insert-Effekt für einen Part | neu | nur mit Tests geprüft, noch nicht mit der ganzen Firmware |
+| **WASP KICK**, eigener Reiter im Menü: PUNCH, zweite Modulation und zweiter Insert-Effekt für einen Part | neu | im Emulator geprüft |
 | **EUCLID**, eigener Reiter im Menü: Schläge gleichmäßig auf 2 bis 32 Schritte verteilen, drehen, betonen | neu | im Emulator geprüft |
 | **Menü** als Liste mit heller Kopfzeile und heller Auswahl | neu | im Emulator geprüft |
 | Tanzende Wespe statt Blechy, winkt beim Ausschalten | neu | im Emulator geprüft |

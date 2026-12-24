@@ -76,11 +76,14 @@ function record() {
   slot(5, 2, 0, 0, 0, 0);
 }
 
-// Die Staerken rechnet die Firmware erst neu, wenn sich MOD DEPTH bewegt
+// Die Staerken rechnet die Firmware erst neu, wenn sich MOD DEPTH bewegt, die Zeiten bei MOD SPEED
 function nudge() {
   let d = korg.parts[kick].modDepth;
   korg.parts[kick].modDepth = d > 0 ? d - 1 : 1;
   korg.parts[kick].modDepth = d;
+  d = korg.parts[kick].modSpeed;
+  korg.parts[kick].modSpeed = d > 0 ? d - 1 : 1;
+  korg.parts[kick].modSpeed = d;
 }
 
 function off() {
@@ -157,7 +160,7 @@ function round(i, v, most) {
   let x = i % 4 * 32 + 1;
   let y = i / 4 * 27 + 21;
   korg.file.frame(rec, 104, x + y * 128 + (v < 0 ? -v : v) * 127 / most * 8192);
-  korg.display.number(v, x + 14, y + 4);
+  korg.display.number(v, x + (v > 99 ? 13 : 14), y + 4);
 }
 
 function head() {

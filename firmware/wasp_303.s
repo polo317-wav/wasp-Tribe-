@@ -336,6 +336,8 @@ w3_state:
     .word 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     .byte 0, 16, 0, 0
     .word 1
+k_state:                        ; WASP KICK's (wasp_kick.s), here because the loader above reads it at power-on
+    .word 0, 0, 0, 0
 
 ; r0 = record, r1 = our unit -> r0 = 1 when its stage 2 is free and what stands on stage 1 bears that unit behind it. The bits are the units
 ; on stage 1: the pairs that run in BLECHTRIBE's simulation of all 400 (docs/messungen/2026-11-13-stufe2-simulation.md there), without those

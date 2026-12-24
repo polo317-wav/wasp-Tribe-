@@ -413,8 +413,17 @@ for _ in range(5):
 dev.run(0.5)
 picture(dev, "kick_drive")
 check("KICK DRIVE sits behind the insert effect of part 2 only", stage(3)[0] == 0x10, (stage(2), stage(3)))
-for _ in range(6):
-    mc.press(dev, "edit_prev", wait=0.12)
+mc.press(dev, KEYS["tap"], wait=0.2)
+for _ in range(3):
+    dev.turn(1, wait=0.1)                             # MOD 2 on the filter
+mc.press(dev, "edit_next", wait=0.12)
+dev.turn(1, wait=0.1)                                 # SINE
+mc.press(dev, "edit_next", wait=0.12)
+dev.turn(1, wait=0.6)                                 # RATE 1/16
+picture(dev, "kick_mod2")
+got = list(struct.unpack("9b", bytes(dev.read(0xC06924DD + 9, 9))))
+check("MOD 2: its rate and strength reach the engine beside PUNCH", got[1] == 13 and got[3] > 0 and got[6] == 30, got)
+mc.press(dev, KEYS["tap"], wait=0.2)
 dev.turn(-1, wait=0.6)
 check("off gives the modulation back, the part's and the firmware's", (kb(16), kb(17), kb(18)) == had and dev.read(MOD8, 0x58) == theirs, ((kb(16), kb(17), kb(18)), had))
 check("and takes the effect out", stage(3)[0] != 0x10, stage(3))

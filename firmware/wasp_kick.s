@@ -99,8 +99,6 @@ k_mod_out:
     mov r1, #ERR_OK
     pop {r4-r7, pc}
 .pool
-k_state:
-    .word 0, 0, 0, 0
 k_was:
     .word 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     .word 0, 0, 0, 0, 0, 0

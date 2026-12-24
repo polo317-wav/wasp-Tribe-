@@ -71,6 +71,8 @@ export const EDITS = [
     euclid_at=len(block)
     block+=bytes.fromhex(BLECHY_FILE.with_name('euclid-block.hex').read_text())\n    kick=bytes.fromhex(BLECHY_FILE.with_name('kick-block.hex').read_text())   # the first place is full: WASP KICK has the second code area\n    if len(kick)%4 or MORE_START+len(kick)>MORE_END:\n        raise ValueError('WASP KICK does not fit its place in the image')\n`, 1],
     ["vm.sections+hooks.sections+[(BLECHY_BLOCK,block)]", "vm.sections+hooks.sections+[(MORE_START,kick),(BLECHY_BLOCK,block)]", 1],
+    // the loader checks it at power-on like the block beside Blechy's, and like that one not with EXIT held
+    ["        vm=self.sections[0]\n        spans.append(", "        block=self.sections[-2]\n        spans.append((block[0],block[0]+len(block[1]),'Der Block von WASP KICK liegt im Abbild wie der von Blechy: derselbe Lader prüft ihn (Prüfsumme, Befehle) und liest seine Konstanten, sobald das Menü scharf ist.'))\n        vm=self.sections[0]\n        spans.append(", 1],
     ["            area(MORE_START,MORE_END-MORE_START,'the second code area of the runtime, empty since its code moved to MORE3_START, kept free as a reserve'", "            area(MORE_START+len(self.sections[-2][1]),MORE_END-MORE_START-len(self.sections[-2][1]),'the rest of the second code area of the runtime behind WASP KICK, kept free as a reserve'", 1],
     // the overview of the samples, made while they load (firmware/wasp_wave.s)
     ["SITES = (", "SITES = ((0xC003631C,0xEB006301,'wave_load_a'),(0xC00363E0,0xEB0062D0,'wave_load_b'),(0xC005AD44,0xE92D4FF0,'w3_note_on'),(0xC003ED94,0xEBFFFE67,'w3_stage2'),(0xC008552C,0xE59F00B0,'wm_title'),\n         ", 1],
