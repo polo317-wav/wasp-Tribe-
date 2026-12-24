@@ -59,7 +59,7 @@ export async function buildApps() {
   const { compile } = await import(upstream("src/script/compiler.mjs"));
   const { markProbed } = await import(upstream("src/script/blob.mjs"));
   const { SimDevice } = await import(upstream("src/script/sim.mjs"));
-  for (const f of ["wasp_wave.s", "wasp_keys.s"]) copyFileSync(join(ROOT, "firmware", f), join(UPSTREAM, "tools/patch", f));
+  for (const f of ["wasp_wave.s", "wasp_keys.s", "wasp_303.s"]) copyFileSync(join(ROOT, "firmware", f), join(UPSTREAM, "tools/patch", f));
   const blocks = [];
   for (const [name, source, file] of apps()) {
     const built = compile(source, { name });

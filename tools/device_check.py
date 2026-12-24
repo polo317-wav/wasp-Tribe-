@@ -11,6 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / ".upstream/tools/emu"), str(ROOT / ".upstream/tools/patch")]
 import ht_osc_cases as osc  # noqa: E402
 import menu_cases as mc  # noqa: E402
+from unicorn import UC_HOOK_CODE  # noqa: E402
+from unicorn.arm_const import UC_ARM_REG_R0  # noqa: E402
 
 payload = Path(sys.argv[1]).read_bytes()[0x100:]
 samples, plugin = (Path(p).read_bytes() for p in sys.argv[2:4])
@@ -70,7 +72,7 @@ check("the card's plugin is loaded", mc.texts_of(dev)[0].upper() == "CARD TOOL",
 
 part = box.record(0)
 byte = lambda o: dev.read(part + o, 1)[0]
-step = lambda s: dev.read(part + 48 + 12 * s, 4)
+step = lambda s: dev.read(part + 48 + 12 * s, 5)
 KEYS = {"play": 2, "stop": 1, "tap": 3}
 EG, DECAY, LEVEL, GLIDE, OSC_EDIT = 15, 21, 24, 37, 11
 
@@ -107,38 +109,78 @@ check("303 on: OSC EDIT turns Glide, OSC EDIT stays", (byte(OSC_EDIT), byte(GLID
 screen(4)
 dev.turn(1, wait=0.3)
 check("SOUND sets SAW and the Acid LPF", (box.sample(), byte(12)) == (0, 6), (box.sample(), byte(12)))
+line = lambda: dev.read(part + 48, 768)
+engine = lambda: tuple(dev.read(dev.u32(0xC0348930) + o, 1)[0] for o in (0x25, 0x2B, 0x2E, 0x37))
+tempo = lambda: dev.read(dev.u32(0xC033E6A4) + 4 + 34, 2)
+dev.m.uc.mem_write(dev.a(part + 48), bytes([1, 72, 84, 1, 61, 0, 0, 0]))
+before = line()
 mc.press(dev, "edit_next", wait=0.12)
 dev.turn(1, wait=0.6)
 picture(dev, "wasp303_line")
-check("NEW LINE writes steps", 6 <= sum(step(s)[0] for s in range(16)) <= 16, [tuple(step(s)[:3]) for s in range(16)])
+sounding = lambda: [bytes(step(s)) if step(s)[0] else None for s in range(64)]
+one, played = line(), sounding()
+check("NEW LINE writes steps", one != before and 6 <= sum(step(s)[0] for s in range(16)) <= 16, [tuple(step(s)[:3]) for s in range(16)])
+dev.turn(1, wait=0.6)
+two = line()
+dev.turn(-1, wait=0.6)
+check("the dial back finds the line before", two != one and sounding() == played)
+dev.turn(-1, wait=0.6)
+check("and at last what was there", line() == before, bytes(line()[:12]))
+dev.turn(1, wait=0.6)
+beat = tempo()
+mc.press(dev, KEYS["tap"], wait=0.3)
+picture(dev, "notes")
+free = next(s for s in range(16) if step(s)[0] == 0)
+pad(free)
+check("NOTES: a pad sets a step", step(free)[0] == 1 and step(free)[4] > 0, bytes(step(free)[:5]))
+tone = step(free)[4]
+dev.turn(1, wait=0.2)
+check("the dial changes its note", step(free)[4] == tone + 1, (tone, step(free)[4]))
+pad(free)
+check("the pad again takes it out", step(free)[0] == 0, bytes(step(free)[:5]))
 mc.press(dev, KEYS["tap"], wait=0.3)
 picture(dev, "steps")
 first = step(0)[1]
 pad(0)
-check("a pad switches the slide of its step", (step(0)[1] > 96) != (first > 96), (first, step(0)[1]))
-dev.turn(1, wait=0.2)
+check("SLIDE: a pad switches the slide of its step", (step(0)[1] > 96) != (first > 96), (first, step(0)[1]))
+mc.press(dev, KEYS["tap"], wait=0.3)
 first = step(0)[2]
 pad(0)
-check("and the accent", (step(0)[2] > 119) != (first > 119), (first, step(0)[2]))
+check("ACCENT: and its accent", (step(0)[2] > 119) != (first > 119), (first, step(0)[2]))
 picture(dev, "steps_after")
+mc.press(dev, KEYS["tap"], wait=0.3)
+picture(dev, "wasp303_back")
+check("TAP on the page leaves the tempo alone", tempo() == beat, (beat, tempo()))
 mc.press(dev, "exit", wait=0.6)
 # a plain pattern: every step on, slide on 3 and 7, accent on 5
 for s in range(16):
-    dev.m.uc.mem_write(dev.a(part + 48 + 12 * s), bytes([1, 127 if s in (3, 7) else 72, 127 if s == 5 else 84, 1, 49, 0, 0, 0]))
+    dev.m.uc.mem_write(dev.a(part + 48 + 12 * s), bytes([1, 127 if s in (3, 7) else 72, 127 if s == 5 else 84, 0 if s in (4, 8) else 1, 49 + s % 5, 0, 0, 0]))
 stopped = tuple(byte(o) for o in (EG, DECAY, LEVEL, GLIDE))
-mc.press(dev, KEYS["play"], wait=0.2)
+eg, decay, level, glide = stopped
+heard = []
+
+
+def at_note(uc, address, size, user):
+    if uc.reg_read(UC_ARM_REG_R0) == 0:
+        heard.append(engine())
+
+
+hook = dev.m.uc.hook_add(UC_HOOK_CODE, at_note, begin=0xC005AD48, end=0xC005AD48)      # the note-on, right behind WASP 303
 seen = set()
-for _ in range(220):
+mc.press(dev, KEYS["play"], wait=0.1)
+for _ in range(210):
     dev.run(0.01)
     seen.add(tuple(byte(o) for o in (EG, DECAY, LEVEL, GLIDE)))
-eg, decay, level, glide = stopped
-check("while it plays: glide only at the slides, accent only at the accent", {(eg, decay, level, 0), (eg, decay, level, glide), (eg + 18, decay - 12, level + 18, 0)} <= seen
-      and {v[3] for v in seen} == {0, glide} and {v[0] for v in seen} == {eg, eg + 18}, (stopped, sorted(seen)))
+dev.m.uc.hook_del(hook)
+plain, slide, hot = (eg, decay, level, 0), stopped, (eg + 16, decay - 12, level + 18, 0)
+want = [hot if s == 5 else slide if s in (4, 8) else plain for s in range(16)]
+check("while it plays: glide only into the slides, the accent on its own note, from the first note on", heard[:16] == want, (stopped, heard[:16]))
+check("the pattern's own values stay as they are", seen == {stopped}, sorted(seen))
 mc.press(dev, KEYS["stop"], wait=0.4)
-check("STOP gives the part its own values back", tuple(byte(o) for o in (EG, DECAY, LEVEL, GLIDE)) == stopped, tuple(byte(o) for o in (EG, DECAY, LEVEL, GLIDE)))
 screen()
 dev.turn(-1, wait=0.2)
 mc.press(dev, "exit", wait=0.6)
+check("303 off: the sound has the part's own values again", engine() == stopped, (engine(), stopped))
 knob(9, 200)
 check("303 off again: OSC EDIT is back", (byte(OSC_EDIT), byte(GLIDE)) == (100, glide), (byte(OSC_EDIT), byte(GLIDE)))
 

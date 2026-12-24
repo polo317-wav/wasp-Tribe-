@@ -56,7 +56,7 @@ export const EDITS = [
   // WASP 303, the second app built into the image: behind Blechy's block, record 1 of the app table, a row of its own in the menu
   ["data/script/contract.mjs", [
     // the app table keeps its 13 places, all RAM behind it is taken: 3 built in, 10 from the card (12 with BLECHTRIBE)
-    ['int("file", 0, 99)', 'int("file", 0, 101)', 1],                     // 100 and 101 are the waveform's (firmware/wasp_wave.s)
+    ['int("file", 0, 99)', 'int("file", 0, 102)', 1],                     // 100 and 101 are the waveform's (firmware/wasp_wave.s), 102 is WASP 303's (wasp_303.s)
     ["  max: 12,\n  builtin: 1,\n  slots: 12 + 1,", "  max: 10,\n  builtin: 3,\n  slots: 10 + 3,", 1],
   ]],
   ["tools/patch/script_hooks.py", [
@@ -67,8 +67,8 @@ export const EDITS = [
     wave_at=len(block)
     block+=bytes.fromhex(BLECHY_FILE.with_name('welle-block.hex').read_text())\n`, 1],
     // the overview of the samples, made while they load (firmware/wasp_wave.s)
-    ["SITES = (", "SITES = ((0xC003631C,0xEB006301,'wave_load_a'),(0xC00363E0,0xEB0062D0,'wave_load_b'),\n         ", 1],
-    ["'script_timer.s','script_led.s']", "'script_timer.s','script_led.s']+([] if build == 'synth' else ['wasp_wave.s','wasp_keys.s'])", 1],
+    ["SITES = (", "SITES = ((0xC003631C,0xEB006301,'wave_load_a'),(0xC00363E0,0xEB0062D0,'wave_load_b'),(0xC005AD44,0xE92D4FF0,'w3_note_on'),\n         ", 1],
+    ["'script_timer.s','script_led.s']", "'script_timer.s','script_led.s']+([] if build == 'synth' else ['wasp_wave.s','wasp_keys.s','wasp_303.s'])", 1],
     ["            ('script_save_hook',", "            ('wave_load_a','wave_note_end','Die Uebersicht der Samples fuer die Wellenform: zwei Schreibaufrufe des Laders gehen erst durch diese Schleife, die alle Register erhaelt.'),\n            ('script_save_hook',", 1],
     ["            area(MENU_STATE,0x200,", "            area(0xC3F00000,0x40000,'overview of the samples for the waveform page, one byte per 128 bytes','firmware/wasp_wave.s:WAVE_MAP'),\n            area(MENU_STATE,0x200,", 1],
     [".equ BLECHY_SIZE, {len(block)}\\n", ".equ BLECHY_SIZE, {blechy_size}\\n.equ WASP_BLOCK, {BLECHY_BLOCK+blechy_size}\\n.equ WASP_SIZE, {wave_at-blechy_size}\\n.equ WAVE_BLOCK, {BLECHY_BLOCK+wave_at}\\n.equ WAVE_SIZE, {len(block)-wave_at}\\n", 1],
@@ -155,6 +155,7 @@ boot_failed:`, 1],
   ["tools/patch/script_store.s", [["    ldr r0, =HOOK_POOL\n    cmp r11, r0", "    ldr r0, =WASP_BLOCK\n    cmp r11, r0", 1]]],
   // the browser model answers the waveform's two calls too: a made-up sample, a level
   ["src/script/sim.mjs", [['        "korg.file.frame": (slots, file, index) => {\n', `        "korg.file.frame": (slots, file, index) => {
+          if (file === 102) return 0;
           if (file === 101) return 80 * 256 + 60;
           if (file === 100) { if (index & 1) return 0; for (let i = 0; i < 128; i++) slots[i] = 127 - i; slots[128] = 0; slots[129] = slots[130] = 9000; return 1; }
 `, 1]]],
@@ -234,7 +235,7 @@ for (const [file, edits] of EDITS) {
   writeFileSync(path, text);
 }
 
-for (const f of ["wasp_wave.s", "wasp_keys.s"]) copyFileSync(join(ROOT, "firmware", f), join(UPSTREAM, "tools/patch", f));
+for (const f of ["wasp_wave.s", "wasp_keys.s", "wasp_303.s"]) copyFileSync(join(ROOT, "firmware", f), join(UPSTREAM, "tools/patch", f));
 run("npm", ["ci", "--no-audit", "--no-fund"], UPSTREAM);
 run("npm", ["run", "setup:emu"], UPSTREAM);
 console.log("\nFertig. Weiter mit: npm run firmware -- SYSTEM.VSB");

@@ -1,67 +1,36 @@
-// WASP 303: der eigene Reiter im Menue. MODE ON macht aus OSC EDIT des 303-Parts Glide
-// und spielt Slides und Accents. EDIT waehlt die Zeile, das Hauptrad aendert sie.
-// TAP: Steps, die Pads setzen Slide oder Accent. EXIT schliesst.
+// WASP 303: der eigene Reiter im Menue. MODE ON macht aus OSC EDIT des 303-Parts Glide und spielt Slides und Accents;
+// das macht firmware/wasp_303.s bei jeder Note, hier wird nur eingestellt. EDIT waehlt die Zeile, das Hauptrad aendert sie.
+// TAP: NOTES, SLIDE, ACCENT und zurueck. Dort setzen die Pads, EDIT waehlt den Step, das Hauptrad seine Note. EXIT schliesst.
 korg.app("WASP 303", "TOOLS");
 
 const OSC_EDIT = 9;
+const STEPS = 48;
 const names = [0, 0, 0, 12, 3, 7, 10, 1, 12, 5];
+const old = new Array(768);
 let on = 0;
 let part = 0;
 let accent = 2;
 let wave = 0;
 let shown = 0;
 let row = 0;
-let steps = 0;
-let kind = 0;
-let bar = 0;
+let page = 0;
+let cur = 0;
+let last = 36;
 let held = 0;
 let seed = 1;
-// Was der Part ohne 303 hat, und was wir zuletzt geschrieben haben
-let taken = 0;
-let glide = 0;
-let eg = 0;
-let decay = 0;
-let level = 0;
-let wGlide = 0;
-let wEg = 0;
-let wDecay = 0;
-let wLevel = 0;
-let rest = 0;
+let first = 1;
+let nr = 0;
 
 function rnd(n) {
   seed = (seed * 1103 + 12345) & 0xFFFFFF;
   return (seed >> 8) % n;
 }
 
-// Eigene Werte merken; dreht jemand am Regler oder kommt ein anderes Pattern, zaehlt der neue Wert
-function take() {
-  let g = korg.parts[part].glide;
-  let e = korg.parts[part].egInt;
-  let d = korg.parts[part].decay;
-  let l = korg.parts[part].level;
-  // zwei Werte auf einmal anders: ein neues Pattern, dann gilt alles, was darin steht
-  if ((g != wGlide) + (e != wEg) + (d != wDecay) + (l != wLevel) > 1) taken = 0;
-  if (taken == 0 || g != wGlide) glide = g;
-  if (taken == 0 || e != wEg) eg = e;
-  if (taken == 0 || d != wDecay) decay = d;
-  if (taken == 0 || l != wLevel) level = l;
-  wGlide = g; wEg = e; wDecay = d; wLevel = l;
-  taken = 1;
-}
-
-function put(g, e, d, l) {
-  if (e > 63) e = 63;
-  if (d < 0) d = 0;
-  if (l > 127) l = 127;
-  if (g != wGlide) { korg.parts[part].glide = g; wGlide = g; }
-  if (e != wEg) { korg.parts[part].egInt = e; wEg = e; }
-  if (d != wDecay) { korg.parts[part].decay = d; wDecay = d; }
-  if (l != wLevel) { korg.parts[part].level = l; wLevel = l; }
-}
-
-function give() {
-  if (taken == 1) { take(); put(glide, eg, decay, level); }
-  taken = 0;
+// An den Teil in der Firmware, der die Noten spielt. OSC EDIT gehoert nur uns, wenn 303 an und der 303-Part gewaehlt ist
+function setup() {
+  korg.file.frame(old, 102, on + part * 2 + accent * 32);
+  let want = on == 1 && korg.selectedPart == part ? 1 : 0;
+  if (want != held) { held = want; korg.knobHold(OSC_EDIT, held); }
 }
 
 function slid(s) {
@@ -79,50 +48,31 @@ function renew(s, velocity) {
 }
 
 function after(s) {
-  let last = korg.parts[part].lastStep;
+  let end = korg.parts[part].lastStep;
   s += 1;
-  if (last > 0 && s % 16 >= last) s = s - s % 16 + 16;
+  if (end > 0 && s % 16 >= end) s = s - s % 16 + 16;
   return s >= korg.current.length * 16 ? 0 : s;
-}
-
-// Kurz vor dem naechsten Step: Glide nur hinter einem Slide, Accent = mehr EG INT, kuerzer, lauter
-function next() {
-  if (on == 0 || korg.transport == 0 || korg.transport == 2) return;
-  if (rest > 0) { rest -= 1; return; }
-  let now = korg.read.step(part);
-  let s = after(now);
-  if (korg.seq.getOn(part, s) == 0) return;
-  take();
-  let a = hot(s) ? accent : 0;
-  put(slid(now) ? glide : 0, eg + a * 9, decay - a * 6, level + a * 9);
-}
-
-// OSC EDIT gehoert nur dann uns, wenn 303 an ist und der 303-Part gewaehlt ist
-function hold() {
-  let want = on == 1 && korg.selectedPart == part ? 1 : 0;
-  if (want != held) { held = want; korg.knobHold(OSC_EDIT, held); }
 }
 
 function setGlide(v) {
   if (v < 0) v = 0;
   if (v > 127) v = 127;
-  if (taken == 1) take();
-  glide = v;
   if (shown == 0) korg.display.popups(1);
   korg.parts[part].glide = v;
   if (shown == 0) korg.display.popups(0);
-  wGlide = v;
 }
 
-function glideNow() {
-  return taken == 1 ? glide : korg.parts[part].glide;
+// Wer Sound, Linie oder Slide nimmt, will die 303 hoeren. Glide braucht eine Stimme (MONO 1)
+function start() {
+  on = 1;
+  if (korg.parts[part].voiceAssign != 0) korg.parts[part].voiceAssign = 0;
+  if (korg.parts[part].glide == 0) setGlide(46);
+  setup();
 }
 
 function sound() {
-  give();
   korg.parts[part].sample = wave - 1;
   korg.parts[part].oscEdit = 0;
-  korg.parts[part].voiceAssign = 0;
   korg.parts[part].filterType = 6;
   korg.parts[part].cutoff = 38;
   korg.parts[part].resonance = 98;
@@ -130,71 +80,123 @@ function sound() {
   korg.parts[part].attack = 0;
   korg.parts[part].decay = 44;
   korg.parts[part].level = 100;
-  if (glideNow() == 0) setGlide(46);
+  start();
 }
 
-function line() {
+// Linie 0 ist, was vorher da war. Jede andere kommt aus ihrer Nummer, darum findet das Rad sie rueckwaerts wieder.
+function line(d) {
+  if (nr + d < 0 || nr + d > 999) return;
+  if (nr == 0 && korg.read.patternBytes(old, -1, 0x800 + part * 0x330 + STEPS) == 0) return;
+  nr += d;
+  if (nr == 0) { korg.seq.writeSteps(old, part, 0); return; }
   let n = korg.current.length * 16;
+  let base = 36 + korg.current.key;
   korg.seq.clearPart(part);
+  let tie = 0;
   for (let s = 0; s < n; s += 1) {
-    if (s % 16 == 0 || rnd(100) < 72) {
-      korg.seq.setStep(part, s, 36 + korg.current.key + names[rnd(10)], rnd(100) < 30 ? 127 : 84);
-      korg.seq.setGate(part, s, rnd(100) < 24 ? 127 : 72);
+    // jeder Takt wiederholt den ersten, nur seine letzten vier Steps wechseln
+    if (s % 16 == 0) seed = first + nr * 7919;
+    if (s % 16 == 12) seed += s * 977;
+    let play = rnd(100) < 72;
+    let note = base + names[rnd(10)];
+    let loud = rnd(100) < 30 ? 127 : 84;
+    let slide = rnd(100) < 24;
+    if (s % 16 == 0 || play || tie) {
+      korg.seq.setStep(part, s, note, loud);
+      korg.seq.setGate(part, s, slide ? 127 : 72);
+      tie = slide;
     }
   }
+  if (tie) renew(0, korg.seq.getVelocity(part, 0));
+}
+
+function name(n) {
+  let k = n % 12;
+  let t = k < 5 ? k / 2 : (k + 1) / 2;
+  let sharp = k < 5 ? k % 2 : (k + 1) % 2;
+  if (t == 0) korg.display.text("C", 0, 57);
+  if (t == 1) korg.display.text("D", 0, 57);
+  if (t == 2) korg.display.text("E", 0, 57);
+  if (t == 3) korg.display.text("F", 0, 57);
+  if (t == 4) korg.display.text("G", 0, 57);
+  if (t == 5) korg.display.text("A", 0, 57);
+  if (t == 6) korg.display.text("B", 0, 57);
+  if (sharp == 1) korg.display.text("#", 6, 57);
+  korg.display.number(n / 12 - 1, 12, 57);
+}
+
+function drawSteps() {
+  let bar = cur / 16;
+  korg.display.text(page == 1 ? "PADS: NOTES" : page == 2 ? "PADS: SLIDE" : "PADS: ACCENT", 0, 11);
+  korg.display.textNumber("BAR ", bar + 1, 98, 11);
+  let low = 127;
+  for (let i = 0; i < 16; i += 1) {
+    let s = bar * 16 + i;
+    if (korg.seq.getOn(part, s) == 1 && korg.seq.getNote(part, s, 0) < low) low = korg.seq.getNote(part, s, 0);
+  }
+  for (let i = 0; i < 16; i += 1) {
+    let s = bar * 16 + i;
+    let x = 1 + i * 8;
+    if (korg.seq.getOn(part, s) == 1) {
+      let y = korg.seq.getNote(part, s, 0) - low;
+      if (y > 24) y = 24;
+      y = 44 - y;
+      korg.display.rect(x, y, 5, 3);
+      if (slid(s)) korg.display.rect(x + 5, y + 1, 3, 1);
+      if (hot(s)) korg.display.rect(x, 49, 5, 3);
+    } else korg.display.rect(x + 2, 46, 1, 1);
+    if (s == cur) korg.display.rect(x, 54, 5, 1);
+  }
+  if (korg.seq.getOn(part, cur) == 1) name(korg.seq.getNote(part, cur, 0));
+  korg.display.text(page == 1 ? "TAP: SLIDE" : page == 2 ? "TAP: ACCENT" : "TAP: BACK", 60, 57);
 }
 
 function draw() {
   korg.display.clear();
-  korg.display.text("WASP 303", 0, 0);
-  korg.display.textNumber("PART ", part + 1, 84, 0);
-  if (steps == 1) {
-    korg.display.text(kind == 0 ? "PADS: SLIDE" : "PADS: ACCENT", 0, 11);
-    korg.display.textNumber("BAR ", bar + 1, 90, 11);
-    korg.display.text("S", 0, 35);
-    korg.display.text("A", 0, 47);
-    for (let i = 0; i < 16; i += 1) {
-      let s = bar * 16 + i;
-      let x = 9 + i * 7 + i / 4 * 2;
-      if (korg.seq.getOn(part, s) == 1) korg.display.rect(x, 23, 5, 8);
-      else korg.display.rect(x, 30, 5, 1);
-      if (slid(s)) korg.display.rect(x, 36, 7, 4);
-      if (hot(s)) korg.display.rect(x, 47, 5, 7);
-    }
-    korg.display.text("TAP: BACK", 0, 57);
-    return;
-  }
+  korg.display.text("WASP 303", 0, 1);
+  korg.display.textNumber("PART ", part + 1, 84, 1);
+  if (page > 0) { drawSteps(); return; }
   korg.display.text(">", 0, 11 + row * 9);
   korg.display.text(on == 1 ? "303 MODE   ON" : "303 MODE   OFF", 8, 11);
   korg.display.textNumber("PART       ", part + 1, 8, 20);
-  korg.display.textNumber("GLIDE      ", glideNow(), 8, 29);
+  korg.display.textNumber("GLIDE      ", korg.parts[part].glide, 8, 29);
   korg.display.textNumber("ACCENT     ", accent, 8, 38);
   korg.display.text(wave == 0 ? "SOUND      -" : wave == 1 ? "SOUND      SAW" : "SOUND      PULSE", 8, 47);
-  korg.display.text("NEW LINE   TURN", 8, 56);
+  if (nr == 0) korg.display.text("NEW LINE   TURN", 8, 56);
+  else korg.display.textNumber("NEW LINE   ", nr, 8, 56);
 }
 
 function lights() {
+  if (page == 0) return;
+  let bar = cur / 16;
   for (let i = 0; i < 16; i += 1) {
     let s = bar * 16 + i;
-    let lit = kind == 0 ? slid(s) : hot(s);
-    korg.led(korg.led.PAD_1_RED + i * 2, steps == 1 && lit ? 255 : 0);
-    korg.led(korg.led.PAD_1_BLUE + i * 2, steps == 1 && lit == 0 && korg.seq.getOn(part, s) == 1 ? 255 : 0);
+    let lit = page == 1 ? s == cur : page == 2 ? slid(s) : hot(s);
+    korg.led(korg.led.PAD_1_RED + i * 2, lit ? 255 : 0);
+    korg.led(korg.led.PAD_1_BLUE + i * 2, lit == 0 && korg.seq.getOn(part, s) == 1 ? 255 : 0);
   }
 }
 
-function page(to) {
-  steps = to;
-  korg.padHold(steps);
-  korg.ledHold(steps);
+function show() {
+  if (shown == 0) return;
   draw();
-  if (steps == 1) lights();
+  lights();
 }
 
-function keep() {
-  korg.store.set(0, on);
-  korg.store.set(1, part);
-  korg.store.set(2, accent);
-  korg.store.save();
+function flip(to) {
+  page = to;
+  korg.padHold(page > 0 ? 1 : 0);
+  korg.ledHold(page > 0 ? 1 : 0);
+  if (cur >= korg.current.length * 16) cur = 0;
+  show();
+}
+
+function tone(d) {
+  if (korg.seq.getOn(part, cur) == 0 || korg.seq.getNote(part, cur, 1) >= 0) return;
+  let n = korg.seq.getNote(part, cur, 0) + d;
+  if (n < 0 || n > 127) return;
+  last = n;
+  korg.seq.setStep(part, cur, n, korg.seq.getVelocity(part, cur));
 }
 
 korg.onEvent("ready", () => {
@@ -202,79 +204,87 @@ korg.onEvent("ready", () => {
   on = korg.store.get(0, 0);
   part = korg.store.get(1, 0);
   accent = korg.store.get(2, 2);
-  hold();
+  setup();
 });
 
 korg.onEvent("open", () => {
   shown = 1;
-  steps = 0;
+  page = 0;
   row = 0;
-  bar = 0;
-  seed = korg.millis() & 0xFFFFFF;
-  if (on == 0 && korg.selectedPart < 16) part = korg.selectedPart;
+  cur = 0;
+  nr = 0;
   wave = 0;
+  first = korg.millis() & 0xFFFFFF;
+  korg.keyHold(korg.key.TAP, 1);
+  if (on == 0 && korg.selectedPart < 16) part = korg.selectedPart;
+  last = 36 + korg.current.key;
   draw();
 });
 
 korg.onEvent("close", () => {
   shown = 0;
-  if (steps == 1) korg.ledHold(0);
-  steps = 0;
-  keep();
+  korg.keyHold(korg.key.TAP, 0);
+  if (page > 0) { korg.ledHold(0); korg.padHold(0); }
+  page = 0;
+  korg.store.set(0, on);
+  korg.store.set(1, part);
+  korg.store.set(2, accent);
+  korg.store.save();
 });
 
 korg.onEvent("encoder", (index, delta) => {
   if (shown == 0 || index != 0) return;
   let d = delta > 0 ? 1 : -1;
-  if (steps == 1) { kind = 1 - kind; draw(); lights(); return; }
-  if (row == 0) {
-    on = d > 0 ? 1 : 0;
-    if (on == 0) give();
-  }
-  if (row == 1) { give(); part = (part + d + 16) % 16; wave = 0; }
-  if (row == 2) setGlide(glideNow() + delta);
+  if (page > 0) { tone(d); show(); return; }
+  if (row == 0) { if (d > 0) start(); else on = 0; }
+  if (row == 1) { part = (part + d + 16) % 16; wave = 0; nr = 0; }
+  if (row == 2) setGlide(korg.parts[part].glide + delta);
   if (row == 3) { accent += d; if (accent < 0) accent = 0; if (accent > 4) accent = 4; }
   if (row == 4) { wave += d; if (wave < 1) wave = 1; if (wave > 2) wave = 2; sound(); }
-  if (row == 5) line();
-  hold();
-  draw();
+  if (row == 5) { line(d); if (nr > 0) start(); }
+  setup();
+  show();
 });
 
 korg.onEvent("buttonPress", (key) => {
-  if (key == korg.key.WRITE) { give(); rest = 16; }
   if (shown == 0) return;
+  if (key == korg.key.TAP) { flip((page + 1) % 4); return; }
   let d = 0;
   if (key == korg.key.EDIT_RIGHT) d = 1;
   if (key == korg.key.EDIT_LEFT) d = -1;
-  if (key == korg.key.TAP) page(1 - steps);
   if (d == 0) return;
-  if (steps == 1) bar = (bar + d + korg.current.length) % korg.current.length;
+  let n = korg.current.length * 16;
+  if (page > 0) cur = (cur + d + n) % n;
   else row = (row + d + 6) % 6;
-  draw();
-  if (steps == 1) lights();
+  show();
 });
 
 korg.onEvent("pad", (index, down, velocity) => {
-  if (steps == 0 || down == 0) return;
-  let s = bar * 16 + index;
-  if (korg.seq.getOn(part, s) == 0) return;
-  if (kind == 0) {
+  if (page == 0 || down == 0) return;
+  let s = cur / 16 * 16 + index;
+  let same = s == cur;
+  cur = s;
+  if (korg.seq.getOn(part, s) == 0) {
+    if (page == 1) { korg.seq.setStep(part, s, last, 84); korg.seq.setGate(part, s, 72); }
+  } else if (page == 1) {
+    // der erste Druck waehlt den Step, der zweite schaltet ihn aus
+    if (same) korg.seq.setStep(part, s, -1, 0);
+    else last = korg.seq.getNote(part, s, 0);
+  } else if (page == 2) {
     korg.seq.setGate(part, s, slid(s) ? 72 : 127);
     let n = after(s);
     renew(n, korg.seq.getVelocity(part, n));
-    if (glideNow() == 0) setGlide(46);
+    start();
   } else {
     renew(s, hot(s) ? 90 : 127);
+    if (on == 0) start();
   }
-  draw();
-  lights();
+  show();
 });
 
 korg.onEvent("knob", (index, value) => {
-  if (held == 1 && index == OSC_EDIT) setGlide(value / 2);
+  if (held == 1 && index == OSC_EDIT) { setGlide(value / 2); if (page == 0) show(); }
 });
 
-korg.onEvent("step", () => { if (on == 1) korg.after(20, next); });
-korg.onEvent("partChange", () => { hold(); });
-korg.onEvent("stop", () => { give(); });
-korg.onEvent("patternChange", () => { hold(); });
+korg.onEvent("partChange", () => { setup(); });
+korg.onEvent("patternChange", () => { nr = 0; if (cur >= korg.current.length * 16) cur = 0; setup(); show(); });

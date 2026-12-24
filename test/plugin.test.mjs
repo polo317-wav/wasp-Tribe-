@@ -43,10 +43,10 @@ test("every row, the step page, EXIT and a running sequencer raise no fault", ()
     assert.deepEqual(d.run(2), []);
   }
   d.post("buttonPress", KEY.TAP);
-  for (let i = 0; i < 2; i++) {
+  for (let i = 0; i < 3; i++) {
     for (let pad = 0; pad < 16; pad++) { d.post("pad", pad, 1, 100); assert.deepEqual(d.run(2), []); d.post("pad", pad, 0, 0); }
     d.post("encoder", 0, 1);
-    d.post("buttonPress", KEY.LEFT);
+    d.post("buttonPress", KEY.TAP);
   }
   d.closeApp();
   d.post("knob", 9, 200);

@@ -70,6 +70,8 @@ wave_note_end:
 ; korg.file.frame(array, 100, part): 128 peaks of the part's sample, then start, end and length in bytes (131 slots). r0 = 1, or 0 for
 ; an oscillator or an empty slot. korg.file.frame(array, 101, 0): r0 = the levels of the output, left * 256 + right, 0 to 127 each.
 wave_glue:
+    cmp r1, #102
+    beq w3_glue
     cmp r1, #101
     beq wave_level
     mov r3, r0, lsr #16

@@ -14,10 +14,19 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha 0.3.0.5. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
+> **Alpha 0.3.0.6. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 ## Update News
+
+**0.3.0.6 Alpha** (24. Dezember 2026), überarbeitete WASP 303
+
+- Accents treffen jetzt jede Note ganz, in jedem Tempo. Vorher endeten sie nach etwa 60 ms
+- Slides gleiten nur noch in die Note hinter dem Slide, auch gleich nach PLAY
+- Dein Pattern bleibt beim Spielen unverändert, und es gehen keine zusätzlichen MIDI-Befehle mehr raus
+- TAP blättert durch NOTES, SLIDE und ACCENT: Noten mit den Pads setzen, Tonhöhe am Hauptrad
+- NEW LINE lässt sich zurückdrehen, bis zu den Steps, die vorher da waren
+- SOUND, NEW LINE und Slides schalten die 303 von selbst ein und stellen den Part auf Mono
 
 **0.3.0.5 Alpha** (23. Dezember 2026)
 
@@ -90,16 +99,21 @@ Im Menü WASP steht hinter CUSTOMIZATION der Reiter **WASP 303**, ENTER öffnet 
 
 | Zeile | Wirkung |
 |---|---|
-| 303 MODE | ON: für den 303-Part ist OSC EDIT jetzt Glide, und er spielt Slides und Accents. OFF: alles wie bei BLECHTRIBE |
+| 303 MODE | ON: für den 303-Part ist OSC EDIT jetzt Glide, und er spielt Slides und Accents. SOUND, NEW LINE und ein Slide schalten sie selbst ein. OFF: alles wie bei BLECHTRIBE |
 | PART | der 303-Part, 1 bis 16 |
 | GLIDE | wie lange ein Slide gleitet, derselbe Wert wie OSC EDIT |
-| ACCENT | 0 bis 4: mehr EG INT, kürzeres DECAY, lauter |
-| SOUND | stellt den Part auf SAW oder PULSE mit Acid LPF |
-| NEW LINE | jede Raste würfelt eine neue Linie und überschreibt die Steps des Parts |
+| ACCENT | 0 bis 4: mehr EG INT, kürzeres DECAY, lauter. Mehrere Accents hintereinander steigern sich etwas |
+| SOUND | stellt den Part auf SAW oder PULSE mit Acid LPF, einstimmig |
+| NEW LINE | jede Raste würfelt eine neue Linie über die Steps des Parts. Zurückdrehen holt die vorige, am Ende deine alten Steps. Das geht, bis du die Seite schließt |
 
-**TAP** wechselt auf die Steps: Pads setzen Slides, nach einem Dreh am Hauptrad Accents. EDIT blättert durch die Takte. EXIT
-schließt, Modus, Part und Accent bleiben auf der Karte. Slide ist im Pattern ein TIE, Accent eine Velocity ab 120: WRITE
-speichert beides mit. Von Karten-Plugins mit eigenem Bildschirm passen 10 statt 12 ins Menü, zwei Plätze brauchen WASP 303 und die Wellenform.
+**TAP** blättert durch drei Step-Seiten und zurück:
+
+- NOTES: ein Pad setzt oder wählt einen Step, noch einmal drücken löscht ihn. Das Hauptrad ändert die Tonhöhe
+- SLIDE: ein Pad lässt seinen Step in den nächsten gleiten
+- ACCENT: ein Pad betont seinen Step
+
+EDIT geht Step für Step weiter, auch in den nächsten Takt. EXIT schließt, Modus, Part und Accent bleiben auf der Karte. Akkorde
+behalten ihre Töne. Slide ist im Pattern ein TIE, Accent eine Velocity ab 120: WRITE speichert beides mit. Von Karten-Plugins mit eigenem Bildschirm passen 10 statt 12 ins Menü, zwei Plätze brauchen WASP 303 und die Wellenform.
 
 ### Wellenform
 
