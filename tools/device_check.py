@@ -63,10 +63,10 @@ mc.goto_top(dev, 0)
 check("the menu is called WASP", mc.tab(dev).strip() == "WASP", mc.tab(dev))
 picture(dev, "menu")
 rows = []
-for _ in range(8):
+for _ in range(9):
     rows.append(mc.texts_of(dev)[0].upper())
     mc.press(dev, "edit_next")
-check("the menu has BLECHTRIBE's rows and WASP 303", rows[:7] == ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "EUCLID", "WELLENFORM", "TOOLS"] and rows[7].startswith("WASP 0."), rows)
+check("the menu has BLECHTRIBE's rows and WASP 303", rows[:8] == ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "WASP KICK", "EUCLID", "WELLENFORM", "TOOLS"] and rows[8].startswith("WASP 0."), rows)
 mc.goto_plugin(dev)
 check("the card's plugin is loaded", mc.texts_of(dev)[0].upper() == "CARD TOOL", mc.texts_of(dev))
 
@@ -193,7 +193,7 @@ def circle(steps, hits, rot, acc):
 
 
 there = line()
-mc.goto_top(dev, 4)
+mc.goto_top(dev, 5)
 mc.press(dev, "menu", wait=0.8)
 picture(dev, "euclid")
 check("EUCLID leaves the steps alone until the dial turns", line() == there)
@@ -244,7 +244,7 @@ mc.press(dev, "exit", wait=0.6)
 master = []
 hook = dev.m.uc.hook_add(UC_HOOK_CODE, lambda uc, a, n, x: master.append(uc.reg_read(UC_ARM_REG_R0)), begin=0xC003EA5C, end=0xC003EA5C)
 mc.press(dev, KEYS["master_fx"], wait=0.3) if "master_fx" in KEYS else None
-for name, page in (("main screen", None), ("WASP 303", 3), ("EUCLID", 4), ("WELLENFORM", 5)):
+for name, page in (("main screen", None), ("WASP 303", 3), ("WASP KICK", 4), ("EUCLID", 5), ("WELLENFORM", 6)):
     if page:
         mc.goto_top(dev, page)
         mc.press(dev, "menu", wait=0.8)
@@ -263,7 +263,7 @@ for name, page in (("main screen", None), ("WASP 303", 3), ("EUCLID", 4), ("WELL
         dev.run(0.4)
         picture(dev, f"window{page}")
         check(f"{name}: a knob shows the firmware's value window", band(0, 9, 128) < 0.5 or bytes(dev.fb())[256:768] != closed[256:768])
-        if page < 5:
+        if page < 6:
             dev.turn(1, wait=0.4)
             check(f"{name}: the main dial brings the page back", band(0, 9, 128) > 0.5, round(band(0, 9, 128), 2))
         mc.press(dev, "exit", wait=0.6)
@@ -390,12 +390,44 @@ dev.turn(1, wait=0.4)
 mc.press(dev, "exit", wait=0.6)
 mc.press(dev, "exit", wait=0.3)
 
+# WASP KICK on part 2, beside the 303 on part 1: the part carries modulation 8, its record is ours, DRIVE sits on the part's second stage
+two = box.record(1)
+kb = lambda o: dev.read(two + o, 1)[0]
+MOD8 = 0xC019FFFC + 7 * 0x58 + 4
+theirs, had = dev.read(MOD8, 0x58), (kb(16), kb(17), kb(18))
+dev.run(3.2)
+mc.goto_top(dev, 4)
+mc.press(dev, "menu", wait=0.8)
+dev.turn(1, wait=0.5)
+check("KICK: the 303's part is refused", byte(16) != 7 and dev.read(MOD8, 0x58) == theirs, byte(16))
+mc.press(dev, "edit_next", wait=0.15)
+dev.turn(1, wait=0.2)                                 # PART 2
+mc.press(dev, "edit_prev", wait=0.15)
+dev.turn(1, wait=0.6)
+picture(dev, "kick")
+check("KICK: part 2 carries modulation 8, and that is ours", kb(16) == 7 and bytes(dev.read(MOD8, 9)) == b"WASP KICK", (kb(16), bytes(dev.read(MOD8, 9))))
+for _ in range(6):
+    mc.press(dev, "edit_next", wait=0.12)             # DRIVE
+for _ in range(5):
+    dev.turn(1, wait=0.12)
+dev.run(0.5)
+picture(dev, "kick_drive")
+check("KICK DRIVE sits behind the insert effect of part 2 only", stage(3)[0] == 0x10, (stage(2), stage(3)))
+for _ in range(6):
+    mc.press(dev, "edit_prev", wait=0.12)
+dev.turn(-1, wait=0.6)
+check("off gives the modulation back, the part's and the firmware's", (kb(16), kb(17), kb(18)) == had and dev.read(MOD8, 0x58) == theirs, ((kb(16), kb(17), kb(18)), had))
+check("and takes the effect out", stage(3)[0] != 0x10, stage(3))
+picture(dev, "kick_off")
+mc.press(dev, "exit", wait=0.6)
+mc.press(dev, "exit", wait=0.3)
+
 # the most a page can be asked for: four bars, every row turned fast while it plays, and all other knobs with it. A fault would stand on
 # the display instead of the page, without its inverted head.
 bars = dev.read(dev.u32(0xC033E6A4) + 4 + 37, 1)[0]
 dev.call(0xC004A560, dev.u32(0xC033E6A4), 3, 1)      # the pattern's length, as its page sets it
 mc.press(dev, KEYS["play"], wait=0.2)
-for name, page, rows_ in (("WASP 303", 3, 8), ("EUCLID", 4, 5)):
+for name, page, rows_ in (("WASP 303", 3, 8), ("WASP KICK", 4, 8), ("EUCLID", 5, 5)):
     mc.goto_top(dev, page)
     mc.press(dev, "menu", wait=0.8)
     broken = []
@@ -435,7 +467,7 @@ dev.call(0xC004A560, dev.u32(0xC033E6A4), bars, 1)
 # the waveform page: the highest peaks of the part's sample, taken from the file, against the columns on the display
 columns = lambda: [sum(dev.fb()[(y // 8) * 128 + x] >> (y % 8) & 1 for y in range(11, 62)) for x in range(128)]
 box.set_sample(500)
-mc.goto_top(dev, 5)
+mc.goto_top(dev, 6)
 mc.press(dev, "menu", wait=1.2)
 picture(dev, "wave_sample")
 at = struct.unpack_from("<I", samples, 16 + 4 * 500)[0]
@@ -451,7 +483,7 @@ picture(dev, "wave_track")
 check("page 2 draws the level of the whole track", sum(v > 0 for v in columns()) > 30, sum(v > 0 for v in columns()))
 mc.press(dev, "exit", wait=0.8)
 box.set_sample(1)
-mc.goto_top(dev, 5)
+mc.goto_top(dev, 6)
 mc.press(dev, "menu", wait=1.2)
 picture(dev, "wave_osc")
 check("an oscillator is drawn as a sketch", all(columns()), columns()[:8])

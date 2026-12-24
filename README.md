@@ -104,6 +104,7 @@ Auf der Webseite:
 | **9 weitere Filter** auf denselben Tasten: GABBER, TRIBE und FRENCH, je als LPF, HPF und BPF | neu | im Emulator geprüft |
 | **Pixelschrift** im Stil alter Handheld-Rollenspiele, selbst gezeichnet | neu | im Emulator geprüft |
 | **WASP 303**, eigener Reiter im Menü: OSC EDIT als Glide, Slides, Accents, Acid-Linien | neu | im Emulator geprüft |
+| **WASP KICK**, eigener Reiter im Menü: PUNCH, zweite Modulation und zweiter Insert-Effekt für einen Part | neu | nur mit Tests geprüft, noch nicht mit der ganzen Firmware |
 | **EUCLID**, eigener Reiter im Menü: Schläge gleichmäßig auf 2 bis 32 Schritte verteilen, drehen, betonen | neu | im Emulator geprüft |
 | **Menü** als Liste mit heller Kopfzeile und heller Auswahl | neu | im Emulator geprüft |
 | Tanzende Wespe statt Blechy, winkt beim Ausschalten | neu | im Emulator geprüft |
@@ -162,13 +163,42 @@ Auf den drei Step-Seiten:
 - ACCENT: ein Pad betont seinen Step
 
 EDIT geht Step für Step weiter, auch in den nächsten Takt. EXIT schließt, Modus, Part und Accent bleiben auf der Karte. Akkorde
-behalten ihre Töne. Slide ist im Pattern ein TIE, Accent eine Velocity ab 120: WRITE speichert beides mit. Von Karten-Plugins mit eigenem Bildschirm passen 9 statt 12 ins Menü, drei Plätze brauchen WASP 303, EUCLID und die Wellenform.
+behalten ihre Töne. Slide ist im Pattern ein TIE, Accent eine Velocity ab 120: WRITE speichert beides mit. Von Karten-Plugins mit eigenem Bildschirm passen 8 statt 12 ins Menü, vier Plätze brauchen WASP 303, WASP KICK, EUCLID und die Wellenform.
+
+### WASP KICK
+
+Im Menü WASP hinter WASP 303. Macht aus einem Part eine Kick, immer nur aus einem gleichzeitig. EDIT wählt die Kachel, das Hauptrad ändert
+sie, **TAP** wechselt zwischen den zwei Seiten.
+
+| Kachel auf Seite 1 | Wirkung |
+|---|---|
+| KICK | ON oder OFF. OFF holt die Modulation zurück, die der Part vorher hatte, solange du das Pattern nicht wechselst. `303` heißt: Diesen Part hat gerade WASP 303 |
+| PART | der Part, 1 bis 16. Schaltest du dort KICK ein, geht sie auf dem alten Part aus |
+| TYPE | TRIBE, GABBER, FRENCH, HARDTEK: Startwerte für PUNCH, TIME, TAIL und DRIVE |
+| PUNCH | wie tief die Tonhöhe fällt, derselbe Wert wie MOD DEPTH |
+| TIME | wie schnell, derselbe Wert wie MOD SPEED |
+| TAIL | der Schwanz, derselbe Wert wie DECAY |
+| DRIVE | Verzerrer hinter dem Insert-Effekt, 0 ist aus |
+| IFX | der Insert-Effekt des Parts |
+
+| Kachel auf Seite 2 | Wirkung |
+|---|---|
+| MOD 2 | Ziel der zweiten Modulation: PITCH, OSC, Filter, LEVEL, PAN oder IFX |
+| SHAPE | EG (Hüllkurve, so schnell wie TIME) oder SINE, TRI, SAW, SQR, S+H |
+| RATE | Tempo der Welle, 1/1 bis 1/64, unabhängig von TIME |
+| AMT | Stärke, -10 bis 10 |
+| FX, AMT, TONE, VOL | der zweite Insert-Effekt, wie auf der FX-Seite von WASP 303 und mit derselben Sperrliste |
+
+Solange die Kick an ist, trägt ihr Part die Modulation 8 (EG+ BPM Pitch), und WASP KICK ersetzt diese im Speicher durch die eigene. Benutzt ein
+anderer Part auch Modulation 8, klingt er ebenfalls so. WRITE speichert PUNCH, TIME und TAIL mit dem Pattern. Ein Pattern, dessen Part
+Modulation 8 nicht trägt, hat keine Kick. MOD 2 und TYPE gelten für alle Patterns und bleiben auf der Karte, der FX ist nach dem Einschalten
+aus. Die Startwerte sind geschätzt und nicht am Gerät gehört.
 
 ### EUCLID
 
 ![Reiter EUCLID](docs/lib/euclid.png) ![Menü WASP](docs/lib/menu.png)
 
-Im Menü WASP hinter WASP 303. EUCLID verteilt HITS Schläge so gleichmäßig wie möglich auf STEPS Schritte (2 bis 32) und schreibt sie in die
+Im Menü WASP hinter WASP KICK. EUCLID verteilt HITS Schläge so gleichmäßig wie möglich auf STEPS Schritte (2 bis 32) und schreibt sie in die
 Steps des gewählten Parts, über das ganze Pattern. ROTATE verschiebt den Anfang, ACCENT betont einen Teil der Schläge, NOTE ist die Tonhöhe.
 EDIT wählt die Zeile, das Hauptrad ändert sie, ein Pad im Modus TRIGGER wählt den Part. **TAP** holt die alten Steps zurück, noch einmal TAP
 den Kreis. Das geht, bis du den Part, das Pattern oder die Seite wechselst.

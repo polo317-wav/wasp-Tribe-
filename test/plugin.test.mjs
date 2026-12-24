@@ -21,9 +21,10 @@ function open(which) {
 }
 
 test("both draw, and fit the place in the image", () => {
-  for (const which of [0, 1, 2, 3]) assert.ok(open(which).shown.some(Boolean));
-  const size = apps().reduce((n, [name, source]) => n + compile(source, { name }).blob.length, 0);
+  for (const which of [0, 1, 2, 3, 4]) assert.ok(open(which).shown.some(Boolean));
+  const sizes = apps().map(([name, source]) => compile(source, { name }).blob.length), kick = sizes.pop(), size = sizes.reduce((n, s) => n + s, 0);
   assert.ok(size <= 16384, String(size));
+  assert.ok(kick <= 0x2F00, String(kick));   // WASP KICK has a place of its own (MORE_START)
 });
 
 test("the wasp waves, dances and closes without a fault", () => {
@@ -70,4 +71,58 @@ test("EUCLID: every row at both ends, TAP, a part change and a running sequencer
   assert.deepEqual(d.run(5), []);
   d.closeApp();
   assert.deepEqual(d.run(5), []);
+});
+
+test("WASP KICK: both pages at both ends, another part, a pattern without the kick, off and a reopened page raise no fault", () => {
+  const d = open(4);
+  d.post("encoder", 0, 1);
+  assert.deepEqual(d.run(90), []);                       // it waits for the card first
+  const calls = d.wasp = [];
+  for (let page = 0; page < 2; page++) {
+    for (let cell = 0; cell < 8; cell++) {
+      for (const delta of [1, -1, 12, -12]) for (let i = 0; i < 12; i++) { d.post("encoder", 0, delta); assert.deepEqual(d.run(2), []); }
+      d.post("encoder", 0, 1);
+      assert.deepEqual(d.run(10), []);
+      d.post("buttonPress", KEY.RIGHT);
+      assert.deepEqual(d.run(2), []);
+    }
+    d.post("buttonPress", KEY.TAP);
+  }
+  for (const key of [KEY.RIGHT, KEY.LEFT, KEY.LEFT, KEY.TAP, KEY.TAP]) { d.post("buttonPress", key); assert.deepEqual(d.run(2), []); }
+  d.post("play");
+  for (let s = 0; s < 32; s++) { d.post("step", s % 16); d.post("knob", 5, s * 8); assert.deepEqual(d.run(3), []); }
+  d.post("patternChange", 3); d.post("partChange", 4); d.post("stop");
+  assert.deepEqual(d.run(20), []);
+  d.post("encoder", 0, -1);
+  assert.deepEqual(d.run(20), []);
+  assert.ok(calls.some(c => c[0] === 108) && calls.some(c => c[0] === 109) && calls.some(c => c[0] === 107 && (c[1] & 255) === 255));
+  d.closeApp();
+  assert.deepEqual(d.run(20), []);
+  assert.equal(d.openApp(d.apps[0].id), true);
+  assert.deepEqual(d.run(20), []);
+});
+
+/** The page closed, a kick kept on the card: what goes to the machine part. */
+function kept(values) {
+  const [name, source] = apps()[4];
+  const device = new SimDevice({ storage: { load: n => n === name ? { mask: 0x7F, values: Int32Array.from({ length: 16 }, (_, i) => values[i] ?? 0) } : null, save() {} } });
+  device.wasp = [];
+  assert.equal(device.load(compile(source, { name }).blob).ok, true);
+  return device;
+}
+
+test("WASP KICK: after power-on it comes back by itself, three seconds later and with its page closed; off it sends nothing", () => {
+  const d = kept([1, 4, 1, 3, 1, 3, 5]);
+  assert.deepEqual(d.run(70), []);
+  assert.equal(d.wasp.length, 0, "the card still loads");
+  assert.deepEqual(d.run(20), []);
+  assert.deepEqual(d.wasp.filter(c => c[0] === 107 && (c[1] & 255) < 2).map(c => c[1]), [1 + 4 * 256, 0 + 1 * 256]);
+  const record = d.wasp.find(c => c[0] === 108)[2];
+  const name = String.fromCharCode(...record.slice(0, 9)), slot = k => [0, 1, 3, 4, 5].map(i => record[40 + 8 * k + i]);
+  assert.equal(name, "WASP KICK");
+  assert.deepEqual([record[24], record[26], record[28], record[29], record[36], record[37]], [6, 1, 11, 11, 4, 64]);   // sine, by the beat at 1/8, the envelope's times
+  assert.deepEqual([slot(0), slot(1), slot(2), slot(3)], [[0, 1, 0, 63, 1], [0, 8, 0, 16, 1], [0, 1, 0, 40, 1], [1, 3, 30, 30, 0]]);   // GABBER, MOD 2 on the filter
+  const none = kept([0]);
+  assert.deepEqual(none.run(120), []);
+  assert.equal(none.wasp.length, 0);
 });

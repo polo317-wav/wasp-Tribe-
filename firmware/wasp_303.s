@@ -249,13 +249,36 @@ w3_stage2:
     ldr r4, =w3_state
     ldrb r1, [r4, #W3_ON]
     cmp r1, #0
-    beq w3_stage2_out
-    ldrb r5, [r4, #W3_FX]
-    cmp r5, #0
-    beq w3_stage2_out
+    beq w3_stage2_kick
     ldrb r1, [r4, #W3_PART]
     cmp r1, r10, lsr #1
+    addeq r4, r4, #W3_FX
+    beq w3_stage2_unit
+w3_stage2_kick:                 ; WASP KICK's part, in a pattern where that part carries the kick's modulation type (wasp_kick.s)
+    ldr r4, =k_state
+    ldrb r1, [r4, #K_ON]
+    cmp r1, #0
+    beq w3_stage2_out
+    ldrb r1, [r4, #K_PART]
+    cmp r1, r10, lsr #1
     bne w3_stage2_out
+    ldr r2, =W3_PATTERN
+    ldr r2, [r2]
+    cmp r2, #0
+    beq w3_stage2_out
+    mov r3, #0x330
+    mul r5, r1, r3
+    add r2, r2, r5
+    add r2, r2, #0x800
+    ldrb r2, [r2, #20]          ; 4 + 16: MOD TYPE
+    cmp r2, #K_TYPE
+    bne w3_stage2_out
+    add r4, r4, #K_FX
+w3_stage2_unit:                 ; r4 = the unit and its parameters
+    ldrb r5, [r4]
+    cmp r5, #0
+    beq w3_stage2_out
+    mov r0, r6
     mov r1, r5
     bl w3_fits
     cmp r0, #0
@@ -273,6 +296,9 @@ w3_stage2_find:
     b w3_stage2_out
 w3_stage2_found:
     ldr r2, =w3_scratch
+    ldr r3, =k_state+4
+    cmp r4, r3
+    ldreq r2, =k_scratch
     mov r1, #0
 w3_stage2_copy:
     sub r3, r1, #W3_FX_UNIT2    ; the block of stage 2 from there, all else from the part's own record
@@ -286,7 +312,7 @@ w3_stage2_copy:
     mov r6, r2
     ldr r3, =W3_FX_PARAMS2
     add r3, r6, r3
-    add r4, r4, #W3_FX+1
+    add r4, r4, #1
     mov r1, #0
 w3_stage2_param:
     ldrb r0, [r4, r1]

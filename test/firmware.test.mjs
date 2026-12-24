@@ -65,6 +65,12 @@ test("the display lights yellow from the start on, a colour of the user still co
   assert.equal(r.status, 0, r.stderr);
 });
 
+test("WASP KICK: its effect only on its part and only where it runs, its modulation comes and goes (ARM code in Unicorn)", () => {
+  const python = join(UPSTREAM, process.platform === "win32" ? "tools/emu/.venv/Scripts/python.exe" : "tools/emu/.venv/bin/python");
+  const r = spawnSync(python, [fileURLToPath(new URL("kick.py", import.meta.url)), UPSTREAM], { cwd: UPSTREAM, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+});
+
 test("the loading animation is one the firmware takes: the head and the percent", async () => {
   const { decodeAnimation, validateAnimation } = await get("src/loading-anim.mjs");
   const bytes = await loadingAnimation();
