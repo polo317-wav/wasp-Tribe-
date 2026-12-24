@@ -31,7 +31,7 @@ void cpu_mode(u32 next) {
 static void exception(u32 mode, u32 vector, u32 back) {
   u32 old = cpu.cpsr; cpu_mode((old & ~0x3Fu) | 0x80 | mode); cpu.spsr[bank(mode)] = old; R[14] = back; R[15] = vector;
 }
-static inline int cond(u32 c, u32 f) {
+static int cond(u32 c, u32 f) {
   switch (c) {
     case 0: return (f & Z) != 0; case 1: return !(f & Z); case 2: return (f & C) != 0; case 3: return !(f & C);
     case 4: return (f & N) != 0; case 5: return !(f & N); case 6: return (f & V) != 0; case 7: return !(f & V);
@@ -240,10 +240,14 @@ static void thumb(u32 op) {                             /* R[15] stands behind t
   cpu.undefined = op; exception(0x1B, 4, R[15]);
 }
 
-/* ---- the short way: bits 27 to 20 and 7 to 4 pick a case that is compiled for just that form; everything rare goes through arm() ---- */
+/* ---- the short way: bits 27 to 20 and 7 to 4 pick a case that is compiled for just that form; everything rare goes through arm() ----
+ * In here the flags are kept apart: N and Z as the last result, C and V as 0 or 1. They go back into cpsr before anything outside reads it. */
 #define INLINE static inline __attribute__((always_inline))
 static u8 kinds[4096];
+/* pass[c << 4 | NZCV]: whether condition c holds */
+static u8 pass[256];
 void cpu_init(void) {
+  for (u32 c = 0; c < 16; c++) for (u32 f = 0; f < 16; f++) pass[c << 4 | f] = (u8)cond(c, f << 28);
   for (u32 k = 0; k < 4096; k++) {
     u32 hi = k >> 4, lo = k & 15, t = hi >> 5, s = hi & 1, o = hi >> 1 & 15, v = 0;
     if (t == 0 && (lo & 9) == 9) v = 77;
@@ -254,19 +258,24 @@ void cpu_init(void) {
     kinds[k] = (u8)v;
   }
 }
-INLINE void alu(u32 op, u32 o, u32 s, u32 imm) {
-  u32 rn = op >> 16 & 15, rd = op >> 12 & 15, b, carry = 0; int logic = o < 2 || o == 8 || o == 9 || o > 11;
-  if (rd == 15 && (o & 12) != 8) { arm(op); return; }
-  if (s && logic) carry = cpu.cpsr >> 29 & 1;
+typedef struct { u32 n, z, c, v; } Flags;                 /* n: bit 31 is N; z: zero when Z is set */
+#define OUT() (cpu.cpsr = (cpu.cpsr & 0x0FFFFFFFu) | (f.n & N) | (f.z ? 0 : Z) | f.c << 29 | f.v << 28)
+#define IN() (f.n = cpu.cpsr, f.z = ~cpu.cpsr & Z, f.c = cpu.cpsr >> 29 & 1, f.v = cpu.cpsr >> 28 & 1)
+INLINE u32 plus(u32 a, u32 b, u32 c, u32 s, Flags *f) {
+  if (!s) return a + b + c;
+  u64 r = (u64)a + b + c; u32 v = (u32)r; f->n = f->z = v; f->c = (u32)(r >> 32); f->v = (~(a ^ b) & (a ^ v)) >> 31; return v;
+}
+INLINE void alu(u32 op, u32 o, u32 s, u32 imm, Flags *f) {
+  u32 rn = op >> 16 & 15, rd = op >> 12 & 15, b, carry = f->c; int logic = o < 2 || o == 8 || o == 9 || o > 11;
   if (imm) { u32 n = op >> 7 & 30; b = op & 255; if (n) { b = ROR(b, n); carry = b >> 31; } }
-  else { u32 m = op & 15, n = op >> 7 & 31, t = op >> 5 & 3; b = RG(m); if (op & 0xFF0) { if (n && t == 0) { carry = b >> (32 - n) & 1; b <<= n; } else { if (!(s && logic)) carry = cpu.cpsr >> 29 & 1; b = shift(b, t, n, 0, &carry); } } }
+  else { u32 m = op & 15, n = op >> 7 & 31, t = op >> 5 & 3; b = RG(m); if (op & 0xFF0) { if (n && t == 0) { carry = b >> (32 - n) & 1; b <<= n; } else b = shift(b, t, n, 0, &carry); } }
   u32 a = RG(rn), v;
   switch (o) {
-    case 0: case 8: v = a & b; break; case 1: case 9: v = a ^ b; break; case 2: case 10: v = add(a, ~b, 1, s); break; case 3: v = add(b, ~a, 1, s); break; case 4: case 11: v = add(a, b, 0, s); break;
-    case 5: v = add(a, b, cpu.cpsr >> 29 & 1, s); break; case 6: v = add(a, ~b, cpu.cpsr >> 29 & 1, s); break; case 7: v = add(b, ~a, cpu.cpsr >> 29 & 1, s); break;
+    case 0: case 8: v = a & b; break; case 1: case 9: v = a ^ b; break; case 2: case 10: v = plus(a, ~b, 1, s, f); break; case 3: v = plus(b, ~a, 1, s, f); break; case 4: case 11: v = plus(a, b, 0, s, f); break;
+    case 5: v = plus(a, b, f->c, s, f); break; case 6: v = plus(a, ~b, f->c, s, f); break; case 7: v = plus(b, ~a, f->c, s, f); break;
     case 12: v = a | b; break; case 13: v = b; break; case 14: v = a & ~b; break; default: v = ~b;
   }
-  if (s && logic) cpu.cpsr = (cpu.cpsr & ~(N | Z | C)) | (v & N) | (v ? 0 : Z) | carry << 29;
+  if (s && logic) { f->n = f->z = v; f->c = carry; }
   if ((o & 12) != 8) R[rd] = v;
 }
 INLINE void memory(u32 op, u32 load, u32 byte, u32 up) {
@@ -277,27 +286,34 @@ INLINE void memory(u32 op, u32 load, u32 byte, u32 up) {
 
 /* Up to `count` instructions; ends early when something sets cpu.stop. Returns how many ran. */
 int cpu_run(int count) {
-  int left = count; cpu.stop = cpu.idle = 0;
+  int left = count; Flags f; cpu.stop = cpu.idle = 0; IN();
   while (left > 0 && !cpu.stop) {
+    if (cpu.cpsr & T) { OUT(); do { left--; u32 pc = R[15]; R[15] = pc + 2; thumb(rd16(pc)); } while (left > 0 && !cpu.stop && cpu.cpsr & T); IN(); continue; }
     left--;
-    if (cpu.cpsr & T) { u32 pc = R[15]; R[15] = pc + 2; thumb(rd16(pc)); continue; }
     u32 pc = R[15], o = pc - RAM_BASE, op = o < RAM_SIZE ? *(u32 *)(ram + o) : bus_read(pc, 4), c = op >> 28;
-    if (c == 14) { if (op == TRAP) { int t = trap(pc); if (t == 1) break; if (!t) continue; op = trap_op; } }
-    else if (c == 15) { R[15] = pc + 4; arm(op); continue; }
-    else if (!cond(c, cpu.cpsr)) { R[15] = pc + 4; continue; }
     R[15] = pc + 4;
+    if (c != 14) {
+      if (c == 15) { OUT(); arm(op); IN(); continue; }
+      int go;
+      switch (c) { case 0: go = !f.z; break; case 1: go = f.z != 0; break; case 2: go = (int)f.c; break; case 3: go = !f.c; break;
+        default: go = pass[c << 4 | (f.n >> 28 & 8) | (f.z ? 0 : 4) | f.c << 1 | f.v]; }
+      if (!go) continue;
+    }
     switch (kinds[(op >> 16 & 0xFF0) | (op >> 4 & 15)]) {
-#define A1(o, s, i) case 1 + ((o) << 2 | (s) << 1 | (i)): alu(op, o, s, i); break;
+#define A1(o, s, i) case 1 + ((o) << 2 | (s) << 1 | (i)): if (((o) & 12) != 8 && (op >> 12 & 15) == 15) goto rare; alu(op, o, s, i, &f); break;
 #define A2(o) A1(o, 0, 0) A1(o, 0, 1) A1(o, 1, 0) A1(o, 1, 1)
       A2(0) A2(1) A2(2) A2(3) A2(4) A2(5) A2(6) A2(7) A1(8, 1, 0) A1(8, 1, 1) A1(9, 1, 0) A1(9, 1, 1) A1(10, 1, 0) A1(10, 1, 1) A1(11, 1, 0) A1(11, 1, 1) A2(12) A2(13) A2(14) A2(15)
 #define M1(l, b, u) case 65 + ((l) << 2 | (b) << 1 | (u)): memory(op, l, b, u); break;
       M1(0, 0, 0) M1(0, 0, 1) M1(0, 1, 0) M1(0, 1, 1) M1(1, 0, 0) M1(1, 0, 1) M1(1, 1, 0) M1(1, 1, 1)
       case 74: R[14] = R[15]; /* fall through */
       case 73: R[15] += 4 + ((s32)(op << 8) >> 6); break;
-      case 75: block(op); break;
-      case 77: extra(op); break;
-      default: arm(op);
+      case 75: if (op >> 22 & 1) { OUT(); block(op); IN(); } else block(op); break;       /* with ^ it changes the mode */
+      default: rare:
+        if (op == TRAP) { R[15] = pc; OUT(); int t = trap(pc); if (t == 1) { IN(); goto end; } if (!t) { IN(); continue; } op = trap_op; R[15] = pc + 4; }
+        OUT(); if (kinds[(op >> 16 & 0xFF0) | (op >> 4 & 15)] == 77) extra(op); else arm(op); IN();
     }
   }
+end:
+  OUT();
   return count - left;
 }

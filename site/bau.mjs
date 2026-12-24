@@ -18,6 +18,7 @@ import FX_MAP from "@up/data/map/fx.mjs";
 import UNITS_JSON from "@up/data/units.json";
 import { useTexts } from "@up/src/text.mjs";
 import { MODULATIONS } from "../firmware/modulationen.mjs";
+import { card } from "./karte.mjs";
 
 // the rules speak in keys; the page needs few of them
 const TEXTS = { "lint.output": "Achtung, laut: Der Ausgangspegel ist hoch. Erst leise probieren.", "lint.feedbackRunsAway": "Die Rückkopplung ist hoch, die Wiederholungen schaukeln sich auf." };
@@ -62,7 +63,7 @@ export function makeCollection(vsb, places) {
 }
 
 export function start({ hacktribeUrl }) {
-  let vsb = null, own = [], kind = "ifx", slot = 1, work = null, places = [], built = null, setCache;
+  let vsb = null, own = [], kind = "ifx", slot = 1, work = null, places = [], built = null, setCache, sd = null;
   try { places = JSON.parse(localStorage.getItem("wasptribe.bau") ?? "[]").filter(p => KINDS[p.kind] && p.preset?.name); } catch { places = []; }
   const keep = () => { try { localStorage.setItem("wasptribe.bau", JSON.stringify(places)); } catch { /* it stays until the page closes */ } };
   const say = t => { $("bmsg").textContent = t; }, sayFx = t => { $("fxmsg").textContent = t; };
@@ -71,7 +72,7 @@ export function start({ hacktribeUrl }) {
 
   $("bfile").onchange = async e => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return; $("bsave").disabled = $("bemu").disabled = true;
-    try { built = await buildFirmware(new Uint8Array(await f.arrayBuffer()), { patches, hacktribe, say }); say(`Wasptribe ${built.version} ist fertig. Die Prüfsumme ist dieselbe wie bei der Datei, die im Emulator geprüft wurde. Auf einem Gerät lief sie noch nicht: Lies erst „Aufs Gerät“, bevor du sie aufspielst.`); $("bsave").disabled = $("bemu").disabled = false; await use(built.bytes); }
+    try { built = await buildFirmware(new Uint8Array(await f.arrayBuffer()), { patches, hacktribe, say }); say(`Wasptribe ${built.version} ist fertig. Die Prüfsumme ist dieselbe wie bei der Datei, die im Emulator geprüft wurde. Auf einem Gerät lief sie noch nicht: Lies erst „Aufs Gerät“, bevor du sie aufspielst.`); $("bsave").disabled = $("bemu").disabled = false; await use(built.bytes); sd.draw(); }
     catch (x) { say(x instanceof TypeError ? "Das hat nicht geklappt. Bist du online?" : x.message); }
   };
   $("bsave").onclick = () => save("SYSTEM.VSB", built.bytes);
@@ -121,7 +122,7 @@ export function start({ hacktribeUrl }) {
     }
     const mine = $("fxlist"); mine.textContent = ""; places.sort((a, b) => a.kind.localeCompare(b.kind) || a.slot - b.slot);
     for (const p of places) mine.append(el("li", {}, el("button", { className: "btn", textContent: `${KINDS[p.kind].title} ${p.slot}: ${p.preset.name}`, onclick: () => { kind = p.kind; pick(p.slot); $("fxedit").scrollIntoView({ block: "start" }); } }), el("button", { className: "btn", textContent: "Weg", "aria-label": `${p.preset.name} weg`, onclick: () => { places = places.filter(q => q !== p); keep(); pick(slot); } })));
-    $("fxnone").hidden = places.length > 0; for (const id of ["fxsave", "fxemu", "fxclear"]) $(id).disabled = !places.length;
+    $("fxnone").hidden = places.length > 0; for (const id of ["fxsave", "fxemu", "fxclear"]) $(id).disabled = !places.length; sd?.draw();
     $("fxback").disabled = !changed(kind, slot); check();
   }
   /** What the rules say about the piece on the table; true when it may go on the card. */
@@ -147,5 +148,6 @@ export function start({ hacktribeUrl }) {
   };
   $("fxuse").onclick = async () => { const b = await window.wasp.firmware(); if (!b || !(await use(b))) sayFx("Im Emulator liegt noch keine Firmware."); };
   window.wasp.firmware().then(b => b && use(b)); window.addEventListener("wasp-firmware", async () => { const b = await window.wasp.firmware(); if (b) use(b); });
-  window.bau = { get places() { return places; }, get work() { return work; } };
+  sd = card({ $, el, built: () => built, effects: () => { try { return vsb && places.length ? makeCollection(vsb, places) : null; } catch { return null; } } });
+  window.bau = { card: sd, get places() { return places; }, get work() { return work; } };
 }

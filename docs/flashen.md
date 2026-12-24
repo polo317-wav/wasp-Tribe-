@@ -1,6 +1,6 @@
 # Wasptribe aufspielen und zurück
 
-**Eigene Gefahr.** Version 0.3.0.7 (Alpha) startet im Firmware-Emulator, ist aber noch auf keinem Gerät gelaufen. Eine Firmware, die nicht startet, kann das Gerät
+**Eigene Gefahr.** Version 0.3.0.8 (Alpha) startet im Firmware-Emulator, ist aber noch auf keinem Gerät gelaufen. Eine Firmware, die nicht startet, kann das Gerät
 unbrauchbar machen, bis man es über JTAG rettet.
 
 ## Vorher
@@ -10,6 +10,9 @@ unbrauchbar machen, bis man es über JTAG rettet.
 3. Netzteil anstecken. Ohne Netzteil schreibt die Electribe nichts.
 
 ## Aufspielen
+
+Am Computer mit Chrome oder Edge erledigt das der Baukasten der Webseite unter „Alles auf die SD-Karte“: Er legt die Datei in den richtigen Ordner, legt
+`KORG/wasptribe` an und kopiert deine Samples und Patterns hinein. Danach weiter bei Schritt 2. Von Hand geht es so:
 
 Die Datei muss genau `SYSTEM.VSB` heißen. Der Ordner richtet sich danach, was **jetzt** auf dem Gerät läuft:
 

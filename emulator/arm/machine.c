@@ -23,12 +23,13 @@ HOST(card_write) void card_write(u32 lba, const u8 *from);
 #define NS 5.0                           /* one instruction */
 #define SLICE 20000
 #define INF 1e18
+#define WORDS_LOOP 0x14858u               /* the same in every 2.02 build; compared with what stands there before it is used */
 
 u8 ram[RAM_SIZE] __attribute__((aligned(16)));
 static u8 flash[FLASH_SIZE], low[0x1000], shared[0x20000], high[0x10000];
 static u32 sys[0x100000], aintc[0x800], dspr[0x4000], ext[5][0x4000], l2[0x40000];
 u32 trap_op;
-static u32 at_assert, at_flash_read, at_upload, at_tx_full, op_assert, op_flash_read, op_upload, op_tx_full;
+static u32 at_assert, at_flash_read, at_upload, at_tx_full, at_words, op_assert, op_flash_read, op_upload, op_tx_full, op_words;
 
 static double now, deadline; static int poll_stop, tx_idle, tx_waiting;
 static u32 raw[4], enabled[4], nest; static u8 cmr[128];
@@ -351,6 +352,13 @@ int trap(u32 pc) {
     if (to >= RAM_BASE && to - RAM_BASE <= RAM_SIZE - n) __builtin_memcpy(ram + (to - RAM_BASE), flash + from, n); else for (u32 i = 0; i < n; i++) bus_write(to + i, flash[from + i], 1);
     cpu.r[0] = 1; cpu.r[15] = cpu.r[14]; return 0;
   }
+  if (pc == at_words) {                                  /* the driver's loop that hands halfwords to the DSP, a ninth of all the firmware does: at once */
+    u32 *f = (u32 *)(ram + (cpu.r[11] - RAM_BASE)); trap_op = op_words;
+    if (cpu.r[11] - RAM_BASE < 64 || cpu.r[11] - RAM_BASE >= RAM_SIZE || cpu.r[11] & 3) return 2;
+    u32 n = f[-2] >> 16, i = f[-3], from = f[-10] - RAM_BASE, to = f[-6]; if (to != 0x60000000u || from & 1 || i >= n || from >= RAM_SIZE - 2 * n) return 2;
+    for (; i < n; i++, from += 2) bus_write(to, *(u16 *)(ram + from), 2);
+    f[-3] = n; f[-10] = from + RAM_BASE; return 2;       /* its own test at the end then finds it done */
+  }
   if (pc == at_upload) { cpu.r[0] = 1; cpu.r[15] = cpu.r[14]; return 0; }
   if (pc == at_tx_full) { trap_op = op_tx_full; tx_waiting = !tx_waiting; if (tx_waiting) { tx_idle = 1; return 1; } return 2; }
   u32 f = cpu.r[1] - RAM_BASE; failed.hit = 1; failed.line = cpu.r[2]; if (f < RAM_SIZE - 80) for (int i = 0; i < 79; i++) failed.file[i] = (char)ram[f + (u32)i];
@@ -390,6 +398,8 @@ void API(start)(u32 size, u32 a, u32 f, u32 d, u32 t, u32 sectors) {
   u32 *p;
   p = (u32 *)(ram + a - RAM_BASE); op_assert = *p; *p = TRAP; p = (u32 *)(ram + f - RAM_BASE); op_flash_read = *p; *p = TRAP;
   p = (u32 *)(ram + d - RAM_BASE); op_upload = *p; *p = TRAP; p = (u32 *)(ram + t - RAM_BASE); op_tx_full = *p; *p = TRAP;
+  p = (u32 *)(ram + WORDS_LOOP); op_words = *p; at_words = 0;
+  if (p[0] == 0xE15B20B6u && p[1] == 0xE51B300Cu && p[-9] == 0xE51B3028u && p[3] == 0xCAFFFFF2u) { at_words = WORDS_LOOP + RAM_BASE; *p = TRAP; }
   nest = 0x100; powered = 1; lcd_on = 1; fl.cmd = -2; card_sectors = sectors; adapter = 1;
   inputs_set[3] |= 1u << 31; if (sectors) inputs_clear[2] |= 2; else inputs_set[2] |= 2;
   cpu.cpsr = 0xD3; cpu.r[15] = 0xC0000070;

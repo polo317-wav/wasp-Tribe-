@@ -4,7 +4,7 @@
   <div class="stage">
     <canvas id="swarm" aria-hidden="true"></canvas>
     <div class="hero"><canvas id="head" width="128" height="64" role="img" aria-label="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
-    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><p class="tested"><b>Alpha 0.3.0.7</b> <a href="#aufspielen">Wird noch getestet, lief noch auf keinem Gerät</a></p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
+    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><p class="tested"><b>Alpha 0.3.0.8</b> <a href="#aufspielen">Wird noch getestet, lief noch auf keinem Gerät</a></p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
   <ol class="steps" id="steps">
     <li><h2>PLAY drücken</h2><p>ZIP wählen, dann läuft die echte Firmware mit einem Demo-Beat.</p></li>
     <li><h2>Filter drehen</h2><p>25 Filter auf den drei Tasten, neu sind GABBER, TRIBE und FRENCH.</p></li>
@@ -14,7 +14,7 @@
   </ol>
   </div>
 </section>
-<aside class="alpha" aria-label="Hinweis zur Alpha"><div><strong>Alpha 0.3.0.7: Die Firmware wird noch getestet</strong><p>Bisher lief sie nur im Emulator, noch auf keiner echten Electribe. Es kann noch Fehler geben, und eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
+<aside class="alpha" aria-label="Hinweis zur Alpha"><div><strong>Alpha 0.3.0.8: Die Firmware wird noch getestet</strong><p>Bisher lief sie nur im Emulator, noch auf keiner echten Electribe. Es kann noch Fehler geben, und eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
 <section id="emulator" aria-label="Emulator"><div class="emu">{{EMULATOR}}</div>
 <div id="guide" role="status" hidden><h3></h3><p></p><p class="dev"></p><div class="cta"><button class="btn go" id="gnext">Weiter</button><button class="btn" id="gend">Beenden</button></div></div></section>
 
@@ -58,6 +58,15 @@
   </div>
   <p class="note" id="fxmsg" role="status"></p>
   <p>Die Effekte und Modulationen sind eigene Einstellungen der Bausteine, die schon in der Electribe stecken. Der Emulator bildet sie nur grob nach, am Gerät klingen sie anders. Dreh neue Verzerrer erst leise auf.</p>
+  <h3>3. Alles auf die SD-Karte</h3>
+  <p>Legt den Ordner <code>KORG/wasptribe</code> an und packt alles hinein: die Firmware von oben, deine Samples und deine Patterns. Was im Ordner deiner jetzigen Firmware liegt, zum Beispiel <code>e2sSample.all</code> und alle Pattern-Dateien, wird mitkopiert. Dein alter Ordner bleibt, wie er ist.</p>
+  <div class="pack"><div class="opts"><label>Jetzt auf dem Gerät<select id="cnow"></select></label></div>
+  <p id="cnone">Noch leer. Bau oben die Firmware oder leg eigene Dateien dazu.</p>
+  <ul id="clist"></ul>
+  <div class="cta"><button class="btn go" id="cwrite">Auf die SD-Karte schreiben</button><label class="btn pick">Dateien dazulegen<input id="cfiles" type="file" multiple aria-label="Dateien für die Karte dazulegen"></label><button class="btn" id="czip" disabled>ZIP mit Ordnern speichern</button></div></div>
+  <p class="note" id="cwhy">Direkt auf die Karte schreiben können nur Chrome und Edge am Computer. Hier geht es mit der ZIP: entpacken und den Ordner KORG auf die Karte kopieren. Alte Samples und Patterns holt die Electribe beim ersten Start selbst, wenn du MENU drückst.</p>
+  <p class="note" id="cmsg" role="status"></p>
+  <p id="chow">Beim Schreiben fragt der Browser nach der Karte: Wähl die SD-Karte selbst oder ihren Ordner <code>KORG</code>. Mach vorher eine Kopie der Karte.</p>
 </section>
 
 <section class="band" id="tutorial">
@@ -69,9 +78,11 @@
 
 <section class="band cream" id="news">
   <h2>Update News</h2>
+  <div class="new"><div><b>0.3.0.8</b><span>Alpha, 24. Dezember 2026.</span></div>
+  <div class="groups"><h3>Am Gerät</h3><ul><li>Behoben: WASP 303 und EUCLID brachen bei Patterns mit mehreren Takten mit FUEL oder TIME ab, wenn du am Hauptrad gedreht hast</li></ul><h3>Auf der Webseite</h3><ul><li>Neu im Baukasten: Alles auf die SD-Karte. Legt KORG/wasptribe an und packt Firmware, Samples und Patterns hinein</li><li>Der Emulator braucht deutlich weniger Rechenleistung. Vorher lief der Beat auf langsamen Geräten mal schneller, mal langsamer, obwohl die BPM-Zahl stimmte</li><li>Der Emulator sagt Bescheid, wenn dein Gerät nicht mitkommt</li></ul></div></div>
+  <details class="older"><summary>Frühere Versionen</summary>
   <div class="new"><div><b>0.3.0.7</b><span>Alpha, 24. Dezember 2026.</span></div>
   <div class="groups"><h3>Am Gerät</h3><ul><li>Menü im Stil moderner Grooveboxen: WASP-Seiten als Liste, mit heller Kopfzeile, heller Auswahl und allen Werten auf einen Blick</li><li>Korgs Seiten für Pattern, Part und Global bekommen einen hellen Titelbalken</li><li>Neuer Reiter EUCLID: verteilt Schläge gleichmäßig auf 2 bis 32 Schritte, mit Drehung, Accents und Anzeige im Kreis. TAP holt deine alten Steps zurück</li><li>WASP 303 mit Kacheln und kleinen Drehreglern statt Textzeilen</li><li>Von eigenen Karten-Plugins mit Bildschirm passen jetzt 9 statt 10 ins Menü</li></ul></div></div>
-  <details class="older"><summary>Frühere Versionen</summary>
   <div class="new"><div><b>0.3.0.6</b><span>Alpha, 24. Dezember 2026.</span></div>
   <div class="groups"><h3>WASP 303</h3><ul><li>Accents treffen jetzt jede Note ganz, in jedem Tempo. Vorher endeten sie nach etwa 60 ms</li><li>Slides gleiten nur noch in die Note hinter dem Slide, auch gleich nach PLAY</li><li>Dein Pattern bleibt beim Spielen unverändert, und es gehen keine zusätzlichen MIDI-Befehle mehr raus</li><li>TAP blättert durch NOTES, SLIDE und ACCENT: Noten mit den Pads setzen, Tonhöhe am Hauptrad</li><li>NEW LINE lässt sich zurückdrehen, bis zu den Steps, die vorher da waren</li><li>SOUND, NEW LINE und Slides schalten die 303 von selbst ein und stellen den Part auf Mono</li></ul></div></div>
   <div class="new"><div><b>0.3.0.5</b><span>Alpha, 23. Dezember 2026.</span></div>
@@ -97,7 +108,7 @@
 
 <section class="band yellow" id="aufspielen">
   <h2>Aufs Gerät</h2>
-  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.3.0.7 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
+  <p class="warn"><b>Noch nicht so weit.</b> Wasptribe 0.3.0.8 startet im Firmware-Emulator, lief aber noch auf keinem Gerät. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Du machst das auf eigene Gefahr.</p>
   <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Im <a href="#baukasten">Baukasten</a> aus Korgs Datei die Wasptribe-Datei bauen und speichern.</li><li>Die neue <code>SYSTEM.VSB</code> in den System-Ordner der Karte legen. Welcher das ist, steht in der <a href="{{REPO}}/blob/main/docs/flashen.md">Anleitung</a>.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <p>Wer lieber am Rechner baut:</p>
   <pre>npm run setup

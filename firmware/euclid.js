@@ -16,6 +16,9 @@ let note = 60;
 let wrote = 0;
 let kept = 0;
 let now = -1;
+let job = -1;
+let text = 0;
+let circle = 0;
 
 function inv(x, y, w, h) {
   korg.file.frame(old, 103, x + y * 128 + w * 8192 + h * 2097152);
@@ -36,24 +39,27 @@ function keep() {
   for (let s = 63; s >= 0; s -= 1) if (korg.seq.getOn(part, s) == 1 && korg.seq.getNote(part, s, 0) >= 0) note = korg.seq.getNote(part, s, 0);
 }
 
+// Mehr als ein paar Steps auf einmal erlaubt die Firmware einem Reiter nicht: "frame" schreibt sie in Stuecken, ein Dreh faengt von vorn an
 function write() {
   if (kept == 0) return;
+  job = 0;
+  wrote = 1;
+}
+
+function some() {
   let n = korg.current.length * 16;
   let end = korg.parts[part].lastStep;
-  let i = 0;
-  korg.seq.clearPart(part);
-  for (let s = 0; s < n; s += 1) {
+  for (let j = 0; j < 8 && job < n; j += 1) {
     // was der Part wegen LAST STEP nie spielt, zaehlt nicht mit
-    if (end == 0 || s % 16 < end) {
-      let a = at(i);
-      if (a > 0) {
-        korg.seq.setStep(part, s, note, a == 2 ? 127 : 90);
-        korg.seq.setGate(part, s, 72);
-      }
-      i += 1;
-    }
+    let i = end == 0 ? job : job % 16 < end ? job / 16 * end + job % 16 : -1;
+    let a = i < 0 ? 0 : at(i);
+    if (a > 0) {
+      korg.seq.setStep(part, job, note, a == 2 ? 127 : 90);
+      korg.seq.setGate(part, job, 72);
+    } else if (korg.seq.getOn(part, job) == 1) korg.seq.setStep(part, job, -1, 0);
+    job += 1;
   }
-  wrote = 1;
+  if (job >= n) job = -1;
 }
 
 function ring() {
@@ -76,11 +82,11 @@ function ring() {
 }
 
 function draw() {
-  korg.display.clear();
+  korg.display.clearRect(0, 0, 128, 10);
+  korg.display.clearRect(58, 10, 70, 54);
   korg.display.text("EUCLID", 2, 1);
   korg.display.textNumber("PART ", part + 1, 84, 1);
   inv(0, 0, 128, 9);
-  ring();
   korg.display.textNumber("STEPS  ", steps, 64, 11);
   korg.display.textNumber("HITS   ", hits, 64, 20);
   korg.display.textNumber("ROTATE ", rot, 64, 29);
@@ -90,13 +96,28 @@ function draw() {
   korg.display.text(wrote == 1 ? "TAP: UNDO" : "TAP: WRITE", 64, 57);
 }
 
+function show() {
+  text = 1;
+  circle = 1;
+}
+
+// Hoechstens eine Arbeit je Bild
+korg.onEvent("frame", () => {
+  if (job >= 0) some();
+  else if (shown == 0) return;
+  else if (text == 1) { text = 0; draw(); return; }
+  else if (circle == 1) { circle = 0; ring(); return; }
+  if (shown == 1 && text == 1 && job % 16 == 8) { text = 0; draw(); }
+});
+
 korg.onEvent("open", () => {
   shown = 1;
   now = -1;
   korg.keyHold(korg.key.TAP, 1);
   if (korg.selectedPart < 16) part = korg.selectedPart;
+  korg.display.clear();
   keep();
-  draw();
+  show();
 });
 
 korg.onEvent("close", () => {
@@ -118,18 +139,18 @@ korg.onEvent("encoder", (index, delta) => {
   if (acc > hits) acc = hits;
   if (row == 4) { note += d; if (note < 0) note = 0; if (note > 127) note = 127; }
   write();
-  draw();
+  show();
 });
 
 korg.onEvent("buttonPress", (key) => {
   if (shown == 0) return;
   if (key == korg.key.TAP) {
-    if (wrote == 1) { korg.seq.writeSteps(old, part, 0); wrote = 0; }
+    if (wrote == 1) { job = -1; korg.seq.writeSteps(old, part, 0); wrote = 0; }
     else write();
   }
   if (key == korg.key.EDIT_RIGHT) row = (row + 1) % 5;
   if (key == korg.key.EDIT_LEFT) row = (row + 4) % 5;
-  draw();
+  show();
 });
 
 // Der Schritt, der gerade spielt: bei einem Schlag blitzt die Mitte
@@ -137,8 +158,8 @@ korg.onEvent("step", (s) => {
   if (shown == 0) return;
   let end = korg.parts[part].lastStep;
   now = end == 0 ? s : s % 16 < end ? s / 16 * end + s % 16 : -1;
-  ring();
+  circle = 1;
 });
-korg.onEvent("stop", () => { now = -1; if (shown == 1) ring(); });
-korg.onEvent("partChange", (p) => { if (shown == 1 && p < 16) { part = p; keep(); draw(); } });
-korg.onEvent("patternChange", () => { if (shown == 1) { keep(); draw(); } });
+korg.onEvent("stop", () => { now = -1; circle = 1; });
+korg.onEvent("partChange", (p) => { if (shown == 1 && p < 16) { job = -1; part = p; keep(); show(); } });
+korg.onEvent("patternChange", () => { job = -1; if (shown == 1) { keep(); show(); } });

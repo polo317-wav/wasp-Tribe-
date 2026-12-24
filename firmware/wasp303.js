@@ -20,6 +20,10 @@ let held = 0;
 let seed = 1;
 let first = 1;
 let nr = 0;
+let job = -1;
+let tie = 0;
+let saw = 0;
+let paint = 0;
 
 function rnd(n) {
   seed = (seed * 1103 + 12345) & 0xFFFFFF;
@@ -84,16 +88,21 @@ function sound() {
 }
 
 // Linie 0 ist, was vorher da war. Jede andere kommt aus ihrer Nummer, darum findet das Rad sie rueckwaerts wieder.
+// Geschrieben wird sie von "frame" in Stuecken: mehr auf einmal erlaubt die Firmware einem Reiter nicht. Ein Dreh faengt von vorn an.
 function line(d) {
   if (nr + d < 0 || nr + d > 999) return;
   if (nr == 0 && korg.read.patternBytes(old, -1, 0x800 + part * 0x330 + STEPS) == 0) return;
   nr += d;
-  if (nr == 0) { korg.seq.writeSteps(old, part, 0); return; }
+  tie = 0;
+  job = nr == 0 ? -1 : 0;
+  if (nr == 0) korg.seq.writeSteps(old, part, 0);
+}
+
+function some() {
   let n = korg.current.length * 16;
   let base = 36 + korg.current.key;
-  korg.seq.clearPart(part);
-  let tie = 0;
-  for (let s = 0; s < n; s += 1) {
+  for (let j = 0; j < 8 && job < n; j += 1) {
+    let s = job;
     // jeder Takt wiederholt den ersten, nur seine letzten vier Steps wechseln
     if (s % 16 == 0) seed = first + nr * 7919;
     if (s % 16 == 12) seed += s * 977;
@@ -105,8 +114,11 @@ function line(d) {
       korg.seq.setStep(part, s, note, loud);
       korg.seq.setGate(part, s, slide ? 127 : 72);
       tie = slide;
-    }
+    } else if (korg.seq.getOn(part, s) == 1) korg.seq.setStep(part, s, -1, 0);
+    job += 1;
   }
+  if (job < n) return;
+  job = -1;
   if (tie) renew(0, korg.seq.getVelocity(part, 0));
 }
 
@@ -207,10 +219,17 @@ function lights() {
 }
 
 function show() {
-  if (shown == 0) return;
-  draw();
-  lights();
+  paint = 1;
 }
+
+// Hoechstens eine Arbeit je Bild
+korg.onEvent("frame", () => {
+  if (saw == 1) { saw = 0; sound(); setup(); return; }
+  if (job >= 0) { some(); if (paint == 0 || job % 16 != 8) return; }
+  if (shown == 0 || paint == 0) return;
+  if (paint == 1) { draw(); paint = 2; }
+  else { lights(); paint = 0; }
+});
 
 function flip(to) {
   page = to;
@@ -247,7 +266,7 @@ korg.onEvent("open", () => {
   korg.keyHold(korg.key.TAP, 1);
   if (on == 0 && korg.selectedPart < 16) part = korg.selectedPart;
   last = 36 + korg.current.key;
-  draw();
+  show();
 });
 
 korg.onEvent("close", () => {
@@ -266,10 +285,10 @@ korg.onEvent("encoder", (index, delta) => {
   let d = delta > 0 ? 1 : -1;
   if (page > 0) { tone(d); show(); return; }
   if (row == 0) { if (d > 0) start(); else on = 0; }
-  if (row == 1) { part = (part + d + 16) % 16; wave = 0; nr = 0; }
+  if (row == 1 && job < 0) { part = (part + d + 16) % 16; wave = 0; nr = 0; }
   if (row == 2) setGlide(korg.parts[part].glide + delta);
   if (row == 3) { accent += d; if (accent < 0) accent = 0; if (accent > 4) accent = 4; }
-  if (row == 4) { wave += d; if (wave < 1) wave = 1; if (wave > 2) wave = 2; sound(); }
+  if (row == 4) { wave += d; if (wave < 1) wave = 1; if (wave > 2) wave = 2; saw = 1; }
   if (row == 5) { line(d); if (nr > 0) start(); }
   setup();
   show();
@@ -316,4 +335,4 @@ korg.onEvent("knob", (index, value) => {
 });
 
 korg.onEvent("partChange", () => { setup(); });
-korg.onEvent("patternChange", () => { nr = 0; if (cur >= korg.current.length * 16) cur = 0; setup(); show(); });
+korg.onEvent("patternChange", () => { nr = 0; job = -1; if (cur >= korg.current.length * 16) cur = 0; setup(); show(); });

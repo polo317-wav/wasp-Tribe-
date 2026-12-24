@@ -3,13 +3,13 @@
  * Runs the firmware (machine.wasm) in a worker and talks to the page by messages only.
  *   in   { program: { name, last, parts: [{ part, osc, keys, knobs, steps }] } } sets up a pattern through the panel |
  *        { boot: { wasm, vsb, files, flash, program (when the pattern is still the empty one) }, sound: MessagePort } | { panel: [5 bytes] } | { hold: [low, high] } | { power: held } | { save: true } | { stop: true } | { go: [level, page] of the menu WASP }
- *   out  { screen, leds, light, ms, booted } | { failed } | { off } | { flash } ; to the sound port { events, now, parts, pattern } and { sample }
+ *   out  { screen, leds, light, ms, booted } | { slow: the share of the time this device is too slow by, 0 when it keeps up again } | { failed } | { off } | { flash } ; to the sound port { events, now, parts, pattern } and { sample }
  */
 import { Card } from "./card.mjs";
 const RAM = 0xc0000000, SCREENS = 0x3404c0, PATTERN = 0x33e6a4, PART = 0x6b2428, SLOTS = 0x362ee8, META = 0x36ad88;
 // assertion, flash read, DSP upload, full UART queue: where they lie in every 2.02 build of the Sampler, and the words that must be there
 const PLACES = [0xc00298bc, 0xc001e4ac, 0xc0011ab8, 0xc0024cb4];
-let m, mem, view, card, sound, timer, t0 = 0, booted = false, seen = 0, saved = 0, quiet = 0, uploads = 0, slots = "", last = "", lastPart = "", tick = 0, script = null, wake = 0, lastSteps = 0, lastPartNo = -1, first = null, live = false;
+let m, mem, view, card, sound, timer, t0 = 0, booted = false, seen = 0, saved = 0, quiet = 0, uploads = 0, slots = "", last = "", lastPart = [], lastScreen = [], lastLeds = [], behind = 0, since = 0, lag = false, tick = 0, script = null, wake = 0, lastSteps = 0, lastPartNo = -1, first = null, live = false;
 const u32 = o => view.getUint32(m.at_ram() + o, true);
 const fresh = () => { if (mem.buffer !== m.memory.buffer || !view || view.buffer !== m.memory.buffer) { mem = new Uint8Array(m.memory.buffer); view = new DataView(m.memory.buffer); } };
 export const isSampler = b => b.length === 0x200100 && String.fromCharCode(...b.subarray(0, 16)) === "KORG SYSTEM FILE" && WORDS.every((w, i) => new DataView(b.buffer, b.byteOffset).getUint32(PLACES[i] - RAM + 0x100, true) === w);
@@ -26,7 +26,7 @@ async function boot({ wasm, vsb, files, flash, program }) {
   const f = m.at_flash(); if (flash) mem.set(flash, f); else { mem.fill(0xff, f, f + 0x1000000); mem.set(new TextEncoder().encode("KORGele2sUSR\0\0\0\0"), f + 0x220000); factory(f + 0x800000); }
   mem.set(vsb.subarray(0x100), m.at_ram()); m.start(0x200000, ...PLACES, card.sectors);
   if (globalThis.DEBUG) globalThis.MM = m;
-  booted = false; seen = saved = uploads = 0; slots = last = lastPart = ""; quiet = 0; script = null;
+  booted = false; seen = saved = uploads = 0; slots = last = ""; lastPart = lastScreen = lastLeds = []; quiet = 0; script = null;
 }
 /** The tables of the factory bank with made-up names, as in BLECHTRIBE's factorybank.py: the firmware wants an entry for each factory slot. */
 function factory(base) {
@@ -70,6 +70,8 @@ function* goTo([level, page]) {
 }
 
 /** What the sound engine needs besides the events: the parts' heads, the pattern's, and every sample that changed. */
+/** Two byte arrays hold the same. */
+function same(a, b) { if (a.length !== b.length) return false; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
 function hear() {
   const n = m.event_count(), at = m.at_events() / 8, all = new Float64Array(m.memory.buffer, 0), k = Math.min(n - seen, 4096), out = new Float64Array(k * 6);
   for (let i = 0; i < k; i++) out.set(all.subarray(at + (n - k + i) % 4096 * 6, at + (n - k + i) % 4096 * 6 + 6), i * 6);
@@ -79,8 +81,8 @@ function hear() {
     const o = m.at_ram() + p - RAM + 4, heads = new Uint8Array(16 * 48 + 48);
     for (let i = 0; i < 16; i++) heads.set(mem.subarray(o + 0x800 + i * 0x330, o + 0x830 + i * 0x330), i * 48);
     heads.set(mem.subarray(o + 32, o + 80), 768);
-    const key = heads.join(); if (key !== lastPart) { lastPart = key; msg.heads = heads; }
-    let steps = 0; for (let i = 0; i < 16; i++) for (let k = 0; k < 64; k++) { const q = o + 0x830 + i * 0x330 + k * 12; for (let j = 0; j < 5; j++) steps = Math.imul(steps, 31) + mem[q + j] | 0; }
+    if (!same(heads, lastPart)) { lastPart = heads; msg.heads = heads; }
+    let steps = lastSteps; if (tick % 8 === 0) { steps = 0; for (let i = 0; i < 16; i++) for (let k = 0; k < 64; k++) { const q = o + 0x830 + i * 0x330 + k * 12; for (let j = 0; j < 5; j++) steps = Math.imul(steps, 31) + mem[q + j] | 0; } }
     const part = u32(PART) & 15;
     if (msg.heads || steps !== lastSteps || part !== lastPartNo) { lastSteps = steps; lastPartNo = part; postMessage({ heads: heads.slice(), steps, part }); }
   }
@@ -99,8 +101,8 @@ function samples() {
 function show() {
   if (script && !live) return;                              // a pattern is being set up by dials and knobs: the picture before it stays
   const s = m.state(), l = m.at_lcd(), screen = mem.slice(l, l + 1024); if (!(s & 4)) screen.fill(0); else if (s & 8) for (let i = 0; i < 1024; i++) screen[i] ^= 255;
-  const leds = mem.slice(m.at_leds(), m.at_leds() + 96), light = [0, 1, 2].map(i => m.light_of(i)), key = screen.join() + leds.join() + light.join() + booted;
-  if (key !== last) { last = key; postMessage({ screen, leds, light, booted, ms: m.ms_now() }); }
+  const leds = mem.slice(m.at_leds(), m.at_leds() + 96), light = [0, 1, 2].map(i => m.light_of(i)), key = [...light, booted].join();
+  if (key !== last || !same(screen, lastScreen) || !same(leds, lastLeds)) { last = key; lastScreen = screen; lastLeds = leds; postMessage({ screen, leds, light, booted, ms: m.ms_now() }); }
 }
 function run() {
   fresh(); const s = m.state();
@@ -116,8 +118,9 @@ function run() {
     hear(); t0 = performance.now() - m.ms_now();
   } else {
     while (script && m.ms_now() >= wake) { const s = script.next(); if (s.done) script = null; else wake = m.ms_now() + s.value; }
-    let left = performance.now() - t0 - m.ms_now(); if (left > 150) { t0 += left - 150; left = 150; }      // too slow, or the tab slept: time is lost, not caught up
-    if (left > 0) m.run(left);
+    let left = performance.now() - t0 - m.ms_now(); if (left > 300) { behind += left - 300; t0 += left - 300; left = 300; }      // too slow, or the tab slept: time is lost, not caught up
+    if (performance.now() - since > 4000) { const share = behind / 4000; behind = 0; if (since && share < 1 && (share > 0.04 || lag)) { postMessage({ slow: share }); lag = share > 0.04; } since = performance.now(); }      // how much of it, for the page to say so
+    for (const end = performance.now() + 40; left > 0 && performance.now() < end; left -= 10) m.run(Math.min(left, 10));      // in pieces, so keys and sound come through
     hear();
   }
   if (++tick % 6 === 0) show(); if (tick % 60 === 0) { if (booted) samples(); keep(false); }

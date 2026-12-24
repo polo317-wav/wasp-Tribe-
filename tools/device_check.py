@@ -238,6 +238,42 @@ mc.press(dev, "exit", wait=0.4)
 mc.press(dev, "exit", wait=0.4)
 mc.press(dev, "exit", wait=0.6)
 
+# the most a page can be asked for: four bars, every row turned fast while it plays, and all other knobs with it. A fault would stand on
+# the display instead of the page, without its inverted head.
+bars = dev.read(dev.u32(0xC033E6A4) + 4 + 37, 1)[0]
+dev.call(0xC004A560, dev.u32(0xC033E6A4), 3, 1)      # the pattern's length, as its page sets it
+mc.press(dev, KEYS["play"], wait=0.2)
+for name, page, rows_ in (("WASP 303", 3, 6), ("EUCLID", 4, 5)):
+    mc.goto_top(dev, page)
+    mc.press(dev, "menu", wait=0.8)
+    broken = []
+    for turn_ in range(2):
+        for row in range(rows_):
+            for d in (1, 1, 5, 12, 12, -3, 12, 1, 1, 1):
+                dev.turn(d, wait=0.02)
+            for k in range(12):
+                dev.m.send([2, k, 0, 40 + 15 * k, 0])
+                dev.run(0.01)
+            dev.run(0.7)
+            if band(0, 9, 128) < 0.5:
+                broken.append((turn_, row))
+            mc.press(dev, "edit_next", wait=0.1)
+    if name == "WASP 303":
+        for _ in range(3):
+            mc.press(dev, KEYS["tap"], wait=0.2)
+            for n in range(16):
+                pad(n)
+            dev.turn(3, wait=0.2)
+            if band(0, 9, 128) < 0.5:
+                broken.append("steps")
+        check("a line fills all four bars", any(step(s)[0] for s in range(48, 64)))
+        mc.press(dev, KEYS["tap"], wait=0.2)
+    picture(dev, name.split()[-1].lower() + "_long")
+    check(f"{name}: four bars, playing, everything turned: no fault", not broken, broken)
+    mc.press(dev, "exit", wait=0.6)
+mc.press(dev, KEYS["stop"], wait=0.4)
+dev.call(0xC004A560, dev.u32(0xC033E6A4), bars, 1)
+
 # the waveform page: the highest peaks of the part's sample, taken from the file, against the columns on the display
 columns = lambda: [sum(dev.fb()[(y // 8) * 128 + x] >> (y % 8) & 1 for y in range(11, 62)) for x in range(128)]
 box.set_sample(500)

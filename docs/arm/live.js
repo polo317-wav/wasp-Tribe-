@@ -324,14 +324,16 @@ class Live {
     this.voice = Array.from({ length: 24 }, () => { const v = new Voice(sr); const neutral = { ...newPart(), osc: 0, attack: 0, decay: 100, ampEg: 0, filter: 0, sEnd: 127 }; return { v, neutral, part: 0, osc: null, sample: null, vel: 0, bend: 0, on: false }; });
     this.part = Array.from({ length: 16 }, () => ({ osc: 501, type: 0, edit: 0, ifxEdit: 100, level: 0, want: 0, c: 0.96, g: 1, r: 0, left: 0.7, right: 0.7, gl: 0.7, gr: 0.7, ifx: 0, send: 0, svf: new Svf(), lad: new Ladder(), sum: 0, busy: 0 }));
     this.unit = new Array(33).fill(0); this.fx = Array.from({ length: 33 }, () => new Float32Array(32)); this.p = { ...newPattern(), mfx: 1, mfxOn: 0 };
-    this.queue = []; this.clock = -1; this.out = [0, 0]; this.vol = 1; this.peak = [0, 0]; this.n = 0; this.report = () => {};
+    this.queue = []; this.clock = -1; this.lead = LEAD; this.out = [0, 0]; this.vol = 1; this.peak = [0, 0]; this.n = 0; this.report = () => {};
   }
   message(d) {
     if (d.sample) { const s = d.sample; let data = s.pcm; if (s.stereo) { data = new Int16Array(s.pcm.length >> 1); for (let i = 0; i < data.length; i++) data[i] = (s.pcm[2 * i] + s.pcm[2 * i + 1]) / 2; } this.samples.set(s.slot, { rate: s.rate, data, scale: s.gain / 32768, ...(s.loop >= 0 ? { loop: s.stereo ? s.loop >> 1 : s.loop } : {}) }); return; }
     if (d.reset) { this.queue = []; this.clock = -1; for (const v of this.voice) { v.on = false; v.v.gate = 0; } return; }
     if (d.heads) this.heads(d.heads);
     const e = d.events; for (let i = 0; i < e.length; i += 6) this.queue.push(e.subarray(i, i + 6));
-    const want = d.now / 1000 - LEAD; if (this.clock < 0 || Math.abs(want - this.clock) > 0.08) this.clock = want; else this.clock += (want - this.clock) * 0.02;
+    // a device that stalls sends late: then the sound runs a little further behind (up to 0.3 s), so the beat stays even instead of jumping
+    const at = d.now / 1000, late = this.clock - at + 0.01; if (this.clock >= 0 && late > 0 && late < 0.4) this.lead = Math.min(0.3, this.lead + Math.max(0.02, late)); else this.lead = Math.max(LEAD, this.lead - 0.000005);
+    const want = at - this.lead, off = want - this.clock; if (this.clock < 0 || Math.abs(off) > 0.4) this.clock = want; else this.clock += off * 0.01;
   }
   heads(h) {
     const v = new DataView(h.buffer, h.byteOffset);

@@ -14,10 +14,17 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha 0.3.0.7. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
+> **Alpha 0.3.0.8. Startet im Firmware-Emulator, lief aber noch auf keinem Gerät.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 ## Update News
+
+**0.3.0.8 Alpha** (24. Dezember 2026)
+
+- Behoben: WASP 303 und EUCLID brachen bei Patterns mit mehreren Takten mit FUEL oder TIME ab, wenn du am Hauptrad gedreht hast
+- Neu im Baukasten: Alles auf die SD-Karte. Legt KORG/wasptribe an und packt Firmware, Samples und Patterns hinein
+- Der Emulator braucht deutlich weniger Rechenleistung. Vorher lief der Beat auf langsamen Geräten mal schneller, mal langsamer, obwohl die BPM-Zahl stimmte
+- Der Emulator sagt Bescheid, wenn dein Gerät nicht mitkommt
 
 **0.3.0.7 Alpha** (24. Dezember 2026), neues Menü und EUCLID
 

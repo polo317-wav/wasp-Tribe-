@@ -40,6 +40,7 @@ function heard(m) {
   if (m.heads) { last.heads = m.heads; last.steps = m.steps; chosen = m.part; knobs(); }
   if (m.flash) keep("flash", m.flash);
   if (m.off) { off(); say("Ausgeschaltet."); }
+  if (m.slow !== undefined) say(m.slow > 0.04 ? `Dein Gerät ist gerade zu langsam: Der Beat läuft nur mit etwa ${Math.round((1 - m.slow) * 100)} % Tempo, die BPM-Zahl stimmt trotzdem. Hilft oft: Stromsparmodus aus, andere Tabs und Apps schließen.` : "Läuft wieder mit vollem Tempo.");
   if (m.failed) { const fresh = !ready; off(); say(`Angehalten: ${m.failed}`); if (fresh && /SYSTEM\.VSB/.test(m.failed)) { keep("vsb"); $("need").hidden = false; $("need").children[1].textContent = m.failed; } }
 }
 const demo = () => { if (ready) worker.postMessage({ program: DEMO }); };

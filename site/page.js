@@ -61,7 +61,7 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
   $("psave").onclick = async () => {
     try {
       const data = new Blob([buildSampleFile(list)], { type: "application/octet-stream" }), done = `Gespeichert. Datei nach KORG/wasptribe/Sample/ auf die Karte legen, die alte vorher sichern, neu einschalten.`;
-      const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = "e2sSample.all"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
+      const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = "e2sSample.all"; a.click(); window.waspPacked = data; dispatchEvent(new Event("wasp-packed")); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
       say(done);
     } catch (e) { say(`Nicht gespeichert: ${e.message ?? e}`); }
   };
