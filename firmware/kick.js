@@ -1,5 +1,5 @@
 // WASP KICK: ein Part wird zur Kick. PUNCH und TIME sind sein MOD DEPTH und MOD SPEED, denn solange die Kick an ist, traegt er die Modulation 8,
-// deren Datensatz hier gebaut wird: eine schnelle Huellkurve auf Pitch und Pegel, daneben MOD 2 mit eigenem Tempo. TAP: MOD 2 und FX, der zweite
+// deren Datensatz hier gebaut wird: eine schnelle Huellkurve auf Pitch und Pegel, daneben MOD 2 mit eigenem Tempo. TAP: MOD 2 und IFX 2, der zweite
 // Insert-Effekt (nach dem Einschalten immer aus). EDIT waehlt die Kachel, das Hauptrad aendert sie. Der Maschinenteil: firmware/wasp_kick.s.
 korg.app("WASP KICK", "TOOLS");
 
@@ -178,6 +178,12 @@ function head() {
   korg.display.rect(0, 36, 128, 1);
 }
 
+function fxName(x) {
+  if (taken()) korg.display.text("303", x + 2, 51);
+  else if (fits(kind) == 0) korg.display.text("---", x + 2, 51);
+  else korg.display.text(kind == 0 ? "OFF" : kind == 1 ? "DRIVE" : kind == 2 ? "LOUD" : kind == 3 ? "EQ" : kind == 4 ? "LPF" : kind == 5 ? "HPF" : "BPF", x, 51);
+}
+
 function drawSound() {
   korg.display.text("KICK", 2, 11);
   korg.display.text(busy == 1 ? "303" : mine() ? "ON" : "OFF", 3, 24);
@@ -196,9 +202,8 @@ function drawSound() {
   korg.display.text("DRIVE", 66, 38);
   if (fits(1)) round(6, kind == 1 ? amount : 0, 10);
   else korg.display.text("---", 67, 51);
-  korg.display.text("IFX", 99, 38);
-  if (korg.parts[part].ifxOn == 1) korg.display.number(korg.parts[part].ifxType + 1, 99, 51);
-  else korg.display.text("OFF", 99, 51);
+  korg.display.text("IFX 2", 98, 38);
+  fxName(98);
   if (mine()) inv(0, 21, 18, 13);
 }
 
@@ -212,10 +217,8 @@ function drawMore() {
   else korg.display.textNumber("1/", 1 << rate, 66, 24);
   korg.display.text("AMT", 99, 11);
   round(3, swing, 10);
-  korg.display.text("FX", 2, 38);
-  if (taken()) korg.display.text("303", 3, 51);
-  else if (fits(kind) == 0) korg.display.text("---", 3, 51);
-  else korg.display.text(kind == 0 ? "OFF" : kind == 1 ? "DRIVE" : kind == 2 ? "LOUD" : kind == 3 ? "EQ" : kind == 4 ? "LPF" : kind == 5 ? "HPF" : "BPF", 1, 51);
+  korg.display.text("IFX 2", 1, 38);
+  fxName(1);
   korg.display.text(kind == 3 ? "BASS" : kind > 3 ? "RESO" : "AMT", 35, 38);
   round(5, amount, 10);
   korg.display.text(kind == 3 ? "HIGH" : kind > 3 ? "FREQ" : "TONE", 66, 38);
@@ -292,15 +295,12 @@ function preset() {
   mod = 2;
 }
 
-function turnIfx(d) {
-  let t = korg.parts[part].ifxOn == 1 ? korg.parts[part].ifxType + 1 + d : d > 0 ? korg.parts[part].ifxType + 1 : 0;
-  if (t < 1) korg.parts[part].ifxOn = 0;
-  else if (t <= 100) {
-    korg.parts[part].ifxOn = 1;
-    korg.display.popups(1);
-    korg.parts[part].ifxType = t - 1;
-    korg.display.popups(0);
-  }
+function turnKind(d) {
+  let k = kind + d;
+  while (k > 0 && k < 7 && fits(k) == 0) k += d;
+  if (k < 0 || k > 6) return;
+  kind = k;
+  wantFx();
 }
 
 function turnSound(d, far) {
@@ -316,7 +316,7 @@ function turnSound(d, far) {
     kind = amount > 0 ? 1 : 0;
     wantFx();
   }
-  if (cell == 7) turnIfx(d);
+  if (cell == 7 && !taken()) turnKind(d);
 }
 
 function turnMore(d) {
@@ -330,12 +330,7 @@ function turnMore(d) {
     mod = 3;
     return;
   }
-  if (cell == 4) {
-    let k = kind + d;
-    while (k > 0 && k < 7 && fits(k) == 0) k += d;
-    if (k < 0 || k > 6) return;
-    kind = k;
-  }
+  if (cell == 4) { turnKind(d); return; }
   if (cell == 5) amount = to(amount, d, 0, 10);
   if (cell == 6) tint = to(tint, d * 4, 0, 127);
   if (cell == 7) loud = to(loud, d, 0, 10);

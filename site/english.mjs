@@ -5,6 +5,7 @@
  */
 export const TEXTS = {
   // the menu and the film
+  "IFX 2 steht jetzt auf der ersten Seite von WASP 303 und WASP KICK und stellt den zweiten Effekt ein. Vorher war die Kachel IFX dort nur der normale Insert-Effekt noch einmal. Der heißt auf der FX-Seite der 303 jetzt IFX 1": "IFX 2 is now on the first page of WASP 303 and WASP KICK and sets the second effect. The IFX tile there used to be just the normal insert effect again. On the 303's FX page that one is now called IFX 1",
   "Behoben: Der zweite Effekt in WASP KICK ließ sich auf dem Part der laufenden WASP 303 drehen, tat dort aber nichts. Die Seite zeigt jetzt 303, damit du einen anderen Part nimmst oder MODE ausschaltest": "Fixed: the second effect in WASP KICK could be turned on the part of a running WASP 303 but did nothing there. The page now says 303, so you pick another part or switch MODE off",
   "Behoben: Im Emulator folgt der zweite Effekt jetzt auch bei LOUD und EQ seinen eigenen Reglern": "Fixed: in the emulator, LOUD and EQ as second effect now follow their own dials",
   "Behoben: Auf den WASP-Seiten waren die Tasten gesperrt, wer im SEQUENCER war, kam ohne EXIT nicht mehr heraus. Pad-Modi, Filtertasten, Takte, PART und SHIFT gehen jetzt auch dort": "Fixed: the WASP pages blocked the keys, so once in SEQUENCER only EXIT led out. Pad modes, filter keys, bars, PART and SHIFT now work there too",
@@ -13,9 +14,9 @@ export const TEXTS = {
   "Mehr Effektpaare: Die zweite Stufe der Insert-Effekte hat jetzt eigenen Speicher, ein Umbau von BLECHTRIBE. In WASP 303 und WASP KICK gehen LOUD, EQ und die Filter damit auch hinter Distortion. Nur hinter dem Ring Modulator geht nichts": "More effect pairs: the second stage of the insert effects now has memory of its own, a change by BLECHTRIBE. In WASP 303 and WASP KICK, LOUD, EQ and the filters now work behind distortion too. Only behind the Ring Modulator nothing does",
   "Der Reiter Wellenform ist raus": "The waveform tab is gone",
   "Testversion, 25. Dezember 2026. Stabil bleibt 0.3.0.9.": "Test version, 25 December 2026. 0.3.0.9 stays the stable one.",
-  "WASP KICK formt die Kick eines Parts. Neu in der Testversion 0.3.1.3.": "WASP KICK shapes the kick of one part. New in test version 0.3.1.3.",
+  "WASP KICK formt die Kick eines Parts. Neu in der Testversion 0.3.1.4.": "WASP KICK shapes the kick of one part. New in test version 0.3.1.4.",
   "TAP zeigt die zweite Modulation und den zweiten Effekt der Kick.": "TAP shows the kick's second modulation and second effect.",
-  "Seite WASP KICK mit Kick, Part, Type, Punch, Time, Tail, Drive und IFX": "WASP KICK page with kick, part, type, punch, time, tail, drive and IFX",
+  "Seite WASP KICK mit Kick, Part, Type, Punch, Time, Tail, Drive und IFX 2": "WASP KICK page with kick, part, type, punch, time, tail, drive and IFX 2",
   "Zweite Seite von WASP KICK mit zweiter Modulation und zweitem Effekt": "Second page of WASP KICK with the second modulation and second effect",
   "Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.": "Gabber, tribe and acid for the Electribe 2 Sampler. With a 303 of its own, playable in your browser.",
   "Alpha: Die Firmware wird noch getestet": "Alpha: the firmware is still being tested",
@@ -52,8 +53,8 @@ export const TEXTS = {
   "Alle Seiten in einer Liste, die Werte stehen gleich daneben.": "Every page in one list, with the values right beside it.",
   "Noten, Slides und Accents der 303 setzt du mit den Pads.": "You set the 303's notes, slides and accents with the pads.",
   "Menü der Seite": "The site's menu",
-  "Seite WASP 303 mit Mode, Part, Glide, Accent, Sound, Line, FX und IFX": "WASP 303 page with mode, part, glide, accent, sound, line, FX and IFX",
-  "FX-Seite von WASP 303 mit Type, Amount, Tone, Volume, Sweep, Time, Random und IFX": "FX page of WASP 303 with type, amount, tone, volume, sweep, time, random and IFX",
+  "Seite WASP 303 mit Mode, Part, Glide, Accent, Sound, Line, FX und IFX 2": "WASP 303 page with mode, part, glide, accent, sound, line, FX and IFX 2",
+  "FX-Seite von WASP 303 mit IFX 2, Amount, Tone, Volume, Sweep, Time, Random und IFX 1": "FX page of WASP 303 with IFX 2, amount, tone, volume, sweep, time, random and IFX 1",
   "Die Wespe tanzt auf dem Display": "The wasp dances on the display",
   "Das Menü mit den Seiten von Wasptribe": "The menu with Wasptribe's pages",
   // top, alpha, hero

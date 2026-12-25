@@ -14,7 +14,7 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: 0.3.1.3, nur im Firmware-Emulator geprüft.** `npm run firmware` gibt nur eine Datei
+> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: 0.3.1.4, nur im Firmware-Emulator geprüft.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.
@@ -31,12 +31,13 @@ Start mit EXIT und der Weg zurück zu Korgs Original, und Tests auf mehr als ein
 
 ## Update News
 
-**0.3.1.3, Testversion** (25. Dezember 2026)
+**0.3.1.4, Testversion** (25. Dezember 2026)
 
 - WASP KICK, neuer Reiter im Menü: macht aus einem Part eine Kick, mit PUNCH, TIME und TAIL, einer zweiten Modulation und einem zweiten Insert-Effekt. TRIBE, GABBER, FRENCH und HARDTEK geben Startwerte
 - Mehr Effektpaare: Die zweite Stufe der Insert-Effekte hat jetzt eigenen Speicher, ein Umbau von BLECHTRIBE. In WASP 303 und WASP KICK gehen LOUD, EQ und die Filter damit auch hinter Distortion. Nur hinter dem Ring Modulator geht nichts
 - Der Reiter Wellenform ist raus
 - Behoben: Auf den WASP-Seiten waren die Tasten gesperrt, wer im SEQUENCER war, kam ohne EXIT nicht mehr heraus. Pad-Modi, Filtertasten, Takte, PART und SHIFT gehen jetzt auch dort
+- IFX 2 steht jetzt auf der ersten Seite von WASP 303 und WASP KICK und stellt den zweiten Effekt ein. Vorher war die Kachel IFX dort nur der normale Insert-Effekt noch einmal. Der heißt auf der FX-Seite der 303 jetzt IFX 1
 - Behoben: Der zweite Effekt in WASP KICK ließ sich auf dem Part der laufenden WASP 303 drehen, tat dort aber nichts. Die Seite zeigt jetzt 303, damit du einen anderen Part nimmst oder MODE ausschaltest
 - Behoben: Im Emulator folgt der zweite Effekt jetzt auch bei LOUD und EQ seinen eigenen Reglern
 - Webseite: Stabile Version und Testversion stehen getrennt, dazu Knöpfe für Fehler und Tests am Gerät
@@ -156,7 +157,7 @@ Im Menü WASP steht hinter CUSTOMIZATION der Reiter **WASP 303**, ENTER öffnet 
 | SOUND | stellt den Part auf SAW oder PULSE mit Acid LPF, einstimmig |
 | LINE | jede Raste würfelt eine neue Linie über die Steps des Parts. Zurückdrehen holt die vorige, am Ende deine alten Steps. Das geht, bis du die Seite schließt |
 | FX | das Rad oder TAP öffnet die Seite für Effekte |
-| IFX | der Insert-Effekt des Parts, wie das Rad IFX TYPE. Ganz links ist er aus |
+| IFX 2 | der zweite Effekt, hinter dem Insert-Effekt: OFF, DRIVE, LOUD, EQ, LPF, HPF, BPF. Seine Werte stehen auf der FX-Seite |
 
 **TAP** blättert durch vier weitere Seiten und zurück: FX, NOTES, SLIDE und ACCENT.
 
@@ -164,20 +165,20 @@ Im Menü WASP steht hinter CUSTOMIZATION der Reiter **WASP 303**, ENTER öffnet 
 
 | Kachel auf FX | Wirkung |
 |---|---|
-| TYPE | der eigene Effekt der 303, hinter dem Insert-Effekt: DRIVE (Verzerrer), LOUD (Limiter mit Röhre), EQ, LPF, HPF, BPF. `---` heißt: Hier geht keiner, weil der Insert-Effekt der Ring Modulator ist oder schon zwei Stufen hat |
+| IFX 2 | derselbe zweite Effekt wie auf der ersten Seite, hinter dem Insert-Effekt: DRIVE (Verzerrer), LOUD (Limiter mit Röhre), EQ, LPF, HPF, BPF. `---` heißt: Hier geht keiner, weil der Insert-Effekt der Ring Modulator ist oder schon zwei Stufen hat |
 | AMT, BASS, RESO | wie stark: Verzerrung, Bass beim EQ, Resonanz beim Filter |
 | HIGH, FREQ | Höhen beim EQ, Frequenz beim Filter |
 | VOL | Lautstärke hinter DRIVE, LOUD und EQ |
 | SWEEP | 0 bis 10: der Cutoff geht Note für Note auf und wieder zu |
 | TIME | in 4, 8, 16, 32 oder 64 Noten |
 | RAND | 0 bis 10: jede Note bekommt einen etwas anderen Cutoff |
-| IFX | der Insert-Effekt, wie auf der ersten Seite |
+| IFX 1 | der normale Insert-Effekt des Parts, wie das Rad IFX TYPE. Ganz links ist er aus |
 
 Der Effekt nutzt die freie zweite Stufe des Insert-Effekts, mit Bausteinen und Werten, die Korg oder BLECHTRIBE dort selbst einsetzen. Die
 Presets bleiben unverändert. Bis 0.3.0.9 teilten sich beide Stufen Speicher, darum stürzten Limiter oder Filter hinter Distortion ab. Ab 0.3.1.0
 hat die zweite Stufe eigenen, mit dem Umbau `stage2-memory` von [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe). Dort liefen so bis auf den Ring Modulator alle
 Paare in der Simulation und einige am Gerät, in Wasptribe ist es am Gerät noch nicht geprüft. Bleibt der Ton weg, hilft Aus- und Einschalten,
-danach steht TYPE wieder auf OFF. SWEEP, TIME und RAND bleiben auf der Karte. Sie ändern nur, was klingt: im Pattern steht weiter dein eigener Cutoff.
+danach steht IFX 2 wieder auf OFF. SWEEP, TIME und RAND bleiben auf der Karte. Sie ändern nur, was klingt: im Pattern steht weiter dein eigener Cutoff.
 
 Auf den drei Step-Seiten:
 
@@ -202,7 +203,7 @@ sie, **TAP** wechselt zwischen den zwei Seiten.
 | TIME | wie schnell, derselbe Wert wie MOD SPEED |
 | TAIL | der Schwanz, derselbe Wert wie DECAY |
 | DRIVE | Verzerrer hinter dem Insert-Effekt, 0 ist aus |
-| IFX | der Insert-Effekt des Parts |
+| IFX 2 | der zweite Insert-Effekt: OFF, DRIVE, LOUD, EQ, LPF, HPF, BPF. Den ersten stellt das Rad IFX TYPE |
 
 | Kachel auf Seite 2 | Wirkung |
 |---|---|
@@ -210,11 +211,11 @@ sie, **TAP** wechselt zwischen den zwei Seiten.
 | SHAPE | EG (Hüllkurve, so schnell wie TIME) oder SINE, TRI, SAW, SQR, S+H |
 | RATE | Tempo der Welle, 1/1 bis 1/64, unabhängig von TIME |
 | AMT | Stärke, -10 bis 10 |
-| FX, AMT, TONE, VOL | der zweite Insert-Effekt, wie auf der FX-Seite von WASP 303 und mit derselben Sperre |
+| IFX 2, AMT, TONE, VOL | der zweite Insert-Effekt, wie auf der FX-Seite von WASP 303 und mit derselben Sperre |
 
 Solange die Kick an ist, trägt ihr Part die Modulation 8 (EG+ BPM Pitch), und WASP KICK ersetzt diese im Speicher durch die eigene. Benutzt ein
 anderer Part auch Modulation 8, klingt er ebenfalls so. WRITE speichert PUNCH, TIME und TAIL mit dem Pattern. Ein Pattern, dessen Part
-Modulation 8 nicht trägt, hat keine Kick. MOD 2 und TYPE gelten für alle Patterns und bleiben auf der Karte, der FX ist nach dem Einschalten
+Modulation 8 nicht trägt, hat keine Kick. MOD 2 und TYPE gelten für alle Patterns und bleiben auf der Karte, IFX 2 ist nach dem Einschalten
 aus. Die Startwerte sind geschätzt und nicht am Gerät gehört.
 
 ### EUCLID

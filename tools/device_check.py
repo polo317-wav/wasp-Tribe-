@@ -274,14 +274,22 @@ dev.m.uc.hook_del(hook)
 stage = lambda n: (lambda b: (b[0], b[3], b[5]))(dev.read(0xC03478A8 + n * 0x72, 6))
 ifx = lambda: (byte(0x20), byte(0x21))
 cutoff = lambda: dev.read(dev.u32(0xC0348930) + 0x23, 1)[0]
-screen(7)
+screen(7)                                             # IFX 2 on the first page: the second effect, not the part's own insert effect
+had1 = ifx()[1]
+dev.turn(1, wait=0.6)
+picture(dev, "wasp303_ifx2")
+check("IFX 2 on the first page sets the second effect and leaves the insert effect's type", ifx() == (1, had1) and stage(1)[0] == 0x10, (ifx(), had1, stage(1)))
+dev.turn(-1, wait=0.6)
+check("and takes it out again", stage(1)[0] == 0, stage(1))
+mc.press(dev, KEYS["tap"], wait=0.3)
+mc.press(dev, "edit_prev", wait=0.15)                 # IFX 1
 while ifx() != (1, 2):                                # IFX 3, Distortion
     was = ifx()
     dev.turn(1 if was[0] == 0 or was[1] < 2 else -1, wait=0.15)
     if ifx() == was and was[0]:
         break
-check("IFX on the page sets the part's insert effect", ifx() == (1, 2) and stage(0)[0] == 0x0F, (ifx(), stage(0)))
-mc.press(dev, KEYS["tap"], wait=0.3)
+check("IFX 1 on the FX page sets the part's insert effect", ifx() == (1, 2) and stage(0)[0] == 0x0F, (ifx(), stage(0)))
+mc.press(dev, "edit_next", wait=0.15)                 # IFX 2
 check("without an effect its second stage is empty", stage(1)[0] == 0, stage(1))
 # with memory of its own for stage 2 (stage2-memory) every unit may stand behind every other but the ring modulator (0x16)
 own = {i: dev.read(0xC00A80F0 + i * 0x20C + 372, 1)[0] for i in range(100)}
@@ -408,6 +416,13 @@ for _ in range(5):
 dev.run(0.5)
 picture(dev, "kick_drive")
 check("KICK DRIVE sits behind the insert effect of part 2 only", stage(3)[0] == 0x10, (stage(2), stage(3)))
+own2 = kb(0x21)
+mc.press(dev, "edit_next", wait=0.12)                 # IFX 2
+dev.turn(1, wait=0.6)
+picture(dev, "kick_ifx2")
+check("KICK IFX 2 on the first page: LOUD, and the insert effect's type stays", stage(3)[0] == 5 and kb(0x21) == own2, (stage(3), kb(0x21), own2))
+dev.turn(-1, wait=0.6)
+check("and back to DRIVE", stage(3)[0] == 0x10, stage(3))
 mc.press(dev, KEYS["tap"], wait=0.2)
 for _ in range(3):
     dev.turn(1, wait=0.1)                             # MOD 2 on the filter

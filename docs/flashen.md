@@ -1,6 +1,6 @@
 # Wasptribe aufspielen und zurück
 
-**Eigene Gefahr.** Wasptribe ist eine Alpha und läuft bisher auf einer einzigen echten Electribe (stabil: 0.3.0.9). Die Testversion 0.3.1.3 ist nur im Firmware-Emulator geprüft. Der Start mit EXIT und der Rückweg sind am Gerät noch nicht bestätigt. Eine Firmware, die nicht startet, kann das Gerät
+**Eigene Gefahr.** Wasptribe ist eine Alpha und läuft bisher auf einer einzigen echten Electribe (stabil: 0.3.0.9). Die Testversion 0.3.1.4 ist nur im Firmware-Emulator geprüft. Der Start mit EXIT und der Rückweg sind am Gerät noch nicht bestätigt. Eine Firmware, die nicht startet, kann das Gerät
 unbrauchbar machen, bis man es über JTAG rettet.
 
 ## Vorher

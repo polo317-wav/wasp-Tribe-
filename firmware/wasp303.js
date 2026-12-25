@@ -207,13 +207,14 @@ function round(i, v, most) {
   korg.display.number(v, x + 14, y + 4);
 }
 
-function fxName() {
-  if (fits(kind) == 0) { korg.display.text("---", 3, 24); return; }
-  korg.display.text(kind == 0 ? "OFF" : kind == 1 ? "DRIVE" : kind == 2 ? "LOUD" : kind == 3 ? "EQ" : kind == 4 ? "LPF" : kind == 5 ? "HPF" : "BPF", kind == 1 ? 1 : 3, 24);
+// IFX 2 ist unser Effekt hinter dem Insert-Effekt, IFX 1 der Insert-Effekt des Parts, wie am Rad IFX TYPE
+function fxName(x, y) {
+  if (fits(kind) == 0) { korg.display.text("---", x + 2, y); return; }
+  korg.display.text(kind == 0 ? "OFF" : kind == 1 ? "DRIVE" : kind == 2 ? "LOUD" : kind == 3 ? "EQ" : kind == 4 ? "LPF" : kind == 5 ? "HPF" : "BPF", x, y);
 }
 
 function drawIfx() {
-  korg.display.text("IFX", 99, 38);
+  korg.display.text("IFX 1", 98, 38);
   if (korg.parts[part].ifxOn == 1) korg.display.number(korg.parts[part].ifxType + 1, 99, 51);
   else korg.display.text("OFF", 99, 51);
 }
@@ -225,8 +226,8 @@ function mark(i) {
 function drawFx() {
   korg.display.text("FX", 60, 1);
   grid();
-  korg.display.text("TYPE", 2, 11);
-  fxName();
+  korg.display.text("IFX 2", 1, 11);
+  fxName(1, 24);
   korg.display.text(kind == 3 ? "BASS" : kind > 3 ? "RESO" : "AMT", 35, 11);
   round(1, amount, 10);
   korg.display.text(kind == 3 ? "HIGH" : kind > 3 ? "FREQ" : "TONE", 66, 11);
@@ -299,7 +300,8 @@ function draw() {
   else korg.display.number(nr, 35, 51);
   korg.display.text("FX", 67, 38);
   korg.display.text("TAP", 67, 51);
-  drawIfx();
+  korg.display.text("IFX 2", 98, 38);
+  fxName(98, 51);
   if (on == 1) inv(0, 21, 18, 13);
   mark(row);
 }
@@ -404,6 +406,15 @@ function to(v, d, most) {
 }
 
 // Der Effekt sitzt hinter dem Insert-Effekt des Parts und braucht ihn eingeschaltet
+function turnKind(d) {
+  let k = kind + d;
+  while (k > 0 && k < 7 && fits(k) == 0) k += d;
+  if (k < 0 || k > 6) return;
+  kind = k;
+  if (kind > 0) { if (korg.parts[part].ifxOn == 0) korg.parts[part].ifxOn = 1; if (on == 0) start(); }
+  load = 6;
+}
+
 function fxTurn(d) {
   if (cell == 7) { turnIfx(d); return; }
   if (cell > 3) {
@@ -414,13 +425,7 @@ function fxTurn(d) {
     if (on == 0) start();
     return;
   }
-  if (cell == 0) {
-    let k = kind + d;
-    while (k > 0 && k < 7 && fits(k) == 0) k += d;
-    if (k < 0 || k > 6) return;
-    kind = k;
-    if (kind > 0) { if (korg.parts[part].ifxOn == 0) korg.parts[part].ifxOn = 1; if (on == 0) start(); }
-  }
+  if (cell == 0) { turnKind(d); return; }
   if (cell == 1) amount = to(amount, d, 10);
   if (cell == 2) tint = to(tint, d * 4, 127);
   if (cell == 3) loud = to(loud, d, 10);
@@ -440,7 +445,7 @@ korg.onEvent("encoder", (index, delta) => {
   if (row == 4) { wave += d; if (wave < 1) wave = 1; if (wave > 2) wave = 2; saw = 1; }
   if (row == 5) { line(d); if (nr > 0) start(); }
   if (row == 6) { flip(1); return; }
-  if (row == 7) turnIfx(d);
+  if (row == 7) turnKind(d);
   setup();
   show();
 });
