@@ -3,6 +3,7 @@
 the yellow light, and that a card BLECHTRIBE was used with (its plugins) goes on working.
     .upstream/tools/emu/.venv/bin/python tools/device_check.py dist/SYSTEM.VSB samples.all e2sPlugin.all [PICTURES]"""
 import json
+import re
 import struct
 import sys
 from pathlib import Path
@@ -208,11 +209,53 @@ dev.turn(1, wait=0.2)
 dev.turn(1, wait=0.3)
 check("ROTATE 2 and ACCENT 2", heard_steps() == circle(16, 5, 2, 2) and heard_steps().count(127) == 2, heard_steps())
 picture(dev, "euclid_turned")
+mc.press(dev, "edit_next", wait=0.12)
+mc.press(dev, "edit_next", wait=0.12)                 # BACK
+dev.turn(1, wait=0.4)
+check("BACK gives the old steps back", line() == there)
+dev.turn(-1, wait=0.4)
+check("and to the left the circle again", heard_steps() == circle(16, 5, 2, 2))
+dev.turn(1, wait=0.4)
+
+# LINES, its second page: the table is read from the source, the rules are written down here again
+table = [int(v) for v in re.search(r"const lines = \[(.*?)\];", (ROOT / "firmware/euclid.js").read_text(), re.S)[1].split(",")]
+table = [table[i:i + 16] for i in range(0, 128, 16)]
+root = min((s for s in range(64) if step(s)[0]), default=None)
+root = step(root)[4] - 1
+now_steps = lambda: [(step(s)[4] - 1 - root, step(s)[2] == 127, step(s)[1] > 96) if step(s)[0] else None for s in range(16)]
+written = lambda v: None if v == 0 else (v % 32 - 1, bool(v & 32), v > 63)
 mc.press(dev, KEYS["tap"], wait=0.4)
-check("TAP gives the old steps back", line() == there)
-mc.press(dev, KEYS["tap"], wait=0.4)
-check("and TAP again the circle", heard_steps() == circle(16, 5, 2, 2))
-mc.press(dev, KEYS["tap"], wait=0.4)
+picture(dev, "euclid_lines_off")
+check("LINES leaves the steps alone until the dial turns", line() == there)
+for n in range(8):
+    dev.turn(1, wait=0.6)
+    picture(dev, f"euclid_line_{n + 1}")
+    check(f"LINE {n + 1}: notes, accents and slides as written", now_steps() == [written(v) for v in table[n]], now_steps())
+dev.turn(-1, wait=0.5)
+mc.press(dev, "edit_next", wait=0.12)
+mc.press(dev, "edit_next", wait=0.12)                 # ROTATE
+dev.turn(1, wait=0.6)
+check("ROTATE moves the line by one step", now_steps() == [written(v) for v in table[6][-1:] + table[6][:-1]], now_steps())
+dev.turn(-1, wait=0.5)
+mc.press(dev, "edit_prev", wait=0.12)                 # MODE EUCL
+dev.turn(1, wait=0.6)
+picture(dev, "euclid_line_circle")
+tones, beat_ = [v for v in table[6] if v], circle(16, 5, 2, 2)
+want = []
+for s in range(16):
+    if not beat_[s]:
+        want.append(None)
+        continue
+    v = tones[(s - 2) % 16 * 5 // 16 % len(tones)]
+    want.append((v % 32 - 1, bool(v & 32) or beat_[s] == 127, v > 63 and bool(beat_[(s + 1) % 16])))
+check("MODE EUCL: the line's notes on the circle", now_steps() == want, (now_steps(), want))
+mc.press(dev, KEYS["tap"], wait=0.3)
+dev.turn(1, wait=0.6)                                 # HITS 6
+check("HITS on the first page keeps the line's notes", [bool(v) for v in now_steps()] == [bool(v) for v in circle(16, 6, 2, 2)] and now_steps()[2][0] == tones[0] % 32 - 1, now_steps())
+mc.press(dev, "edit_prev", wait=0.12)
+mc.press(dev, "edit_prev", wait=0.12)                 # BACK
+dev.turn(1, wait=0.5)
+check("BACK gives the old steps back after a line too", line() == there)
 mc.press(dev, "exit", wait=0.6)
 
 # the list of the menu: the row chosen is the band, the text under it dark; the state of the page stays what it was
@@ -486,12 +529,12 @@ for name, page in (("WASP 303", 3), ("WASP KICK", 4), ("EUCLID", 5)):
 bars = dev.read(dev.u32(0xC033E6A4) + 4 + 37, 1)[0]
 dev.call(0xC004A560, dev.u32(0xC033E6A4), 3, 1)      # the pattern's length, as its page sets it
 mc.press(dev, KEYS["play"], wait=0.2)
-for name, page, rows_ in (("WASP 303", 3, 8), ("WASP KICK", 4, 8), ("EUCLID", 5, 5)):
+for name, page, rows_ in (("WASP 303", 3, 8), ("WASP KICK", 4, 8), ("EUCLID", 5, 6)):
     mc.goto_top(dev, page)
     mc.press(dev, "menu", wait=0.8)
     broken = []
     for turn_ in range(3 if name == "WASP 303" else 2):
-        if turn_ == 2:
+        if turn_ == (1 if name == "EUCLID" else 2):
             mc.press(dev, KEYS["tap"], wait=0.4)      # its FX page, eight fields as well
         for row in range(rows_):
             for d in (1, 1, 5, 12, 12, -3, 12, 1, 1, 1):

@@ -22,8 +22,9 @@ function open(which) {
 
 test("both draw, and fit the place in the image", () => {
   for (const which of [0, 1, 2, 3]) assert.ok(open(which).shown.some(Boolean));
-  const sizes = apps().map(([name, source]) => compile(source, { name }).blob.length), kick = sizes.pop(), size = sizes.reduce((n, s) => n + s, 0);
+  const sizes = apps().map(([name, source]) => compile(source, { name }).blob.length), kick = sizes.pop(), wasp = sizes.shift(), size = sizes.reduce((n, s) => n + s, 0);
   assert.ok(size <= 16384, String(size));
+  assert.ok(wasp <= 0x1000, String(wasp));   // and the dancing wasp too (BLECHY_BLOCK)
   assert.ok(kick <= 0x2F00, String(kick));   // WASP KICK has a place of its own (MORE_START)
 });
 
@@ -61,9 +62,12 @@ test("every row, the step page, EXIT and a running sequencer raise no fault", ()
 
 test("EUCLID: every row at both ends, TAP, a part change and a running sequencer raise no fault", () => {
   const d = open(2);
-  for (let row = 0; row < 5; row++) {
-    for (const delta of [-1, 1]) for (let i = 0; i < 40; i++) { d.post("encoder", 0, delta); assert.deepEqual(d.run(2), []); }
-    d.post("buttonPress", KEY.RIGHT);
+  for (let page = 0; page < 2; page++) {
+    for (let row = 0; row < 6; row++) {
+      for (const delta of [-1, 1]) for (let i = 0; i < 40; i++) { d.post("encoder", 0, delta); assert.deepEqual(d.run(2), []); }
+      d.post("buttonPress", KEY.RIGHT);
+    }
+    d.post("buttonPress", KEY.TAP);
   }
   d.post("buttonPress", KEY.TAP); d.post("buttonPress", KEY.TAP);
   for (let s = 0; s < 64; s++) { d.post("step", s); assert.deepEqual(d.run(2), []); }

@@ -14,7 +14,7 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: 0.3.1.5, nur im Firmware-Emulator geprüft.** `npm run firmware` gibt nur eine Datei
+> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: 0.3.1.6, nur im Firmware-Emulator geprüft.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.
@@ -31,12 +31,13 @@ Start mit EXIT und der Weg zurück zu Korgs Original, und Tests auf mehr als ein
 
 ## Update News
 
-**0.3.1.5, Testversion** (25. Dezember 2026)
+**0.3.1.6, Testversion** (25. Dezember 2026)
 
 - WASP KICK, neuer Reiter im Menü: macht aus einem Part eine Kick, mit PUNCH, TIME und TAIL, einer zweiten Modulation und einem zweiten Insert-Effekt. TRIBE, GABBER, FRENCH und HARDTEK geben Startwerte
 - Mehr Effektpaare: Die zweite Stufe der Insert-Effekte hat jetzt eigenen Speicher, ein Umbau von BLECHTRIBE. In WASP 303 und WASP KICK gehen LOUD, EQ und die Filter damit auch hinter Distortion. Nur hinter dem Ring Modulator geht nichts
 - Der Reiter Wellenform ist raus
 - Behoben: Auf den WASP-Seiten waren die Tasten gesperrt, wer im SEQUENCER war, kam ohne EXIT nicht mehr heraus. Pad-Modi, Filtertasten, Takte, PART und SHIFT gehen jetzt auch dort
+- EUCLID hat eine zweite Seite: LINES, mit TAP. Acht Acid-Lines, vier für Tribe und Acidcore, vier für Hard Acid, mit Slides und Accents. MODE LINE spielt sie wie geschrieben, MODE EUCL legt ihre Töne auf deinen EUCLID-Rhythmus. BACK holt die alten Steps zurück, vorher war das TAP
 - IFX 2 kann jetzt auch DIST, COMP, DELAY, CHOR, FLANG, PHASE, TREM, SLICE, CRUSH und EXCIT. DELAY und SLICE laufen im Takt, mit TIME von 1/32 bis 1/4. Gesperrt bleiben der Ring Modulator und Delay, Chorus oder Flanger hintereinander
 - IFX 2 steht jetzt auf der ersten Seite von WASP 303 und WASP KICK und stellt den zweiten Effekt ein. Vorher war die Kachel IFX dort nur der normale Insert-Effekt noch einmal. Der heißt auf der FX-Seite der 303 jetzt IFX 1
 - Behoben: Der zweite Effekt in WASP KICK ließ sich auf dem Part der laufenden WASP 303 drehen, tat dort aber nichts. Die Seite zeigt jetzt 303, damit du einen anderen Part nimmst oder MODE ausschaltest
@@ -236,8 +237,22 @@ aus. Die Startwerte sind geschätzt und nicht am Gerät gehört.
 
 Im Menü WASP hinter WASP KICK. EUCLID verteilt HITS Schläge so gleichmäßig wie möglich auf STEPS Schritte (2 bis 32) und schreibt sie in die
 Steps des gewählten Parts, über das ganze Pattern. ROTATE verschiebt den Anfang, ACCENT betont einen Teil der Schläge, NOTE ist die Tonhöhe.
-EDIT wählt die Zeile, das Hauptrad ändert sie, ein Pad im Modus TRIGGER wählt den Part. **TAP** holt die alten Steps zurück, noch einmal TAP
-den Kreis. Das geht, bis du den Part, das Pattern oder die Seite wechselst.
+EDIT wählt die Zeile, das Hauptrad ändert sie, ein Pad im Modus TRIGGER wählt den Part. **BACK** auf ON holt die alten Steps zurück, auf OFF
+wieder die neuen. Das geht, bis du den Part, das Pattern oder die Seite wechselst.
+
+![Zweite Seite LINES](docs/lib/euclid-lines.png)
+
+**TAP** öffnet die zweite Seite, LINES:
+
+| Zeile | Wirkung |
+|---|---|
+| LINE | acht eigene Acid-Lines: 1 bis 4 Tribe und Acidcore, 5 bis 8 Hard Acid. Bei 0 steht wieder, was vorher da war |
+| MODE | LINE spielt sie wie geschrieben. EUCL nimmt nur ihre Töne und legt sie der Reihe nach auf den Rhythmus der ersten Seite |
+| ROTATE | verschiebt die Line um Steps, bei EUCL den Ton, mit dem sie anfängt |
+| NOTE | Grundton, wie auf der ersten Seite |
+| BACK | ON holt die alten Steps zurück |
+
+Slides und Accents klingen nach 303, wenn auf demselben Part WASP 303 läuft: Sie macht aus ihnen Glide und Betonung.
 
 ### Zu den Filtern
 

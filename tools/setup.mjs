@@ -65,17 +65,24 @@ export const EDITS = [
     ["/ 'blechy-block.hex'", "/ 'wespe-block.hex'", 1],   // our dancing wasp in Blechy's place
     ["    block=blechy_block() if blechy is None else blechy\n", `    block=blechy_block() if blechy is None else blechy
     blechy_size=len(block)
-    block+=bytes.fromhex(BLECHY_FILE.with_name('wasp303-block.hex').read_text())
-    euclid_at=len(block)
-    block+=bytes.fromhex(BLECHY_FILE.with_name('euclid-block.hex').read_text())\n    kick=bytes.fromhex(BLECHY_FILE.with_name('kick-block.hex').read_text())   # the first place is full: WASP KICK has the second code area\n    if len(kick)%4 or MORE_START+len(kick)>MORE_END:\n        raise ValueError('WASP KICK does not fit its place in the image')\n`, 1],
-    ["vm.sections+hooks.sections+[(BLECHY_BLOCK,block)]", "vm.sections+hooks.sections+[(MORE_START,kick),(BLECHY_BLOCK,block)]", 1],
+    wasp=bytes.fromhex(BLECHY_FILE.with_name('wasp303-block.hex').read_text())
+    euclid_at=len(wasp)
+    wasp+=bytes.fromhex(BLECHY_FILE.with_name('euclid-block.hex').read_text())
+    if len(wasp)%4 or WASP_AREA+len(wasp)>WASP_AREA_END:
+        raise ValueError('WASP 303 and EUCLID do not fit their place in the image')\n    kick=bytes.fromhex(BLECHY_FILE.with_name('kick-block.hex').read_text())   # the first place is full: WASP KICK has the second code area\n    if len(kick)%4 or MORE_START+len(kick)>MORE_END:\n        raise ValueError('WASP KICK does not fit its place in the image')\n`, 1],
+    ["vm.sections+hooks.sections+[(BLECHY_BLOCK,block)]", "vm.sections+hooks.sections+[(WASP_AREA,wasp),(MORE_START,kick),(BLECHY_BLOCK,block)]", 1],
+    // the dancing wasp lies at the end of the runtime's code area, its old place belongs to WASP 303 and EUCLID. It has to stay below them: the hooks tell it by its address
+    ["BLECHY_BLOCK = 0xC0184000", "BLECHY_BLOCK = 0xC016F000\nWASP_AREA = 0xC0184000\nWASP_AREA_END = 0xC0188000", 1], ["BLECHY_BLOCK_END = 0xC0188000", "BLECHY_BLOCK_END = 0xC0170000", 1],
+    ["origin+len(first)>MORE3_END:", "origin+len(first)>BLECHY_BLOCK:", 1],
+    ["(BLECHY_BLOCK,BLECHY_BLOCK+len(self.sections[-1][1]))]:", "(WASP_AREA,WASP_AREA+len(self.sections[-3][1])),(BLECHY_BLOCK,BLECHY_BLOCK+len(self.sections[-1][1]))]:", 1],
+    ["area(layout['codeEnd'],MORE3_END-layout['codeEnd'],", "area(layout['codeEnd'],BLECHY_BLOCK-layout['codeEnd'],", 1],
     // the loader checks it at power-on like the block beside Blechy's, and like that one not with EXIT held
-    ["        vm=self.sections[0]\n        spans.append(", "        block=self.sections[-2]\n        spans.append((block[0],block[0]+len(block[1]),'Der Block von WASP KICK liegt im Abbild wie der von Blechy: derselbe Lader prüft ihn (Prüfsumme, Befehle) und liest seine Konstanten, sobald das Menü scharf ist.'))\n        vm=self.sections[0]\n        spans.append(", 1],
+    ["        vm=self.sections[0]\n        spans.append(", "        block=self.sections[-3]\n        spans.append((block[0],block[0]+len(block[1]),'Die Bloecke von WASP 303 und EUCLID liegen im Abbild wie der von Blechy: derselbe Lader prueft sie und liest ihre Konstanten, sobald das Menue scharf ist.'))\n        block=self.sections[-2]\n        spans.append((block[0],block[0]+len(block[1]),'Der Block von WASP KICK liegt im Abbild wie der von Blechy: derselbe Lader prüft ihn (Prüfsumme, Befehle) und liest seine Konstanten, sobald das Menü scharf ist.'))\n        vm=self.sections[0]\n        spans.append(", 1],
     ["            area(MORE_START,MORE_END-MORE_START,'the second code area of the runtime, empty since its code moved to MORE3_START, kept free as a reserve'", "            area(MORE_START+len(self.sections[-2][1]),MORE_END-MORE_START-len(self.sections[-2][1]),'the rest of the second code area of the runtime behind WASP KICK, kept free as a reserve'", 1],
     ["SITES = (", "SITES = ((0xC005AD44,0xE92D4FF0,'w3_note_on'),(0xC003ED94,0xEBFFFE67,'w3_stage2'),(0xC008552C,0xE59F00B0,'wm_title'),\n         ", 1],
     ["'script_timer.s','script_led.s']", "'script_timer.s','script_led.s']+([] if build == 'synth' else ['wasp_glue.s','wasp_keys.s','wasp_303.s','wasp_kick.s','wasp_menu.s'])", 1],
     ["            ('script_save_hook',", "            ('w3_stage2','w3_fits','Die Laderoutine fuer Insert-Effekte laeuft beim Start fuer jeden Part. Solange WASP 303 aus ist, fragt der Teil nur wie Korgs Befehl nach dem Datensatz.'),\n            ('wm_title','wm_title_end','Der Balken hinter dem Titel: Korgs Textfeld zeichnet auch beim Start mit gehaltenen Tasten. Der Teil dreht nur Pixel im Displaybild um und haelt alle Register.'),\n            ('script_save_hook',", 1],
-    [".equ BLECHY_SIZE, {len(block)}\\n", ".equ BLECHY_SIZE, {blechy_size}\\n.equ WASP_BLOCK, {BLECHY_BLOCK+blechy_size}\\n.equ WASP_SIZE, {euclid_at-blechy_size}\\n.equ EUCLID_BLOCK, {BLECHY_BLOCK+euclid_at}\\n.equ EUCLID_SIZE, {len(block)-euclid_at}\\n.equ KICK_BLOCK, {MORE_START}\\n.equ KICK_SIZE, {len(kick)}\\n", 1],
+    [".equ BLECHY_SIZE, {len(block)}\\n", ".equ BLECHY_SIZE, {blechy_size}\\n.equ WASP_BLOCK, {WASP_AREA}\\n.equ WASP_SIZE, {euclid_at}\\n.equ EUCLID_BLOCK, {WASP_AREA+euclid_at}\\n.equ EUCLID_SIZE, {len(wasp)-euclid_at}\\n.equ KICK_BLOCK, {MORE_START}\\n.equ KICK_SIZE, {len(kick)}\\n", 1],
   ]],
   ["tools/patch/script_builtin.s", [
     ["    b boot_out\nboot_failed:", `    mov r0, r4

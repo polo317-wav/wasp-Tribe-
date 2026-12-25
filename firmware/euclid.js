@@ -1,9 +1,22 @@
 // EUCLID: verteilt HITS Schlaege so gleichmaessig wie moeglich auf STEPS Schritte und schreibt sie in die Steps des gewaehlten Parts.
-// EDIT waehlt die Zeile, das Hauptrad aendert sie, die Pads waehlen den Part. TAP holt die alten Steps zurueck und wieder den Kreis.
+// EDIT waehlt die Zeile, das Hauptrad aendert sie, die Pads waehlen den Part. TAP: zweite Seite LINES, acht Acid-Lines, wie geschrieben oder
+// mit ihren Toenen auf dem Kreis. BACK auf beiden Seiten holt die alten Steps zurueck.
 korg.app("EUCLID", "TOOLS");
 
 // Sinus mal 100 plus 100, 64 Schritte um den Kreis
 const turn = [100, 110, 120, 129, 138, 147, 156, 163, 171, 177, 183, 188, 192, 196, 198, 200, 200, 200, 198, 196, 192, 188, 183, 177, 171, 163, 156, 147, 138, 129, 120, 110, 100, 90, 80, 71, 62, 53, 44, 37, 29, 23, 17, 12, 8, 4, 2, 0, 0, 0, 2, 4, 8, 12, 17, 23, 29, 37, 44, 53, 62, 71, 80, 90];
+// Eigene Lines, je 16 Steps: 1 bis 4 Tribe und Acidcore, 5 bis 8 Hard Acid. 0 Pause, sonst Halbtoene ueber NOTE plus 1, 32 Accent, 64 Slide
+const lines = [
+  33, 1, 0, 77, 1, 0, 33, 4, 1, 0, 45, 65, 2, 1, 0, 11,
+  33, 0, 1, 1, 45, 0, 65, 4, 38, 0, 1, 1, 77, 11, 0, 8,
+  33, 13, 1, 65, 2, 0, 33, 13, 1, 71, 6, 0, 33, 1, 13, 0,
+  33, 0, 0, 1, 65, 13, 0, 33, 0, 1, 72, 7, 0, 33, 1, 4,
+  33, 1, 33, 77, 1, 1, 33, 66, 1, 33, 1, 77, 14, 33, 1, 1,
+  33, 109, 1, 1, 36, 1, 77, 1, 33, 109, 1, 1, 39, 70, 4, 1,
+  33, 65, 13, 1, 33, 65, 11, 1, 33, 65, 13, 1, 41, 72, 1, 13,
+  33, 0, 65, 45, 1, 0, 65, 46, 1, 1, 33, 1, 77, 1, 34, 1
+];
+const tune = new Array(16);
 const old = new Array(768);
 let shown = 0;
 let part = 0;
@@ -19,6 +32,13 @@ let now = -1;
 let job = -1;
 let text = 0;
 let circle = 0;
+let page = 0;
+let line = 0;
+let mode = 0;
+let turned = 0;
+let count = 1;
+let empty = 0;
+let tie = 0;
 
 function inv(x, y, w, h) {
   korg.file.frame(old, 103, x + y * 128 + w * 8192 + h * 2097152);
@@ -32,18 +52,48 @@ function at(i) {
   return acc > 0 && k / steps * acc % hits < acc ? 2 : 1;
 }
 
+// Die Toene der Line ohne ihre Pausen, fuer MODE EUCL
+function learn() {
+  count = 0;
+  for (let i = 0; i < 16; i += 1) {
+    let v = lines[(line - 1) * 16 + i];
+    if (v > 0) { tune[count] = v; count += 1; }
+  }
+}
+
+// Was auf Schritt i steht, wie in lines; ohne Line der Kreis allein
+function tone(i) {
+  if (line > 0 && mode == 0) return lines[(line - 1) * 16 + (i + 16 - turned) % 16];
+  let a = at(i);
+  if (a == 0) return 0;
+  if (line == 0) return a == 2 ? 33 : 1;
+  let v = tune[((i % steps + steps - rot) % steps * hits / steps + turned) % count];
+  if (v > 63 && at(i + 1) == 0) v -= 64;
+  return a == 2 ? v | 32 : v;
+}
+
 function keep() {
   kept = korg.read.patternBytes(old, -1, 0x800 + part * 0x330 + 48);
   wrote = 0;
   note = 60;
-  for (let s = 63; s >= 0; s -= 1) if (korg.seq.getOn(part, s) == 1 && korg.seq.getNote(part, s, 0) >= 0) note = korg.seq.getNote(part, s, 0);
+  empty = 1;
+  line = 0;
+  mode = 0;
+  for (let s = 63; s >= 0; s -= 1) if (korg.seq.getOn(part, s) == 1 && korg.seq.getNote(part, s, 0) >= 0) { note = korg.seq.getNote(part, s, 0); empty = 0; }
 }
 
 // Mehr als ein paar Steps auf einmal erlaubt die Firmware einem Reiter nicht: "frame" schreibt sie in Stuecken, ein Dreh faengt von vorn an
 function write() {
   if (kept == 0) return;
   job = 0;
+  tie = 0;
   wrote = 1;
+}
+
+function undo() {
+  job = -1;
+  if (wrote == 1) korg.seq.writeSteps(old, part, 0);
+  wrote = 0;
 }
 
 function some() {
@@ -52,14 +102,19 @@ function some() {
   for (let j = 0; j < 8 && job < n; j += 1) {
     // was der Part wegen LAST STEP nie spielt, zaehlt nicht mit
     let i = end == 0 ? job : job % 16 < end ? job / 16 * end + job % 16 : -1;
-    let a = i < 0 ? 0 : at(i);
-    if (a > 0) {
-      korg.seq.setStep(part, job, note, a == 2 ? 127 : 90);
-      korg.seq.setGate(part, job, 72);
+    let v = i < 0 ? 0 : tone(i);
+    if (v > 0) {
+      let n = note + v % 32 - 1;
+      korg.seq.setStep(part, job, n > 127 ? 127 : n, v & 32 ? 127 : 90);
+      korg.seq.setGate(part, job, v > 63 ? 127 : 72);
+      tie = v > 63;
     } else if (korg.seq.getOn(part, job) == 1) korg.seq.setStep(part, job, -1, 0);
     job += 1;
   }
-  if (job >= n) job = -1;
+  if (job < n) return;
+  job = -1;
+  // ein Slide auf dem letzten Step gehoert zum ersten: neu geschrieben folgt der ihm
+  if (tie && korg.seq.getOn(part, 0) == 1) korg.seq.setStep(part, 0, korg.seq.getNote(part, 0, 0), korg.seq.getVelocity(part, 0));
 }
 
 function ring() {
@@ -81,19 +136,42 @@ function ring() {
   }
 }
 
+// Die 16 Steps der Line: hoch heisst hoeher, dick betont, ein Strich zum naechsten Slide
+function plot() {
+  korg.display.clearRect(0, 10, 58, 54);
+  korg.display.text(line == 0 ? "OFF" : line < 5 ? "TRIBE" : "HARD", 1, 12);
+  for (let i = 0; i < 16; i += 1) {
+    let v = tone(i);
+    let x = 1 + i * 7 / 2;
+    if (v == 0) korg.display.rect(x, 53, 1, 1);
+    else {
+      let y = 52 - v % 32 * 2;
+      korg.display.rect(x, v & 32 ? y - 1 : y, 3, v & 32 ? 4 : 2);
+      if (v > 63) korg.display.rect(x + 3, y, 1, 2);
+    }
+    if (now >= 0 && now % 16 == i) korg.display.rect(x, 58, 3, 2);
+  }
+}
+
 function draw() {
   korg.display.clearRect(0, 0, 128, 10);
   korg.display.clearRect(58, 10, 70, 54);
-  korg.display.text("EUCLID", 2, 1);
+  korg.display.text(page == 0 ? "EUCLID 1/2" : "LINES 2/2", 2, 1);
   korg.display.textNumber("PART ", part + 1, 84, 1);
   inv(0, 0, 128, 9);
-  korg.display.textNumber("STEPS  ", steps, 64, 11);
-  korg.display.textNumber("HITS   ", hits, 64, 20);
-  korg.display.textNumber("ROTATE ", rot, 64, 29);
-  korg.display.textNumber("ACCENT ", acc, 64, 38);
   korg.display.textNumber("NOTE   ", note, 64, 47);
+  korg.display.text(wrote == 1 ? "BACK   OFF" : "BACK   ON", 64, 56);
+  if (page == 0) {
+    korg.display.textNumber("STEPS  ", steps, 64, 11);
+    korg.display.textNumber("HITS   ", hits, 64, 20);
+    korg.display.textNumber("ROTATE ", rot, 64, 29);
+    korg.display.textNumber("ACCENT ", acc, 64, 38);
+  } else {
+    korg.display.textNumber("LINE   ", line, 64, 11);
+    korg.display.text(mode == 0 ? "MODE  LINE" : "MODE  EUCL", 64, 20);
+    korg.display.textNumber("ROTATE ", turned, 64, 29);
+  }
   inv(61, 10 + row * 9, 66, 9);
-  korg.display.text(wrote == 1 ? "TAP: UNDO" : "TAP: WRITE", 64, 57);
 }
 
 function show() {
@@ -106,7 +184,7 @@ korg.onEvent("frame", () => {
   if (job >= 0) some();
   else if (shown == 0) return;
   else if (text == 1) { text = 0; draw(); return; }
-  else if (circle == 1) { circle = 0; ring(); return; }
+  else if (circle == 1) { circle = 0; if (page == 0) ring(); else plot(); return; }
   if (shown == 1 && text == 1 && job % 16 == 8) { text = 0; draw(); }
 });
 
@@ -114,6 +192,8 @@ korg.onEvent("open", () => {
   shown = 1;
   for (let k = 10; k < 34; k += 1) if (k < 12 || k == 15 || k == 16 || k > 17) korg.passKeys(k, 1);   // SHIFT, PART, die Pad-Modi, Filtertasten und Takte bleiben bedienbar
   now = -1;
+  page = 0;
+  row = 1;
   korg.keyHold(korg.key.TAP, 1);
   if (korg.selectedPart < 16) part = korg.selectedPart;
   korg.display.clear();
@@ -130,13 +210,27 @@ korg.onEvent("encoder", (index, delta) => {
   if (shown == 0 || index != 0) return;
   let d = delta > 0 ? 1 : -1;
   korg.file.frame(old, 105, 0);
-  if (row == 0) { steps += d; if (steps < 2) steps = 2; if (steps > 32) steps = 32; }
-  if (row == 1) hits += d;
+  if (row == 5) { if (d > 0) undo(); else write(); show(); return; }
+  if (page == 1) {
+    if (row == 0) {
+      line += d;
+      if (line < 0) line = 0;
+      if (line > 8) line = 8;
+      if (line == 0) { undo(); show(); return; }
+      if (empty == 1) { empty = 0; note = 36 + korg.current.key; }
+      learn();
+    }
+    if (row == 1) mode = d > 0 ? 1 : 0;
+    if (row == 2) turned = (turned + d + 16) % 16;
+  }
+  if (page == 0 && row < 4 && line > 0) mode = 1;
+  if (page == 0 && row == 0) { steps += d; if (steps < 2) steps = 2; if (steps > 32) steps = 32; }
+  if (page == 0 && row == 1) hits += d;
   if (hits < 0) hits = 0;
   if (hits > steps) hits = steps;
-  if (row == 2) rot = (rot + d + steps) % steps;
+  if (page == 0 && row == 2) rot = (rot + d + steps) % steps;
   if (rot >= steps) rot = 0;
-  if (row == 3) acc += d;
+  if (page == 0 && row == 3) acc += d;
   if (acc < 0) acc = 0;
   if (acc > hits) acc = hits;
   if (row == 4) { note += d; if (note < 0) note = 0; if (note > 127) note = 127; }
@@ -147,12 +241,11 @@ korg.onEvent("encoder", (index, delta) => {
 korg.onEvent("buttonPress", (key) => {
   if (shown == 0) return;
   korg.file.frame(old, 105, 0);
-  if (key == korg.key.TAP) {
-    if (wrote == 1) { job = -1; korg.seq.writeSteps(old, part, 0); wrote = 0; }
-    else write();
-  }
-  if (key == korg.key.EDIT_RIGHT) row = (row + 1) % 5;
-  if (key == korg.key.EDIT_LEFT) row = (row + 4) % 5;
+  if (key == korg.key.TAP) { page = 1 - page; row = 1 - page; }
+  if (key == korg.key.EDIT_RIGHT) row = (row + 1) % 6;
+  if (key == korg.key.EDIT_LEFT) row = (row + 5) % 6;
+  // auf LINES ist die vierte Zeile leer
+  if (page == 1 && row == 3) row = key == korg.key.EDIT_LEFT ? 2 : 4;
   show();
 });
 
