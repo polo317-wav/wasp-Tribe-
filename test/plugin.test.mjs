@@ -21,7 +21,7 @@ function open(which) {
 }
 
 test("both draw, and fit the place in the image", () => {
-  for (const which of [0, 1, 2, 3, 4]) assert.ok(open(which).shown.some(Boolean));
+  for (const which of [0, 1, 2, 3]) assert.ok(open(which).shown.some(Boolean));
   const sizes = apps().map(([name, source]) => compile(source, { name }).blob.length), kick = sizes.pop(), size = sizes.reduce((n, s) => n + s, 0);
   assert.ok(size <= 16384, String(size));
   assert.ok(kick <= 0x2F00, String(kick));   // WASP KICK has a place of its own (MORE_START)
@@ -60,7 +60,7 @@ test("every row, the step page, EXIT and a running sequencer raise no fault", ()
 });
 
 test("EUCLID: every row at both ends, TAP, a part change and a running sequencer raise no fault", () => {
-  const d = open(3);
+  const d = open(2);
   for (let row = 0; row < 5; row++) {
     for (const delta of [-1, 1]) for (let i = 0; i < 40; i++) { d.post("encoder", 0, delta); assert.deepEqual(d.run(2), []); }
     d.post("buttonPress", KEY.RIGHT);
@@ -74,7 +74,7 @@ test("EUCLID: every row at both ends, TAP, a part change and a running sequencer
 });
 
 test("WASP KICK: both pages at both ends, another part, a pattern without the kick, off and a reopened page raise no fault", () => {
-  const d = open(4);
+  const d = open(3);
   d.post("encoder", 0, 1);
   assert.deepEqual(d.run(90), []);                       // it waits for the card first
   const calls = d.wasp = [];
@@ -104,7 +104,7 @@ test("WASP KICK: both pages at both ends, another part, a pattern without the ki
 
 /** The page closed, a kick kept on the card: what goes to the machine part. */
 function kept(values) {
-  const [name, source] = apps()[4];
+  const [name, source] = apps()[3];
   const device = new SimDevice({ storage: { load: n => n === name ? { mask: 0x7F, values: Int32Array.from({ length: 16 }, (_, i) => values[i] ?? 0) } : null, save() {} } });
   device.wasp = [];
   assert.equal(device.load(compile(source, { name }).blob).ok, true);

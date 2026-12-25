@@ -47,12 +47,12 @@ export async function wasptribePatches() {
   return patches;
 }
 
-/** The five apps built into the firmware: [name, source, file the runtime's builder reads (tools/setup.mjs, EDITS)]. */
+/** The four apps built into the firmware: [name, source, file the runtime's builder reads (tools/setup.mjs, EDITS)]. */
 export function apps() {
   const { width, frames } = json(join(ROOT, "firmware/wespe-frames.json"));
   const pictures = [`const W = ${width};`, ...frames.slice(0, 4).map((f, i) => `const w${i} = [${f}];`)].join("\n");
   const source = name => readFileSync(join(ROOT, "firmware", name), "utf8");
-  return [["Wespe", source("wespe.js").replace("// @@FRAMES@@", () => pictures), "wespe-block.hex"], ["WASP 303", source("wasp303.js"), "wasp303-block.hex"], ["WELLENFORM", source("welle.js"), "welle-block.hex"], ["EUCLID", source("euclid.js"), "euclid-block.hex"], ["WASP KICK", source("kick.js"), "kick-block.hex"]];
+  return [["Wespe", source("wespe.js").replace("// @@FRAMES@@", () => pictures), "wespe-block.hex"], ["WASP 303", source("wasp303.js"), "wasp303-block.hex"], ["EUCLID", source("euclid.js"), "euclid-block.hex"], ["WASP KICK", source("kick.js"), "kick-block.hex"]];
 }
 
 /** Compiles them, runs them in the browser model and puts their blocks where the builder reads them. */
@@ -60,7 +60,7 @@ export async function buildApps() {
   const { compile } = await import(upstream("src/script/compiler.mjs"));
   const { markProbed } = await import(upstream("src/script/blob.mjs"));
   const { SimDevice } = await import(upstream("src/script/sim.mjs"));
-  for (const f of ["wasp_wave.s", "wasp_keys.s", "wasp_303.s", "wasp_kick.s", "wasp_menu.s"]) copyFileSync(join(ROOT, "firmware", f), join(UPSTREAM, "tools/patch", f));
+  for (const f of ["wasp_glue.s", "wasp_keys.s", "wasp_303.s", "wasp_kick.s", "wasp_menu.s"]) copyFileSync(join(ROOT, "firmware", f), join(UPSTREAM, "tools/patch", f));
   const blocks = [];
   for (const [name, source, file] of apps()) {
     const built = compile(source, { name });

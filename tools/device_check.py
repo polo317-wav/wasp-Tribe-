@@ -66,7 +66,7 @@ rows = []
 for _ in range(9):
     rows.append(mc.texts_of(dev)[0].upper())
     mc.press(dev, "edit_next")
-check("the menu has BLECHTRIBE's rows and WASP 303", rows[:8] == ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "WASP KICK", "EUCLID", "WELLENFORM", "TOOLS"] and rows[8].startswith("WASP 0."), rows)
+check("the menu has BLECHTRIBE's rows and WASP 303", rows[:7] == ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "WASP KICK", "EUCLID", "TOOLS"] and rows[7].startswith("WASP 0."), rows)
 mc.goto_plugin(dev)
 check("the card's plugin is loaded", mc.texts_of(dev)[0].upper() == "CARD TOOL", mc.texts_of(dev))
 
@@ -244,7 +244,7 @@ mc.press(dev, "exit", wait=0.6)
 master = []
 hook = dev.m.uc.hook_add(UC_HOOK_CODE, lambda uc, a, n, x: master.append(uc.reg_read(UC_ARM_REG_R0)), begin=0xC003EA5C, end=0xC003EA5C)
 mc.press(dev, KEYS["master_fx"], wait=0.3) if "master_fx" in KEYS else None
-for name, page in (("main screen", None), ("WASP 303", 3), ("WASP KICK", 4), ("EUCLID", 5), ("WELLENFORM", 6)):
+for name, page in (("main screen", None), ("WASP 303", 3), ("WASP KICK", 4), ("EUCLID", 5)):
     if page:
         mc.goto_top(dev, page)
         mc.press(dev, "menu", wait=0.8)
@@ -453,31 +453,6 @@ for name, page, rows_ in (("WASP 303", 3, 8), ("WASP KICK", 4, 8), ("EUCLID", 5,
     mc.press(dev, "exit", wait=0.6)
 mc.press(dev, KEYS["stop"], wait=0.4)
 dev.call(0xC004A560, dev.u32(0xC033E6A4), bars, 1)
-
-# the waveform page: the highest peaks of the part's sample, taken from the file, against the columns on the display
-columns = lambda: [sum(dev.fb()[(y // 8) * 128 + x] >> (y % 8) & 1 for y in range(11, 62)) for x in range(128)]
-box.set_sample(500)
-mc.goto_top(dev, 6)
-mc.press(dev, "menu", wait=1.2)
-picture(dev, "wave_sample")
-at = struct.unpack_from("<I", samples, 16 + 4 * 500)[0]
-wav = samples[at:]
-data = wav.index(b"data")
-pcm = struct.unpack_from(f"<{struct.unpack_from('<I', wav, data + 4)[0] // 2}h", wav, data + 8)
-want_columns = [max(abs(v) for v in pcm[len(pcm) * c // 128:max(len(pcm) * c // 128 + 64, len(pcm) * (c + 1) // 128)]) >> 8 for c in range(128)]
-seen = [(v - 1) / 2 * max(want_columns) / 25 for v in columns()]
-worst = max(abs(a - b) for a, b in zip(seen, want_columns))
-check("the waveform is the sample's", worst < max(want_columns) * 0.2, (round(worst, 1), max(want_columns)))
-mc.press(dev, "edit_next", wait=2)
-picture(dev, "wave_track")
-check("page 2 draws the level of the whole track", sum(v > 0 for v in columns()) > 30, sum(v > 0 for v in columns()))
-mc.press(dev, "exit", wait=0.8)
-box.set_sample(1)
-mc.goto_top(dev, 6)
-mc.press(dev, "menu", wait=1.2)
-picture(dev, "wave_osc")
-check("an oscillator is drawn as a sketch", all(columns()), columns()[:8])
-mc.press(dev, "exit", wait=0.8)
 
 # LPF, HPF and BPF go on to GABBER, TRIBE and FRENCH: the filter types 17 to 25
 screen()

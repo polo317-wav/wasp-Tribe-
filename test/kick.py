@@ -55,7 +55,7 @@ class Kick(unittest.TestCase):
         return self.uc.reg_read(UC_ARM_REG_R0)
 
     def call(self, file, index, handle=0):
-        return self.run_at("wave_glue", r0=handle, r1=file, r2=index)
+        return self.run_at("w_glue", r0=handle, r1=file, r2=index)
 
     def put(self, place, value):
         return self.call(107, place + value * 256)
