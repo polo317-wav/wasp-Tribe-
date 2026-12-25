@@ -72,6 +72,10 @@ wave_note_end:
 wave_glue:
     cmp r1, #102
     beq w3_glue
+    cmp r1, #108
+    bhs k_mod
+    cmp r1, #107
+    beq k_put
     cmp r1, #106
     beq w3_put
     cmp r1, #105

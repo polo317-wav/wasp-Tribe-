@@ -5,6 +5,14 @@
  */
 export const TEXTS = {
   // the menu and the film
+  "WASP KICK, neuer Reiter im Menü: macht aus einem Part eine Kick, mit PUNCH, TIME und TAIL, einer zweiten Modulation und einem zweiten Insert-Effekt. TRIBE, GABBER, FRENCH und HARDTEK geben Startwerte": "WASP KICK, a new tab in the menu: turns a part into a kick, with PUNCH, TIME and TAIL, a second modulation and a second insert effect. TRIBE, GABBER, FRENCH and HARDTEK give you starting values",
+  "Mehr Effektpaare: Die zweite Stufe der Insert-Effekte hat jetzt eigenen Speicher, ein Umbau von BLECHTRIBE. In WASP 303 und WASP KICK gehen LOUD, EQ und die Filter damit auch hinter Distortion. Nur hinter dem Ring Modulator geht nichts": "More effect pairs: the second stage of the insert effects now has memory of its own, a change by BLECHTRIBE. In WASP 303 and WASP KICK, LOUD, EQ and the filters now work behind distortion too. Only behind the Ring Modulator nothing does",
+  "Von eigenen Karten-Plugins mit Bildschirm passen jetzt 8 statt 9 ins Menü": "The menu now takes 8 instead of 9 card plugins with a screen of their own",
+  "Testversion, 25. Dezember 2026. Stabil bleibt 0.3.0.9.": "Test version, 25 December 2026. 0.3.0.9 stays the stable one.",
+  "WASP KICK formt die Kick eines Parts. Neu in der Testversion 0.3.1.0.": "WASP KICK shapes the kick of one part. New in test version 0.3.1.0.",
+  "TAP zeigt die zweite Modulation und den zweiten Effekt der Kick.": "TAP shows the kick's second modulation and second effect.",
+  "Seite WASP KICK mit Kick, Part, Type, Punch, Time, Tail, Drive und IFX": "WASP KICK page with kick, part, type, punch, time, tail, drive and IFX",
+  "Zweite Seite von WASP KICK mit zweiter Modulation und zweitem Effekt": "Second page of WASP KICK with the second modulation and second effect",
   "Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.": "Gabber, tribe and acid for the Electribe 2 Sampler. With a 303 of its own, playable in your browser.",
   "Alpha: Die Firmware wird noch getestet": "Alpha: the firmware is still being tested",
   "Wasptribe läuft seit dem 24. Dezember 2026 auf einer echten Electribe, bisher auf einer einzigen. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.": "Wasptribe has been running on a real Electribe since 24 December 2026, so far on just one. A firmware that does not start can disable the device. Trying it in the browser is safe.",
@@ -245,6 +253,7 @@ export const PATTERNS = [
   [/^Wasptribe läuft auf einer echten Electribe, aber erst auf einer einzigen\. Version ([\d.]+) ist neu.*$/, "Wasptribe runs on a real Electribe, but so far only on a single one. Version $1 is new and has only been checked in the firmware emulator. The file from the builder is exactly the one checked there. A firmware that does not start can disable the device."],
   [/^Alpha ([\d.]+): Die Firmware wird noch getestet$/, "Alpha $1: the firmware is still being tested"],
   [/^Wasptribe ([\d.]+) startet im Firmware-Emulator, lief aber noch auf keinem Gerät\..*$/, "Wasptribe $1 starts in the firmware emulator but has not run on a device yet. The file from the builder is exactly the one checked in the firmware emulator. A firmware that does not start can disable the device. You do this at your own risk."],
+  [/^Wasptribe (\S+) läuft, die stabile Version\. PLAY startet den Beat\. Zum Ausprobieren gibt es im Baukasten die Testversion (\S+)\.$/, "Wasptribe $1 is running, the stable version. PLAY starts the beat. The builder has test version $2 to try out."],
   [/^Hier läuft noch Wasptribe ([\d.]+)\. Neu ist ([\d.]+): .*$/, "Wasptribe $1 is still running here. The new version is $2: get it in the builder and choose it with Other firmware."],
   [/^Wasptribe ([\d.]+) läuft\. PLAY startet den Beat\.$/, "Wasptribe $1 is running. PLAY starts the beat."],
   [/^Wasptribe ([\d.]+) ist fertig\. .*$/, "Wasptribe $1 is ready. Its checksum is the same as that of the file checked in the emulator. It is still an alpha: read \"Onto the device\" before you install it."],

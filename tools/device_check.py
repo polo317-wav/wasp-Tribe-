@@ -63,10 +63,10 @@ mc.goto_top(dev, 0)
 check("the menu is called WASP", mc.tab(dev).strip() == "WASP", mc.tab(dev))
 picture(dev, "menu")
 rows = []
-for _ in range(8):
+for _ in range(9):
     rows.append(mc.texts_of(dev)[0].upper())
     mc.press(dev, "edit_next")
-check("the menu has BLECHTRIBE's rows and WASP 303", rows[:7] == ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "EUCLID", "WELLENFORM", "TOOLS"] and rows[7].startswith("WASP 0."), rows)
+check("the menu has BLECHTRIBE's rows and WASP 303", rows[:8] == ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "WASP KICK", "EUCLID", "WELLENFORM", "TOOLS"] and rows[8].startswith("WASP 0."), rows)
 mc.goto_plugin(dev)
 check("the card's plugin is loaded", mc.texts_of(dev)[0].upper() == "CARD TOOL", mc.texts_of(dev))
 
@@ -193,7 +193,7 @@ def circle(steps, hits, rot, acc):
 
 
 there = line()
-mc.goto_top(dev, 4)
+mc.goto_top(dev, 5)
 mc.press(dev, "menu", wait=0.8)
 picture(dev, "euclid")
 check("EUCLID leaves the steps alone until the dial turns", line() == there)
@@ -244,7 +244,7 @@ mc.press(dev, "exit", wait=0.6)
 master = []
 hook = dev.m.uc.hook_add(UC_HOOK_CODE, lambda uc, a, n, x: master.append(uc.reg_read(UC_ARM_REG_R0)), begin=0xC003EA5C, end=0xC003EA5C)
 mc.press(dev, KEYS["master_fx"], wait=0.3) if "master_fx" in KEYS else None
-for name, page in (("main screen", None), ("WASP 303", 3), ("EUCLID", 4), ("WELLENFORM", 5)):
+for name, page in (("main screen", None), ("WASP 303", 3), ("WASP KICK", 4), ("EUCLID", 5), ("WELLENFORM", 6)):
     if page:
         mc.goto_top(dev, page)
         mc.press(dev, "menu", wait=0.8)
@@ -263,7 +263,7 @@ for name, page in (("main screen", None), ("WASP 303", 3), ("EUCLID", 4), ("WELL
         dev.run(0.4)
         picture(dev, f"window{page}")
         check(f"{name}: a knob shows the firmware's value window", band(0, 9, 128) < 0.5 or bytes(dev.fb())[256:768] != closed[256:768])
-        if page < 5:
+        if page < 6:
             dev.turn(1, wait=0.4)
             check(f"{name}: the main dial brings the page back", band(0, 9, 128) > 0.5, round(band(0, 9, 128), 2))
         mc.press(dev, "exit", wait=0.6)
@@ -283,55 +283,31 @@ while ifx() != (1, 2):                                # IFX 3, Distortion
 check("IFX on the page sets the part's insert effect", ifx() == (1, 2) and stage(0)[0] == 0x0F, (ifx(), stage(0)))
 mc.press(dev, KEYS["tap"], wait=0.3)
 check("without an effect its second stage is empty", stage(1)[0] == 0, stage(1))
-for name, unit in (("DRIVE", (0x10, 87, 23)), ("EQ", (6, 106, 2)), ("nothing else", (6, 106, 2))):
-    dev.turn(1, wait=0.5)
-    check(f"FX behind Distortion: {name}", stage(0)[0] == 0x0F and stage(1) == unit, (stage(0), stage(1)))
-mc.press(dev, "edit_prev", wait=0.2)
-for _ in range(6):
-    dev.turn(1, wait=0.15)                            # on to IFX 9, an equalizer: everything may stand behind it
-mc.press(dev, "edit_next", wait=0.2)
-for _ in range(3):
-    dev.turn(-1, wait=0.15)
-dev.run(0.4)
-check("FX off", ifx() == (1, 8) and stage(1)[0] == 0, (ifx(), stage(1)))
-# which units may stand behind which: from BLECHTRIBE's simulation of all pairs, less what failed on a device
-AFTER = {0x10: {2, 3, 4, 5, 6, 7, 0x0A, 0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15}, 6: {2, 3, 4, 5, 6, 7, 0x0A, 0x0F, 0x10, 0x13, 0x14, 0x15},
-         0x0A: {2, 3, 4, 5, 6, 7, 0x0A, 0x10, 0x13, 0x14, 0x15}, 5: {2, 3, 4, 5, 6, 0x0A, 0x10, 0x14, 0x15}}
-own = {i: record[372 + 0] for i in range(100) for record in [dev.read(0xC00A80F0 + i * 0x20C, 380)]}
+# with memory of its own for stage 2 (stage2-memory) every unit may stand behind every other but the ring modulator (0x16)
+own = {i: dev.read(0xC00A80F0 + i * 0x20C + 372, 1)[0] for i in range(100)}
 for name, unit in (("DRIVE", (0x10, 87, 23)), ("LOUD", (5, 100, 0)), ("EQ", (6, 106, 2)), ("LPF", (0x0A, 100, 2)), ("HPF", (0x0A, 100, 4)), ("BPF", (0x0A, 100, 3))):
     dev.turn(1, wait=0.5)
     picture(dev, "fx_" + name.lower())
-    check(f"FX {name}: its unit and values", stage(1) == unit, (stage(0), stage(1)))
+    check(f"FX {name} behind Distortion: its unit and values", stage(0)[0] == 0x0F and stage(1) == unit, (stage(0), stage(1)))
     if name in ("HPF", "BPF"):
         continue
     mc.press(dev, "edit_prev", wait=0.15)
     wrong, got = [], 0
-    for d in [-1] * 8 + [1] * 73:
+    for d in [-1] * 2 + [1] * 73:
         dev.turn(d, wait=0.06)
         i, a, b = ifx()[1], stage(0)[0], stage(1)[0]
-        good = b == own[i] if own[i] or a not in AFTER[unit[0]] else b == unit[0]
+        good = b == own[i] if own[i] or a in (0, 0x16) else b == unit[0]
         got += b == unit[0]
         if not good:
             wrong.append((i + 1, hex(a), hex(b)))
-    check(f"FX {name}: only behind what bears it, in all presets up to 74", not wrong and got > 20, (wrong, got))
-    while ifx()[1] != 8:
+    check(f"FX {name}: behind every preset with a free second stage but the ring modulator, up to 74", not wrong and got > 40, (wrong, got))
+    while ifx()[1] != 2:
         dev.turn(-1, wait=0.04)
     dev.run(0.2)
     mc.press(dev, "edit_next", wait=0.15)
-mc.press(dev, "edit_prev", wait=0.2)
-for _ in range(6):
+for _ in range(5):
     dev.turn(-1, wait=0.15)
 dev.run(0.3)
-check("a filter does not stay behind Distortion", ifx() == (1, 2) and stage(0)[0] == 0x0F and stage(1)[0] == 0, (ifx(), stage(0), stage(1)))
-picture(dev, "fx_none")
-mc.press(dev, "edit_next", wait=0.2)
-for _ in range(2):
-    dev.turn(-1, wait=0.4)
-for _ in range(2):
-    dev.turn(-1, wait=0.4)
-check("the dial back finds DRIVE", stage(1)[0] in (0x10, 0), stage(1))
-if stage(1)[0] == 0:
-    dev.turn(1, wait=0.5)
 mc.press(dev, "edit_next", wait=0.2)
 for _ in range(5):
     dev.turn(1, wait=0.12)
@@ -340,10 +316,15 @@ check("DRIVE 10 is Korg's own pair of values", stage(1) == (0x10, 127, 11), stag
 check("the other parts keep their second stage", all(stage(2 * n + 1)[0] != 0x10 for n in range(1, 16)), [hex(stage(2 * n + 1)[0]) for n in range(16)])
 mc.press(dev, "edit_prev", wait=0.2)
 mc.press(dev, "edit_prev", wait=0.2)
-dev.turn(1, wait=0.6)                                 # IFX 4, Decimator: it crashes the DSP with anything behind it
+dev.turn(1, wait=0.6)                                 # IFX 4, Decimator
+check("DRIVE behind the decimator, which crashed before stage2-memory", ifx() == (1, 3) and stage(0)[0] == 9 and stage(1)[0] == 0x10, (ifx(), stage(0), stage(1)))
+for _ in range(2):
+    dev.turn(1, wait=0.4)                             # IFX 6, Ring Modulator
 picture(dev, "fx_no")
-check("a decimator gets nothing behind it", ifx() == (1, 3) and stage(0)[0] == 9 and stage(1)[0] == 0, (ifx(), stage(0), stage(1)))
-dev.turn(-1, wait=0.6)
+check("the ring modulator gets nothing behind it", ifx() == (1, 5) and stage(0)[0] == 0x16 and stage(1)[0] == 0, (ifx(), stage(0), stage(1)))
+for _ in range(3):
+    dev.turn(-1, wait=0.3)
+dev.run(0.3)
 check("back on Distortion the effect is back", stage(1)[0] == 0x10, stage(1))
 # SWEEP and RAND: the cutoff of each note, while the pattern's own stays
 kept = line()
@@ -390,12 +371,53 @@ dev.turn(1, wait=0.4)
 mc.press(dev, "exit", wait=0.6)
 mc.press(dev, "exit", wait=0.3)
 
+# WASP KICK on part 2, beside the 303 on part 1: the part carries modulation 8, its record is ours, DRIVE sits on the part's second stage
+two = box.record(1)
+kb = lambda o: dev.read(two + o, 1)[0]
+MOD8 = 0xC019FFFC + 7 * 0x58 + 4
+theirs, had = dev.read(MOD8, 0x58), (kb(16), kb(17), kb(18))
+dev.run(3.2)
+mc.goto_top(dev, 4)
+mc.press(dev, "menu", wait=0.8)
+dev.turn(1, wait=0.5)
+check("KICK: the 303's part is refused", byte(16) != 7 and dev.read(MOD8, 0x58) == theirs, byte(16))
+mc.press(dev, "edit_next", wait=0.15)
+dev.turn(1, wait=0.2)                                 # PART 2
+mc.press(dev, "edit_prev", wait=0.15)
+dev.turn(1, wait=0.6)
+picture(dev, "kick")
+check("KICK: part 2 carries modulation 8, and that is ours", kb(16) == 7 and bytes(dev.read(MOD8, 9)) == b"WASP KICK", (kb(16), bytes(dev.read(MOD8, 9))))
+for _ in range(6):
+    mc.press(dev, "edit_next", wait=0.12)             # DRIVE
+for _ in range(5):
+    dev.turn(1, wait=0.12)
+dev.run(0.5)
+picture(dev, "kick_drive")
+check("KICK DRIVE sits behind the insert effect of part 2 only", stage(3)[0] == 0x10, (stage(2), stage(3)))
+mc.press(dev, KEYS["tap"], wait=0.2)
+for _ in range(3):
+    dev.turn(1, wait=0.1)                             # MOD 2 on the filter
+mc.press(dev, "edit_next", wait=0.12)
+dev.turn(1, wait=0.1)                                 # SINE
+mc.press(dev, "edit_next", wait=0.12)
+dev.turn(1, wait=0.6)                                 # RATE 1/16
+picture(dev, "kick_mod2")
+got = list(struct.unpack("9b", bytes(dev.read(0xC06924DD + 9, 9))))
+check("MOD 2: its rate and strength reach the engine beside PUNCH", got[1] == 13 and got[3] > 0 and got[6] == 30, got)
+mc.press(dev, KEYS["tap"], wait=0.2)
+dev.turn(-1, wait=0.6)
+check("off gives the modulation back, the part's and the firmware's", (kb(16), kb(17), kb(18)) == had and dev.read(MOD8, 0x58) == theirs, ((kb(16), kb(17), kb(18)), had))
+check("and takes the effect out", stage(3)[0] != 0x10, stage(3))
+picture(dev, "kick_off")
+mc.press(dev, "exit", wait=0.6)
+mc.press(dev, "exit", wait=0.3)
+
 # the most a page can be asked for: four bars, every row turned fast while it plays, and all other knobs with it. A fault would stand on
 # the display instead of the page, without its inverted head.
 bars = dev.read(dev.u32(0xC033E6A4) + 4 + 37, 1)[0]
 dev.call(0xC004A560, dev.u32(0xC033E6A4), 3, 1)      # the pattern's length, as its page sets it
 mc.press(dev, KEYS["play"], wait=0.2)
-for name, page, rows_ in (("WASP 303", 3, 8), ("EUCLID", 4, 5)):
+for name, page, rows_ in (("WASP 303", 3, 8), ("WASP KICK", 4, 8), ("EUCLID", 5, 5)):
     mc.goto_top(dev, page)
     mc.press(dev, "menu", wait=0.8)
     broken = []
@@ -435,7 +457,7 @@ dev.call(0xC004A560, dev.u32(0xC033E6A4), bars, 1)
 # the waveform page: the highest peaks of the part's sample, taken from the file, against the columns on the display
 columns = lambda: [sum(dev.fb()[(y // 8) * 128 + x] >> (y % 8) & 1 for y in range(11, 62)) for x in range(128)]
 box.set_sample(500)
-mc.goto_top(dev, 5)
+mc.goto_top(dev, 6)
 mc.press(dev, "menu", wait=1.2)
 picture(dev, "wave_sample")
 at = struct.unpack_from("<I", samples, 16 + 4 * 500)[0]
@@ -451,7 +473,7 @@ picture(dev, "wave_track")
 check("page 2 draws the level of the whole track", sum(v > 0 for v in columns()) > 30, sum(v > 0 for v in columns()))
 mc.press(dev, "exit", wait=0.8)
 box.set_sample(1)
-mc.goto_top(dev, 5)
+mc.goto_top(dev, 6)
 mc.press(dev, "menu", wait=1.2)
 picture(dev, "wave_osc")
 check("an oscillator is drawn as a sketch", all(columns()), columns()[:8])

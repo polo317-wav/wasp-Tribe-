@@ -27,16 +27,16 @@ async function power() {
   const vsb = await load("vsb"); if (!vsb) return;
   wasm ??= await (await fetch(`${ROOT}arm/machine.wasm?v=${STAMP}`)).arrayBuffer();
   worker?.terminate(); worker = new Worker(`${ROOT}arm/worker.mjs?v=${STAMP}`, { type: "module" }); worker.onmessage = e => heard(e.data); worker.onerror = e => { off(); say(`Der Emulator startet hier nicht: ${e.message ?? "Browser zu alt"}`); };
-  version = kindOf(vsb); $("own").hidden = !version;
+  version = kindOf(vsb); $("own").hidden = !version; $("gokick").hidden = before(version, KICK_SINCE);
   const flash = await load("flash"), files = [["KORG/wasptribe/Sample/e2sSample.all", await load("samples") ?? kit()]], fx = await load("fx"); if (fx && version) files.push(["KORG/wasptribe/Presets/e2sFx.all", fx]);
   worker.postMessage({ boot: { wasm, vsb, files, flash, program: DEMO } }); wire();
   on = true; ready = false; $("need").hidden = true; box.classList.remove("off"); $("power").disabled = false; light(); say("Startet ...");
 }
 let ownKit; const kit = () => (ownKit ??= buildSampleFile(drumKit(44100).map(s => ({ slot: s.slot, name: s.name, rate: s.rate, channels: [s.data] }))));
 function off() { on = ready = false; down.clear(); worker?.terminate(); worker = null; node?.port.postMessage({ reset: 1 }); last.leds = new Uint8Array(96); box.classList.add("off"); show({ screen: new Uint8Array(1024), leds: last.leds, light: [0, 0, 0] }); }
-const older = v => { const a = v.split(".").map(Number), b = VERSION.split(".").map(Number); for (let i = 0; i < 4; i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) < (b[i] ?? 0); return false; };
+const before = (v, w) => { const a = v.split(".").map(Number), b = w.split(".").map(Number); for (let i = 0; i < 4; i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) < (b[i] ?? 0); return false; }; const older = v => before(v, VERSION), KICK_SINCE = "0.3.1.0";
 function heard(m) {
-  if (m.screen) { show(m); if (m.booted && !ready) { ready = true; say(version ? (older(version) ? `Hier läuft noch Wasptribe ${version}. Neu ist ${VERSION}: Hol sie dir im Baukasten und wähle sie über Andere Firmware.` : `Wasptribe ${version} läuft. PLAY startet den Beat.`) : "Diese Firmware ist kein Wasptribe, darum fehlen WASP 303, Wellenform und Wespe. PLAY startet den Beat."); } }
+  if (m.screen) { show(m); if (m.booted && !ready) { ready = true; say(version ? (version === STABLE && TESTING ? `Wasptribe ${version} läuft, die stabile Version. PLAY startet den Beat. Zum Ausprobieren gibt es im Baukasten die Testversion ${VERSION}.` : older(version) ? `Hier läuft noch Wasptribe ${version}. Neu ist ${VERSION}: Hol sie dir im Baukasten und wähle sie über Andere Firmware.` : `Wasptribe ${version} läuft. PLAY startet den Beat.`) : "Diese Firmware ist kein Wasptribe, darum fehlen WASP 303, Wellenform und Wespe. PLAY startet den Beat."); } }
   if (m.heads) { last.heads = m.heads; last.steps = m.steps; chosen = m.part; knobs(); }
   if (m.flash) keep("flash", m.flash);
   if (m.off) { off(); say("Ausgeschaltet."); }
@@ -67,7 +67,7 @@ async function take(file) { if (!file) return; try { const b = await unpack(awai
 for (const id of ["vsb", "vsb2"]) $(id).onchange = e => { take(e.target.files[0]); e.target.value = ""; };
 async function samples(bytes) { await keep("samples", bytes); if (on) { say("Neue Karte, startet neu ..."); power(); } }
 $("all").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; const b = await read(f); try { const n = readSampleFile(b).list.length; if (!n) throw new Error("In der Datei ist kein Sample"); await samples(b); say(`${n} Samples liegen auf der Karte.`); } catch (x) { say(x.message); } };
-for (const e of document.querySelectorAll("[data-go]")) e.onclick = () => { if (!ready) return; audio(); worker.postMessage({ go: e.dataset.go.split(",").map(Number) }); $("lcd").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
+for (const e of document.querySelectorAll("[data-go]")) e.onclick = () => { if (!ready) return; audio(); const [top, page] = e.dataset.go.split(",").map(Number); worker.postMessage({ go: [top, top === 1 && page > 4 && $("gokick").hidden ? page - 1 : page] }); $("lcd").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
 $("demo").onclick = () => { audio(); demo(); };
 let sure = 0;
 $("wipe").onclick = async () => { if (!sure || performance.now() - sure > 4000) { sure = performance.now(); say("Nochmal drücken: Patterns, Samples und Firmware werden aus diesem Browser gelöscht."); return; } sure = 0; for (const k of ["vsb", "flash", "samples", "fx"]) await keep(k); off(); $("power").disabled = true; $("need").hidden = false; say("Alles gelöscht."); };

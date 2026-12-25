@@ -176,7 +176,7 @@ function unit(k) {
   return k == 0 ? 0 : k == 1 ? 16 : k == 2 ? 5 : k == 3 ? 6 : 10;
 }
 
-// Nicht jeder Baustein vertraegt jeden anderen hinter sich, Limiter und Filter hinter Distortion stuerzen ab (w3_fits)
+// Hinter dem Ringmodulator und hinter Presets mit zwei Stufen geht nichts (w3_fits)
 function fits(k) {
   return korg.file.frame(old, 105, part + 1 + unit(k) * 16);
 }

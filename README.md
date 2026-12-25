@@ -14,7 +14,7 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: gerade keine.** `npm run firmware` gibt nur eine Datei
+> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: 0.3.1.0, nur im Firmware-Emulator geprüft.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.
@@ -31,6 +31,14 @@ Start mit EXIT und der Weg zurück zu Korgs Original, und Tests auf mehr als ein
 
 ## Update News
 
+**0.3.1.0, Testversion** (25. Dezember 2026)
+
+- WASP KICK, neuer Reiter im Menü: macht aus einem Part eine Kick, mit PUNCH, TIME und TAIL, einer zweiten Modulation und einem zweiten Insert-Effekt. TRIBE, GABBER, FRENCH und HARDTEK geben Startwerte
+- Mehr Effektpaare: Die zweite Stufe der Insert-Effekte hat jetzt eigenen Speicher, ein Umbau von BLECHTRIBE. In WASP 303 und WASP KICK gehen LOUD, EQ und die Filter damit auch hinter Distortion. Nur hinter dem Ring Modulator geht nichts
+- Von eigenen Karten-Plugins mit Bildschirm passen jetzt 8 statt 9 ins Menü
+- Webseite: Stabile Version und Testversion stehen getrennt, dazu Knöpfe für Fehler und Tests am Gerät
+- Regler im Emulator zeichnen jetzt in Pixeln, wie auf dem Display
+
 **0.3.0.9 Alpha** (24. Dezember 2026)
 
 - Wasptribe läuft auf einer echten Electribe
@@ -39,8 +47,6 @@ Start mit EXIT und der Weg zurück zu Korgs Original, und Tests auf mehr als ein
 - Den Insert-Effekt wählst du jetzt auch direkt in WASP 303, auf der Kachel IFX
 - Behoben: Der Master-Effekt blieb stehen, wenn du auf einer WASP-Seite den Finger vom Touchpad genommen hast
 - Behoben: WASP 303, EUCLID und Wellenform zeigen jetzt Sample-Namen und Werte, wenn du an den Reglern drehst
-- Stabile Version und Testversion stehen getrennt, dazu Knöpfe für Fehler und Tests am Gerät
-- Regler im Emulator zeichnen jetzt in Pixeln, wie auf dem Display
 - Komplett neue Webseite: das Display als Relief aus Pixeln, Überschriften in der Schrift der Firmware, ein Menü wie am Gerät
 
 **0.3.0.8 Alpha** (24. Dezember 2026)
@@ -118,6 +124,7 @@ Auf der Webseite:
 | **9 weitere Filter** auf denselben Tasten: GABBER, TRIBE und FRENCH, je als LPF, HPF und BPF | neu | im Emulator geprüft |
 | **Pixelschrift** im Stil alter Handheld-Rollenspiele, selbst gezeichnet | neu | im Emulator geprüft |
 | **WASP 303**, eigener Reiter im Menü: OSC EDIT als Glide, Slides, Accents, Acid-Linien | neu | im Emulator geprüft |
+| **WASP KICK**, eigener Reiter im Menü: PUNCH, zweite Modulation und zweiter Insert-Effekt für einen Part | neu | im Emulator geprüft |
 | **EUCLID**, eigener Reiter im Menü: Schläge gleichmäßig auf 2 bis 32 Schritte verteilen, drehen, betonen | neu | im Emulator geprüft |
 | **Menü** als Liste mit heller Kopfzeile und heller Auswahl | neu | im Emulator geprüft |
 | Tanzende Wespe statt Blechy, winkt beim Ausschalten | neu | im Emulator geprüft |
@@ -155,7 +162,7 @@ Im Menü WASP steht hinter CUSTOMIZATION der Reiter **WASP 303**, ENTER öffnet 
 
 | Kachel auf FX | Wirkung |
 |---|---|
-| TYPE | der eigene Effekt der 303, hinter dem Insert-Effekt: DRIVE (Verzerrer), LOUD (Limiter mit Röhre), EQ, LPF, HPF, BPF. Was hinter dem Insert-Effekt nicht läuft, überspringt das Rad. `---` heißt, dass der gewählte dort gesperrt ist oder der Insert-Effekt schon zwei Stufen hat |
+| TYPE | der eigene Effekt der 303, hinter dem Insert-Effekt: DRIVE (Verzerrer), LOUD (Limiter mit Röhre), EQ, LPF, HPF, BPF. `---` heißt: Hier geht keiner, weil der Insert-Effekt der Ring Modulator ist oder schon zwei Stufen hat |
 | AMT, BASS, RESO | wie stark: Verzerrung, Bass beim EQ, Resonanz beim Filter |
 | HIGH, FREQ | Höhen beim EQ, Frequenz beim Filter |
 | VOL | Lautstärke hinter DRIVE, LOUD und EQ |
@@ -165,9 +172,10 @@ Im Menü WASP steht hinter CUSTOMIZATION der Reiter **WASP 303**, ENTER öffnet 
 | IFX | der Insert-Effekt, wie auf der ersten Seite |
 
 Der Effekt nutzt die freie zweite Stufe des Insert-Effekts, mit Bausteinen und Werten, die Korg oder BLECHTRIBE dort selbst einsetzen. Die
-Presets bleiben unverändert. Nicht jedes Paar läuft: Limiter oder Filter hinter Distortion stürzen ab. WASP 303 lässt darum nur Paare zu, die
-nach [BLECHTRIBEs Messungen und Simulation](https://github.com/KuhlerBuhler/kuhlers-gelumpe) laufen. Hinter Distortion sind das DRIVE und EQ. Am Gerät gehört sind sie nicht alle:
-Bleibt der Ton weg, hilft Aus- und Einschalten, danach steht TYPE wieder auf OFF. SWEEP, TIME und RAND bleiben auf der Karte. Sie ändern nur, was klingt: im Pattern steht weiter dein eigener Cutoff.
+Presets bleiben unverändert. Bis 0.3.0.9 teilten sich beide Stufen Speicher, darum stürzten Limiter oder Filter hinter Distortion ab. Ab 0.3.1.0
+hat die zweite Stufe eigenen, mit dem Umbau `stage2-memory` von [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe). Dort liefen so bis auf den Ring Modulator alle
+Paare in der Simulation und einige am Gerät, in Wasptribe ist es am Gerät noch nicht geprüft. Bleibt der Ton weg, hilft Aus- und Einschalten,
+danach steht TYPE wieder auf OFF. SWEEP, TIME und RAND bleiben auf der Karte. Sie ändern nur, was klingt: im Pattern steht weiter dein eigener Cutoff.
 
 Auf den drei Step-Seiten:
 
@@ -176,13 +184,42 @@ Auf den drei Step-Seiten:
 - ACCENT: ein Pad betont seinen Step
 
 EDIT geht Step für Step weiter, auch in den nächsten Takt. EXIT schließt, Modus, Part und Accent bleiben auf der Karte. Akkorde
-behalten ihre Töne. Slide ist im Pattern ein TIE, Accent eine Velocity ab 120: WRITE speichert beides mit. Von Karten-Plugins mit eigenem Bildschirm passen 9 statt 12 ins Menü, drei Plätze brauchen WASP 303, EUCLID und die Wellenform.
+behalten ihre Töne. Slide ist im Pattern ein TIE, Accent eine Velocity ab 120: WRITE speichert beides mit. Von Karten-Plugins mit eigenem Bildschirm passen 8 statt 12 ins Menü, vier Plätze brauchen WASP 303, WASP KICK, EUCLID und die Wellenform.
+
+### WASP KICK
+
+Im Menü WASP hinter WASP 303. Macht aus einem Part eine Kick, immer nur aus einem gleichzeitig. EDIT wählt die Kachel, das Hauptrad ändert
+sie, **TAP** wechselt zwischen den zwei Seiten.
+
+| Kachel auf Seite 1 | Wirkung |
+|---|---|
+| KICK | ON oder OFF. OFF holt die Modulation zurück, die der Part vorher hatte, solange du das Pattern nicht wechselst. `303` heißt: Diesen Part hat gerade WASP 303 |
+| PART | der Part, 1 bis 16. Schaltest du dort KICK ein, geht sie auf dem alten Part aus |
+| TYPE | TRIBE, GABBER, FRENCH, HARDTEK: Startwerte für PUNCH, TIME, TAIL und DRIVE |
+| PUNCH | wie tief die Tonhöhe fällt, derselbe Wert wie MOD DEPTH |
+| TIME | wie schnell, derselbe Wert wie MOD SPEED |
+| TAIL | der Schwanz, derselbe Wert wie DECAY |
+| DRIVE | Verzerrer hinter dem Insert-Effekt, 0 ist aus |
+| IFX | der Insert-Effekt des Parts |
+
+| Kachel auf Seite 2 | Wirkung |
+|---|---|
+| MOD 2 | Ziel der zweiten Modulation: PITCH, OSC, Filter, LEVEL, PAN oder IFX |
+| SHAPE | EG (Hüllkurve, so schnell wie TIME) oder SINE, TRI, SAW, SQR, S+H |
+| RATE | Tempo der Welle, 1/1 bis 1/64, unabhängig von TIME |
+| AMT | Stärke, -10 bis 10 |
+| FX, AMT, TONE, VOL | der zweite Insert-Effekt, wie auf der FX-Seite von WASP 303 und mit derselben Sperre |
+
+Solange die Kick an ist, trägt ihr Part die Modulation 8 (EG+ BPM Pitch), und WASP KICK ersetzt diese im Speicher durch die eigene. Benutzt ein
+anderer Part auch Modulation 8, klingt er ebenfalls so. WRITE speichert PUNCH, TIME und TAIL mit dem Pattern. Ein Pattern, dessen Part
+Modulation 8 nicht trägt, hat keine Kick. MOD 2 und TYPE gelten für alle Patterns und bleiben auf der Karte, der FX ist nach dem Einschalten
+aus. Die Startwerte sind geschätzt und nicht am Gerät gehört.
 
 ### EUCLID
 
 ![Reiter EUCLID](docs/lib/euclid.png) ![Menü WASP](docs/lib/menu.png)
 
-Im Menü WASP hinter WASP 303. EUCLID verteilt HITS Schläge so gleichmäßig wie möglich auf STEPS Schritte (2 bis 32) und schreibt sie in die
+Im Menü WASP hinter WASP KICK. EUCLID verteilt HITS Schläge so gleichmäßig wie möglich auf STEPS Schritte (2 bis 32) und schreibt sie in die
 Steps des gewählten Parts, über das ganze Pattern. ROTATE verschiebt den Anfang, ACCENT betont einen Teil der Schläge, NOTE ist die Tonhöhe.
 EDIT wählt die Zeile, das Hauptrad ändert sie, ein Pad im Modus TRIGGER wählt den Part. **TAP** holt die alten Steps zurück, noch einmal TAP
 den Kreis. Das geht, bis du den Part, das Pattern oder die Seite wechselst.
