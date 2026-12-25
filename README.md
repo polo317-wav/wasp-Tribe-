@@ -287,6 +287,6 @@ Beim Programmieren wurde Claude, eine KI von Anthropic, als Werkzeug benutzt.
 
 ## Mehr von mir
 
-[WASP CHOPPER](https://github.com/polo317-wav/wasp-chopper): Firmware für den M-VAVE FM-1, aktuell Version 0.9.1.1 (Beta). [Webseite mit Emulator](https://polo317-wav.github.io/wasp-chopper/emulator/).
+[WASP CHOPPER](https://github.com/polo317-wav/wasp-chopper): Firmware für den M-VAVE FM-1, aktuell Version 0.9.2.0 (Beta). [Webseite mit Emulator](https://polo317-wav.github.io/wasp-chopper/emulator/).
 
 Die Webseite nutzt [Lenis](https://github.com/darkroomengineering/lenis) (MIT, © 2024 darkroom.engineering) und die Schrift Hanken Grotesk (OFL). Die Pixelschrift ist unsere eigene, gebaut aus `firmware/schrift.mjs` mit `tools/webfont.py`.
