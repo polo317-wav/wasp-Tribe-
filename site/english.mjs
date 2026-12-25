@@ -5,12 +5,13 @@
  */
 export const TEXTS = {
   // the menu and the film
+  "Behoben: Auf den WASP-Seiten waren die Tasten gesperrt, wer im SEQUENCER war, kam ohne EXIT nicht mehr heraus. Pad-Modi, Filtertasten, Takte, PART und SHIFT gehen jetzt auch dort": "Fixed: the WASP pages blocked the keys, so once in SEQUENCER only EXIT led out. Pad modes, filter keys, bars, PART and SHIFT now work there too",
   "Kicks formen": "Shape kicks", "WASP KICK gibt einem Part PUNCH, TIME und TAIL, dazu eine zweite Modulation und einen zweiten Effekt.": "WASP KICK gives a part PUNCH, TIME and TAIL, plus a second modulation and a second effect.",
   "WASP KICK, neuer Reiter im Menü: macht aus einem Part eine Kick, mit PUNCH, TIME und TAIL, einer zweiten Modulation und einem zweiten Insert-Effekt. TRIBE, GABBER, FRENCH und HARDTEK geben Startwerte": "WASP KICK, a new tab in the menu: turns a part into a kick, with PUNCH, TIME and TAIL, a second modulation and a second insert effect. TRIBE, GABBER, FRENCH and HARDTEK give you starting values",
   "Mehr Effektpaare: Die zweite Stufe der Insert-Effekte hat jetzt eigenen Speicher, ein Umbau von BLECHTRIBE. In WASP 303 und WASP KICK gehen LOUD, EQ und die Filter damit auch hinter Distortion. Nur hinter dem Ring Modulator geht nichts": "More effect pairs: the second stage of the insert effects now has memory of its own, a change by BLECHTRIBE. In WASP 303 and WASP KICK, LOUD, EQ and the filters now work behind distortion too. Only behind the Ring Modulator nothing does",
   "Der Reiter Wellenform ist raus": "The waveform tab is gone",
   "Testversion, 25. Dezember 2026. Stabil bleibt 0.3.0.9.": "Test version, 25 December 2026. 0.3.0.9 stays the stable one.",
-  "WASP KICK formt die Kick eines Parts. Neu in der Testversion 0.3.1.1.": "WASP KICK shapes the kick of one part. New in test version 0.3.1.1.",
+  "WASP KICK formt die Kick eines Parts. Neu in der Testversion 0.3.1.2.": "WASP KICK shapes the kick of one part. New in test version 0.3.1.2.",
   "TAP zeigt die zweite Modulation und den zweiten Effekt der Kick.": "TAP shows the kick's second modulation and second effect.",
   "Seite WASP KICK mit Kick, Part, Type, Punch, Time, Tail, Drive und IFX": "WASP KICK page with kick, part, type, punch, time, tail, drive and IFX",
   "Zweite Seite von WASP KICK mit zweiter Modulation und zweitem Effekt": "Second page of WASP KICK with the second modulation and second effect",

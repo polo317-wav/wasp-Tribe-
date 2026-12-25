@@ -412,6 +412,22 @@ picture(dev, "kick_off")
 mc.press(dev, "exit", wait=0.6)
 mc.press(dev, "exit", wait=0.3)
 
+# the pads' mode, the filter keys and the bars stay the player's while a page is open: once SEQUENCER was on, nothing but EXIT led out of it
+modes = {19: "TRIGGER", 21: "SEQUENCER", 23: "KEYBOARD", 24: "CHORD", 25: "STEP JUMP", 27: "PATTERN SET", 16: "PART MUTE"}
+modeleds = lambda: tuple(dev.m.leds.get(0x20 if k == 16 else k + 0x0F if k == 19 else k + 0x0E if k == 21 else k + 0x0D if k < 26 else 0x27, 0) for k in modes)
+mc.press(dev, 21, wait=0.4)
+for name, page in (("WASP 303", 3), ("WASP KICK", 4), ("EUCLID", 5)):
+    mc.goto_top(dev, page)
+    mc.press(dev, "menu", wait=1.0)
+    seen = []
+    for k in (*modes, 21, 19):
+        mc.press(dev, k, wait=0.4)
+        seen.append(modeleds())
+    check(f"{name}: every pad mode can be chosen while it is open", len(set(seen[:7])) == 7 and seen[7] == seen[1] and seen[8] == seen[0], seen)
+    check(f"{name}: and the page stays", band(0, 9, 128) > 0.5, round(band(0, 9, 128), 2))
+    mc.press(dev, "exit", wait=0.6)
+    mc.press(dev, "exit", wait=0.3)
+
 # the most a page can be asked for: four bars, every row turned fast while it plays, and all other knobs with it. A fault would stand on
 # the display instead of the page, without its inverted head.
 bars = dev.read(dev.u32(0xC033E6A4) + 4 + 37, 1)[0]

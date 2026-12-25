@@ -14,7 +14,7 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: 0.3.1.1, nur im Firmware-Emulator geprüft.** `npm run firmware` gibt nur eine Datei
+> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: 0.3.1.2, nur im Firmware-Emulator geprüft.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.
@@ -31,11 +31,12 @@ Start mit EXIT und der Weg zurück zu Korgs Original, und Tests auf mehr als ein
 
 ## Update News
 
-**0.3.1.1, Testversion** (25. Dezember 2026)
+**0.3.1.2, Testversion** (25. Dezember 2026)
 
 - WASP KICK, neuer Reiter im Menü: macht aus einem Part eine Kick, mit PUNCH, TIME und TAIL, einer zweiten Modulation und einem zweiten Insert-Effekt. TRIBE, GABBER, FRENCH und HARDTEK geben Startwerte
 - Mehr Effektpaare: Die zweite Stufe der Insert-Effekte hat jetzt eigenen Speicher, ein Umbau von BLECHTRIBE. In WASP 303 und WASP KICK gehen LOUD, EQ und die Filter damit auch hinter Distortion. Nur hinter dem Ring Modulator geht nichts
 - Der Reiter Wellenform ist raus
+- Behoben: Auf den WASP-Seiten waren die Tasten gesperrt, wer im SEQUENCER war, kam ohne EXIT nicht mehr heraus. Pad-Modi, Filtertasten, Takte, PART und SHIFT gehen jetzt auch dort
 - Webseite: Stabile Version und Testversion stehen getrennt, dazu Knöpfe für Fehler und Tests am Gerät
 - Regler im Emulator zeichnen jetzt in Pixeln, wie auf dem Display
 
@@ -171,7 +172,7 @@ Im Menü WASP steht hinter CUSTOMIZATION der Reiter **WASP 303**, ENTER öffnet 
 | IFX | der Insert-Effekt, wie auf der ersten Seite |
 
 Der Effekt nutzt die freie zweite Stufe des Insert-Effekts, mit Bausteinen und Werten, die Korg oder BLECHTRIBE dort selbst einsetzen. Die
-Presets bleiben unverändert. Bis 0.3.0.9 teilten sich beide Stufen Speicher, darum stürzten Limiter oder Filter hinter Distortion ab. Ab 0.3.1.1
+Presets bleiben unverändert. Bis 0.3.0.9 teilten sich beide Stufen Speicher, darum stürzten Limiter oder Filter hinter Distortion ab. Ab 0.3.1.2
 hat die zweite Stufe eigenen, mit dem Umbau `stage2-memory` von [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe). Dort liefen so bis auf den Ring Modulator alle
 Paare in der Simulation und einige am Gerät, in Wasptribe ist es am Gerät noch nicht geprüft. Bleibt der Ton weg, hilft Aus- und Einschalten,
 danach steht TYPE wieder auf OFF. SWEEP, TIME und RAND bleiben auf der Karte. Sie ändern nur, was klingt: im Pattern steht weiter dein eigener Cutoff.

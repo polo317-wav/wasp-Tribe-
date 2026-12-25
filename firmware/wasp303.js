@@ -359,6 +359,7 @@ korg.onEvent("ready", () => {
 
 korg.onEvent("open", () => {
   shown = 1;
+  for (let k = 10; k < 34; k += 1) if (k < 12 || k == 15 || k == 16 || k > 17) korg.passKeys(k, 1);   // SHIFT, PART, die Pad-Modi, Filtertasten und Takte bleiben bedienbar
   page = 0;
   row = 0;
   cur = 0;
