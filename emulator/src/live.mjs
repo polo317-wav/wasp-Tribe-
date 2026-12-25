@@ -5,10 +5,11 @@
  */
 import { FILTER_TYPES, OSCS, Svf, Ladder, INSERTS, Ifx, Master, Voice, newPart, newPattern } from "./engine.mjs";
 const KIND = { OFF: 0, GATE: 1, NOTE: 2, BEND: 3, FILTER: 4, PART: 5, EDIT: 6, LOAD: 7, FX: 8, TEMPO: 9 };
-// insert units of the DSP and the model that comes closest; 0x0a and 0x10 are built from their own parameters
-const INSERT = { 1: 0, 2: 0, 3: 0, 5: 0, 6: 11, 7: 11, 8: 1, 9: 4, 15: 1, 17: 6, 18: 7, 19: 8, 20: 10, 21: 10, 22: 5, 24: 9 };
+// insert units of the DSP and the model that comes closest; 0x05, 0x06, 0x0a and 0x10 are built from their own parameters
+const OWN = new Set([5, 6, 10, 16]), INSERT = { 1: 0, 2: 0, 3: 0, 7: 11, 8: 1, 9: 4, 15: 1, 17: 6, 18: 7, 19: 8, 20: 10, 21: 10, 22: 5, 24: 9 };
 const MASTER = { 0x2c: 3, 0x2d: 3, 0x2e: 5, 0x2f: 5, 0x31: 6, 0x32: 6, 0x33: 7, 0x34: 7, 0x35: 11, 0x36: 2, 0x37: 2, 0x38: 2, 0x39: 2, 0x3a: 2, 0x3b: 1, 0x3c: 1, 0x3d: 4, 0x3e: 8, 0x3f: 4, 0x40: 9 };
 const TAPS = ["lp4", "lp3", "lp2", "bp2", "hp2"], LEAD = 0.045;
+const db = v => 10 ** (v / 20), turn = (v, sr) => 1 - Math.exp(-2 * Math.PI * Math.min(20 * 2 ** (v / 6.35), sr * 0.4) / sr);
 const soft = x => (x > 3 ? 1 : x < -3 ? -1 : x * (27 + x * x) / (27 + 9 * x * x));
 
 export class Live {
@@ -50,17 +51,25 @@ export class Live {
       case KIND.EDIT: v.neutral.oscEdit = Math.min(127, Math.max(0, b * 127)); break;
       case KIND.LOAD:
         this.unit[a] = b; this.fx[a].fill(0);
-        if (a === 32) { if (MASTER[b]) this.p.mfx = MASTER[b]; this.p.mfxOn = 0; } else { const k = INSERT[b]; this.inserts[a].set(b === 10 || b === 16 ? { stages: [] } : k === undefined ? null : INSERTS[k]); }
+        if (a === 32) { if (MASTER[b]) this.p.mfx = MASTER[b]; this.p.mfxOn = 0; } else { const k = INSERT[b]; this.inserts[a].set(OWN.has(b) ? { stages: [] } : k === undefined ? null : INSERTS[k]); }
         break;
       case KIND.FX: this.fx[a][b & 31] = e[4] / 256; if (a === 32 && b === 24) this.p.mfxOn = e[4] ? 1 : 0; break;
       default: if (a === 32 && b >= 20) this.p.tempo = b;
     }
   }
-  /** One insert stage: the DSP's filter and drive by their parameters, the others by the nearest model and IFX EDIT. */
+  /** One insert stage: the DSP's filter, drive, limiter and two band EQ by their parameters, the others by the nearest model and IFX EDIT. */
   stage(f, x, p) {
     const u = this.unit[f], s = this.inserts[f], a = this.fx[f];
     if (u === 10) { if ((this.n & 15) === 0 || !s.g[0]) { const hz = 18 * 2 ** (Math.min(127, a[2]) / 127 * 9.9); s.g[0] += (Math.tan(Math.PI * Math.min(hz, this.sr * 0.45) / this.sr) - s.g[0]) * (s.g[0] ? 0.1 : 1); } const y = s.f[0].run(x, s.g[0], a[3] * 0.0307, TAPS[a[1]] ?? "lp4", 1); return x + (y - x) * Math.min(1, a[0] / 100); }
     if (u === 16) return soft(x * (1 + a[0] / 9)) * (0.25 + a[1] / 60);
+    if (u === 5) {                                                               // limiter: threshold (48 is full level), tube, output gain (64 is unchanged)
+      const abs = x < 0 ? -x : x, top = db(a[2] - 48); s.a = abs > s.a ? s.a + (abs - s.a) * 0.02 : s.a * 0.9997;
+      const y = x * Math.min(1, top / Math.max(s.a, 1e-6)), t = a[6] / 127; return (y + (soft(y * 2.5) / 1.5 - y) * t) * db((a[7] - 64) / 2) * Math.min(1, a[0] / 100) + x * (1 - Math.min(1, a[0] / 100));
+    }
+    if (u === 6) {                                                               // two bands as shelves, 36 is flat
+      if ((this.n & 15) === 0 || !s.g[0]) { s.g[0] = turn(a[3], this.sr); s.g[1] = turn(a[6], this.sr); s.c[0] = db(a[5] - 36); s.c[1] = db(a[8] - 36); }
+      s.a += (x - s.a) * s.g[0]; s.b += (x - s.b) * s.g[1]; return (x + (s.c[0] - 1) * s.a + (s.c[1] - 1) * (x - s.b)) * a[0] / 127;
+    }
     if (!s.fx) return x;
     s.control(p.ifxEdit); return s.more(s.fx.kind, x);
   }

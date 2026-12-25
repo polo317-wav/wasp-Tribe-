@@ -381,6 +381,20 @@ mc.goto_top(dev, 4)
 mc.press(dev, "menu", wait=0.8)
 dev.turn(1, wait=0.5)
 check("KICK: the 303's part is refused", byte(16) != 7 and dev.read(MOD8, 0x58) == theirs, byte(16))
+had1 = (byte(16), stage(1))
+mc.press(dev, KEYS["tap"], wait=0.2)
+closed = bytes(dev.fb())
+for _ in range(4):
+    mc.press(dev, "edit_next", wait=0.12)             # FX
+for _ in range(3):
+    dev.turn(1, wait=0.2)
+dev.run(0.4)
+picture(dev, "kick_303")
+dev.turn(-3, wait=0.2)
+for _ in range(4):
+    mc.press(dev, "edit_prev", wait=0.12)
+check("and its FX page says 303 there and takes nothing", bytes(dev.fb()) == closed and (byte(16), stage(1)) == had1, (had1, stage(1)))
+mc.press(dev, KEYS["tap"], wait=0.2)
 mc.press(dev, "edit_next", wait=0.15)
 dev.turn(1, wait=0.2)                                 # PART 2
 mc.press(dev, "edit_prev", wait=0.15)

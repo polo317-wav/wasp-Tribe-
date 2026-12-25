@@ -132,6 +132,11 @@ function mine() {
   return on == 1 && kick == part;
 }
 
+// Der Part der laufenden 303: hier geht nichts, und die Seite sagt es
+function taken() {
+  return put(254, 0) == part + 1;
+}
+
 function unit(k) {
   return k == 0 ? 0 : k == 1 ? 16 : k == 2 ? 5 : k == 3 ? 6 : 10;
 }
@@ -166,7 +171,7 @@ function round(i, v, most) {
 function head() {
   korg.display.clear();
   korg.display.text("WASP KICK", 2, 1);
-  korg.display.text(mine() ? "ON" : "OFF", 62, 1);
+  korg.display.text(taken() ? "303" : mine() ? "ON" : "OFF", 62, 1);
   korg.display.textNumber("PART ", part + 1, 84, 1);
   inv(0, 0, 128, 9);
   for (let i = 1; i < 4; i += 1) korg.display.rect(i * 32, 10, 1, 54);
@@ -208,7 +213,8 @@ function drawMore() {
   korg.display.text("AMT", 99, 11);
   round(3, swing, 10);
   korg.display.text("FX", 2, 38);
-  if (fits(kind) == 0) korg.display.text("---", 3, 51);
+  if (taken()) korg.display.text("303", 3, 51);
+  else if (fits(kind) == 0) korg.display.text("---", 3, 51);
   else korg.display.text(kind == 0 ? "OFF" : kind == 1 ? "DRIVE" : kind == 2 ? "LOUD" : kind == 3 ? "EQ" : kind == 4 ? "LPF" : kind == 5 ? "HPF" : "BPF", 1, 51);
   korg.display.text(kind == 3 ? "BASS" : kind > 3 ? "RESO" : "AMT", 35, 38);
   round(5, amount, 10);
@@ -304,7 +310,7 @@ function turnSound(d, far) {
   if (cell == 3 && begin() == 1) korg.parts[part].modDepth = to(korg.parts[part].modDepth, far, 0, 127);
   if (cell == 4 && begin() == 1) korg.parts[part].modSpeed = to(korg.parts[part].modSpeed, far, 0, 127);
   if (cell == 5) korg.parts[part].decay = to(korg.parts[part].decay, far, 0, 127);
-  if (cell == 6 && fits(1)) {
+  if (cell == 6 && fits(1) && !taken()) {
     if (kind != 1) { if (d < 0) return; amount = 0; }
     amount = to(amount, d, 0, 10);
     kind = amount > 0 ? 1 : 0;
@@ -314,6 +320,7 @@ function turnSound(d, far) {
 }
 
 function turnMore(d) {
+  if (taken()) return;
   if (cell < 4) {
     if (cell == 0) dest = to(dest, d, 0, 6);
     if (cell == 1) shape = to(shape, d, 0, 5);

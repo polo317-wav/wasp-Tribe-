@@ -34,3 +34,13 @@ test("a note of the firmware sounds, follows its level and stops", () => {
   const L = new Float32Array(2400), R = new Float32Array(2400); for (let i = 0; i < 8; i++) { live.process(L, R); assert.ok(L.every(Number.isFinite)); peaks.push(Math.max(...L.map(Math.abs))); }
   assert.ok(peaks[1] > 0.02 && peaks[1] < 1, String(peaks)); assert.ok(peaks[7] < 0.001, String(peaks));
 });
+test("the second insert stage follows its own values: limiter and EQ as well", () => {
+  const run = (unit, set) => {                                                   // stage 2 of part 1 behind a punch, on a steady note
+    const live = new Live(48000), heads = new Uint8Array(816), e = [[100, 7, 0, 4, 0, 0], [100, 7, 1, unit, 0, 0], ...Object.entries(set).map(([k, v]) => [100, 8, 1, +k, v * 256, 0]), [100, 5, 0, 0x5c, 1, 0], [100, 5, 0, 0x5f, 0.7, 0], [100, 5, 0, 0x60, 0.7, 0], [100, 5, 0, 0x23, 0.135, 0], [100, 1, 0, 0, 0.0461, 60]];
+    live.message({ events: Float64Array.from(e.flat()), now: 145, heads }); const L = new Float32Array(24000), R = new Float32Array(24000); live.process(L, R);
+    let power = 0, bright = 0; for (let i = 12000; i < 24000; i++) { assert.ok(Number.isFinite(L[i])); power += L[i] ** 2; bright += (L[i] - L[i - 1]) ** 2; } return { power, bright: bright / power };
+  };
+  const loud = (amt, vol) => run(5, { 0: 100, 2: 48 - amt, 6: amt * 12.7, 7: 50 + amt + vol * 2 }), eq = (bass, high) => run(6, { 0: 106, 3: 17, 5: 36 + bass, 6: 41, 8: 26 + high / 6 });
+  assert.ok(loud(10, 7).power > loud(0, 7).power * 1.3); assert.ok(loud(5, 10).power > loud(5, 0).power * 2);
+  assert.ok(eq(10, 64).power > eq(0, 64).power * 1.05); assert.ok(eq(5, 127).bright > eq(5, 0).bright * 1.5);
+});
