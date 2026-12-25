@@ -1,0 +1,29 @@
+name: Test am Gerät / Device test
+description: Du hast Wasptribe auf deiner eigenen Electribe ausprobiert. English is fine too.
+labels: ["geraetetest"]
+body:
+  - type: input
+    id: version
+    attributes: { label: Version, placeholder: 0.3.0.9 }
+    validations: { required: true }
+  - type: dropdown
+    id: vorher
+    attributes: { label: Firmware vorher / Previous firmware, options: ["Korg", "Hacktribe", "BLECHTRIBE", "Wasptribe"] }
+    validations: { required: true }
+  - type: checkboxes
+    id: liste
+    attributes:
+      label: Das hat geklappt / This worked
+      options:
+        - label: Aufspielen über SOFTWARE UPDATE / Update went through
+        - label: Normaler Start / Normal start
+        - label: Start mit gehaltenem EXIT / Start holding EXIT
+        - label: Ein Pattern spielt 10 Minuten / A pattern plays for 10 minutes
+        - label: WASP 303 mit Slides und Accents / WASP 303 with slides and accents
+        - label: FX-Seite, jeder TYPE leise ausprobiert / FX page, every TYPE tried quietly
+        - label: EUCLID
+        - label: LPF, HPF und BPF mit GABBER, TRIBE und FRENCH
+        - label: Zurück zu Korgs Original / Back to Korg's original
+  - type: textarea
+    id: notiz
+    attributes: { label: Was ist aufgefallen? / Notes, description: "Klang, Aussetzer, Abstürze, mit Nummer des Insert-Effekts / sound, dropouts, crashes, with the insert effect's number" }

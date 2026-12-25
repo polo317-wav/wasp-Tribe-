@@ -120,10 +120,17 @@ pads.forEach((e, i) => hold(e, () => send(4, i, 0, 100, 1), () => { send(4, i, 0
 /* knobs: the firmware takes raw 0 to 255; encoders send steps */
 const s8 = v => (v > 127 ? v - 256 : v), plain = o => h => h[o] * 2 + (h[o] > 63 ? 1 : 0), both = o => h => clamp(Math.round((s8(h[o]) + 63) / 126 * 255), 0, 255);
 const KNOBS = [["osc", "SAMPLE/OSC", 1], ["cutoff", "CUTOFF", 2], ["mod", "MOD TYPE", 3], ["ifx", "IFX TYPE", 4]], TURN = [["pitch", "PITCH", 2, both(36)], ["edit", "OSC EDIT", 9, plain(11)], ["reso", "RESONANCE", 3, plain(14)], ["eg", "EG INT", 4, both(15)], ["speed", "MOD SPEED", 10, plain(17)], ["depth", "MOD DEPTH", 5, plain(18)], ["attack", "ATTACK", 6, plain(20)], ["decay", "DECAY", 8, plain(21)], ["level", "LEVEL", 0, plain(24)], ["pan", "PAN", 1, both(25)], ["iedit", "IFX EDIT", 7, plain(34)]];
-$("knobs").innerHTML = KNOBS.map(([k, n]) => `<div class="kn end" id="kn-${k}" tabindex="0" role="spinbutton" aria-label="${n}"><i></i><span>${n}</span></div>`).join("") + TURN.map(([k, n]) => `<div class="kn" id="kn-${k}" tabindex="0" role="slider" aria-label="${n}" aria-valuemin="0" aria-valuemax="255"><i></i><span>${n}</span></div>`).join("");
+$("knobs").innerHTML = KNOBS.map(([k, n]) => `<div class="kn end" id="kn-${k}" tabindex="0" role="spinbutton" aria-label="${n}"><canvas width="17" height="17"></canvas><span>${n}</span></div>`).join("") + TURN.map(([k, n]) => `<div class="kn" id="kn-${k}" tabindex="0" role="slider" aria-label="${n}" aria-valuemin="0" aria-valuemax="255"><canvas width="17" height="17"></canvas><span>${n}</span></div>`).join("");
+/* a knob as on the display, 17 x 17 pixels: a ring that fills up and a pointer; one without an end is lit all round */
+const RING = []; for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) { const r = Math.hypot(x - 8, y - 8); if (r > 7 && r < 8.6) RING.push([x, y, (Math.atan2(x - 8, 8 - y) * 180 / Math.PI + 495) % 360]); }
+function dial(e, turn, open) {
+  const g = e.firstChild.getContext("2d"), way = (open ? turn : turn * 270 - 135) * Math.PI / 180; g.clearRect(0, 0, 17, 17);
+  for (const [x, y, at] of RING) if (open || at < 274) { g.fillStyle = open || at <= turn * 270 + 1 ? "#fbd200" : "#5b5236"; g.fillRect(x, y, 1, 1); }
+  g.fillStyle = "#f5efdd"; for (let r = 1.5; r < 6; r += .5) g.fillRect(Math.round(8 + Math.sin(way) * r), Math.round(8 - Math.cos(way) * r), 1, 1);
+}
 const values = {}, busy = {};
 function knobs() { const h = last.heads?.subarray(chosen * 48, chosen * 48 + 48); if (!h) return; for (const [k, , , f] of TURN) if (!(performance.now() - busy[k] < 600)) set(k, f(h)); }
-const set = (k, v) => { values[k] = v; const e = $(`kn-${k}`); e.style.setProperty("--v", v / 255); e.setAttribute("aria-valuenow", v); };
+const set = (k, v) => { values[k] = v; const e = $(`kn-${k}`); dial(e, v / 255); e.setAttribute("aria-valuenow", v); };
 const drag = (e, take) => {
   let from = null; e.onpointerdown = ev => { ev.preventDefault(); e.focus({ preventScroll: true }); audio(); e.setPointerCapture(ev.pointerId); from = [ev.clientX, ev.clientY]; };
   e.onpointermove = ev => { if (!from) return; const d = (from[1] - ev.clientY) + (ev.clientX - from[0]) * 0.6; from = [ev.clientX, ev.clientY]; take(d); }; e.onpointerup = e.onpointercancel = () => { from = null; };
@@ -131,7 +138,7 @@ const drag = (e, take) => {
   e.addEventListener("wheel", ev => { if (document.activeElement !== e) return; ev.preventDefault(); take(-Math.sign(ev.deltaY) * 5); }, { passive: false });
 };
 for (const [k, , n, f] of TURN) { set(k, f(new Uint8Array(48).fill(64))); let sent = -1; drag($(`kn-${k}`), d => { busy[k] = performance.now(); const v = clamp(values[k] + d * 1.6, 0, 255); set(k, v); if (Math.round(v) !== sent) { sent = Math.round(v); send(2, n, 0, sent, 0); } }); }
-for (const [k, , n] of KNOBS) { let rest = 0, a = 0; const e = $(`kn-${k}`); drag(e, d => { rest += d / (n === 2 ? 2.4 : 7); const v = Math.trunc(rest); if (v) { rest -= v; a += v * 15; e.style.setProperty("--t", `${a}deg`); send(1, n, 0, clamp(v, -30, 30) & 255, 0); } }); }
+for (const [k, , n] of KNOBS) { let rest = 0, a = 0; const e = $(`kn-${k}`); dial(e, 0, true); drag(e, d => { rest += d / (n === 2 ? 2.4 : 7); const v = Math.trunc(rest); if (v) { rest -= v; a += v * 15; dial(e, a, true); send(1, n, 0, clamp(v, -30, 30) & 255, 0); } }); }
 { const e = $("dial"); let from = null, rest = 0, angle = 0;
   const go = v => { rest += v; const n = Math.trunc(rest); if (n) { rest -= n; angle += n * 15; e.style.setProperty("--a", `${angle}deg`); send(1, 0, 0, clamp(n, -30, 30) & 255, 0); } };
   const where = ev => { const b = e.getBoundingClientRect(); return Math.atan2(ev.clientY - b.top - b.height / 2, ev.clientX - b.left - b.width / 2) * 180 / Math.PI; };

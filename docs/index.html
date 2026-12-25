@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Wasptribe</title>
-<meta name="description" content="Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE. Emulator, Sample-Packer und Tutorial im Browser.">
+<meta name="description" content="Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar. Emulator, Sample-Packer und Tutorial im Browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
 <link rel="preload" href="lib/wasp-pixel.woff2" as="font" type="font/woff2" crossorigin>
@@ -95,6 +95,9 @@ footer{padding:40px max(20px,calc((100% - 1160px)/2)) 60px;color:var(--t2);font-
 .slots .none{background:#1d1c19}
 .old{padding-left:20px;display:grid;gap:8px;max-width:72ch}
 
+/* which version is for whom */
+.stand{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));border:4px solid #0d0c06;margin:28px 0;overflow:hidden}.stand>div{padding:18px 20px;box-shadow:0 0 0 2px #0d0c06}.stand b,.stand strong{font:400 20px/1.2 "Wasp Pixel","Arial Black",sans-serif;display:block}.stand strong{font-size:40px;margin:8px 0 12px}.stand p{margin:0}
+#aufspielen h3{font-size:30px;margin:48px 0 14px}
 /* the alpha notice right under the film */
 .alpha{padding:36px max(20px,calc((100% - 1160px)/2));background:#171714;display:grid;gap:14px 48px;align-items:center}
 .alpha strong{font:400 20px/1.25 "Wasp Pixel","Arial Black",sans-serif;color:var(--y)}.alpha p{margin:0;max-width:70ch}.alpha .btn{justify-self:start}@media(min-width:900px){.alpha{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}.alpha strong{font-size:30px;grid-row:span 2}}
@@ -155,8 +158,7 @@ button{cursor:pointer;touch-action:manipulation}
 .keys output{min-width:3em;text-align:center;align-self:center;font-weight:700}
 #pads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
 .kn{display:grid;justify-items:center;gap:3px;font-size:14px;font-weight:600;text-align:center;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:8px}
-.kn i{width:56px;height:56px;border-radius:50%;background:conic-gradient(from 225deg,var(--y) calc(var(--v)*270deg),#4a432d 0 270deg,transparent 0);display:grid;place-items:center}
-.kn i::before{content:"";width:42px;height:42px;border-radius:50%;background:linear-gradient(#f5efdd,#f5efdd) 50% 4px/4px 13px no-repeat,var(--b2);transform:rotate(calc(-135deg + var(--v)*270deg))}
+.kn canvas{width:68px;height:68px;image-rendering:pixelated}
 .kn b{font-weight:500;font-variant-numeric:tabular-nums}
 #touch{margin-top:12px;height:210px;border-radius:8px;background:linear-gradient(#f6c5001c,#f6c50000),repeating-linear-gradient(90deg,#ffffff14 0 1px,transparent 1px 12.5%),repeating-linear-gradient(0deg,#ffffff14 0 1px,transparent 1px 25%),#000;position:relative;touch-action:none;overflow:hidden}
 #touch i{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;background:var(--y);left:50%;top:60%;pointer-events:none}
@@ -168,7 +170,6 @@ button{cursor:pointer;touch-action:manipulation}
 #modes,#bars{flex-wrap:wrap}#modes button{flex:1 1 100px}
 #pads button{aspect-ratio:1.25;min-height:58px;border:0;border-radius:8px;color:#fff;padding:7px 9px;text-align:left;display:flex;align-items:flex-start;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none;background:linear-gradient(var(--a,transparent),var(--a,transparent)),var(--b2);box-shadow:inset 0 0 0 5px var(--e,transparent)}#pads button:active{filter:brightness(1.25)}
 #knobs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px;margin-top:20px}
-.kn.end i{background:conic-gradient(var(--y) 0 100%)}.kn.end i::before{transform:rotate(var(--t,0deg))}
 .two{display:grid;gap:30px}#own{margin-bottom:8px}#own[hidden]{display:none}.small{font-size:15px;margin:14px 0 0}
 nav{position:sticky;bottom:0;display:flex;gap:8px;padding:10px max(16px,calc((100% - 1080px)/2)) calc(10px + env(safe-area-inset-bottom,0px));background:#000;border-top:4px solid var(--y);z-index:2}
 .aim{outline:4px solid #fff!important;outline-offset:3px;animation:aim 1s ease-in-out infinite alternate}
@@ -188,7 +189,7 @@ nav #play.go{background:var(--y);color:#000}
   <div class="stage">
     <canvas id="swarm" aria-hidden="true"></canvas>
     <div class="hero"><canvas id="head" width="128" height="64" role="img" aria-label="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
-    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
+    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
   <ol class="steps" id="steps">
     <li><img src="lib/303.png" width="512" height="256" alt="Seite WASP 303 mit Mode, Part, Glide, Accent, Sound, Line, FX und IFX"><h2>Acid würfeln</h2><p>WASP 303 baut den Sound und schreibt die Linie dazu, mit Slides und Accents.</p></li>
     <li><img src="lib/303-fx.png" width="512" height="256" alt="FX-Seite von WASP 303 mit Type, Amount, Tone, Volume, Sweep, Time, Random und IFX"><h2>Nochmal verzerren</h2><p>Die 303 hat ihren eigenen Effekt hinter dem Insert-Effekt: DRIVE, LOUD, EQ oder ein Filter.</p></li>
@@ -198,7 +199,7 @@ nav #play.go{background:var(--y);color:#000}
   </ol>
   </div>
 </section>
-<aside class="alpha" aria-label="Hinweis zur Alpha"><strong>Alpha 0.3.0.9: Die Firmware wird noch getestet</strong><p>Seit dem 24. Dezember 2026 läuft Wasptribe auf einer echten Electribe. Bisher ist es ein einziges Gerät, neue Versionen prüfe ich vorher nur im Emulator. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
+<aside class="alpha" aria-label="Hinweis zur Alpha"><strong>Alpha: Die Firmware wird noch getestet</strong><p>Wasptribe läuft seit dem 24. Dezember 2026 auf einer echten Electribe, bisher auf einer einzigen. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p><div class="cta"><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a><a class="btn" href="https://github.com/polo317-wav/wasp-Tribe-/issues/new?template=fehler.yml">Fehler melden</a></div></aside>
 <section id="emulator" aria-label="Emulator"><div class="emu"><div id="machine" class="off">
 <div class="b">
   <div class="face">
@@ -274,6 +275,7 @@ nav #play.go{background:var(--y);color:#000}
   <ol class="kit">
   <li><h3>Firmware bauen</h3>
   <p>Nimm Korgs ZIP „electribe sampler System v2.02“ oder die <code>SYSTEM.VSB</code> daraus. Die Seite macht daraus Wasptribe und gibt die Datei nur heraus, wenn sie genau der geprüften entspricht.</p>
+  <div class="opts" id="bpick" hidden><label>Version<select id="bver"></select></label></div>
   <div class="cta"><label class="btn go pick">Korgs Datei wählen<input id="bfile" type="file" aria-label="Korgs ZIP oder SYSTEM.VSB"></label><button class="btn" id="bsave" disabled>SYSTEM.VSB speichern</button><button class="btn" id="bemu" disabled>In den Emulator</button></div>
   <p class="note" id="bmsg" role="status"></p>
   </li>
@@ -318,7 +320,7 @@ nav #play.go{background:var(--y);color:#000}
 <section class="band" id="news">
   <h2>Update News</h2>
   <div class="new"><div><b>0.3.0.9</b><span>Alpha, 24. Dezember 2026.</span></div>
-  <div class="groups"><h3>Am Gerät</h3><ul><li>Wasptribe läuft auf einer echten Electribe</li><li>WASP 303 hat eine eigene Seite für Effekte: einmal TAP drücken. DRIVE, LOUD, EQ, LPF, HPF oder BPF sitzen hinter dem Insert-Effekt des Parts, so geht auch Distortion auf Distortion. Paare, die abstürzen können, sind gesperrt</li><li>SWEEP öffnet und schließt den Cutoff der 303 über 4 bis 64 Noten, RAND versetzt ihn bei jeder Note ein wenig. Dein Pattern bleibt dabei, wie es ist</li><li>Den Insert-Effekt wählst du jetzt auch direkt in WASP 303, auf der Kachel IFX</li><li>Behoben: Der Master-Effekt blieb stehen, wenn du auf einer WASP-Seite den Finger vom Touchpad genommen hast</li><li>Behoben: WASP 303, EUCLID und Wellenform zeigen jetzt Sample-Namen und Werte, wenn du an den Reglern drehst</li></ul><h3>Auf der Webseite</h3><ul><li>Komplett neue Webseite: das Display als Relief aus Pixeln, Überschriften in der Schrift der Firmware, ein Menü wie am Gerät</li></ul></div></div>
+  <div class="groups"><h3>Am Gerät</h3><ul><li>Wasptribe läuft auf einer echten Electribe</li><li>WASP 303 hat eine eigene Seite für Effekte: einmal TAP drücken. DRIVE, LOUD, EQ, LPF, HPF oder BPF sitzen hinter dem Insert-Effekt des Parts, so geht auch Distortion auf Distortion. Paare, die abstürzen können, sind gesperrt</li><li>SWEEP öffnet und schließt den Cutoff der 303 über 4 bis 64 Noten, RAND versetzt ihn bei jeder Note ein wenig. Dein Pattern bleibt dabei, wie es ist</li><li>Den Insert-Effekt wählst du jetzt auch direkt in WASP 303, auf der Kachel IFX</li><li>Behoben: Der Master-Effekt blieb stehen, wenn du auf einer WASP-Seite den Finger vom Touchpad genommen hast</li><li>Behoben: WASP 303, EUCLID und Wellenform zeigen jetzt Sample-Namen und Werte, wenn du an den Reglern drehst</li></ul><h3>Auf der Webseite</h3><ul><li>Stabile Version und Testversion stehen getrennt, dazu Knöpfe für Fehler und Tests am Gerät</li><li>Regler im Emulator zeichnen jetzt in Pixeln, wie auf dem Display</li><li>Komplett neue Webseite: das Display als Relief aus Pixeln, Überschriften in der Schrift der Firmware, ein Menü wie am Gerät</li></ul></div></div>
   <details class="older"><summary>Frühere Versionen</summary>
   <div class="new"><div><b>0.3.0.8</b><span>Alpha, 24. Dezember 2026.</span></div>
   <div class="groups"><h3>Am Gerät</h3><ul><li>Behoben: WASP 303 und EUCLID brachen bei Patterns mit mehreren Takten mit FUEL oder TIME ab, wenn du am Hauptrad gedreht hast</li></ul><h3>Auf der Webseite</h3><ul><li>Neu im Baukasten: Alles auf die SD-Karte. Legt KORG/wasptribe an und packt Firmware, Samples und Patterns hinein</li><li>Der Emulator braucht deutlich weniger Rechenleistung. Vorher lief der Beat auf langsamen Geräten mal schneller, mal langsamer, obwohl die BPM-Zahl stimmte</li><li>Der Emulator sagt Bescheid, wenn dein Gerät nicht mitkommt</li></ul></div></div>
@@ -349,12 +351,17 @@ nav #play.go{background:var(--y);color:#000}
 
 <section class="band yellow" id="aufspielen">
   <h2>Aufs Gerät</h2>
-  <p class="warn"><b>Auf eigene Gefahr.</b> Wasptribe läuft auf einer echten Electribe, aber erst auf einer einzigen. Version 0.3.0.9 ist neu und nur im Firmware-Emulator geprüft. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde. Eine Firmware, die nicht startet, kann das Gerät lahmlegen.</p>
+  <p class="warn"><b>Auf eigene Gefahr.</b> Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Wasptribe lief bisher nur auf einer einzigen Electribe. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde.</p>
+  <div class="stand"><div><b>STABIL</b><strong>0.3.0.9</strong><p>Läuft auf einer echten Electribe. Nimm diese zum Aufspielen.</p></div><div><b>TEST</b><strong>keine</strong><p>Neue Versionen stehen erst hier, bevor sie stabil heißen.</p></div></div>
+  <p>Am Gerät noch nicht bestätigt: der Start mit gehaltenem EXIT und der Weg zurück zu Korgs Original.</p>
   <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Im <a href="#baukasten">Baukasten</a> aus Korgs Datei die Wasptribe-Datei bauen und speichern.</li><li>Die neue <code>SYSTEM.VSB</code> in den System-Ordner der Karte legen. Welcher das ist, steht in der <a href="https://github.com/polo317-wav/wasp-Tribe-/blob/main/docs/flashen.md">Anleitung</a>.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <p>Wer lieber am Rechner baut:</p>
   <pre>npm run setup
 npm run firmware -- /pfad/SYSTEM.VSB</pre>
   <p>Läuft etwas schief: beim Einschalten EXIT halten, dann startet das Gerät ohne die Umbauten. Alle Ordner und der Weg zurück stehen in der <a href="https://github.com/polo317-wav/wasp-Tribe-/blob/main/docs/flashen.md">Anleitung</a>.</p>
+  <h3>Hilf beim Testen</h3>
+  <p>Hast du eine rote Electribe 2 Sampler? Dann probier Wasptribe aus und schreib, was geklappt hat. Die Liste zum Abhaken ist schon drin. Du brauchst ein Konto bei GitHub.</p>
+  <div class="cta"><a class="btn go" href="https://github.com/polo317-wav/wasp-Tribe-/issues/new?template=test.yml">Test eintragen</a><a class="btn" href="https://github.com/polo317-wav/wasp-Tribe-/issues/new?template=fehler.yml">Fehler melden</a></div>
 </section>
 <section class="band" id="chopper">
   <h2>WASP CHOPPER</h2>
@@ -685,10 +692,17 @@ pads.forEach((e, i) => hold(e, () => send(4, i, 0, 100, 1), () => { send(4, i, 0
 /* knobs: the firmware takes raw 0 to 255; encoders send steps */
 const s8 = v => (v > 127 ? v - 256 : v), plain = o => h => h[o] * 2 + (h[o] > 63 ? 1 : 0), both = o => h => clamp(Math.round((s8(h[o]) + 63) / 126 * 255), 0, 255);
 const KNOBS = [["osc", "SAMPLE/OSC", 1], ["cutoff", "CUTOFF", 2], ["mod", "MOD TYPE", 3], ["ifx", "IFX TYPE", 4]], TURN = [["pitch", "PITCH", 2, both(36)], ["edit", "OSC EDIT", 9, plain(11)], ["reso", "RESONANCE", 3, plain(14)], ["eg", "EG INT", 4, both(15)], ["speed", "MOD SPEED", 10, plain(17)], ["depth", "MOD DEPTH", 5, plain(18)], ["attack", "ATTACK", 6, plain(20)], ["decay", "DECAY", 8, plain(21)], ["level", "LEVEL", 0, plain(24)], ["pan", "PAN", 1, both(25)], ["iedit", "IFX EDIT", 7, plain(34)]];
-$("knobs").innerHTML = KNOBS.map(([k, n]) => `<div class="kn end" id="kn-${k}" tabindex="0" role="spinbutton" aria-label="${n}"><i></i><span>${n}</span></div>`).join("") + TURN.map(([k, n]) => `<div class="kn" id="kn-${k}" tabindex="0" role="slider" aria-label="${n}" aria-valuemin="0" aria-valuemax="255"><i></i><span>${n}</span></div>`).join("");
+$("knobs").innerHTML = KNOBS.map(([k, n]) => `<div class="kn end" id="kn-${k}" tabindex="0" role="spinbutton" aria-label="${n}"><canvas width="17" height="17"></canvas><span>${n}</span></div>`).join("") + TURN.map(([k, n]) => `<div class="kn" id="kn-${k}" tabindex="0" role="slider" aria-label="${n}" aria-valuemin="0" aria-valuemax="255"><canvas width="17" height="17"></canvas><span>${n}</span></div>`).join("");
+/* a knob as on the display, 17 x 17 pixels: a ring that fills up and a pointer; one without an end is lit all round */
+const RING = []; for (let y = 0; y < 17; y++) for (let x = 0; x < 17; x++) { const r = Math.hypot(x - 8, y - 8); if (r > 7 && r < 8.6) RING.push([x, y, (Math.atan2(x - 8, 8 - y) * 180 / Math.PI + 495) % 360]); }
+function dial(e, turn, open) {
+  const g = e.firstChild.getContext("2d"), way = (open ? turn : turn * 270 - 135) * Math.PI / 180; g.clearRect(0, 0, 17, 17);
+  for (const [x, y, at] of RING) if (open || at < 274) { g.fillStyle = open || at <= turn * 270 + 1 ? "#fbd200" : "#5b5236"; g.fillRect(x, y, 1, 1); }
+  g.fillStyle = "#f5efdd"; for (let r = 1.5; r < 6; r += .5) g.fillRect(Math.round(8 + Math.sin(way) * r), Math.round(8 - Math.cos(way) * r), 1, 1);
+}
 const values = {}, busy = {};
 function knobs() { const h = last.heads?.subarray(chosen * 48, chosen * 48 + 48); if (!h) return; for (const [k, , , f] of TURN) if (!(performance.now() - busy[k] < 600)) set(k, f(h)); }
-const set = (k, v) => { values[k] = v; const e = $(`kn-${k}`); e.style.setProperty("--v", v / 255); e.setAttribute("aria-valuenow", v); };
+const set = (k, v) => { values[k] = v; const e = $(`kn-${k}`); dial(e, v / 255); e.setAttribute("aria-valuenow", v); };
 const drag = (e, take) => {
   let from = null; e.onpointerdown = ev => { ev.preventDefault(); e.focus({ preventScroll: true }); audio(); e.setPointerCapture(ev.pointerId); from = [ev.clientX, ev.clientY]; };
   e.onpointermove = ev => { if (!from) return; const d = (from[1] - ev.clientY) + (ev.clientX - from[0]) * 0.6; from = [ev.clientX, ev.clientY]; take(d); }; e.onpointerup = e.onpointercancel = () => { from = null; };
@@ -696,7 +710,7 @@ const drag = (e, take) => {
   e.addEventListener("wheel", ev => { if (document.activeElement !== e) return; ev.preventDefault(); take(-Math.sign(ev.deltaY) * 5); }, { passive: false });
 };
 for (const [k, , n, f] of TURN) { set(k, f(new Uint8Array(48).fill(64))); let sent = -1; drag($(`kn-${k}`), d => { busy[k] = performance.now(); const v = clamp(values[k] + d * 1.6, 0, 255); set(k, v); if (Math.round(v) !== sent) { sent = Math.round(v); send(2, n, 0, sent, 0); } }); }
-for (const [k, , n] of KNOBS) { let rest = 0, a = 0; const e = $(`kn-${k}`); drag(e, d => { rest += d / (n === 2 ? 2.4 : 7); const v = Math.trunc(rest); if (v) { rest -= v; a += v * 15; e.style.setProperty("--t", `${a}deg`); send(1, n, 0, clamp(v, -30, 30) & 255, 0); } }); }
+for (const [k, , n] of KNOBS) { let rest = 0, a = 0; const e = $(`kn-${k}`); dial(e, 0, true); drag(e, d => { rest += d / (n === 2 ? 2.4 : 7); const v = Math.trunc(rest); if (v) { rest -= v; a += v * 15; dial(e, a, true); send(1, n, 0, clamp(v, -30, 30) & 255, 0); } }); }
 { const e = $("dial"); let from = null, rest = 0, angle = 0;
   const go = v => { rest += v; const n = Math.trunc(rest); if (n) { rest -= n; angle += n * 15; e.style.setProperty("--a", `${angle}deg`); send(1, 0, 0, clamp(n, -30, 30) & 255, 0); } };
   const where = ev => { const b = e.getBoundingClientRect(); return Math.atan2(ev.clientY - b.top - b.height / 2, ev.clientX - b.left - b.width / 2) * 180 / Math.PI; };
@@ -924,6 +938,22 @@ if (gl) film().catch(e => { console.warn("Film:", e); document.documentElement.c
  */
 const TEXTS = {
   // the menu and the film
+  "Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.": "Gabber, tribe and acid for the Electribe 2 Sampler. With a 303 of its own, playable in your browser.",
+  "Alpha: Die Firmware wird noch getestet": "Alpha: the firmware is still being tested",
+  "Wasptribe läuft seit dem 24. Dezember 2026 auf einer echten Electribe, bisher auf einer einzigen. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.": "Wasptribe has been running on a real Electribe since 24 December 2026, so far on just one. A firmware that does not start can disable the device. Trying it in the browser is safe.",
+  "Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Wasptribe lief bisher nur auf einer einzigen Electribe. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde.": "A firmware that does not start can disable the device. So far Wasptribe has run on just one Electribe. The file from the builder is exactly the one that was checked in the firmware emulator.",
+  "STABIL": "STABLE",
+  "keine": "none",
+  "Läuft auf einer echten Electribe. Nimm diese zum Aufspielen.": "Runs on a real Electribe. Take this one for your device.",
+  "Neue Versionen stehen erst hier, bevor sie stabil heißen.": "New versions appear here first, before they are called stable.",
+  "Nur im Firmware-Emulator geprüft. Für Tester, die den Rückweg kennen.": "Checked in the firmware emulator only. For testers who know the way back.",
+  "Am Gerät noch nicht bestätigt: der Start mit gehaltenem EXIT und der Weg zurück zu Korgs Original.": "Not yet confirmed on a device: starting with EXIT held and the way back to Korg's original.",
+  "Hilf beim Testen": "Help with testing",
+  "Hast du eine rote Electribe 2 Sampler? Dann probier Wasptribe aus und schreib, was geklappt hat. Die Liste zum Abhaken ist schon drin. Du brauchst ein Konto bei GitHub.": "Do you own a red Electribe 2 Sampler? Then try Wasptribe and write down what worked. The checklist is already in there. You need a GitHub account.",
+  "Test eintragen": "Report a test",
+  "Fehler melden": "Report a bug",
+  "Stabile Version und Testversion stehen getrennt, dazu Knöpfe für Fehler und Tests am Gerät": "Stable and test versions are listed separately, with buttons for bugs and device tests",
+  "Regler im Emulator zeichnen jetzt in Pixeln, wie auf dem Display": "The emulator's knobs are now drawn in pixels, like on the display",
   "für die FM-1": "for the FM-1",
   "echte Firmware": "real firmware",
   "Platz 501 bis 999": "slots 501 to 999",
@@ -1197,6 +1227,6 @@ function english(text) {
 </script>
 <script type="module">
 // loaded when the section comes near
-new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { o.disconnect(); import("./bau.js?v=0.3.0.9").then(m => m.start({ hacktribeUrl: "https://raw.githubusercontent.com/bangcorrupt/hacktribe/94c8e608e6918c432cac90b2c19042b2d65ae626/patch/hacktribe-2.patch" })); } }, { rootMargin: "800px" }).observe(document.getElementById("baukasten"));
+new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { o.disconnect(); import("./bau.js?v=0.3.0.9").then(m => m.start({ hacktribeUrl: "https://raw.githubusercontent.com/bangcorrupt/hacktribe/94c8e608e6918c432cac90b2c19042b2d65ae626/patch/hacktribe-2.patch", stable: "0.3.0.9", release: "0.3.0.9" })); } }, { rootMargin: "800px" }).observe(document.getElementById("baukasten"));
 </script>
 </body></html>

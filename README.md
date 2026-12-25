@@ -14,8 +14,20 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha 0.3.0.9. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Diese Version ist nur im Firmware-Emulator geprüft.** `npm run firmware` gibt nur eine Datei
+> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: gerade keine.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
+
+Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.
+
+[Fehler melden](https://github.com/polo317-wav/wasp-Tribe-/issues/new?template=fehler.yml) ·
+[Test am Gerät eintragen](https://github.com/polo317-wav/wasp-Tribe-/issues/new?template=test.yml)
+
+## Der Weg zu 1.0
+
+1.0 heißt: WASP 303, EUCLID, GABBER, TRIBE und FRENCH auf den Filtertasten und die Kick-Seite, alles am Gerät geprüft. Dazu gehören der
+Start mit EXIT und der Weg zurück zu Korgs Original, und Tests auf mehr als einer Electribe. Alles andere kommt danach.
+
+**Stabil** heißt eine Version erst, wenn sie auf einer echten Electribe gelaufen ist. Neuere stehen als **Test** daneben.
 
 ## Update News
 
@@ -27,6 +39,8 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 - Den Insert-Effekt wählst du jetzt auch direkt in WASP 303, auf der Kachel IFX
 - Behoben: Der Master-Effekt blieb stehen, wenn du auf einer WASP-Seite den Finger vom Touchpad genommen hast
 - Behoben: WASP 303, EUCLID und Wellenform zeigen jetzt Sample-Namen und Werte, wenn du an den Reglern drehst
+- Stabile Version und Testversion stehen getrennt, dazu Knöpfe für Fehler und Tests am Gerät
+- Regler im Emulator zeichnen jetzt in Pixeln, wie auf dem Display
 - Komplett neue Webseite: das Display als Relief aus Pixeln, Überschriften in der Schrift der Firmware, ein Menü wie am Gerät
 
 **0.3.0.8 Alpha** (24. Dezember 2026)

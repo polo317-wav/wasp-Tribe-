@@ -5,6 +5,22 @@
  */
 export const TEXTS = {
   // the menu and the film
+  "Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.": "Gabber, tribe and acid for the Electribe 2 Sampler. With a 303 of its own, playable in your browser.",
+  "Alpha: Die Firmware wird noch getestet": "Alpha: the firmware is still being tested",
+  "Wasptribe läuft seit dem 24. Dezember 2026 auf einer echten Electribe, bisher auf einer einzigen. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.": "Wasptribe has been running on a real Electribe since 24 December 2026, so far on just one. A firmware that does not start can disable the device. Trying it in the browser is safe.",
+  "Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Wasptribe lief bisher nur auf einer einzigen Electribe. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde.": "A firmware that does not start can disable the device. So far Wasptribe has run on just one Electribe. The file from the builder is exactly the one that was checked in the firmware emulator.",
+  "STABIL": "STABLE",
+  "keine": "none",
+  "Läuft auf einer echten Electribe. Nimm diese zum Aufspielen.": "Runs on a real Electribe. Take this one for your device.",
+  "Neue Versionen stehen erst hier, bevor sie stabil heißen.": "New versions appear here first, before they are called stable.",
+  "Nur im Firmware-Emulator geprüft. Für Tester, die den Rückweg kennen.": "Checked in the firmware emulator only. For testers who know the way back.",
+  "Am Gerät noch nicht bestätigt: der Start mit gehaltenem EXIT und der Weg zurück zu Korgs Original.": "Not yet confirmed on a device: starting with EXIT held and the way back to Korg's original.",
+  "Hilf beim Testen": "Help with testing",
+  "Hast du eine rote Electribe 2 Sampler? Dann probier Wasptribe aus und schreib, was geklappt hat. Die Liste zum Abhaken ist schon drin. Du brauchst ein Konto bei GitHub.": "Do you own a red Electribe 2 Sampler? Then try Wasptribe and write down what worked. The checklist is already in there. You need a GitHub account.",
+  "Test eintragen": "Report a test",
+  "Fehler melden": "Report a bug",
+  "Stabile Version und Testversion stehen getrennt, dazu Knöpfe für Fehler und Tests am Gerät": "Stable and test versions are listed separately, with buttons for bugs and device tests",
+  "Regler im Emulator zeichnen jetzt in Pixeln, wie auf dem Display": "The emulator's knobs are now drawn in pixels, like on the display",
   "für die FM-1": "for the FM-1",
   "echte Firmware": "real firmware",
   "Platz 501 bis 999": "slots 501 to 999",

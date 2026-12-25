@@ -1,0 +1,21 @@
+name: Fehler melden / Report a bug
+description: Etwas läuft am Gerät oder im Browser nicht. English is fine too.
+labels: ["fehler"]
+body:
+  - type: dropdown
+    id: wo
+    attributes: { label: Wo? / Where?, options: ["Echte Electribe / Real device", "Emulator im Browser", "Baukasten oder Sample-Packer", "Etwas anderes / Something else"] }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Version, description: "Steht am Gerät unten im Menü WASP / at the bottom of the WASP menu", placeholder: 0.3.0.9 }
+    validations: { required: true }
+  - type: textarea
+    id: was
+    attributes: { label: Was ist passiert? / What happened?, description: "Was hast du gedrückt, was hast du erwartet? Bei Effekten: Nummer des Insert-Effekts (IFX) und TYPE auf der FX-Seite." }
+    validations: { required: true }
+  - type: dropdown
+    id: danach
+    attributes: { label: Lief das Gerät danach wieder? / Did the device recover?, options: ["Ja, ohne Neustart / Yes, without a restart", "Ja, nach Aus und Ein / Yes, after power off and on", "Nur mit EXIT beim Einschalten / Only holding EXIT", "Nein / No", "Kein Gerät beteiligt / No device involved"] }
+  - type: markdown
+    attributes: { value: "Bitte keine Firmware-Dateien anhängen, darin steckt Korgs Code. / Please do not attach firmware files, they contain Korg's code." }

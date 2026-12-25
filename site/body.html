@@ -5,7 +5,7 @@
   <div class="stage">
     <canvas id="swarm" aria-hidden="true"></canvas>
     <div class="hero"><canvas id="head" width="128" height="64" role="img" aria-label="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
-    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Mehr Filter und Acid für die Electribe 2 Sampler, auf Basis von Hacktribe und BLECHTRIBE.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
+    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
   <ol class="steps" id="steps">
     <li><img src="lib/303.png" width="512" height="256" alt="Seite WASP 303 mit Mode, Part, Glide, Accent, Sound, Line, FX und IFX"><h2>Acid würfeln</h2><p>WASP 303 baut den Sound und schreibt die Linie dazu, mit Slides und Accents.</p></li>
     <li><img src="lib/303-fx.png" width="512" height="256" alt="FX-Seite von WASP 303 mit Type, Amount, Tone, Volume, Sweep, Time, Random und IFX"><h2>Nochmal verzerren</h2><p>Die 303 hat ihren eigenen Effekt hinter dem Insert-Effekt: DRIVE, LOUD, EQ oder ein Filter.</p></li>
@@ -15,7 +15,7 @@
   </ol>
   </div>
 </section>
-<aside class="alpha" aria-label="Hinweis zur Alpha"><strong>Alpha 0.3.0.9: Die Firmware wird noch getestet</strong><p>Seit dem 24. Dezember 2026 läuft Wasptribe auf einer echten Electribe. Bisher ist es ein einziges Gerät, neue Versionen prüfe ich vorher nur im Emulator. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a></aside>
+<aside class="alpha" aria-label="Hinweis zur Alpha"><strong>Alpha: Die Firmware wird noch getestet</strong><p>Wasptribe läuft seit dem 24. Dezember 2026 auf einer echten Electribe, bisher auf einer einzigen. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p><div class="cta"><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a><a class="btn" href="{{REPO}}/issues/new?template=fehler.yml">Fehler melden</a></div></aside>
 <section id="emulator" aria-label="Emulator"><div class="emu">{{EMULATOR}}</div>
 <div id="guide" role="status" hidden><h3></h3><p></p><p class="dev"></p><div class="cta"><button class="btn go" id="gnext">Weiter</button><button class="btn" id="gend">Beenden</button></div></div></section>
 
@@ -41,6 +41,7 @@
   <ol class="kit">
   <li><h3>Firmware bauen</h3>
   <p>Nimm Korgs ZIP „electribe sampler System v2.02“ oder die <code>SYSTEM.VSB</code> daraus. Die Seite macht daraus Wasptribe und gibt die Datei nur heraus, wenn sie genau der geprüften entspricht.</p>
+  <div class="opts" id="bpick" hidden><label>Version<select id="bver"></select></label></div>
   <div class="cta"><label class="btn go pick">Korgs Datei wählen<input id="bfile" type="file" aria-label="Korgs ZIP oder SYSTEM.VSB"></label><button class="btn" id="bsave" disabled>SYSTEM.VSB speichern</button><button class="btn" id="bemu" disabled>In den Emulator</button></div>
   <p class="note" id="bmsg" role="status"></p>
   </li>
@@ -85,7 +86,7 @@
 <section class="band" id="news">
   <h2>Update News</h2>
   <div class="new"><div><b>0.3.0.9</b><span>Alpha, 24. Dezember 2026.</span></div>
-  <div class="groups"><h3>Am Gerät</h3><ul><li>Wasptribe läuft auf einer echten Electribe</li><li>WASP 303 hat eine eigene Seite für Effekte: einmal TAP drücken. DRIVE, LOUD, EQ, LPF, HPF oder BPF sitzen hinter dem Insert-Effekt des Parts, so geht auch Distortion auf Distortion. Paare, die abstürzen können, sind gesperrt</li><li>SWEEP öffnet und schließt den Cutoff der 303 über 4 bis 64 Noten, RAND versetzt ihn bei jeder Note ein wenig. Dein Pattern bleibt dabei, wie es ist</li><li>Den Insert-Effekt wählst du jetzt auch direkt in WASP 303, auf der Kachel IFX</li><li>Behoben: Der Master-Effekt blieb stehen, wenn du auf einer WASP-Seite den Finger vom Touchpad genommen hast</li><li>Behoben: WASP 303, EUCLID und Wellenform zeigen jetzt Sample-Namen und Werte, wenn du an den Reglern drehst</li></ul><h3>Auf der Webseite</h3><ul><li>Komplett neue Webseite: das Display als Relief aus Pixeln, Überschriften in der Schrift der Firmware, ein Menü wie am Gerät</li></ul></div></div>
+  <div class="groups"><h3>Am Gerät</h3><ul><li>Wasptribe läuft auf einer echten Electribe</li><li>WASP 303 hat eine eigene Seite für Effekte: einmal TAP drücken. DRIVE, LOUD, EQ, LPF, HPF oder BPF sitzen hinter dem Insert-Effekt des Parts, so geht auch Distortion auf Distortion. Paare, die abstürzen können, sind gesperrt</li><li>SWEEP öffnet und schließt den Cutoff der 303 über 4 bis 64 Noten, RAND versetzt ihn bei jeder Note ein wenig. Dein Pattern bleibt dabei, wie es ist</li><li>Den Insert-Effekt wählst du jetzt auch direkt in WASP 303, auf der Kachel IFX</li><li>Behoben: Der Master-Effekt blieb stehen, wenn du auf einer WASP-Seite den Finger vom Touchpad genommen hast</li><li>Behoben: WASP 303, EUCLID und Wellenform zeigen jetzt Sample-Namen und Werte, wenn du an den Reglern drehst</li></ul><h3>Auf der Webseite</h3><ul><li>Stabile Version und Testversion stehen getrennt, dazu Knöpfe für Fehler und Tests am Gerät</li><li>Regler im Emulator zeichnen jetzt in Pixeln, wie auf dem Display</li><li>Komplett neue Webseite: das Display als Relief aus Pixeln, Überschriften in der Schrift der Firmware, ein Menü wie am Gerät</li></ul></div></div>
   <details class="older"><summary>Frühere Versionen</summary>
   <div class="new"><div><b>0.3.0.8</b><span>Alpha, 24. Dezember 2026.</span></div>
   <div class="groups"><h3>Am Gerät</h3><ul><li>Behoben: WASP 303 und EUCLID brachen bei Patterns mit mehreren Takten mit FUEL oder TIME ab, wenn du am Hauptrad gedreht hast</li></ul><h3>Auf der Webseite</h3><ul><li>Neu im Baukasten: Alles auf die SD-Karte. Legt KORG/wasptribe an und packt Firmware, Samples und Patterns hinein</li><li>Der Emulator braucht deutlich weniger Rechenleistung. Vorher lief der Beat auf langsamen Geräten mal schneller, mal langsamer, obwohl die BPM-Zahl stimmte</li><li>Der Emulator sagt Bescheid, wenn dein Gerät nicht mitkommt</li></ul></div></div>
@@ -116,12 +117,17 @@
 
 <section class="band yellow" id="aufspielen">
   <h2>Aufs Gerät</h2>
-  <p class="warn"><b>Auf eigene Gefahr.</b> Wasptribe läuft auf einer echten Electribe, aber erst auf einer einzigen. Version 0.3.0.9 ist neu und nur im Firmware-Emulator geprüft. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde. Eine Firmware, die nicht startet, kann das Gerät lahmlegen.</p>
+  <p class="warn"><b>Auf eigene Gefahr.</b> Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Wasptribe lief bisher nur auf einer einzigen Electribe. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde.</p>
+  <div class="stand"><div><b>STABIL</b><strong>{{STABLE}}</strong><p>Läuft auf einer echten Electribe. Nimm diese zum Aufspielen.</p></div><div><b>TEST</b><strong>{{TEST}}</strong><p>{{TESTTEXT}}</p></div></div>
+  <p>Am Gerät noch nicht bestätigt: der Start mit gehaltenem EXIT und der Weg zurück zu Korgs Original.</p>
   <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Im <a href="#baukasten">Baukasten</a> aus Korgs Datei die Wasptribe-Datei bauen und speichern.</li><li>Die neue <code>SYSTEM.VSB</code> in den System-Ordner der Karte legen. Welcher das ist, steht in der <a href="{{REPO}}/blob/main/docs/flashen.md">Anleitung</a>.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <p>Wer lieber am Rechner baut:</p>
   <pre>npm run setup
 npm run firmware -- /pfad/SYSTEM.VSB</pre>
   <p>Läuft etwas schief: beim Einschalten EXIT halten, dann startet das Gerät ohne die Umbauten. Alle Ordner und der Weg zurück stehen in der <a href="{{REPO}}/blob/main/docs/flashen.md">Anleitung</a>.</p>
+  <h3>Hilf beim Testen</h3>
+  <p>Hast du eine rote Electribe 2 Sampler? Dann probier Wasptribe aus und schreib, was geklappt hat. Die Liste zum Abhaken ist schon drin. Du brauchst ein Konto bei GitHub.</p>
+  <div class="cta"><a class="btn go" href="{{REPO}}/issues/new?template=test.yml">Test eintragen</a><a class="btn" href="{{REPO}}/issues/new?template=fehler.yml">Fehler melden</a></div>
 </section>
 <section class="band" id="chopper">
   <h2>WASP CHOPPER</h2>

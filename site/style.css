@@ -87,6 +87,9 @@ footer{padding:40px max(20px,calc((100% - 1160px)/2)) 60px;color:var(--t2);font-
 .slots .none{background:#1d1c19}
 .old{padding-left:20px;display:grid;gap:8px;max-width:72ch}
 
+/* which version is for whom */
+.stand{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));border:4px solid #0d0c06;margin:28px 0;overflow:hidden}.stand>div{padding:18px 20px;box-shadow:0 0 0 2px #0d0c06}.stand b,.stand strong{font:400 20px/1.2 "Wasp Pixel","Arial Black",sans-serif;display:block}.stand strong{font-size:40px;margin:8px 0 12px}.stand p{margin:0}
+#aufspielen h3{font-size:30px;margin:48px 0 14px}
 /* the alpha notice right under the film */
 .alpha{padding:36px max(20px,calc((100% - 1160px)/2));background:#171714;display:grid;gap:14px 48px;align-items:center}
 .alpha strong{font:400 20px/1.25 "Wasp Pixel","Arial Black",sans-serif;color:var(--y)}.alpha p{margin:0;max-width:70ch}.alpha .btn{justify-self:start}@media(min-width:900px){.alpha{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}.alpha strong{font-size:30px;grid-row:span 2}}
