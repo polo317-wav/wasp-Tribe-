@@ -69,7 +69,7 @@ class Kick(unittest.TestCase):
 
     def kick(self, part, unit, *params):
         self.part_type(part, 7)
-        for i in range(9):
+        for i in range(15):
             self.put(3 + i, params[i] if i < len(params) else 255)
         self.put(2, unit)
         self.put(1, part)
@@ -89,7 +89,7 @@ class Kick(unittest.TestCase):
         own, donor = (bytes(self.uc.mem_read(self.record(i), SIZE)) for i in (0, 50))
         want = bytearray(own)
         want[372:446] = donor[372:446]
-        want[383], want[385] = 87, 23
+        want[376], want[383], want[385] = 1, 87, 23
         self.assertEqual(rec, bytes(want))
         self.assertEqual(self.stage2(3, 0)[0], self.record(0))
 
@@ -105,14 +105,36 @@ class Kick(unittest.TestCase):
         self.kick(4, 0x0A, 100, 2)
         self.assertEqual(self.stage2(4, 1)[1][372], 0x0A)
 
+    def test_a_unit_only_on_stage_1_comes_from_there(self):
+        self.kick(4, 0x0F)
+        self.put(3 + 1, 100)
+        self.put(3 + 14, 21)
+        at, rec = self.stage2(4, 1)
+        donor = bytes(self.uc.mem_read(self.record(0), SIZE))
+        self.assertEqual((at, rec[372], rec[372 + 4]), (self.s["k_scratch"], 0x0F, 1))
+        want = bytearray(donor[298:372])
+        want[4], want[11 + 2], want[11 + 28] = 1, 100, 21
+        self.assertEqual(rec[372:446], bytes(want))
+        self.assertEqual(rec[:372], bytes(self.uc.mem_read(self.record(1), 372)))
+
+    def test_two_delay_lines_are_refused(self):
+        lines = (0x11, 0x12, 0x18)
+        for n, first in enumerate((3, 5, 8, 9, 0x0F, 0x11, 0x12, 0x13, 0x14, 0x15, 0x18)):
+            self.uc.mem_write(self.record(60 + n) + 298, bytes([first]))
+        for n, first in enumerate((3, 5, 8, 9, 0x0F, 0x11, 0x12, 0x13, 0x14, 0x15, 0x18)):
+            for unit in (3, 8, 9, 0x0F, 0x11, 0x12, 0x13, 0x14, 0x15, 0x18):
+                self.kick(4, unit)
+                got = self.stage2(4, 60 + n)[1][372]
+                self.assertEqual(got, 0 if first in lines and unit in lines else unit, (hex(first), hex(unit)))
+
     def test_beside_wasp_303_each_has_its_own(self):
         self.kick(4, 0x10, 87, 23)
         self.uc.mem_write(self.s["w3_state"], bytes([1, 0]))
-        self.call(106, 0 + 6 * 256)
-        self.uc.mem_write(self.s["w3_state"] + 33, b"\xff" * 9)
+        self.call(106, 0 + 7 * 256)
+        self.uc.mem_write(self.s["w3_state"] + 33, b"\xff" * 15)
         self.assertEqual(self.put(254, 0), 1)
         a, r303 = self.stage2(0, 1)
-        self.assertEqual((a, r303[372]), (self.record(1), 0))        # no preset here has an EQ on stage 2: nothing is made up
+        self.assertEqual((a, r303[372]), (self.record(1), 0))        # no preset here has that unit: nothing is made up
         self.call(106, 0 + 0x10 * 256)
         a, r303 = self.stage2(0, 1)
         self.assertEqual((a, r303[372]), (self.s["w3_scratch"], 0x10))
@@ -135,10 +157,10 @@ class Kick(unittest.TestCase):
         self.assertEqual(around, (bytes(self.uc.mem_read(MODS - 0x58, 0x58)), bytes(self.uc.mem_read(MODS + 0x58, 0x58))))
 
     def test_places_outside_do_nothing_and_255_loads(self):
-        before = bytes(self.uc.mem_read(self.s["k_state"], 16))
-        for place in (12, 13, 100, 253):
+        before = bytes(self.uc.mem_read(self.s["k_state"], 20))
+        for place in (18, 19, 100, 253):
             self.put(place, 77)
-        self.assertEqual(bytes(self.uc.mem_read(self.s["k_state"], 16)), before)
+        self.assertEqual(bytes(self.uc.mem_read(self.s["k_state"], 20)), before)
         self.uc.mem_write(0xC034680E + 2 * 4, bytes([3]))
         self.put(255, 4)
         self.assertEqual(self.loads, [(3, 4, 1440)])          # preset, part, tempo * 10

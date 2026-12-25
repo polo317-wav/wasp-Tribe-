@@ -23,8 +23,8 @@
 .equ W3_SEEN, 16
 .equ W3_DONE, 24
 .equ W3_VALUES, 5
-.equ W3_FX, 32                  ; 16 bytes: the unit for the insert effect's second stage (0 none), its parameters from 1 on (255: as Korg's record has it)
-.equ W3_FX_PARAMS, 9
+.equ W3_FX, 32                  ; 16 bytes: the unit for the insert effect's second stage (0 none), its parameters 0 to 14 from 1 on (255: as Korg's record has it)
+.equ W3_FX_PARAMS, 15
 .equ W3_SWEEP, 48               ; 0 to 10: how far the cutoff wanders up and back, note by note
 .equ W3_TIME, 49                ; in how many notes
 .equ W3_RAND, 50                ; 0 to 10: how far each note's cutoff strays
@@ -293,6 +293,18 @@ w3_stage2_find:
     add r7, r7, #1
     cmp r7, #100
     blo w3_stage2_find
+    mov r7, #0                  ; none has it on stage 2: the block of one that has it on stage 1, it is built the same
+w3_stage2_first:
+    mov r0, r7
+    bl w3_record
+    ldr r1, =W3_FX_UNIT1
+    ldrb r1, [r0, r1]
+    cmp r1, r5
+    subeq r0, r0, #W3_FX_UNIT2-W3_FX_UNIT1
+    beq w3_stage2_found
+    add r7, r7, #1
+    cmp r7, #100
+    blo w3_stage2_first
     b w3_stage2_out
 w3_stage2_found:
     ldr r2, =w3_scratch
@@ -310,6 +322,8 @@ w3_stage2_copy:
     cmp r1, #0x20C
     blo w3_stage2_copy
     mov r6, r2
+    mov r1, #1                  ; the block's fifth byte is its stage
+    strb r1, [r6, #W3_FX_UNIT2+4]
     ldr r3, =W3_FX_PARAMS2
     add r3, r6, r3
     add r4, r4, #1
@@ -337,8 +351,9 @@ w3_state:
     .byte 0, 16, 0, 0
     .word 1
 k_state:                        ; WASP KICK's (wasp_kick.s), here because the loader above reads it at power-on
-    .word 0, 0, 0, 0
+    .word 0, 0, 0, 0, 0
 
+; Two units with a delay line (0x11, 0x12, 0x18) would share the part's buffer: they are refused behind each other.
 ; r0 = record, r1 = our unit -> r0 = 1 when its stage 2 is free and what stands on stage 1 bears a unit behind it. The bits are those units on
 ; stage 1: all that have a sound but the ring modulator (0x16), which goes silent with a second stage. This rests on BLECHTRIBE's
 ; stage2-memory (firmware/stage2-memory.json): without memory of its own a limiter or a filter behind Distortion crashed the DSP. Clobbers r1 to r3.
@@ -354,9 +369,16 @@ w3_fits:
     cmp r2, #0
     bxne lr
     cmp r3, #31
-    ldrls r2, =0x13f87fe
-    movls r2, r2, lsr r3
-    andls r0, r2, #1
+    bxhi lr
+    ldr r2, =0x13f87fe
+    mov r2, r2, lsr r3
+    and r0, r2, #1
+    ldr r2, =0x1060000
+    mov r3, r2, lsr r3
+    mov r2, r2, lsr r1
+    and r2, r2, r3
+    tst r2, #1
+    movne r0, #0
     bx lr
 
 ; r0 = part: its insert effect loaded again, as the firmware does it
@@ -386,7 +408,7 @@ w3_reload_go:
 
 ; korg.file.frame(array, 102, setting): setting = on + part * 2 + accent * 32. Gives the part it had its own values back when that changes, and
 ; moves the 303's effect along. (array, 105, 0) shuts the firmware's value window, (array, 105, 1 + part + unit * 16) says whether that unit
-; may stand behind the part's insert effect. (array, 106, place + value * 256) puts a byte into the state from W3_FX on (0 unit, 1 to 9 parameters,
+; may stand behind the part's insert effect. (array, 106, place + value * 256) puts a byte into the state from W3_FX on (0 unit, 1 to 15 parameters,
 ; 16 SWEEP, 17 TIME, 18 RAND), place 255 loads the effect with them.
 w3_glue:
     push {r4-r12, lr}

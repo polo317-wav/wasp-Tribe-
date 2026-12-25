@@ -313,7 +313,31 @@ for name, unit in (("DRIVE", (0x10, 87, 23)), ("LOUD", (5, 100, 0)), ("EQ", (6, 
         dev.turn(-1, wait=0.04)
     dev.run(0.2)
     mc.press(dev, "edit_next", wait=0.15)
-for _ in range(5):
+values = lambda n: [b & 0xFF for b in dev.read(0xC03478A8 + n * 0x72 + 3, 30)[::2]]
+# the units Korg has on no stage 2: their block comes from a preset's first stage, our values on top
+NEW = (("DIST", 0x0F, {1: 76, 13: 30, 14: 17}), ("COMP", 3, {2: 17, 5: 26}), ("DELAY", 0x18, {0: 127, 1: 80, 3: 1, 7: 17, 8: 56}), ("CHOR", 0x11, {0: 34, 5: 23}), ("FLANG", 0x12, {0: 55, 5: 21}),
+       ("PHASE", 0x13, {0: 30, 9: 21}), ("TREM", 0x14, {2: 80, 7: 73}), ("SLICE", 0x15, {1: 36, 2: 3, 3: 27, 4: 0, 8: 7}), ("CRUSH", 9, {4: 55, 5: 12, 6: 96}), ("EXCIT", 8, {1: 60, 2: 127, 6: 42}))
+for name, unit, want in NEW:
+    dev.turn(1, wait=0.6)
+    picture(dev, "fx_" + name.lower())
+    got = values(1)
+    check(f"FX {name} behind Distortion: its unit and values", stage(0)[0] == 0x0F and stage(1)[0] == unit and all(got[k] == v for k, v in want.items()), (hex(stage(1)[0]), got, want))
+for _ in range(6):
+    dev.turn(-1, wait=0.15)                           # back to CHOR ... DELAY: TIME goes in steps
+dev.turn(-1, wait=0.15)
+mc.press(dev, "edit_next", wait=0.15)
+mc.press(dev, "edit_next", wait=0.15)
+seen = []
+for d in (-1, -1, -1, 1, 1, 1, 1, 1):
+    dev.turn(d, wait=0.5)
+    seen.append(values(1)[7])
+picture(dev, "fx_delay_time")
+check("DELAY: TIME steps through 1/32 to 1/4", stage(1)[0] == 0x18 and seen == [16, 15, 15, 16, 17, 19, 20, 20], seen)
+for _ in range(2):
+    dev.turn(-1, wait=0.15)
+mc.press(dev, "edit_prev", wait=0.15)
+mc.press(dev, "edit_prev", wait=0.15)
+for _ in range(8):
     dev.turn(-1, wait=0.15)
 dev.run(0.3)
 mc.press(dev, "edit_next", wait=0.2)

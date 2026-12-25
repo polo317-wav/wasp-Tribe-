@@ -4,13 +4,13 @@
 .equ K_ON, 0
 .equ K_PART, 1
 .equ K_KEPT, 2                  ; 1: k_was holds the firmware's own record
-.equ K_FX, 4                    ; the unit (0 none), its nine parameters (255: as Korg's record has it)
-.equ K_FX_SIZE, 10
+.equ K_FX, 4                    ; the unit (0 none), its first fifteen parameters (255: as Korg's record has it)
+.equ K_FX_SIZE, 16
 .equ K_TYPE, 7
 .equ K_RECORD, 0x26C            ; 7 * 0x58 + 4: the firmware's record starts four bytes into the window FX_MODS names
 .equ K_RECORD_SIZE, 0x58
 
-; korg.file.frame(array, 107, place + value * 256): place 0 on, 1 part, 2 the unit, 3 to 11 its parameters. 254 -> the part of a running
+; korg.file.frame(array, 107, place + value * 256): place 0 on, 1 part, 2 the unit, 3 to 17 its parameters. 254 -> the part of a running
 ; WASP 303 + 1, or 0. 255 loads the insert effect of the part `value` again.
 k_put:
     push {r4-r12, lr}

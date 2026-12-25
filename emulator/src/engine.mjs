@@ -92,7 +92,7 @@ export const newPattern = () => ({ name: "Init Pattern", tempo: 128, swing: 0, b
 /** The insert effect: one or two stages. EDIT 0 to 127 turns the mapped parameters. */
 export class Ifx {
   constructor(sr) { this.sr = sr; this.set(null); }
-  set(fx) { this.fx = fx; this.f = [new Ladder(), new Ladder()]; this.c = [-1, -1]; this.g = [0, 0]; this.e = 0; this.p = 0; this.h = 0; this.n = 0; this.q = [0, 0, 0, 0]; this.a = 0; this.b = 0; if (fx?.kind !== undefined && fx.kind > 5 && fx.kind < 10) this.d ??= new Float32Array(Math.ceil(this.sr * 0.5)); }
+  set(fx) { this.fx = fx; this.f = [new Ladder(), new Ladder()]; this.c = [-1, -1]; this.g = [0, 0]; this.e = 0; this.p = 0; this.h = 0; this.n = 0; this.q = [0, 0, 0, 0]; this.a = 0; this.b = 0; if (fx?.kind !== undefined && fx.kind > 5 && fx.kind < 10) this.d ??= new Float32Array(this.sr); }
   /** The coefficients, once every 16 samples. */
   control(edit) {
     const fx = this.fx; this.e = edit / 127; if (!fx.stages) return;
@@ -106,6 +106,8 @@ export class Ifx {
       }
     }
   }
+  /** One echo by time in seconds and feedback; what comes back only. */
+  echo(x, t, back) { const d = this.d, n = d.length, q = (this.n - Math.round(t * this.sr) + n) % n, y = d[q]; d[this.n] = x + y * back; if (++this.n >= n) this.n = 0; return y; }
   /** The further inserts: one function of the sample, EDIT and a little state. */
   more(kind, x) {
     const e = this.e, sr = this.sr, two = 6.283185307, abs = x < 0 ? -x : x;

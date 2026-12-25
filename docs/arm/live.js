@@ -93,7 +93,7 @@ const newPattern = () => ({ name: "Init Pattern", tempo: 128, swing: 0, bars: 1,
 /** The insert effect: one or two stages. EDIT 0 to 127 turns the mapped parameters. */
 class Ifx {
   constructor(sr) { this.sr = sr; this.set(null); }
-  set(fx) { this.fx = fx; this.f = [new Ladder(), new Ladder()]; this.c = [-1, -1]; this.g = [0, 0]; this.e = 0; this.p = 0; this.h = 0; this.n = 0; this.q = [0, 0, 0, 0]; this.a = 0; this.b = 0; if (fx?.kind !== undefined && fx.kind > 5 && fx.kind < 10) this.d ??= new Float32Array(Math.ceil(this.sr * 0.5)); }
+  set(fx) { this.fx = fx; this.f = [new Ladder(), new Ladder()]; this.c = [-1, -1]; this.g = [0, 0]; this.e = 0; this.p = 0; this.h = 0; this.n = 0; this.q = [0, 0, 0, 0]; this.a = 0; this.b = 0; if (fx?.kind !== undefined && fx.kind > 5 && fx.kind < 10) this.d ??= new Float32Array(this.sr); }
   /** The coefficients, once every 16 samples. */
   control(edit) {
     const fx = this.fx; this.e = edit / 127; if (!fx.stages) return;
@@ -107,6 +107,8 @@ class Ifx {
       }
     }
   }
+  /** One echo by time in seconds and feedback; what comes back only. */
+  echo(x, t, back) { const d = this.d, n = d.length, q = (this.n - Math.round(t * this.sr) + n) % n, y = d[q]; d[this.n] = x + y * back; if (++this.n >= n) this.n = 0; return y; }
   /** The further inserts: one function of the sample, EDIT and a little state. */
   more(kind, x) {
     const e = this.e, sr = this.sr, two = 6.283185307, abs = x < 0 ? -x : x;
@@ -318,6 +320,11 @@ const TAPS = ["lp4", "lp3", "lp2", "bp2", "hp2"], LEAD = 0.045;
 const db = v => 10 ** (v / 20), turn = (v, sr) => 1 - Math.exp(-2 * Math.PI * Math.min(20 * 2 ** (v / 6.35), sr * 0.4) / sr);
 const soft = x => (x > 3 ? 1 : x < -3 ? -1 : x * (27 + x * x) / (27 + 9 * x * x));
 
+// the second stage has no knob: from its own values, the model's EDIT (0 to 127) and how much of it there is
+const NOTE = { 6: 1, 7: 2, 8: 4, 9: 8 }, BEATS = { 15: 0.125, 16: 0.25, 17: 0.5, 19: 0.75, 20: 1 };
+const NEAR = { 3: a => (35 - a[2]) * 3.6, 8: a => a[1] * 0.4, 9: a => 127 - a[4], 15: a => a[1], 17: a => a[5] * 2.8, 18: a => a[5] * 3, 19: a => a[9] * 3, 20: a => a[7], 21: (a, tempo) => (tempo / 60 * (NOTE[a[8]] ?? 4) - 2) / 26 * 127 };
+const MUCH = { 8: a => a[1] / 100, 17: a => a[0] / 50, 18: a => a[0] / 75, 19: a => a[0] / 50, 20: a => a[2] / 120, 21: a => (63 - a[3]) / 63 }, LEVEL = { 3: a => a[5] / 26, 9: a => a[6] / 110, 15: a => a[14] / 17, 21: a => a[1] / 36 };
+
 class Live {
   constructor(sr) {
     this.sr = sr; this.oscs = new Map(OSCS.map(o => [o.slot, o])); this.samples = new Map(); this.master = new Master(sr);
@@ -377,7 +384,9 @@ class Live {
       s.a += (x - s.a) * s.g[0]; s.b += (x - s.b) * s.g[1]; return (x + (s.c[0] - 1) * s.a + (s.c[1] - 1) * (x - s.b)) * a[0] / 127;
     }
     if (!s.fx) return x;
-    s.control(p.ifxEdit); return s.more(s.fx.kind, x);
+    if (!(f & 1)) { s.control(p.ifxEdit); return s.more(s.fx.kind, x); }
+    if (u === 24) { let t = (BEATS[a[7]] ?? 0.5) * 60 / this.p.tempo; while (t > 0.95) t /= 2; return x + s.echo(x, t, a[8] / 127) * a[1] / 127; }
+    s.control(Math.max(0, Math.min(127, NEAR[u]?.(a, this.p.tempo) ?? 64))); const y = s.more(s.fx.kind, x) * (LEVEL[u]?.(a) ?? 1); return x + (y - x) * Math.min(1, MUCH[u]?.(a) ?? 1);
   }
   process(L, R) {
     const n = L.length, dt = 1 / this.sr, near = 1 - Math.exp(-dt / 0.0012), slow = 1 - Math.exp(-dt / 0.004);

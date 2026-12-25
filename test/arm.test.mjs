@@ -44,3 +44,10 @@ test("the second insert stage follows its own values: limiter and EQ as well", (
   assert.ok(loud(10, 7).power > loud(0, 7).power * 1.3); assert.ok(loud(5, 10).power > loud(5, 0).power * 2);
   assert.ok(eq(10, 64).power > eq(0, 64).power * 1.05); assert.ok(eq(5, 127).bright > eq(5, 0).bright * 1.5);
 });
+test("every new second effect sounds, stays finite and does something", () => {
+  const run = (unit, set = {}) => {
+    const live = new Live(48000), heads = new Uint8Array(816), e = [[100, 7, 0, 4, 0, 0], [100, 7, 1, unit, 0, 0], ...Object.entries(set).map(([k, v]) => [100, 8, 1, +k, v * 256, 0]), [100, 5, 0, 0x5c, 1, 0], [100, 5, 0, 0x5f, 0.7, 0], [100, 5, 0, 0x60, 0.7, 0], [100, 5, 0, 0x23, 0.135, 0], [100, 1, 0, 0, 0.0461, 60]];
+    live.message({ events: Float64Array.from(e.flat()), now: 145, heads }); const L = new Float32Array(48000), R = new Float32Array(48000); live.process(L, R); return L; };
+  const dry = run(0), fx = { 15: { 1: 76, 13: 30, 14: 17 }, 3: { 2: 17, 5: 26 }, 24: { 0: 127, 1: 80, 7: 17, 8: 56 }, 17: { 0: 34, 5: 23 }, 18: { 0: 55, 5: 21 }, 19: { 0: 30, 9: 21 }, 20: { 2: 80, 7: 73 }, 21: { 1: 36, 3: 27, 8: 7 }, 9: { 4: 55, 5: 12, 6: 96 }, 8: { 1: 60, 2: 127 } };
+  for (const [unit, set] of Object.entries(fx)) { const L = run(+unit, set); let peak = 0, away = 0; for (let i = 0; i < L.length; i++) { assert.ok(Number.isFinite(L[i]), unit); peak = Math.max(peak, Math.abs(L[i])); away = Math.max(away, Math.abs(L[i] - dry[i])); } assert.ok(peak > 0.02 && peak <= 1, `${unit}: ${peak}`); assert.ok(away > 0.005, `${unit}: ${away}`); }
+});
