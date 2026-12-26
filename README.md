@@ -219,7 +219,7 @@ Auf den drei Step-Seiten:
 - ACCENT: ein Pad betont seinen Step
 
 EDIT geht Step für Step weiter, auch in den nächsten Takt. EXIT schließt, Modus, Part und Accent bleiben auf der Karte. Akkorde
-behalten ihre Töne. Slide ist im Pattern ein TIE, Accent eine Velocity ab 120: WRITE speichert beides mit. Von Karten-Plugins mit eigenem Bildschirm passen 9 statt 12 ins Menü, drei Plätze brauchen WASP 303, WASP KICK und EUCLID.
+behalten ihre Töne. Slide ist im Pattern ein TIE, Accent eine Velocity ab 120: WRITE speichert beides mit. Von Karten-Plugins mit eigenem Bildschirm passen 8 statt 12 ins Menü, vier Plätze brauchen WASP 303, WASP KICK, EUCLID und WASP INFO.
 
 ### WASP KICK
 
