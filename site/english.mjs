@@ -5,6 +5,14 @@
  */
 export const TEXTS = {
   // the menu and the film
+  "Neue Seite WASP INFO im Menü. TIME zeigt für jede WASP-Seite die höchste Rechenzeit, ausgelassene Bilder und Abbrüche. Ab 5 Millisekunden wird es eng": "New page WASP INFO in the menu. TIME shows the longest computing time of every WASP page, skipped pictures and stops. From 5 milliseconds on it gets tight",
+  "PAGES schaltet WASP 303, EUCLID und WASP KICK einzeln ab. TAP halten und STOP drücken schaltet überall alle drei aus, noch einmal wieder ein": "PAGES switches WASP 303, EUCLID and WASP KICK off one by one. Holding TAP and pressing STOP switches all three off anywhere, and on again the next time",
+  "LOG merkt sich die letzten vier Abbrüche mit Seite, Fehler und Zeile, auch nach dem Ausschalten": "LOG remembers the last four stops with page, error and line, even after power-off",
+  "TEST lässt die Electribe eine Stunde allein durch alle WASP-Seiten drehen. Vorher WRITE drücken und leise drehen, STOP beendet ihn": "TEST lets the Electribe turn its way through all WASP pages alone for an hour. Press WRITE first and turn it down, STOP ends it",
+  "TAP gedrückt halten zeigt auf WASP 303, WASP KICK und EUCLID eine Hilfe. Drehst du dabei am Hauptrad, ist die letzte Änderung zurückgenommen": "Holding TAP shows help on WASP 303, WASP KICK and EUCLID. Turning the main dial meanwhile takes the last change back",
+  "Testversionen sagen beim Laden, dass sie Testversionen sind": "Test versions say while loading that they are test versions",
+  "Von eigenen Karten-Plugins mit Bildschirm passen jetzt 8 statt 9 ins Menü": "8 instead of 9 card plugins with a screen of their own now fit the menu",
+  "Testversion, 26. Dezember 2026.": "Test version, 26 December 2026.",
   "Neues Startbild: das WASP-Graffiti, dahinter der Wespenkopf. Beim Laden der Samples bleibt der ganze Kopf mit der Prozentzahl": "New start image: the WASP graffiti with the wasp's head behind it. While the samples load, the whole head with the percentage stays",
   "EUCLID hat eine Tonart: KEY wählt den Grundton mit Namen, SCALE auf der Seite LINES eine von sieben Skalen, von MAJ und MIN bis BLUE und PENT. Töne der Line, die nicht passen, rücken auf den nächsten passenden. Beides beginnt mit der Einstellung des Patterns": "EUCLID has a key: KEY picks the root by name, SCALE on the LINES page one of seven scales, from MAJ and MIN to BLUE and PENT. Notes of the line that do not fit move to the nearest one that does. Both start from the pattern's own setting",
   "IFX 2 hat nur noch DRIVE, LOUD, EQ, LPF, HPF und BPF. DIST, COMP, DELAY, CHOR, FLANG, PHASE, TREM, SLICE, CRUSH und EXCIT sind wieder raus, weil sie an zweiter Stelle am Gerät nicht sicher funktionieren": "IFX 2 now only has DRIVE, LOUD, EQ, LPF, HPF and BPF. DIST, COMP, DELAY, CHOR, FLANG, PHASE, TREM, SLICE, CRUSH and EXCIT are out again, because they do not work reliably in second place on the device",

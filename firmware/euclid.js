@@ -45,6 +45,11 @@ let empty = 0;
 let tie = 0;
 let next = -1;
 let scale = 0;
+let tap = 0;
+let spun = 0;
+let spot = -1;
+// Stand vor der letzten Aenderung, fuer Zurueck
+const was = new Array(10);
 
 function inv(x, y, w, h) {
   korg.file.frame(old, 103, x + y * 128 + w * 8192 + h * 2097152);
@@ -233,19 +238,74 @@ function draw() {
   inv(61, 10 + row * 9, 66, 9);
 }
 
+// TAP kurz: naechste Seite. TAP halten: Hilfe, und das Rad nimmt dabei die letzte Aenderung zurueck
+function assist() {
+  korg.display.clear();
+  korg.display.text("HILFE", 2, 1);
+  inv(0, 0, 128, 9);
+  korg.display.text(page == 0 ? "PAD WAEHLT DEN PART" : "LINE 1-4 TRIBE, 5-8", 3, 12);
+  if (page == 1) korg.display.text("HARD ACID", 3, 21);
+  korg.display.text("RAD: WERT", 3, 33);
+  korg.display.text("EDIT: ZEILE", 60, 33);
+  korg.display.text("TAP: NAECHSTE SEITE", 3, 42);
+  korg.display.text("TAP+RAD: ZURUECK", 3, 51);
+}
+
+// Ein neuer Griff an ein Feld merkt sich vorher alles
+function remember(place) {
+  if (place == spot && korg.millis() - spun < 2000) { spun = korg.millis(); return; }
+  spot = place;
+  spun = korg.millis();
+  was[0] = steps;
+  was[1] = hits;
+  was[2] = rot;
+  was[3] = acc;
+  was[4] = note;
+  was[5] = line;
+  was[6] = mode;
+  was[7] = turned;
+  was[8] = scale;
+  was[9] = wrote;
+}
+
+function restore() {
+  if (spot < 0) return;
+  spot = -1;
+  steps = was[0];
+  hits = was[1];
+  rot = was[2];
+  acc = was[3];
+  note = was[4];
+  line = was[5];
+  mode = was[6];
+  turned = was[7];
+  scale = was[8];
+  if (line > 0) learn();
+  if (was[9] == 1) write();
+  else undo();
+}
+
 function show() {
   text = 1;
   circle = 1;
 }
 
+// Nach der Hilfe steht nichts mehr von der Seite da
+function again() {
+  korg.display.clear();
+  show();
+}
+
 // Hoechstens eine Arbeit je Bild
 korg.onEvent("frame", () => {
+  if (tap > 0 && tap < 14) { tap += 1; if (tap == 14) { assist(); return; } }
   if (job >= 0) some();
+  else if (tap == 14) return;
   else if (shown == 0) return;
   else if (next >= 0) { take(next); return; }
   else if (text == 1) { text = 0; draw(); return; }
   else if (circle == 1) { circle = 0; if (page == 0) ring(); else plot(); return; }
-  if (shown == 1 && text == 1 && job % 16 == 8) { text = 0; draw(); }
+  if (shown == 1 && text == 1 && job % 16 == 8 && tap != 14) { text = 0; draw(); }
 });
 
 korg.onEvent("open", () => {
@@ -255,6 +315,8 @@ korg.onEvent("open", () => {
   page = 0;
   row = 1;
   korg.keyHold(korg.key.TAP, 1);
+  tap = 0;
+  spot = -1;
   korg.display.clear();
   next = korg.selectedPart < 16 ? korg.selectedPart : part;
 });
@@ -268,6 +330,8 @@ korg.onEvent("encoder", (index, delta) => {
   if (shown == 0 || index != 0 || next >= 0) return;
   let d = delta > 0 ? 1 : -1;
   korg.file.frame(old, 105, 0);
+  if (tap > 0) { tap = 15; restore(); again(); return; }
+  if (row < 5) remember(page * 8 + row);
   if (row == 5) { if (d > 0) undo(); else write(); show(); return; }
   if (page == 1) {
     if (row == 0) {
@@ -300,10 +364,17 @@ korg.onEvent("encoder", (index, delta) => {
 korg.onEvent("buttonPress", (k) => {
   if (shown == 0) return;
   korg.file.frame(old, 105, 0);
-  if (k == korg.key.TAP) { page = 1 - page; row = 1 - page; }
+  if (k == korg.key.TAP) { tap = 1; return; }
   if (k == korg.key.EDIT_RIGHT) row = (row + 1) % 6;
   if (k == korg.key.EDIT_LEFT) row = (row + 5) % 6;
   show();
+});
+
+korg.onEvent("buttonRelease", (k) => {
+  if (k != korg.key.TAP || tap == 0) return;
+  if (tap < 14) { page = 1 - page; row = 1 - page; }
+  tap = 0;
+  again();
 });
 
 // Der Schritt, der gerade spielt: bei einem Schlag blitzt die Mitte

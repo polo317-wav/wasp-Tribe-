@@ -41,6 +41,12 @@ let kept = 0;
 let wasType = 0;
 let wasDepth = 0;
 let wasSpeed = 0;
+let tap = 0;
+let turned = 0;
+let spot = -1;
+let hush = 0;
+// Stand vor der letzten Aenderung, fuer Zurueck
+const old = new Array(16);
 
 function put(place, v) {
   return korg.file.frame(rec, 107, place + v * 256);
@@ -240,6 +246,17 @@ function draw() {
   inv(cell % 4 * 32 + (cell % 4 > 0 ? 1 : 0), 10 + cell / 4 * 27, cell % 4 > 0 ? 31 : 32, 9);
 }
 
+// TAP kurz: naechste Seite. TAP halten: Hilfe, und das Rad nimmt dabei die letzte Aenderung zurueck
+function assist() {
+  korg.display.clear();
+  korg.display.text("HILFE", 2, 1);
+  inv(0, 0, 128, 9);
+  korg.display.text(page == 0 ? "TYPE GIBT STARTWERTE" : "MOD 2 UND IFX 2", 3, 12);
+  korg.display.text("RAD: WERT", 3, 24);
+  korg.display.text("EDIT: AUSWAHL", 3, 33);
+  korg.display.text("TAP: NAECHSTE SEITE", 3, 42);
+  korg.display.text("TAP+RAD: ZURUECK", 3, 51);
+}
 function show() {
   paint = 1;
 }
@@ -276,7 +293,9 @@ function boot() {
 korg.onEvent("frame", () => {
   if (mod > 0) { mod -= 1; if (mod == 0 && on == 1) { send(); return; } }
   if (load > 0) { load -= 1; if (load == 0) { effect(); return; } }
-  if (shown == 0 || paint == 0) return;
+  if (tap > 0 && tap < 14) { tap += 1; if (tap == 14) { assist(); return; } }
+  if (hush > 0) { hush -= 1; korg.file.frame(rec, 105, 0); }
+  if (shown == 0 || paint == 0 || tap == 14) return;
   paint = 0;
   draw();
 });
@@ -341,6 +360,50 @@ function turnMore(d) {
   wantFx();
 }
 
+// Ein neuer Griff an ein Feld merkt sich vorher alles
+function remember(place) {
+  if (place == spot && korg.millis() - turned < 2000) { turned = korg.millis(); return; }
+  spot = place;
+  turned = korg.millis();
+  old[0] = mine() ? 1 : 0;
+  old[1] = part;
+  old[2] = type;
+  old[3] = dest;
+  old[4] = shape;
+  old[5] = rate;
+  old[6] = swing;
+  old[7] = kind;
+  old[8] = amount;
+  old[9] = tint;
+  old[10] = loud;
+  old[11] = korg.parts[part].modDepth;
+  old[12] = korg.parts[part].modSpeed;
+  old[13] = korg.parts[part].decay;
+  old[14] = korg.parts[part].ifxOn;
+}
+
+function restore() {
+  if (spot < 0) return;
+  spot = -1;
+  part = old[1];
+  if (old[0] == 0 && mine()) off();
+  type = old[2];
+  dest = old[3];
+  shape = old[4];
+  rate = old[5];
+  swing = old[6];
+  kind = old[7];
+  amount = old[8];
+  tint = old[9];
+  loud = old[10];
+  if (old[0] == 1 && begin() == 1) punch(old[11], old[12]);
+  korg.parts[part].decay = old[13];
+  if (korg.parts[part].ifxOn != old[14]) korg.parts[part].ifxOn = old[14];
+  if (mine()) mod = 2;
+  load = 6;
+  hush = 5;
+}
+
 korg.onEvent("ready", () => {
   korg.display.popups(0);
   on = korg.store.get(0, 0);
@@ -360,6 +423,8 @@ korg.onEvent("open", () => {
   page = 0;
   cell = 0;
   busy = 0;
+  tap = 0;
+  spot = -1;
   korg.keyHold(korg.key.TAP, 1);
   part = on == 1 ? kick : korg.selectedPart < 16 ? korg.selectedPart : 0;
   if (on == 1 && put(253, 0) == 0) boot();   // nach einem Abbruch der Seite
@@ -388,6 +453,8 @@ korg.onEvent("encoder", (index, delta) => {
   korg.file.frame(rec, 105, 0);
   busy = 0;
   let d = delta > 0 ? 1 : -1;
+  if (tap > 0) { tap = 15; restore(); show(); return; }
+  remember(page * 8 + cell);
   if (page == 0) turnSound(d, delta);
   else turnMore(d);
   show();
@@ -397,9 +464,16 @@ korg.onEvent("buttonPress", (key) => {
   if (shown == 0) return;
   korg.file.frame(rec, 105, 0);
   busy = 0;
-  if (key == korg.key.TAP) { page = 1 - page; cell = 0; }
+  if (key == korg.key.TAP) { tap = 1; return; }
   if (key == korg.key.EDIT_RIGHT) cell = (cell + 1) % 8;
   if (key == korg.key.EDIT_LEFT) cell = (cell + 7) % 8;
+  show();
+});
+
+korg.onEvent("buttonRelease", (key) => {
+  if (key != korg.key.TAP || tap == 0) return;
+  if (tap < 14) { page = 1 - page; cell = 0; }
+  tap = 0;
   show();
 });
 

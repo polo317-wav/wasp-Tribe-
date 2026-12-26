@@ -13,3 +13,4 @@ export function upstream(path) {
   if (!existsSync(file)) throw new Error(`${file} fehlt. Zuerst: npm run setup`);
   return pathToFileURL(file).href;
 }
+export const STABLE = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).stable;

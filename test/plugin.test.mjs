@@ -8,6 +8,8 @@ const { compile } = await import(upstream("src/script/compiler.mjs"));
 const { SimDevice } = await import(upstream("src/script/sim.mjs"));
 const KEY = { TAP: 3, LEFT: 8, RIGHT: 12, WRITE: 14 };
 
+const tap = d => { d.post("buttonPress", KEY.TAP); d.post("buttonRelease", KEY.TAP); };
+
 function open(which) {
   const [name, source] = apps()[which];
   const built = compile(source, { name });
@@ -21,10 +23,12 @@ function open(which) {
 }
 
 test("both draw, and fit the place in the image", () => {
-  for (const which of [0, 1, 2, 3]) assert.ok(open(which).shown.some(Boolean));
-  const sizes = apps().map(([name, source]) => compile(source, { name }).blob.length), kick = sizes.pop(), wasp = sizes.shift(), size = sizes.reduce((n, s) => n + s, 0);
-  assert.ok(size <= 16384, String(size));
+  for (const which of [0, 1, 2, 3, 4]) assert.ok(open(which).shown.some(Boolean));
+  const sizes = apps().map(([name, source]) => compile(source, { name }).blob.length), info = sizes.pop(), kick = sizes.pop(), wasp = sizes.shift();
+  const euclid = sizes.pop();
+  assert.ok(sizes[0] <= 16384, String(sizes[0]));
   assert.ok(wasp <= 0x1000, String(wasp));   // and the dancing wasp too (BLECHY_BLOCK)
+  assert.ok(info + euclid <= 0x8000, String(info + euclid));   // PAGES_AREA
   assert.ok(kick <= 0x2F00, String(kick));   // WASP KICK has a place of its own (MORE_START)
 });
 
@@ -44,11 +48,11 @@ test("every row, the step page, EXIT and a running sequencer raise no fault", ()
     d.post("buttonPress", KEY.RIGHT);
     assert.deepEqual(d.run(2), []);
   }
-  d.post("buttonPress", KEY.TAP);
+  tap(d);
   for (let i = 0; i < 3; i++) {
     for (let pad = 0; pad < 16; pad++) { d.post("pad", pad, 1, 100); assert.deepEqual(d.run(2), []); d.post("pad", pad, 0, 0); }
     d.post("encoder", 0, 1);
-    d.post("buttonPress", KEY.TAP);
+    tap(d);
   }
   d.closeApp();
   d.post("knob", 9, 200);
@@ -67,9 +71,9 @@ test("EUCLID: every row at both ends, TAP, a part change and a running sequencer
       for (const delta of [-1, 1]) for (let i = 0; i < 40; i++) { d.post("encoder", 0, delta); assert.deepEqual(d.run(2), []); }
       d.post("buttonPress", KEY.RIGHT);
     }
-    d.post("buttonPress", KEY.TAP);
+    tap(d);
   }
-  d.post("buttonPress", KEY.TAP); d.post("buttonPress", KEY.TAP);
+  tap(d); tap(d);
   for (let s = 0; s < 64; s++) { d.post("step", s); assert.deepEqual(d.run(2), []); }
   d.post("partChange", 4); d.post("patternChange", 3); d.post("stop");
   assert.deepEqual(d.run(5), []);
@@ -82,7 +86,7 @@ test("EUCLID: a line is written whole and still shown after a look at another pa
   for (const wait of [1, 2, 3, 40]) {
     const d = open(2), api = d.runtime.scripts[0].api, set = api["korg.seq.setStep"], wrote = {};
     api["korg.seq.setStep"] = (part, step, note, velocity) => { if (note >= 0) (wrote[part] ??= {})[step] = note; return set(part, step, note, velocity); };
-    d.post("buttonPress", KEY.TAP); d.run(3);
+    tap(d); d.run(3);
     d.post("encoder", 0, 1); d.run(3); d.post("buttonPress", KEY.RIGHT); d.post("buttonPress", KEY.RIGHT); d.run(3);
     d.post("encoder", 0, 1); d.run(wait);
     const before = picture(d);
@@ -107,9 +111,9 @@ test("WASP KICK: both pages at both ends, another part, a pattern without the ki
       d.post("buttonPress", KEY.RIGHT);
       assert.deepEqual(d.run(2), []);
     }
-    d.post("buttonPress", KEY.TAP);
+    tap(d);
   }
-  for (const key of [KEY.RIGHT, KEY.LEFT, KEY.LEFT, KEY.TAP, KEY.TAP]) { d.post("buttonPress", key); assert.deepEqual(d.run(2), []); }
+  for (const key of [KEY.RIGHT, KEY.LEFT, KEY.LEFT, KEY.TAP, KEY.TAP]) { d.post("buttonPress", key); d.post("buttonRelease", key); assert.deepEqual(d.run(2), []); }
   d.post("play");
   for (let s = 0; s < 32; s++) { d.post("step", s % 16); d.post("knob", 5, s * 8); assert.deepEqual(d.run(3), []); }
   d.post("patternChange", 3); d.post("partChange", 4); d.post("stop");
@@ -146,4 +150,56 @@ test("WASP KICK: after power-on it comes back by itself, three seconds later and
   const none = kept([0]);
   assert.deepEqual(none.run(120), []);
   assert.equal(none.wasp.length, 0);
+});
+
+test("WASP INFO: every page, the switches, the log and the hour's test raise no fault; STOP ends the test", () => {
+  const d = open(4), calls = d.wasp = [];
+  for (let page = 0; page < 5; page++) {
+    for (let row = 0; row < 4; row++) {
+      for (const delta of [-1, 1]) if (page !== 3) { d.post("encoder", 0, delta); assert.deepEqual(d.run(3), []); }
+      d.post("buttonPress", KEY.RIGHT); assert.deepEqual(d.run(2), []);
+    }
+    tap(d); assert.deepEqual(d.run(2), []);
+  }
+  assert.ok([1, 2, 3].every(p => calls.some(c => c[0] === 101 && c[1] === p * 16) && calls.some(c => c[0] === 101 && c[1] === 1 + p * 16)), "each page off and on");
+  for (let i = 0; i < 3; i++) { tap(d); }
+  d.post("encoder", 0, 1);
+  assert.deepEqual(d.run(400), []);
+  assert.ok(calls.some(c => c[0] === 101 && (c[1] & 15) === 3) && calls.some(c => c[0] === 101 && (c[1] & 15) === 5), "it opens pages and turns there");
+  d.post("buttonPress", 1);
+  assert.deepEqual(d.run(80), []);
+  calls.length = 0;
+  assert.deepEqual(d.run(80), []);
+  assert.ok(!calls.some(c => c[0] === 101 && (c[1] & 15) === 5), "stopped");
+  // TAP held and STOP, with the page closed: all three off, again: on
+  d.closeApp(); d.run(3); calls.length = 0;
+  d.post("buttonPress", KEY.TAP); d.post("buttonPress", 1); d.run(3); d.post("buttonRelease", KEY.TAP); d.run(2);
+  assert.deepEqual(calls.filter(c => c[0] === 101).map(c => c[1]), [16, 32, 48]);
+  d.post("buttonPress", KEY.TAP); d.post("buttonPress", 1); assert.deepEqual(d.run(3), []);
+  assert.deepEqual(calls.filter(c => c[0] === 101).map(c => c[1]).slice(3), [17, 33, 49]);
+});
+
+test("TAP held: the help, and the main dial then takes the last change back", () => {
+  const picture = d => [...d.shown].join("");
+  for (const [which, cells] of [[1, [2, 3, 5, 7]], [2, [1, 2, 3, 4]], [3, [2, 3, 5, 6]]]) for (const cell of cells) {
+    const d = open(which);
+    d.run(90);                                              // WASP KICK waits for the card
+    if (which !== 2) { d.post("encoder", 0, 1); d.run(20); }
+    const at = which === 2 ? cell - 1 : cell;
+    for (let i = 0; i < at; i++) { d.post("buttonPress", KEY.RIGHT); d.run(2); }
+    d.run(60);
+    const before = picture(d);
+    for (let i = 0; i < 3; i++) { d.post("encoder", 0, 1); assert.deepEqual(d.run(2), []); }
+    assert.deepEqual(d.run(30), []);
+    assert.notEqual(picture(d), before, `${which} ${cell}: the dial changes something`);
+    d.post("buttonPress", KEY.TAP);
+    assert.deepEqual(d.run(20), []);
+    const help = picture(d);
+    assert.notEqual(help, before);
+    d.post("encoder", 0, -1);
+    assert.deepEqual(d.run(30), []);
+    d.post("buttonRelease", KEY.TAP);
+    assert.deepEqual(d.run(30), []);
+    assert.equal(picture(d), before, `${which} ${cell}: back`);
+  }
 });

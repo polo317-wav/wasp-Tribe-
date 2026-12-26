@@ -107,6 +107,16 @@ def key(k, wait=0.06):
     look(f"key {k}")
 
 
+def back(d=-1):
+    """TAP held, the dial, TAP let go: the last change taken back."""
+    dev.m.send([0, KEYS["tap"], 1, 0, 0])
+    dev.run(0.7)
+    dev.turn(d, wait=0.1)
+    dev.m.send([0, KEYS["tap"], 0, 0, 0])
+    dev.run(0.1)
+    look("back")
+
+
 def enter(page):
     mc.press(dev, "exit", wait=0.3)
     mc.press(dev, "exit", wait=0.3)
@@ -126,6 +136,7 @@ def ordered():
                 for cell in range(cells if sub < 2 else 3):
                     for d in [1] * 12 + [-1] * 26 + [12, 12, -12, -12, 63, -63, 1]:
                         turn(d, 0.03)
+                    back()
                     for i in (2, 5, 9):
                         knob(i, 0), knob(i, 255)
                     key("edit>")
@@ -135,6 +146,7 @@ def ordered():
             for i in range(11):
                 for v in (0, 255, 128):
                     knob(i, v)
+            enter(page)
             for k in (16, 19, 21, 23, 24, 25, 27, 19, 0x12, 0x14, 0x16, 28, 29, 30, 31):
                 key(k)
             print("ordered", name, "playing" if playing else "stopped", "faults", len(faults), flush=True)
@@ -164,6 +176,8 @@ def wild(until):
             key(r.choice(("play", "play", "stop")), 0.05)
         elif k < 0.92:
             key(r.choice((16, 19, 21, 23, 24, 25, 27, 0x12, 0x14, 0x16, 28, 29, 30, 31)), 0.03)
+        elif k < 0.93:
+            back()
         elif k < 0.95:
             dev.m.send([3, 0, 0, 0, 0])
             dev.run(0.02)
@@ -179,7 +193,26 @@ def wild(until):
     print("wild", n, "actions, seed", seed, flush=True)
 
 
+def info():
+    """WASP INFO: measuring anew, each page off and on, the log, two minutes of its own test with the display watched, STOP."""
+    enter(6)
+    turn(1)
+    key("tap")
+    for _ in range(4):
+        turn(-1), turn(1), key("edit>")
+    key("tap"), key("tap")
+    turn(1, 0.5)
+    for n in range(240):
+        dev.run(0.5)
+        look(f"its own test, {n / 2:.0f} s")
+    key("stop", 2.5)
+    dev.run(2)
+    look("its own test ended")
+    print("info done, faults", len(faults), flush=True)
+
+
 ordered()
+info()
 wild(seconds)
 print("RESULT", len(faults), "kinds", faults, flush=True)
 sys.exit(1 if faults else 0)

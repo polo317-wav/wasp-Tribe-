@@ -36,6 +36,11 @@ let load = 0;
 let cell = 0;
 let pick = -1;
 let hush = 0;
+let tap = 0;
+let turned = 0;
+let spot = -1;
+// Stand vor der letzten Aenderung, fuer Zurueck
+const was = new Array(28);
 
 function rnd(n) {
   seed = (seed * 1103 + 12345) & 0xFFFFFF;
@@ -313,6 +318,98 @@ function draw() {
   mark(row);
 }
 
+// TAP kurz: naechste Seite. TAP halten: Hilfe, und das Rad nimmt dabei die letzte Aenderung zurueck
+function assist() {
+  korg.display.clear();
+  korg.display.text("HILFE", 2, 1);
+  inv(0, 0, 128, 9);
+  korg.display.text(page == 0 ? "LINE WUERFELT NOTEN" : page == 1 ? "IFX 2 HINTER IFX 1" : page == 2 ? "PAD: STEP AN, AUS" : page == 3 ? "PAD: SLIDE" : "PAD: ACCENT", 3, 12);
+  korg.display.text("RAD: WERT", 3, 24);
+  korg.display.text("EDIT: AUSWAHL", 3, 33);
+  korg.display.text("TAP: NAECHSTE SEITE", 3, 42);
+  korg.display.text("TAP+RAD: ZURUECK", 3, 51);
+}
+
+function note(s) {
+  return korg.seq.getOn(part, s) == 1 ? korg.seq.getNote(part, s, 0) : -1;
+}
+
+// Ein neuer Griff an ein Feld merkt sich vorher alles; wer am selben Feld weiterdreht, aendert daran nichts
+function remember(place) {
+  if (place == spot && korg.millis() - turned < 2000) { turned = korg.millis(); return; }
+  spot = place;
+  turned = korg.millis();
+  was[0] = on;
+  was[1] = part;
+  was[2] = accent;
+  was[3] = wave;
+  was[4] = nr;
+  was[5] = kind;
+  was[6] = amount;
+  was[7] = tint;
+  was[8] = loud;
+  was[9] = sweep;
+  was[10] = span;
+  was[11] = stray;
+  was[12] = cur;
+  was[13] = note(cur);
+  was[14] = korg.parts[part].glide;
+  was[15] = korg.parts[part].ifxOn;
+  was[16] = korg.parts[part].ifxType;
+  was[17] = korg.parts[part].sample;
+  was[18] = korg.parts[part].oscEdit;
+  was[19] = korg.parts[part].filterType;
+  was[20] = korg.parts[part].cutoff;
+  was[21] = korg.parts[part].resonance;
+  was[22] = korg.parts[part].egInt;
+  was[23] = korg.parts[part].attack;
+  was[24] = korg.parts[part].decay;
+  was[25] = korg.parts[part].level;
+  was[26] = korg.parts[part].voiceAssign;
+}
+
+function backSound() {
+  korg.parts[part].sample = was[17];
+  korg.parts[part].oscEdit = was[18];
+  korg.parts[part].filterType = was[19];
+  korg.parts[part].cutoff = was[20];
+  korg.parts[part].resonance = was[21];
+  korg.parts[part].egInt = was[22];
+  korg.parts[part].attack = was[23];
+  korg.parts[part].decay = was[24];
+  korg.parts[part].level = was[25];
+}
+
+function restore() {
+  if (spot < 0 || job >= 0) return;
+  let place = spot;
+  spot = -1;
+  part = was[1];
+  if (place > 99) {
+    if (was[13] >= 0 && korg.seq.getOn(part, was[12]) == 1) korg.seq.setStep(part, was[12], was[13], korg.seq.getVelocity(part, was[12]));
+    return;
+  }
+  if (place == 5) { line(was[4] - nr); }
+  on = was[0];
+  accent = was[2];
+  if (place == 4) { wave = was[3]; backSound(); }
+  kind = was[5];
+  amount = was[6];
+  tint = was[7];
+  loud = was[8];
+  sweep = was[9];
+  span = was[10];
+  stray = was[11];
+  korg.parts[part].voiceAssign = was[26];
+  korg.parts[part].glide = was[14];
+  if (korg.parts[part].ifxType != was[16]) korg.parts[part].ifxType = was[16];
+  if (korg.parts[part].ifxOn != was[15]) korg.parts[part].ifxOn = was[15];
+  wander();
+  setup();
+  load = 6;
+  hush = 5;
+}
+
 function lights() {
   if (page < 2) return;
   let bar = cur / 16;
@@ -333,6 +430,8 @@ korg.onEvent("frame", () => {
   if (load > 0) { load -= 1; if (load == 0) { effect(); return; } }
   if (saw == 1) { saw = 0; sound(); setup(); hush = 5; return; }
   if (hush > 0) { hush -= 1; shut(); }
+  if (tap > 0 && tap < 14) { tap += 1; if (tap == 14) { assist(); return; } }
+  if (tap == 14) return;
   if (job >= 0) { some(); if (paint == 0 || job % 16 != 8) return; }
   if (shown == 0 || paint == 0) return;
   if (paint == 1) { draw(); paint = 2; }
@@ -373,7 +472,10 @@ korg.onEvent("open", () => {
   for (let k = 10; k < 34; k += 1) if (k < 12 || k == 15 || k == 16 || k > 17) korg.passKeys(k, 1);   // SHIFT, PART, die Pad-Modi, Filtertasten und Takte bleiben bedienbar
   row = 0;
   cur = 0;
+  tap = 0;
+  spot = -1;
   flip(0);
+  held = 0;
   setup();
   nr = 0;
   wave = 0;
@@ -446,6 +548,8 @@ korg.onEvent("encoder", (index, delta) => {
   if (shown == 0 || index != 0) return;
   let d = delta > 0 ? 1 : -1;
   shut();
+  if (tap > 0) { tap = 15; restore(); show(); return; }
+  remember(page == 1 ? 20 + cell : page > 1 ? 100 + cur : row);
   if (page == 1) { fxTurn(d); setup(); show(); return; }
   if (page > 1) { tone(d); show(); return; }
   if (row == 0) { if (d > 0) start(); else on = 0; }
@@ -463,7 +567,7 @@ korg.onEvent("encoder", (index, delta) => {
 korg.onEvent("buttonPress", (key) => {
   if (shown == 0) return;
   shut();
-  if (key == korg.key.TAP) { flip((page + 1) % 5); return; }
+  if (key == korg.key.TAP) { tap = 1; return; }
   let d = 0;
   if (key == korg.key.EDIT_RIGHT) d = 1;
   if (key == korg.key.EDIT_LEFT) d = -1;
@@ -472,6 +576,13 @@ korg.onEvent("buttonPress", (key) => {
   if (page == 1) cell = (cell + d + 8) % 8;
   else if (page > 1) { cur = (cur + d + n) % n; pick = -1; }
   else row = (row + d + 8) % 8;
+  show();
+});
+
+korg.onEvent("buttonRelease", (key) => {
+  if (key != korg.key.TAP || tap == 0) return;
+  if (tap < 14) flip((page + 1) % 5);
+  tap = 0;
   show();
 });
 

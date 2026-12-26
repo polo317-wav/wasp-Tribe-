@@ -14,7 +14,7 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: 0.3.1.7, nur im Firmware-Emulator geprüft.** `npm run firmware` gibt nur eine Datei
+> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: 0.3.1.8, nur im Firmware-Emulator geprüft.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.
@@ -32,6 +32,16 @@ Start mit EXIT und der Weg zurück zu Korgs Original, und Tests auf mehr als ein
 Vom Gerät bestätigt mit 0.3.1.6: der Start mit gedrückter EXIT-Taste und der Weg zurück zu Korgs Original.
 
 ## Update News
+
+**0.3.1.8, Testversion** (26. Dezember 2026)
+
+- Neue Seite WASP INFO im Menü. TIME zeigt für jede WASP-Seite die höchste Rechenzeit, ausgelassene Bilder und Abbrüche. Ab 5 Millisekunden wird es eng
+- PAGES schaltet WASP 303, EUCLID und WASP KICK einzeln ab. TAP halten und STOP drücken schaltet überall alle drei aus, noch einmal wieder ein
+- LOG merkt sich die letzten vier Abbrüche mit Seite, Fehler und Zeile, auch nach dem Ausschalten
+- TEST lässt die Electribe eine Stunde allein durch alle WASP-Seiten drehen. Vorher WRITE drücken und leise drehen, STOP beendet ihn
+- TAP gedrückt halten zeigt auf WASP 303, WASP KICK und EUCLID eine Hilfe. Drehst du dabei am Hauptrad, ist die letzte Änderung zurückgenommen
+- Testversionen sagen beim Laden, dass sie Testversionen sind
+- Von eigenen Karten-Plugins mit Bildschirm passen jetzt 8 statt 9 ins Menü
 
 **0.3.1.7, Testversion** (26. Dezember 2026)
 
@@ -263,6 +273,22 @@ wieder die neuen. Das geht, bis du den Part, das Pattern oder die Seite wechsels
 | BACK | ON holt die alten Steps zurück |
 
 Slides und Accents klingen nach 303, wenn auf demselben Part WASP 303 läuft: Sie macht aus ihnen Glide und Betonung.
+
+### WASP INFO
+
+![Seite WASP INFO](docs/lib/info.png)
+
+Im Menü WASP hinter EUCLID. TAP blättert.
+
+| Seite | Was sie zeigt |
+|---|---|
+| TIME | je Seite die höchste Rechenzeit in Millisekunden (MS), ausgelassene Bilder (SKIP) und Abbrüche (STOP). Drehen fängt neu an zu messen. Alle Seiten zusammen haben 5 Millisekunden je Bild |
+| PAGES | jede WASP-Seite einzeln oder alle: ON oder OFF. Eine abgeschaltete Seite rechnet nicht und gibt ihrem Part den eigenen Klang zurück. TAP halten und STOP macht dasselbe überall mit allen dreien |
+| LOG | die letzten vier Abbrüche: Seite, Fehler, Zeile. Bleibt auf der Karte |
+| TEST | eine Stunde Dauertest: Die Electribe spielt, wechselt Patterns und dreht auf allen WASP-Seiten. **Vorher WRITE drücken und leise drehen**, ungespeicherte Änderungen gehen verloren. STOP beendet ihn |
+| INFO | Version, Grundlagen und mit dem Rad nach rechts der Weg zu EXPORT ALL PATTERN: MENU drücken, dann liegen alle Patterns auf der Karte |
+
+**Hilfe und Zurück:** Auf WASP 303, WASP KICK und EUCLID zeigt TAP, länger gehalten, was die Bedienung tut. Drehst du dabei am Hauptrad, ist die letzte Änderung weg.
 
 ### Zu den Filtern
 

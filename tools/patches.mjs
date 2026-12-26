@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
-import { ROOT, UPSTREAM, VERSION, upstream } from "./lib.mjs";
+import { ROOT, UPSTREAM, STABLE, VERSION, upstream } from "./lib.mjs";
 
 const json = path => JSON.parse(readFileSync(path, "utf8"));
 
@@ -47,12 +47,12 @@ export async function wasptribePatches() {
   return patches;
 }
 
-/** The four apps built into the firmware: [name, source, file the runtime's builder reads (tools/setup.mjs, EDITS)]. */
+/** The five apps built into the firmware: [name, source, file the runtime's builder reads (tools/setup.mjs, EDITS)]. */
 export function apps() {
   const { width, frames } = json(join(ROOT, "firmware/wespe-frames.json"));
   const pictures = [`const W = ${width};`, ...frames.slice(0, 4).map((f, i) => `const w${i} = [${f}];`)].join("\n");
   const source = name => readFileSync(join(ROOT, "firmware", name), "utf8");
-  return [["Wespe", source("wespe.js").replace("// @@FRAMES@@", () => pictures), "wespe-block.hex"], ["WASP 303", source("wasp303.js"), "wasp303-block.hex"], ["EUCLID", source("euclid.js"), "euclid-block.hex"], ["WASP KICK", source("kick.js"), "kick-block.hex"]];
+  return [["Wespe", source("wespe.js").replace("// @@FRAMES@@", () => pictures), "wespe-block.hex"], ["WASP 303", source("wasp303.js"), "wasp303-block.hex"], ["EUCLID", source("euclid.js"), "euclid-block.hex"], ["WASP KICK", source("kick.js"), "kick-block.hex"], ["WASP INFO", source("info.js").replace("@@VERSION", VERSION), "info-block.hex"]];
 }
 
 /** Compiles them, runs them in the browser model and puts their blocks where the builder reads them. */
@@ -85,6 +85,7 @@ export async function loadingAnimation() {
   const head = Uint8Array.from(splash, b => { let r = 0; for (let i = 0; i < 8; i++) if (!(b & 0x80 >> i)) r |= 1 << i; return r; });
   const progress = Array.from({ length: 101 }, (_, n) => {
     const f = head.slice(), text = `${n}%`;
+    if (VERSION !== STABLE) [...`TEST ${VERSION}`].forEach((c, i) => f.set(FONT[c.charCodeAt(0) - 32], 7 * 128 + 1 + 6 * i));   // a test version says so at every start
     [...text].forEach((c, i) => f.set(FONT[c.charCodeAt(0) - 32], 7 * 128 + 126 - 6 * text.length + 6 * i));
     return f;
   });
