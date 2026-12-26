@@ -76,11 +76,11 @@ export async function buildApps() {
   return blocks;
 }
 
-/** While the samples load: the whole head (firmware/splash.json; the start image itself is firmware/logo.json) and the percent, in place of BLECHTRIBE's animation. One picture per percent. */
+/** While the samples load: the start image (firmware/logo.json), which alone would be gone after a fifth of a second, and the percent, in place of BLECHTRIBE's animation. One picture per percent. */
 export async function loadingAnimation() {
   const { encodeAnimation } = await import(upstream("src/loading-anim.mjs"));
   const { FONT } = await import(upstream("data/script/font.mjs"));
-  const splash = Buffer.from(json(join(ROOT, "firmware/splash.json")).changes[0].bytes, "hex");
+  const splash = Buffer.from(json(join(ROOT, "firmware/logo.json")).changes[0].bytes, "hex");
   // the start image: bit 7 on top, a set bit dark; here bit 0 on top, a set bit lit
   const head = Uint8Array.from(splash, b => { let r = 0; for (let i = 0; i < 8; i++) if (!(b & 0x80 >> i)) r |= 1 << i; return r; });
   const progress = Array.from({ length: 101 }, (_, n) => {

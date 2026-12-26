@@ -45,7 +45,7 @@ Vom Gerät bestätigt mit 0.3.1.6: der Start mit gedrückter EXIT-Taste und der 
 
 **0.3.1.7, Testversion** (26. Dezember 2026)
 
-- Neues Startbild: das WASP-Graffiti, dahinter der Wespenkopf. Beim Laden der Samples bleibt der ganze Kopf mit der Prozentzahl
+- Neues Startbild: das WASP-Graffiti, dahinter der Wespenkopf. Beim Laden der Samples bleibt das Graffiti stehen, mit der Prozentzahl
 - EUCLID hat eine Tonart: KEY wählt den Grundton mit Namen, SCALE auf der Seite LINES eine von sieben Skalen, von MAJ und MIN bis BLUE und PENT. Töne der Line, die nicht passen, rücken auf den nächsten passenden. Beides beginnt mit der Einstellung des Patterns
 - IFX 2 hat nur noch DRIVE, LOUD, EQ, LPF, HPF und BPF. DIST, COMP, DELAY, CHOR, FLANG, PHASE, TREM, SLICE, CRUSH und EXCIT sind wieder raus, weil sie an zweiter Stelle am Gerät nicht sicher funktionieren
 - Bricht eine WASP-Seite ab, sagt das Display jetzt, was zu tun ist. EXIT und wieder öffnen startet sie neu, und der Part bekommt sofort seinen eigenen Klang zurück
@@ -158,7 +158,7 @@ Auf der Webseite:
 | **Menü** als Liste mit heller Kopfzeile und heller Auswahl | neu | im Emulator geprüft |
 | Tanzende Wespe statt Blechy, winkt beim Ausschalten | neu | im Emulator geprüft |
 | **Gelbes Displaylicht** ab dem Einschalten statt weiß, weiter einstellbar unter MENU, WASP, CUSTOMIZATION, DISPLAY | neu | im Emulator geprüft |
-| Startbild mit WASP-Graffiti, Wespenkopf beim Laden, Version | neu | im Emulator geprüft |
+| Startbild mit WASP-Graffiti, auch beim Laden, Version | neu | im Emulator geprüft |
 
 ### Samples
 
