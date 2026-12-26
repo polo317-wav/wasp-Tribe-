@@ -138,7 +138,7 @@ function taken() {
 }
 
 function unit(k) {
-  return k == 0 ? 0 : k == 1 ? 16 : k == 2 ? 5 : k == 3 ? 6 : k < 7 ? 10 : k == 7 ? 15 : k == 8 ? 3 : k == 9 ? 24 : k < 14 ? k + 7 : k == 14 ? 21 : k == 15 ? 9 : 8;
+  return k == 0 ? 0 : k == 1 ? 16 : k == 2 ? 5 : k == 3 ? 6 : 10;
 }
 
 // Dieselbe Sperrliste wie bei der 303 (w3_fits)
@@ -146,42 +146,17 @@ function fits(k) {
   return korg.file.frame(rec, 105, part + 1 + unit(k) * 16);
 }
 
-function val(p, v) {
-  put(p + 3, v);
-}
-
-// 9 DELAY und 14 SLICE laufen im Takt: aus tint wird einer von fuenf Notenwerten
 function among(a, b) {
   return kind >= a && kind <= b;
 }
 
-function beatOf() {
-  let s = tint / 26;
-  return s > 4 ? 4 : kind == 14 && s == 3 ? 2 : s;
-}
-
-function extra() {
-  let s = beatOf();
-  if (kind == 7) { val(1, 40 + amount * 6); val(13, 20 + tint / 6); val(14, (52 - amount * 3) * (3 + loud) / 20); }
-  if (kind == 8) { val(2, 35 - amount * 3); val(5, (20 + amount) * (3 + loud) / 10); }
-  if (kind == 9) { val(0, 127); val(1, 20 + amount * 10); val(3, 1); val(7, s < 3 ? 15 + s : 16 + s); val(8, loud * 8); }
-  if (kind == 10) { val(0, 10 + amount * 4); val(5, 2 + tint / 3); }
-  if (kind == 11) { val(0, 25 + amount * 5); val(5, tint / 3); }
-  if (kind == 12) { val(0, amount * 5); val(9, tint / 3); }
-  if (kind == 13) { val(2, 20 + amount * 10); val(7, 20 + tint * 5 / 6); }
-  if (kind == 14) { val(1, 22 + loud * 2); val(2, 3); val(3, 63 - amount * 6); val(4, 0); val(8, s == 4 ? 6 : 9 - s); }
-  if (kind == 15) { val(4, 115 - amount * 10); val(5, 4 + tint / 8); val(6, 40 + loud * 8); val(7, 0); }
-  if (kind == 16) { val(1, amount * 10); val(2, loud > 6 ? 127 : 50 + loud * 11); val(6, 30 + tint / 5); }
-}
-
-// 1 DRIVE, 2 LOUD, 3 EQ, 4 bis 6 LPF, HPF, BPF, 7 bis 16 in extra(): dieselben Werte wie auf der FX-Seite der 303
+// 1 DRIVE, 2 LOUD, 3 EQ, 4 bis 6 LPF, HPF, BPF: dieselben Werte wie auf der FX-Seite der 303
 function effect() {
   for (let i = 3; i < 18; i += 1) put(i, 255);
   put(2, unit(kind));
   if (kind == 1) { put(3, 27 + amount * 10); put(4, (41 - amount * 3) * (3 + loud) / 10); }
   if (kind == 2) { put(5, 48 - amount); put(9, amount * 127 / 10); put(10, 50 + amount + loud * 2); }
   if (kind == 3) { put(3, 57 + loud * 7); put(8, 36 + amount); put(11, 26 + tint / 6); }
-  if (kind > 6) extra();
   if (among(4, 6)) { put(3, 100); put(4, kind == 4 ? 2 : 9 - kind); put(5, tint); put(6, amount * 10); }
   put(255, kick);
 }
@@ -210,7 +185,7 @@ function head() {
 function fxName(x) {
   if (taken()) korg.display.text("303", x + 2, 51);
   else if (fits(kind) == 0) korg.display.text("---", x + 2, 51);
-  else korg.display.text(kind == 0 ? "OFF" : kind == 1 ? "DRIVE" : kind == 2 ? "LOUD" : kind == 3 ? "EQ" : kind == 4 ? "LPF" : kind == 5 ? "HPF" : kind == 6 ? "BPF" : kind == 7 ? "DIST" : kind == 8 ? "COMP" : kind == 9 ? "DELAY" : kind == 10 ? "CHOR" : kind == 11 ? "FLANG" : kind == 12 ? "PHASE" : kind == 13 ? "TREM" : kind == 14 ? "SLICE" : kind == 15 ? "CRUSH" : "EXCIT", x, 51);
+  else korg.display.text(kind == 0 ? "OFF" : kind == 1 ? "DRIVE" : kind == 2 ? "LOUD" : kind == 3 ? "EQ" : kind == 4 ? "LPF" : kind == 5 ? "HPF" : "BPF", x, 51);
 }
 
 function drawSound() {
@@ -250,14 +225,11 @@ function drawMore() {
   fxName(1);
   korg.display.text(kind == 3 ? "BASS" : among(4, 6) ? "RESO" : "AMT", 35, 38);
   round(5, amount, 10);
-  korg.display.text(kind == 3 ? "HIGH" : among(4, 6) ? "FREQ" : kind == 9 || kind == 14 ? "TIME" : among(10, 13) ? "RATE" : kind == 15 ? "BITS" : "TONE", 66, 38);
-  let s = beatOf();
-  if ((kind == 9 || kind == 14) && s == 3) korg.display.text("3/16", 66, 51);
-  else if (kind == 9 || kind == 14) korg.display.textNumber("1/", s == 4 ? 4 : 32 >> s, 66, 51);
-  else if (kind < 3 || kind == 8) korg.display.text("---", 67, 51);
+  korg.display.text(kind == 3 ? "HIGH" : among(4, 6) ? "FREQ" : "TONE", 66, 38);
+  if (kind < 3) korg.display.text("---", 67, 51);
   else round(6, tint, 127);
-  korg.display.text(kind == 9 ? "FDBK" : "VOL", 99, 38);
-  if (among(4, 6) || among(10, 13)) korg.display.text("---", 99, 51);
+  korg.display.text("VOL", 99, 38);
+  if (among(4, 6)) korg.display.text("---", 99, 51);
   else round(7, loud, 10);
 }
 
@@ -329,8 +301,8 @@ function preset() {
 
 function turnKind(d) {
   let k = kind + d;
-  while (k > 0 && k < 17 && fits(k) == 0) k += d;
-  if (k < 0 || k > 16) return;
+  while (k > 0 && k < 7 && fits(k) == 0) k += d;
+  if (k < 0 || k > 6) return;
   kind = k;
   wantFx();
 }
@@ -351,13 +323,6 @@ function turnSound(d, far) {
   if (cell == 7 && !taken()) turnKind(d);
 }
 
-function turnTint(d) {
-  if (kind != 9 && kind != 14) { tint = to(tint, d * 4, 0, 127); return; }
-  let s = to(beatOf(), d, 0, 4);
-  if (kind == 14 && s == 3) s += d;
-  tint = s * 26;
-}
-
 function turnMore(d) {
   if (taken()) return;
   if (cell < 4) {
@@ -371,7 +336,7 @@ function turnMore(d) {
   }
   if (cell == 4) { turnKind(d); return; }
   if (cell == 5) amount = to(amount, d, 0, 10);
-  if (cell == 6) turnTint(d);
+  if (cell == 6) tint = to(tint, d * 4, 0, 127);
   if (cell == 7) loud = to(loud, d, 0, 10);
   wantFx();
 }
@@ -397,6 +362,7 @@ korg.onEvent("open", () => {
   busy = 0;
   korg.keyHold(korg.key.TAP, 1);
   part = on == 1 ? kick : korg.selectedPart < 16 ? korg.selectedPart : 0;
+  if (on == 1 && put(253, 0) == 0) boot();   // nach einem Abbruch der Seite
   show();
 });
 

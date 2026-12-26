@@ -54,7 +54,7 @@ test("the page's bars show the ranges of cutoff and resonance the firmware sets"
 });
 
 test("start image and version are Wasptribe's", () => {
-  const splash = JSON.parse(readFileSync(new URL("../firmware/splash.json", import.meta.url), "utf8"));
+  const splash = JSON.parse(readFileSync(new URL("../firmware/logo.json", import.meta.url), "utf8"));
   assert.equal(splash.changes[0].bytes.length, 2048);
   assert.equal(Buffer.from(versionPatch("0.3.0.3").changes[0].bytes, "hex").toString("latin1").replace(/\0+$/, ""), "WASP 0.3.0.3");
 });

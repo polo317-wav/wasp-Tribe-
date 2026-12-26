@@ -77,6 +77,23 @@ test("EUCLID: every row at both ends, TAP, a part change and a running sequencer
   assert.deepEqual(d.run(5), []);
 });
 
+test("EUCLID: a line is written whole and still shown after a look at another part", () => {
+  const picture = d => [...d.shown].join("");
+  for (const wait of [1, 2, 3, 40]) {
+    const d = open(2), api = d.runtime.scripts[0].api, set = api["korg.seq.setStep"], wrote = {};
+    api["korg.seq.setStep"] = (part, step, note, velocity) => { if (note >= 0) (wrote[part] ??= {})[step] = note; return set(part, step, note, velocity); };
+    d.post("buttonPress", KEY.TAP); d.run(3);
+    d.post("encoder", 0, 1); d.run(3); d.post("buttonPress", KEY.RIGHT); d.post("buttonPress", KEY.RIGHT); d.run(3);
+    d.post("encoder", 0, 1); d.run(wait);
+    const before = picture(d);
+    d.post("partChange", 4); d.run(20); d.post("partChange", 0); d.run(20);
+    assert.ok(Object.keys(wrote[0]).length >= 12, `${wait}: ${Object.keys(wrote[0]).length}`);
+    assert.equal(wrote[4], undefined);
+    if (wait == 40) assert.equal(picture(d).slice(0, 58 * 1), before.slice(0, 58 * 1));
+    d.closeApp(); d.run(2); d.openApp(d.apps[0].id); assert.deepEqual(d.run(20), []);
+  }
+});
+
 test("WASP KICK: both pages at both ends, another part, a pattern without the kick, off and a reopened page raise no fault", () => {
   const d = open(3);
   d.post("encoder", 0, 1);

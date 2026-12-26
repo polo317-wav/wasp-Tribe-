@@ -16,8 +16,12 @@ const lines = [
   33, 65, 13, 1, 33, 65, 11, 1, 33, 65, 13, 1, 41, 72, 1, 13,
   33, 0, 65, 45, 1, 0, 65, 46, 1, 1, 33, 1, 77, 1, 34, 1
 ];
+// Welche Halbtoene ueber dem Grundton eine Skala hat, ein Bit je Ton: wie geschrieben, Dur, Moll, Phrygisch, Harmonisch Moll, Dorisch, Blues, Pentatonik
+const scales = [0xFFF, 0xAB5, 0x5AD, 0x5AB, 0x9AD, 0x6AD, 0x4E9, 0x4A9];
 const tune = new Array(16);
 const old = new Array(768);
+// Was jeder Part zuletzt hier bekam: zwei Plaetze je Part, bis zum naechsten Pattern
+const mem = new Array(32);
 let shown = 0;
 let part = 0;
 let row = 1;
@@ -39,6 +43,8 @@ let turned = 0;
 let count = 1;
 let empty = 0;
 let tie = 0;
+let next = -1;
+let scale = 0;
 
 function inv(x, y, w, h) {
   korg.file.frame(old, 103, x + y * 128 + w * 8192 + h * 2097152);
@@ -72,6 +78,22 @@ function tone(i) {
   return a == 2 ? v | 32 : v;
 }
 
+// Die Skala des Patterns, wenn es sie hier gibt
+function theirs() {
+  let s = korg.current.scale;
+  return s == 1 ? 1 : s == 6 ? 2 : s == 3 ? 3 : s == 8 ? 4 : s == 2 ? 5 : s == 11 ? 6 : s == 15 ? 7 : 0;
+}
+
+// Der naechste Ton der Skala, erst abwaerts gesucht
+function fit(o) {
+  let m = scales[scale];
+  for (let d = 0; d < 3; d += 1) {
+    if (m >> (o + 12 - d) % 12 & 1) return o - d;
+    if (m >> (o + d) % 12 & 1) return o + d;
+  }
+  return o;
+}
+
 function keep() {
   kept = korg.read.patternBytes(old, -1, 0x800 + part * 0x330 + 48);
   wrote = 0;
@@ -79,7 +101,29 @@ function keep() {
   empty = 1;
   line = 0;
   mode = 0;
+  scale = theirs();
   for (let s = 63; s >= 0; s -= 1) if (korg.seq.getOn(part, s) == 1 && korg.seq.getNote(part, s, 0) >= 0) { note = korg.seq.getNote(part, s, 0); empty = 0; }
+}
+
+// Zu einem anderen Part erst, wenn der letzte seine Line ganz hat
+function take(p) {
+  next = -1;
+  part = p;
+  keep();
+  let m = mem[p * 2];
+  if (m != 0) {
+    line = m & 15;
+    mode = m >> 4 & 1;
+    turned = m >> 5 & 15;
+    steps = m >> 9 & 63;
+    hits = m >> 15 & 63;
+    rot = m >> 21 & 31;
+    acc = m >> 26 & 63;
+    note = mem[p * 2 + 1] & 127;
+    scale = mem[p * 2 + 1] >> 7;
+    if (line > 0) learn();
+  }
+  show();
 }
 
 // Mehr als ein paar Steps auf einmal erlaubt die Firmware einem Reiter nicht: "frame" schreibt sie in Stuecken, ein Dreh faengt von vorn an
@@ -88,12 +132,15 @@ function write() {
   job = 0;
   tie = 0;
   wrote = 1;
+  mem[part * 2] = line + mode * 16 + turned * 32 + (steps << 9) + (hits << 15) + (rot << 21) + (acc << 26);
+  mem[part * 2 + 1] = note + scale * 128;
 }
 
 function undo() {
   job = -1;
   if (wrote == 1) korg.seq.writeSteps(old, part, 0);
   wrote = 0;
+  mem[part * 2] = 0;
 }
 
 function some() {
@@ -104,7 +151,7 @@ function some() {
     let i = end == 0 ? job : job % 16 < end ? job / 16 * end + job % 16 : -1;
     let v = i < 0 ? 0 : tone(i);
     if (v > 0) {
-      let n = note + v % 32 - 1;
+      let n = note + fit(v % 32 - 1);
       korg.seq.setStep(part, job, n > 127 ? 127 : n, v & 32 ? 127 : 90);
       korg.seq.setGate(part, job, v > 63 ? 127 : 72);
       tie = v > 63;
@@ -145,12 +192,21 @@ function plot() {
     let x = 1 + i * 7 / 2;
     if (v == 0) korg.display.rect(x, 53, 1, 1);
     else {
-      let y = 52 - v % 32 * 2;
+      let y = 50 - fit(v % 32 - 1) * 2;
       korg.display.rect(x, v & 32 ? y - 1 : y, 3, v & 32 ? 4 : 2);
       if (v > 63) korg.display.rect(x + 3, y, 1, 2);
     }
     if (now >= 0 && now % 16 == i) korg.display.rect(x, 58, 3, 2);
   }
+}
+
+// Grundton als Name, C 3 ist 48
+function key(x, y) {
+  let k = note % 12;
+  let t = k < 5 ? k / 2 : (k + 1) / 2;
+  korg.display.text(t == 0 ? "C" : t == 1 ? "D" : t == 2 ? "E" : t == 3 ? "F" : t == 4 ? "G" : t == 5 ? "A" : "B", x, y);
+  if ((k < 5 ? k % 2 : (k + 1) % 2) == 1) korg.display.text("#", x + 6, y);
+  korg.display.number(note / 12 - 1, x + 12, y);
 }
 
 function draw() {
@@ -159,7 +215,8 @@ function draw() {
   korg.display.text(page == 0 ? "EUCLID 1/2" : "LINES 2/2", 2, 1);
   korg.display.textNumber("PART ", part + 1, 84, 1);
   inv(0, 0, 128, 9);
-  korg.display.textNumber("NOTE   ", note, 64, 47);
+  korg.display.text("KEY", 64, 47);
+  key(106, 47);
   korg.display.text(wrote == 1 ? "BACK   OFF" : "BACK   ON", 64, 56);
   if (page == 0) {
     korg.display.textNumber("STEPS  ", steps, 64, 11);
@@ -170,6 +227,8 @@ function draw() {
     korg.display.textNumber("LINE   ", line, 64, 11);
     korg.display.text(mode == 0 ? "MODE  LINE" : "MODE  EUCL", 64, 20);
     korg.display.textNumber("ROTATE ", turned, 64, 29);
+    korg.display.text("SCALE", 64, 38);
+    korg.display.text(scale == 0 ? "OFF" : scale == 1 ? "MAJ" : scale == 2 ? "MIN" : scale == 3 ? "PHRY" : scale == 4 ? "HARM" : scale == 5 ? "DOR" : scale == 6 ? "BLUE" : "PENT", 101, 38);
   }
   inv(61, 10 + row * 9, 66, 9);
 }
@@ -183,6 +242,7 @@ function show() {
 korg.onEvent("frame", () => {
   if (job >= 0) some();
   else if (shown == 0) return;
+  else if (next >= 0) { take(next); return; }
   else if (text == 1) { text = 0; draw(); return; }
   else if (circle == 1) { circle = 0; if (page == 0) ring(); else plot(); return; }
   if (shown == 1 && text == 1 && job % 16 == 8) { text = 0; draw(); }
@@ -195,10 +255,8 @@ korg.onEvent("open", () => {
   page = 0;
   row = 1;
   korg.keyHold(korg.key.TAP, 1);
-  if (korg.selectedPart < 16) part = korg.selectedPart;
   korg.display.clear();
-  keep();
-  show();
+  next = korg.selectedPart < 16 ? korg.selectedPart : part;
 });
 
 korg.onEvent("close", () => {
@@ -207,7 +265,7 @@ korg.onEvent("close", () => {
 });
 
 korg.onEvent("encoder", (index, delta) => {
-  if (shown == 0 || index != 0) return;
+  if (shown == 0 || index != 0 || next >= 0) return;
   let d = delta > 0 ? 1 : -1;
   korg.file.frame(old, 105, 0);
   if (row == 5) { if (d > 0) undo(); else write(); show(); return; }
@@ -222,6 +280,7 @@ korg.onEvent("encoder", (index, delta) => {
     }
     if (row == 1) mode = d > 0 ? 1 : 0;
     if (row == 2) turned = (turned + d + 16) % 16;
+    if (row == 3) scale = (scale + d + 8) % 8;
   }
   if (page == 0 && row < 4 && line > 0) mode = 1;
   if (page == 0 && row == 0) { steps += d; if (steps < 2) steps = 2; if (steps > 32) steps = 32; }
@@ -238,14 +297,12 @@ korg.onEvent("encoder", (index, delta) => {
   show();
 });
 
-korg.onEvent("buttonPress", (key) => {
+korg.onEvent("buttonPress", (k) => {
   if (shown == 0) return;
   korg.file.frame(old, 105, 0);
-  if (key == korg.key.TAP) { page = 1 - page; row = 1 - page; }
-  if (key == korg.key.EDIT_RIGHT) row = (row + 1) % 6;
-  if (key == korg.key.EDIT_LEFT) row = (row + 5) % 6;
-  // auf LINES ist die vierte Zeile leer
-  if (page == 1 && row == 3) row = key == korg.key.EDIT_LEFT ? 2 : 4;
+  if (k == korg.key.TAP) { page = 1 - page; row = 1 - page; }
+  if (k == korg.key.EDIT_RIGHT) row = (row + 1) % 6;
+  if (k == korg.key.EDIT_LEFT) row = (row + 5) % 6;
   show();
 });
 
@@ -257,5 +314,9 @@ korg.onEvent("step", (s) => {
   circle = 1;
 });
 korg.onEvent("stop", () => { now = -1; circle = 1; });
-korg.onEvent("partChange", (p) => { if (shown == 1 && p < 16) { job = -1; part = p; keep(); show(); } });
-korg.onEvent("patternChange", () => { job = -1; if (shown == 1) { keep(); show(); } });
+korg.onEvent("partChange", (p) => { if (shown == 1 && p < 16) next = p; });
+korg.onEvent("patternChange", () => {
+  job = -1;
+  for (let i = 0; i < 32; i += 2) mem[i] = 0;
+  if (next < 0) next = part;
+});

@@ -11,7 +11,7 @@
 .equ K_RECORD_SIZE, 0x58
 
 ; korg.file.frame(array, 107, place + value * 256): place 0 on, 1 part, 2 the unit, 3 to 17 its parameters. 254 -> the part of a running
-; WASP 303 + 1, or 0. 255 loads the insert effect of the part `value` again.
+; WASP 303 + 1, or 0. 253 -> K_ON as it is here. 255 loads the insert effect of the part `value` again.
 k_put:
     push {r4-r12, lr}
     and r0, r2, #255
@@ -20,6 +20,10 @@ k_put:
     beq k_put_load
     cmp r0, #254
     beq k_put_303
+    cmp r0, #253
+    ldreq r4, =k_state
+    ldrbeq r0, [r4, #K_ON]
+    beq k_put_done
     cmp r0, #K_FX_SIZE+2
     bhs k_put_out
     ldr r4, =k_state

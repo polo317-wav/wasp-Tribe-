@@ -39,7 +39,7 @@ export async function wasptribePatches() {
     if (made.status !== 0) throw new Error(made.stderr || made.stdout);
   }
   const set = json(join(UPSTREAM, "data/patches/blech.json")).patches;
-  const swap = { "assets/blechy/splash.json": json(join(ROOT, "firmware/splash.json")), "data/patches/blech-version.json": versionPatch(), "data/patches/blech-theme.json": json(join(ROOT, "firmware/schrift.json")), "data/patches/power-off.json": json(join(ROOT, "firmware/power-off.json")) };
+  const swap = { "assets/blechy/splash.json": json(join(ROOT, "firmware/logo.json")), "data/patches/blech-version.json": versionPatch(), "data/patches/blech-theme.json": json(join(ROOT, "firmware/schrift.json")), "data/patches/power-off.json": json(join(ROOT, "firmware/power-off.json")) };
   for (const path of Object.keys(swap)) if (!set.includes(path)) throw new Error(`${path} fehlt im Satz von BLECHTRIBE`);
   const patches = set.map(path => ourFolder(swap[path] ?? json(join(UPSTREAM, path))));
   patches.push(json(join(ROOT, "firmware/filter-types.json")));
@@ -60,7 +60,7 @@ export async function buildApps() {
   const { compile } = await import(upstream("src/script/compiler.mjs"));
   const { markProbed } = await import(upstream("src/script/blob.mjs"));
   const { SimDevice } = await import(upstream("src/script/sim.mjs"));
-  for (const f of ["wasp_glue.s", "wasp_keys.s", "wasp_303.s", "wasp_kick.s", "wasp_menu.s"]) copyFileSync(join(ROOT, "firmware", f), join(UPSTREAM, "tools/patch", f));
+  for (const f of ["wasp_glue.s", "wasp_keys.s", "wasp_303.s", "wasp_kick.s", "wasp_menu.s", "wasp_guard.s"]) copyFileSync(join(ROOT, "firmware", f), join(UPSTREAM, "tools/patch", f));
   const blocks = [];
   for (const [name, source, file] of apps()) {
     const built = compile(source, { name });
@@ -76,7 +76,7 @@ export async function buildApps() {
   return blocks;
 }
 
-/** While the samples load: the wasp's head and the percent, in place of BLECHTRIBE's animation. One picture per percent. */
+/** While the samples load: the whole head (firmware/splash.json; the start image itself is firmware/logo.json) and the percent, in place of BLECHTRIBE's animation. One picture per percent. */
 export async function loadingAnimation() {
   const { encodeAnimation } = await import(upstream("src/loading-anim.mjs"));
   const { FONT } = await import(upstream("data/script/font.mjs"));

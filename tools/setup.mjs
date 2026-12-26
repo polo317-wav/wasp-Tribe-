@@ -80,7 +80,7 @@ export const EDITS = [
     ["        vm=self.sections[0]\n        spans.append(", "        block=self.sections[-3]\n        spans.append((block[0],block[0]+len(block[1]),'Die Bloecke von WASP 303 und EUCLID liegen im Abbild wie der von Blechy: derselbe Lader prueft sie und liest ihre Konstanten, sobald das Menue scharf ist.'))\n        block=self.sections[-2]\n        spans.append((block[0],block[0]+len(block[1]),'Der Block von WASP KICK liegt im Abbild wie der von Blechy: derselbe Lader prüft ihn (Prüfsumme, Befehle) und liest seine Konstanten, sobald das Menü scharf ist.'))\n        vm=self.sections[0]\n        spans.append(", 1],
     ["            area(MORE_START,MORE_END-MORE_START,'the second code area of the runtime, empty since its code moved to MORE3_START, kept free as a reserve'", "            area(MORE_START+len(self.sections[-2][1]),MORE_END-MORE_START-len(self.sections[-2][1]),'the rest of the second code area of the runtime behind WASP KICK, kept free as a reserve'", 1],
     ["SITES = (", "SITES = ((0xC005AD44,0xE92D4FF0,'w3_note_on'),(0xC003ED94,0xEBFFFE67,'w3_stage2'),(0xC008552C,0xE59F00B0,'wm_title'),\n         ", 1],
-    ["'script_timer.s','script_led.s']", "'script_timer.s','script_led.s']+([] if build == 'synth' else ['wasp_glue.s','wasp_keys.s','wasp_303.s','wasp_kick.s','wasp_menu.s'])", 1],
+    ["'script_timer.s','script_led.s']", "'script_timer.s','script_led.s']+([] if build == 'synth' else ['wasp_glue.s','wasp_keys.s','wasp_303.s','wasp_kick.s','wasp_menu.s','wasp_guard.s'])", 1],
     ["            ('script_save_hook',", "            ('w3_stage2','w3_fits','Die Laderoutine fuer Insert-Effekte laeuft beim Start fuer jeden Part. Solange WASP 303 aus ist, fragt der Teil nur wie Korgs Befehl nach dem Datensatz.'),\n            ('wm_title','wm_title_end','Der Balken hinter dem Titel: Korgs Textfeld zeichnet auch beim Start mit gehaltenen Tasten. Der Teil dreht nur Pixel im Displaybild um und haelt alle Register.'),\n            ('script_save_hook',", 1],
     [".equ BLECHY_SIZE, {len(block)}\\n", ".equ BLECHY_SIZE, {blechy_size}\\n.equ WASP_BLOCK, {WASP_AREA}\\n.equ WASP_SIZE, {euclid_at}\\n.equ EUCLID_BLOCK, {WASP_AREA+euclid_at}\\n.equ EUCLID_SIZE, {len(wasp)-euclid_at}\\n.equ KICK_BLOCK, {MORE_START}\\n.equ KICK_SIZE, {len(kick)}\\n", 1],
   ]],
@@ -168,6 +168,8 @@ export const EDITS = [
 boot_failed:`, 1],
     ["    ldr r2, [r1, #SCRIPT_ENTRY_BLOB]\n    ldr r3, =HOOK_POOL", "    ldr r2, [r1, #SCRIPT_ENTRY_BLOB]\n    ldr r3, =WASP_BLOCK", 1],
   ]],
+  // a page of ours that breaks off (firmware/wasp_guard.s)
+  ["tools/patch/script_app.s", [["    cmp r1, #SCRIPT_STATE_ARMED\n    bne app_open_fail\n    str r5, [r4, #SCRIPT_APPS_OPEN]\n", "    cmp r1, #SCRIPT_STATE_ARMED\n    beq app_open_armed\n    bl wg_again\n    cmp r0, #0\n    beq app_open_fail\napp_open_armed:\n    str r5, [r4, #SCRIPT_APPS_OPEN]\n", 1]]],
   // what is a plugin's right is WASP 303's too: its screen, the LEDs, its kept values
   // the model gave korg.display.popups to the display's list and lost whose choice it is
   ["src/script/runtime.mjs", [
@@ -175,6 +177,7 @@ boot_failed:`, 1],
   ]],
   // the firmware's value window (sample, knobs) also stands over our own pages; a plugin of the card keeps the whole display as before
   ["tools/patch/script_display.s", [
+    ["    mov r6, #22\n    bl display_draw_text\n    ldr r2, =HOOK_RUNTIME\n", "    mov r6, #22\n    bl display_draw_text\n    bl wg_words\n    ldr r2, =HOOK_RUNTIME\n", 1],
     ["    cmp r1, #1\n    beq blit_go\n    cmp r1, #MENU_SCREEN\n", "    cmp r1, #1\n    bne blit_app_menu\n    ldr r2, [r3, #SCRIPT_ENTRY_BLOB]\n    ldr r3, =WASP_BLOCK\n    cmp r2, r3\n    bhs blit_menu\n    b blit_go\nblit_app_menu:\n    cmp r1, #MENU_SCREEN\n", 1],
   ]],
   ["tools/patch/script_hooks.s", [
@@ -182,6 +185,7 @@ boot_failed:`, 1],
     ["    bl shortcut_input\n    cmp r0, #0\n    ldr r0, [sp, #8]\n    bne input_drop\n", "    bl shortcut_input\n    cmp r0, #0\n    ldr r0, [sp, #8]\n    bne input_drop\n    bl wasp_keys_input\n    cmp r0, #0\n    ldr r0, [sp, #8]\n    bne input_drop\n", 1],
     // the firmware must see the finger leave the touchpad while a page is open, or the master effect stays where it was; not when the page has the pad
     ["    cmp r1, #13\n    beq input_pass\ninput_mask:\n", "    cmp r1, #13\n    beq input_pass\n    cmp r1, #34\n    bne input_mask\n    ldr r1, [r4, #RT_CAPTURE_MASK]\n    tst r1, #32\n    beq input_pass\ninput_mask:\n", 1],
+    ["    cmp r0, #ERR_OK\n    beq frame_dispatched\n    mov r0, r4\n", "    cmp r0, #ERR_OK\n    beq frame_dispatched\n    bl wasp_guard\n    cmp r0, #0\n    bne frame_dispatched\n    mov r0, r4\n", 1],
     ["    bl menu_ask_frame            ; the question", "    bl wasp_keys_frame\n    bl menu_ask_frame            ; the question", 1],
     ["    ldr r3, =HOOK_POOL\n    cmp r2, r3\n    blo frame_app_ok", "    ldr r3, =WASP_BLOCK\n    cmp r2, r3\n    blo frame_app_ok", 1],
     // the main dial belongs to WASP 303 while its screen is open; the firmware would choose another pattern with it

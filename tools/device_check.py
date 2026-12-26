@@ -194,6 +194,9 @@ def circle(steps, hits, rot, acc):
 
 
 there = line()
+scale_at = dev.u32(0xC033E6A4) + 4 + 40
+scale_was = dev.read(scale_at, 1)[0]
+dev.m.uc.mem_write(dev.a(scale_at), b"\0")              # chromatic: the lines as written
 mc.goto_top(dev, 5)
 mc.press(dev, "menu", wait=0.8)
 picture(dev, "euclid")
@@ -237,6 +240,15 @@ mc.press(dev, "edit_next", wait=0.12)                 # ROTATE
 dev.turn(1, wait=0.6)
 check("ROTATE moves the line by one step", now_steps() == [written(v) for v in table[6][-1:] + table[6][:-1]], now_steps())
 dev.turn(-1, wait=0.5)
+mc.press(dev, "edit_next", wait=0.12)                 # SCALE
+dev.turn(1, wait=0.6)
+picture(dev, "euclid_scale")
+MAJOR = (0, 2, 4, 5, 7, 9, 11)
+near = lambda o: next(t for d in range(3) for t in (o - d, o + d) if t % 12 in MAJOR)
+check("SCALE MAJ: every note of the line moves to the nearest one of C major", now_steps() == [None if v == 0 else (near(v % 32 - 1), bool(v & 32), v > 63) for v in table[6]] and near(10) == 9, now_steps())
+dev.turn(-1, wait=0.6)
+check("SCALE OFF: as written again", now_steps() == [written(v) for v in table[6]], now_steps())
+mc.press(dev, "edit_prev", wait=0.12)
 mc.press(dev, "edit_prev", wait=0.12)                 # MODE EUCL
 dev.turn(1, wait=0.6)
 picture(dev, "euclid_line_circle")
@@ -252,10 +264,34 @@ check("MODE EUCL: the line's notes on the circle", now_steps() == want, (now_ste
 mc.press(dev, KEYS["tap"], wait=0.3)
 dev.turn(1, wait=0.6)                                 # HITS 6
 check("HITS on the first page keeps the line's notes", [bool(v) for v in now_steps()] == [bool(v) for v in circle(16, 6, 2, 2)] and now_steps()[2][0] == tones[0] % 32 - 1, now_steps())
+seen = bytes(dev.fb())[:58]
+pad(3)
+mc.press(dev, KEYS["tap"], wait=0.3)
+pad(0)
+dev.run(0.6)
+picture(dev, "euclid_part_back")
+check("another part and back: the steps stay, and the page knows the line", [bool(v) for v in now_steps()] == [bool(v) for v in circle(16, 6, 2, 2)])
 mc.press(dev, "edit_prev", wait=0.12)
-mc.press(dev, "edit_prev", wait=0.12)                 # BACK
-dev.turn(1, wait=0.5)
-check("BACK gives the old steps back after a line too", line() == there)
+mc.press(dev, "edit_prev", wait=0.12)
+dev.m.uc.mem_write(dev.a(part + 48), bytes(there))
+mc.press(dev, "exit", wait=0.6)
+dev.m.uc.mem_write(dev.a(scale_at), b"\1")              # Ionian: EUCLID starts with the pattern's scale
+mc.goto_top(dev, 5)
+mc.press(dev, "menu", wait=0.8)
+mc.press(dev, KEYS["tap"], wait=0.3)
+pad(3)                                                # a part EUCLID has not had yet
+four = box.record(3)
+four_was = dev.read(four + 48, 768)
+for _ in range(7):
+    dev.turn(1, wait=0.1)
+dev.run(0.6)
+got = [bytes(dev.read(four + 48 + 12 * s, 5)) for s in range(16)]
+got = [(g[4] - got[0][4], g[2] == 127, g[1] > 96) if g[0] else None for g in got]
+check("the pattern in C major: LINE 7 comes in it", got == [None if v == 0 else (near(v % 32 - 1), bool(v & 32), v > 63) for v in table[6]], got)
+dev.m.uc.mem_write(dev.a(four + 48), bytes(four_was))
+pad(0)
+dev.m.uc.mem_write(dev.a(scale_at), bytes([scale_was]))
+print("     the first pattern's own scale is", scale_was)
 mc.press(dev, "exit", wait=0.6)
 
 # the list of the menu: the row chosen is the band, the text under it dark; the state of the page stays what it was
@@ -356,31 +392,9 @@ for name, unit in (("DRIVE", (0x10, 87, 23)), ("LOUD", (5, 100, 0)), ("EQ", (6, 
         dev.turn(-1, wait=0.04)
     dev.run(0.2)
     mc.press(dev, "edit_next", wait=0.15)
-values = lambda n: [b & 0xFF for b in dev.read(0xC03478A8 + n * 0x72 + 3, 30)[::2]]
-# the units Korg has on no stage 2: their block comes from a preset's first stage, our values on top
-NEW = (("DIST", 0x0F, {1: 76, 13: 30, 14: 17}), ("COMP", 3, {2: 17, 5: 26}), ("DELAY", 0x18, {0: 127, 1: 80, 3: 1, 7: 17, 8: 56}), ("CHOR", 0x11, {0: 34, 5: 23}), ("FLANG", 0x12, {0: 55, 5: 21}),
-       ("PHASE", 0x13, {0: 30, 9: 21}), ("TREM", 0x14, {2: 80, 7: 73}), ("SLICE", 0x15, {1: 36, 2: 3, 3: 27, 4: 0, 8: 7}), ("CRUSH", 9, {4: 55, 5: 12, 6: 96}), ("EXCIT", 8, {1: 60, 2: 127, 6: 42}))
-for name, unit, want in NEW:
-    dev.turn(1, wait=0.6)
-    picture(dev, "fx_" + name.lower())
-    got = values(1)
-    check(f"FX {name} behind Distortion: its unit and values", stage(0)[0] == 0x0F and stage(1)[0] == unit and all(got[k] == v for k, v in want.items()), (hex(stage(1)[0]), got, want))
-for _ in range(6):
-    dev.turn(-1, wait=0.15)                           # back to CHOR ... DELAY: TIME goes in steps
-dev.turn(-1, wait=0.15)
-mc.press(dev, "edit_next", wait=0.15)
-mc.press(dev, "edit_next", wait=0.15)
-seen = []
-for d in (-1, -1, -1, 1, 1, 1, 1, 1):
-    dev.turn(d, wait=0.5)
-    seen.append(values(1)[7])
-picture(dev, "fx_delay_time")
-check("DELAY: TIME steps through 1/32 to 1/4", stage(1)[0] == 0x18 and seen == [16, 15, 15, 16, 17, 19, 20, 20], seen)
-for _ in range(2):
-    dev.turn(-1, wait=0.15)
-mc.press(dev, "edit_prev", wait=0.15)
-mc.press(dev, "edit_prev", wait=0.15)
-for _ in range(8):
+dev.turn(1, wait=0.5)
+check("and nothing comes behind BPF", stage(1)[:1] == (0x0A,), stage(1))
+for _ in range(5):
     dev.turn(-1, wait=0.15)
 dev.run(0.3)
 mc.press(dev, "edit_next", wait=0.2)
@@ -673,6 +687,35 @@ for i in range(30):
         picture(dev, f"dance{len(shots)}")
 check("and dances while the pattern plays", len(shots) == 4, len(shots))
 mc.press(dev, KEYS["stop"], wait=0.3)
+# a page that breaks off (firmware/wasp_guard.s). Too little time drops what it was at and goes on; anything else stops it, and opening starts it anew
+RUNTIME = 0xC01AE000
+poke = lambda at, v: dev.m.uc.mem_write(dev.a(RUNTIME + at), struct.pack("<I", v))
+time_, fuel = dev.u32(RUNTIME + 28), dev.u32(RUNTIME + 24)
+screen()
+if step(0)[0] == 0:
+    pass
+dev.turn(1, wait=0.4)
+poke(28, 0)
+dev.turn(1, wait=0.2)
+poke(28, time_)
+dev.turn(1, wait=0.5)
+check("too little time for a few frames: WASP 303 goes on", band(0, 9, 128) > 0.5, round(band(0, 9, 128), 2))
+mc.press(dev, "edit_prev", wait=0.2)                  # IFX 2
+dev.turn(1, wait=0.6)
+was = stage(1)[0]
+poke(24, 60)
+dev.turn(1, wait=0.4)
+poke(24, fuel)
+dev.run(0.6)
+picture(dev, "stopped_303")
+check("a fault: the page says so, and its effect is out", band(0, 9, 128) < 0.5 and stage(1)[0] == 0, (was, stage(1), round(band(0, 9, 128), 2)))
+mc.press(dev, "exit", wait=0.6)
+mc.press(dev, "exit", wait=0.4)
+screen()
+picture(dev, "again_303")
+check("opened again it runs", band(0, 9, 128) > 0.5, round(band(0, 9, 128), 2))
+mc.press(dev, "exit", wait=0.6)
+mc.press(dev, "exit", wait=0.4)
 NUMBER = 0xC06B2420
 screen()
 mc.press(dev, KEYS["stop"], wait=0.2)
