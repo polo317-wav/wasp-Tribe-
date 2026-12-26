@@ -22,6 +22,39 @@ Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser
 [Fehler melden](https://github.com/polo317-wav/wasp-Tribe-/issues/new?template=fehler.yml) ·
 [Test am Gerät eintragen](https://github.com/polo317-wav/wasp-Tribe-/issues/new?template=test.yml)
 
+## Was ist neu an Wasptribe?
+
+Wasptribe baut auf Hacktribe und BLECHTRIBE auf. Das hier haben die beiden so nicht eingebaut.
+
+| | |
+|---|---|
+| <img src="docs/lib/303.png" width="300" alt="Seite WASP 303 mit Mode, Part, Glide, Accent, Sound, Line, FX und IFX 2"> | **WASP 303** (Stabil)<br>Macht aus einem Part eine Acid-Maschine: Noten gleiten ineinander, Accents werden lauter und schärfer.<br><br>**So geht's:** Dreh an LINE und du bekommst jedes Mal eine neue Acid-Linie. Zurückdrehen holt die alte. |
+| <img src="docs/lib/euclid.png" width="300" alt="Seite EUCLID mit den Schlägen im Kreis"> | **EUCLID** (Stabil, Lines im Test)<br>Baut Rhythmen für dich: Du sagst, wie viele Schläge, EUCLID verteilt sie gleichmäßig.<br><br>**So geht's:** Dreh an HITS, bis es rollt. In der Testversion holt TAP acht fertige Acid-Lines dazu, passend zur Tonart. |
+| <img src="docs/lib/kick.png" width="300" alt="Seite WASP KICK mit Kick, Part, Type, Punch, Time, Tail, Drive und IFX 2"> | **WASP KICK** (Im Test)<br>Formt eine harte Kick aus einem normalen Sample, mit Knall am Anfang und langem Ausklang.<br><br>**So geht's:** Wähl TRIBE, GABBER, FRENCH oder HARDTEK als Start, dann dreh PUNCH, TIME und TAIL. |
+| <img src="docs/lib/303-fx.png" width="300" alt="FX-Seite von WASP 303 mit IFX 2, Amount, Sweep, Time, Random und IFX 1"> | **Zweiter Effekt** (Stabil, Kick im Test)<br>Hinter dem normalen Insert-Effekt sitzt noch einer, zum Beispiel Verzerrung auf Verzerrung.<br><br>**So geht's:** Such dir bei IFX 2 etwas aus: DRIVE, LOUD, EQ, LPF, HPF oder BPF. Das geht auf dem 303-Part, in der Testversion auch auf dem KICK-Part. |
+| <img src="docs/lib/info-pages.png" width="300" alt="Seite WASP INFO mit Schaltern für jede WASP-Seite"> | **WASP INFO** (Im Test)<br>Zeigt, wie viel die Seiten rechnen und ob eine abgebrochen ist. So findest du Probleme vor dem Auftritt.<br><br>**So geht's:** Hängt etwas, halt TAP und drück STOP: Dann sind WASP 303, EUCLID und WASP KICK aus. |
+
+**Neun Filter mehr** (Stabil): Drei neue Klangfarben auf den Filtertasten, je als LPF, HPF und BPF. Drück die Filtertaste weiter, bis hinter Acid GABBER, TRIBE und FRENCH kommen. Der Insert-Effekt des Parts bleibt dabei frei. GABBER lässt die Kick dick, TRIBE rollt und pfeift, FRENCH schneidet und kreischt.
+
+### Welche Firmware kann was?
+
+| | Hacktribe | BLECHTRIBE | Wasptribe |
+|---|---|---|---|
+| Filter auf den Tasten | 16 | 16 | **25** |
+| 303 mit Slides und Accents | nein | als Plugins | **eingebaut** |
+| Rhythmen im Kreis (Euclid) | nein | als Plugin | **eingebaut** |
+| Eigene Seite für Kicks | nein | nein | **eingebaut, im Test** |
+| Zweiter Effekt hinter dem Insert-Effekt | in fertigen Effekten | fertig oder am Rechner gebaut | **frei wählbar für 303 und Kick** |
+| Oszillatoren | 256 extra | 76 extra, mit Hacktribe 256 | **256 extra** |
+| Extra Grooves und Skalen | ja | mit Hacktribe | **ja** |
+| Plugins, zweiter Master-Effekt | nein | ja | **ja** |
+| Blaue Electribe 2 | ja | ja, mit weniger Funktionen | **nein, nur die rote** |
+
+Stand 26. Dezember 2026, nach den Anleitungen der Projekte. BLECHTRIBE läuft auch ohne Hacktribe. Die Plugins für BLECHTRIBE stammen aus seiner Community.
+
+Dazu kommen das gelbe Display, eine eigene Pixelschrift, das WASP-Graffiti beim Start und eine Wespe, die im Tempo tanzt. Alles aus Hacktribe
+2.02 und BLECHTRIBE 1.4.11 ist weiter dabei, etwa Plugins, Sync-Gruppen, Notenassistent und 128 Effektplätze.
+
 ## Der Weg zu 1.0
 
 1.0 heißt: WASP 303, EUCLID, GABBER, TRIBE und FRENCH auf den Filtertasten und die Kick-Seite, alles am Gerät geprüft. Dazu gehören der
@@ -42,6 +75,9 @@ Vom Gerät bestätigt mit 0.3.1.6: der Start mit gedrückter EXIT-Taste und der 
 - TAP gedrückt halten zeigt auf WASP 303, WASP KICK und EUCLID eine Hilfe. Drehst du dabei am Hauptrad, ist die letzte Änderung zurückgenommen
 - Testversionen sagen beim Laden, dass sie Testversionen sind
 - Von eigenen Karten-Plugins mit Bildschirm passen jetzt 8 statt 9 ins Menü
+
+<details>
+<summary><b>Frühere Versionen</b></summary>
 
 **0.3.1.7, Testversion** (26. Dezember 2026)
 
@@ -143,22 +179,9 @@ Auf der Webseite:
 - Baukasten: baut die Firmware aus Korgs Datei und macht eigene Insert-Effekte, Master-Effekte und Modulationen für die Karte
 - Tutorial in zehn Schritten
 
-## Was drin ist
+</details>
 
-| | Woher | Stand |
-|---|---|---|
-| Alles aus BLECHTRIBE 1.4.11: Plugins, zweiter Master-Effekt, Sync-Gruppen, Notenassistent, Würfeln, Farben, 128 Effektplätze ... | BLECHTRIBE | im Satz |
-| Alles aus Hacktribe 2.02: 256 Oszillatoren (Platz 19 bis 274), Grooves, Skalen, Import-Menüs, SysEx | Hacktribe | Basis |
-| 16 Filter auf LPF, HPF, BPF: electribe, MS20, MG, P5, OB, Acid | Hacktribe | Basis |
-| **9 weitere Filter** auf denselben Tasten: GABBER, TRIBE und FRENCH, je als LPF, HPF und BPF | neu | im Emulator geprüft |
-| **Pixelschrift** im Stil alter Handheld-Rollenspiele, selbst gezeichnet | neu | im Emulator geprüft |
-| **WASP 303**, eigener Reiter im Menü: OSC EDIT als Glide, Slides, Accents, Acid-Linien | neu | im Emulator geprüft |
-| **WASP KICK**, eigener Reiter im Menü: PUNCH, zweite Modulation und zweiter Insert-Effekt für einen Part | neu | im Emulator geprüft |
-| **EUCLID**, eigener Reiter im Menü: Schläge gleichmäßig auf 2 bis 32 Schritte verteilen, drehen, betonen | neu | im Emulator geprüft |
-| **Menü** als Liste mit heller Kopfzeile und heller Auswahl | neu | im Emulator geprüft |
-| Tanzende Wespe statt Blechy, winkt beim Ausschalten | neu | im Emulator geprüft |
-| **Gelbes Displaylicht** ab dem Einschalten statt weiß, weiter einstellbar unter MENU, WASP, CUSTOMIZATION, DISPLAY | neu | im Emulator geprüft |
-| Startbild mit WASP-Graffiti, auch beim Laden, Version | neu | im Emulator geprüft |
+## Handbuch
 
 ### Samples
 

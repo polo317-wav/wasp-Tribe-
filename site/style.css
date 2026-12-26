@@ -127,3 +127,10 @@ html.lenis,html.lenis body{height:auto}.lenis:not(.lenis-autoToggle).lenis-stopp
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
 .range em i{transform-origin:0 50%;animation:grow linear both;animation-timeline:view();animation-range:entry 0% cover 28%}}}
 @keyframes grow{from{transform:scaleX(0)}}
+/* what is new: display on the left, words on the right */
+.only{list-style:none;margin:0 0 80px;padding:0}.only li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px clamp(28px,5vw,72px);align-items:center;padding:36px 0;border-top:1px solid var(--line)}
+.only img{display:block;width:100%;height:auto;aspect-ratio:2;image-rendering:pixelated}.only h3,h3.big{font-size:clamp(32px,4vw,44px);line-height:1;margin:0 0 14px}.only h3{color:var(--y)}
+.only p{margin:0 0 12px;max-width:52ch}.only .do{color:var(--t2)}.only .do b{color:var(--t1)}.only .state{margin:0;font-size:15px;color:var(--t2)}
+.versus td:last-child,.versus thead th:last-child{color:var(--y)}.versus{margin-bottom:12px}#funktionen .note{margin-bottom:64px}
+@media(max-width:820px){.only li{grid-template-columns:1fr}}
+@media(max-width:600px){.versus thead th{font-size:12px;hyphens:none;overflow-wrap:normal}}

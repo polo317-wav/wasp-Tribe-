@@ -135,6 +135,13 @@ html.lenis,html.lenis body{height:auto}.lenis:not(.lenis-autoToggle).lenis-stopp
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
 .range em i{transform-origin:0 50%;animation:grow linear both;animation-timeline:view();animation-range:entry 0% cover 28%}}}
 @keyframes grow{from{transform:scaleX(0)}}
+/* what is new: display on the left, words on the right */
+.only{list-style:none;margin:0 0 80px;padding:0}.only li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px clamp(28px,5vw,72px);align-items:center;padding:36px 0;border-top:1px solid var(--line)}
+.only img{display:block;width:100%;height:auto;aspect-ratio:2;image-rendering:pixelated}.only h3,h3.big{font-size:clamp(32px,4vw,44px);line-height:1;margin:0 0 14px}.only h3{color:var(--y)}
+.only p{margin:0 0 12px;max-width:52ch}.only .do{color:var(--t2)}.only .do b{color:var(--t1)}.only .state{margin:0;font-size:15px;color:var(--t2)}
+.versus td:last-child,.versus thead th:last-child{color:var(--y)}.versus{margin-bottom:12px}#funktionen .note{margin-bottom:64px}
+@media(max-width:820px){.only li{grid-template-columns:1fr}}
+@media(max-width:600px){.versus thead th{font-size:12px;hyphens:none;overflow-wrap:normal}}
 
 .emu {
 --y:#fbd200;--b:#15130d;--b2:#2a261a;--p:#f5efdd;--r:#e2401b;font-size:16px;line-height:1.5;
@@ -183,7 +190,7 @@ nav #play.go{background:var(--y);color:#000}
 </style></head>
 <body>
 <header class="top"><a class="name" href="#start">WASPTRIBE</a><span class="where" id="where" aria-hidden="true"></span><div class="lang" role="group" aria-label="Sprache"><button data-lang="de" aria-pressed="true" aria-label="Deutsch">DE</button><button data-lang="en" aria-pressed="false" aria-label="Englisch">EN</button></div><button class="open" id="mopen" aria-haspopup="dialog">MENU</button></header>
-<dialog id="mlist" aria-label="Menü der Seite"><div class="mtop"><b>MENU</b><button id="mexit">EXIT</button></div><nav aria-label="Seite"><ul><li><a href="#emulator"><b>Emulator</b><span>echte Firmware</span></a></li><li><a href="#packer"><b>Sample-Packer</b><span>Platz 501 bis 999</span></a></li><li><a href="#baukasten"><b>Baukasten</b><span>3 Schritte</span></a></li><li><a href="#tutorial"><b>Tutorial</b><span>10 Schritte</span></a></li><li><a href="#news"><b>Update News</b><span>0.3.1.6</span></a></li><li><a href="#funktionen"><b>Funktionen</b><span>25 Filter</span></a></li><li><a href="#aufspielen"><b>Aufspielen</b><span>SD-Karte</span></a></li><li><a href="#chopper"><b>WASP CHOPPER</b><span>für die FM-1</span></a></li></ul></nav></dialog>
+<dialog id="mlist" aria-label="Menü der Seite"><div class="mtop"><b>MENU</b><button id="mexit">EXIT</button></div><nav aria-label="Seite"><ul><li><a href="#emulator"><b>Emulator</b><span>echte Firmware</span></a></li><li><a href="#packer"><b>Sample-Packer</b><span>Platz 501 bis 999</span></a></li><li><a href="#baukasten"><b>Baukasten</b><span>3 Schritte</span></a></li><li><a href="#tutorial"><b>Tutorial</b><span>10 Schritte</span></a></li><li><a href="#funktionen"><b>Funktionen</b><span>das ist neu</span></a></li><li><a href="#news"><b>Update News</b><span>0.3.1.8</span></a></li><li><a href="#aufspielen"><b>Aufspielen</b><span>SD-Karte</span></a></li><li><a href="#chopper"><b>WASP CHOPPER</b><span>für die FM-1</span></a></li></ul></nav></dialog>
 <main>
 <section class="tour" id="start">
   <div class="stage">
@@ -192,7 +199,7 @@ nav #play.go{background:var(--y);color:#000}
     <div class="copy" id="copy"><h1>Wasptribe</h1><p>Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
   <ol class="steps" id="steps">
     <li><img src="lib/303.png" width="512" height="256" alt="Seite WASP 303 mit Mode, Part, Glide, Accent, Sound, Line, FX und IFX 2"><h2>Acid würfeln</h2><p>WASP 303 baut den Sound und schreibt die Linie dazu, mit Slides und Accents.</p></li>
-    <li><img src="lib/303-fx.png" width="512" height="256" alt="FX-Seite von WASP 303 mit IFX 2, Amount, Tone, Volume, Sweep, Time, Random und IFX 1"><h2>Nochmal verzerren</h2><p>Die 303 hat ihren eigenen Effekt hinter dem Insert-Effekt: Verzerrer, Filter, Delay, Chorus und mehr.</p></li>
+    <li><img src="lib/303-fx.png" width="512" height="256" alt="FX-Seite von WASP 303 mit IFX 2, Amount, Tone, Volume, Sweep, Time, Random und IFX 1"><h2>Nochmal verzerren</h2><p>Die 303 hat ihren eigenen Effekt hinter dem Insert-Effekt: Verzerrer, Loudness, EQ und Filter.</p></li>
     <li><img src="lib/euclid.png" width="512" height="256" alt="Reiter EUCLID mit den Schlägen im Kreis"><h2>Im Kreis denken</h2><p>EUCLID verteilt Schläge gleichmäßig auf 2 bis 32 Schritte. Auf der zweiten Seite kommen acht Acid-Lines dazu.</p></li>
     <li><img src="lib/kick.png" width="512" height="256" alt="Seite WASP KICK mit Kick, Part, Type, Punch, Time, Tail, Drive und IFX 2"><h2>Kicks formen</h2><p>WASP KICK gibt einem Part PUNCH, TIME und TAIL, dazu eine zweite Modulation und einen zweiten Effekt.</p></li>
     <li class="you"><img src="lib/wespe.gif" width="512" height="256" alt="Die Wespe tanzt auf dem Display"><h2>Jetzt du</h2><p>Direkt hier drunter wartet der Emulator.</p></li>
@@ -317,6 +324,35 @@ nav #play.go{background:var(--y);color:#000}
   <ol class="less" id="less"></ol>
 </section>
 
+<section class="band dark" id="funktionen">
+  <h2>Das ist neu</h2>
+  <p class="lead">Wasptribe baut auf Hacktribe und BLECHTRIBE auf. Das hier haben die beiden so nicht eingebaut.</p>
+  <ul class="only">
+  <li><img src="lib/303.png" width="512" height="256" loading="lazy" alt="Seite WASP 303 mit Mode, Part, Glide, Accent, Sound, Line, FX und IFX 2"><div><h3>WASP 303</h3><p>Macht aus einem Part eine Acid-Maschine: Noten gleiten ineinander, Accents werden lauter und schärfer.</p><p class="do"><b>So geht's:</b> <span>Dreh an LINE und du bekommst jedes Mal eine neue Acid-Linie. Zurückdrehen holt die alte.</span></p><p class="state">Stabil</p></div></li>
+  <li><img src="lib/euclid.png" width="512" height="256" loading="lazy" alt="Seite EUCLID mit den Schlägen im Kreis"><div><h3>EUCLID</h3><p>Baut Rhythmen für dich: Du sagst, wie viele Schläge, EUCLID verteilt sie gleichmäßig.</p><p class="do"><b>So geht's:</b> <span>Dreh an HITS, bis es rollt. In der Testversion holt TAP acht fertige Acid-Lines dazu, passend zur Tonart.</span></p><p class="state">Stabil, Lines im Test</p></div></li>
+  <li><img src="lib/kick.png" width="512" height="256" loading="lazy" alt="Seite WASP KICK mit Kick, Part, Type, Punch, Time, Tail, Drive und IFX 2"><div><h3>WASP KICK</h3><p>Formt eine harte Kick aus einem normalen Sample, mit Knall am Anfang und langem Ausklang.</p><p class="do"><b>So geht's:</b> <span>Wähl TRIBE, GABBER, FRENCH oder HARDTEK als Start, dann dreh PUNCH, TIME und TAIL.</span></p><p class="state">Im Test</p></div></li>
+  <li><img src="lib/303-fx.png" width="512" height="256" loading="lazy" alt="FX-Seite von WASP 303 mit IFX 2, Amount, Sweep, Time, Random und IFX 1"><div><h3>Zweiter Effekt</h3><p>Hinter dem normalen Insert-Effekt sitzt noch einer, zum Beispiel Verzerrung auf Verzerrung.</p><p class="do"><b>So geht's:</b> <span>Such dir bei IFX 2 etwas aus: DRIVE, LOUD, EQ, LPF, HPF oder BPF. Das geht auf dem 303-Part, in der Testversion auch auf dem KICK-Part.</span></p><p class="state">Stabil, Kick im Test</p></div></li>
+  <li><img src="lib/info-pages.png" width="512" height="256" loading="lazy" alt="Seite WASP INFO mit Schaltern für jede WASP-Seite"><div><h3>WASP INFO</h3><p>Zeigt, wie viel die Seiten rechnen und ob eine abgebrochen ist. So findest du Probleme vor dem Auftritt.</p><p class="do"><b>So geht's:</b> <span>Hängt etwas, halt TAP und drück STOP: Dann sind WASP 303, EUCLID und WASP KICK aus.</span></p><p class="state">Im Test</p></div></li>
+  </ul>
+  <h3 class="big">Neun Filter mehr</h3>
+  <p class="lead">Drei neue Klangfarben auf den Filtertasten, je als LPF, HPF und BPF. Drück die Filtertaste weiter, bis hinter Acid GABBER, TRIBE und FRENCH kommen. Der Insert-Effekt des Parts bleibt dabei frei.</p>
+  <div class="styles"><div><h3>GABBER</h3><p>Bauart MS20 mit wenig Resonanz. Der Tiefpass macht nie ganz zu, die Kick bleibt dick.</p></div><div><h3>TRIBE</h3><p>Bauart MG und P5, immer mit kräftiger Resonanz. Für rollende Bässe und lange Aufbauten.</p></div><div><h3>FRENCH</h3><p>Bauart Acid mit schneidender Resonanz, greift höher. Für schnelle Kicks und Screeches.</p></div></div>
+  <p class="lead">Die Balken zeigen, welchen Bereich der volle Reglerweg abdeckt, auf Korgs Skala von 0 bis 127.</p>
+  <div class="scroll"><table class="versus"><caption>Welche Firmware kann was?</caption><thead><tr><td></td><th>Hacktribe</th><th>BLECHTRIBE</th><th>Wasptribe</th></tr></thead><tbody>
+  <tr><th>Filter auf den Tasten</th><td>16</td><td>16</td><td>25</td></tr>
+  <tr><th>303 mit Slides und Accents</th><td>nein</td><td>als Plugins</td><td>eingebaut</td></tr>
+  <tr><th>Rhythmen im Kreis (Euclid)</th><td>nein</td><td>als Plugin</td><td>eingebaut</td></tr>
+  <tr><th>Eigene Seite für Kicks</th><td>nein</td><td>nein</td><td>eingebaut, im Test</td></tr>
+  <tr><th>Zweiter Effekt hinter dem Insert-Effekt</th><td>in fertigen Effekten</td><td>fertig oder am Rechner gebaut</td><td>frei wählbar für 303 und Kick</td></tr>
+  <tr><th>Oszillatoren</th><td>256 extra</td><td>76 extra, mit Hacktribe 256</td><td>256 extra</td></tr>
+  <tr><th>Extra Grooves und Skalen</th><td>ja</td><td>mit Hacktribe</td><td>ja</td></tr>
+  <tr><th>Plugins, zweiter Master-Effekt</th><td>nein</td><td>ja</td><td>ja</td></tr>
+  <tr><th>Blaue Electribe 2</th><td>ja</td><td>ja, mit weniger Funktionen</td><td>nein, nur die rote</td></tr>
+  </tbody></table></div>
+  <p class="note">Stand 26. Dezember 2026, nach den Anleitungen der Projekte. BLECHTRIBE läuft auch ohne Hacktribe. Die Plugins für BLECHTRIBE stammen aus seiner Community.</p>
+  <div class="feat"><div class="slots" id="slotmap"></div><div><h3>Samples wie bei Hacktribe</h3><p>Vorne liegen Korgs und Hacktribes Oszillatoren, deine eigenen Samples auf 501 bis 999. Deine Hacktribe-Patterns und deine Sample-Datei passen damit weiter.</p></div></div>
+</section>
+
 <section class="band" id="news">
   <h2>Update News</h2>
   <div class="new"><div><b>0.3.1.8</b><span>Testversion, 26. Dezember 2026. Stabil bleibt 0.3.0.9.</span></div>
@@ -343,23 +379,11 @@ nav #play.go{background:var(--y);color:#000}
   </details>
 </section>
 
-<section class="band dark" id="funktionen">
-  <h2>Was Wasptribe dazupackt</h2>
-  <h3>Neun Filter mehr</h3>
-  <p class="lead">Drei Stile, je als LPF, HPF und BPF. Drück die Filtertaste weiter, hinter Acid kommen GABBER, TRIBE und FRENCH. Der Insert-Effekt des Parts bleibt dabei frei, zum Beispiel für eine Zerre dahinter.</p>
-  <div class="styles"><div><h3>GABBER</h3><p>Bauart MS20 mit wenig Resonanz. Der Tiefpass macht nie ganz zu, die Kick bleibt dick.</p></div><div><h3>TRIBE</h3><p>Bauart MG und P5, immer mit kräftiger Resonanz. Für rollende Bässe und lange Aufbauten.</p></div><div><h3>FRENCH</h3><p>Bauart Acid mit schneidender Resonanz, greift höher. Für schnelle Kicks und Screeches.</p></div></div>
-  <p class="lead">Die Balken zeigen, welchen Bereich der volle Reglerweg abdeckt, auf Korgs Skala von 0 bis 127.</p>
-  <div class="pair"><figure><img src="lib/menu.png" width="512" height="256" loading="lazy" alt="Das Menü mit den Seiten von Wasptribe"><figcaption>Alle Seiten in einer Liste, die Werte stehen gleich daneben.</figcaption></figure><figure><img src="lib/303-steps.png" width="512" height="256" loading="lazy" alt="Step-Seite von WASP 303 mit Noten, Slides und Accents"><figcaption>Noten, Slides und Accents der 303 setzt du mit den Pads.</figcaption></figure><figure><img src="lib/kick.png" width="512" height="256" loading="lazy" alt="Seite WASP KICK mit Kick, Part, Type, Punch, Time, Tail, Drive und IFX 2"><figcaption>WASP KICK formt die Kick eines Parts. Neu in der Testversion 0.3.1.6.</figcaption></figure><figure><img src="lib/kick-mod2.png" width="512" height="256" loading="lazy" alt="Zweite Seite von WASP KICK mit zweiter Modulation und zweitem Effekt"><figcaption>TAP zeigt die zweite Modulation und den zweiten Effekt der Kick.</figcaption></figure></div>
-  <div class="feat"><div class="slots" id="slotmap"></div><div><h3>Samples wie bei Hacktribe</h3><p>Vorne liegen Korgs und Hacktribes Oszillatoren, deine eigenen Samples auf 501 bis 999. Deine Hacktribe-Patterns und deine Sample-Datei passen damit weiter.</p></div></div>
-  <div class="scroll"><table><caption>Im Vergleich</caption><thead><tr><td></td><th>Hacktribe</th><th>BLECHTRIBE</th><th>Wasptribe</th></tr></thead><tbody>
-  <tr><th>Filter auf den Tasten</th><td>16</td><td>16</td><td>25</td></tr><tr><th>Oszillatoren</th><td>256 extra</td><td>76 extra, mit Hacktribe 256</td><td>256 extra</td></tr><tr><th>Extra Grooves und Skalen</th><td>ja</td><td>mit Hacktribe</td><td>ja</td></tr><tr><th>Plugins, zweiter Master-Effekt</th><td>nein</td><td>ja</td><td>ja</td></tr><tr><th>Displaylicht</th><td>weiß</td><td>weiß, einstellbar</td><td>gelb, einstellbar</td></tr></tbody></table></div>
-</section>
-
 <section class="band yellow" id="aufspielen">
   <h2>Aufs Gerät</h2>
   <p class="warn"><b>Auf eigene Gefahr.</b> Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Wasptribe lief bisher nur auf einer einzigen Electribe. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde.</p>
   <div class="stand"><div><b>STABIL</b><strong>0.3.0.9</strong><p>Läuft auf einer echten Electribe. Nimm diese zum Aufspielen.</p></div><div><b>TEST</b><strong>0.3.1.8</strong><p>Nur im Firmware-Emulator geprüft. Für Tester, die den Rückweg kennen.</p></div></div>
-  <p>Am Gerät noch nicht bestätigt: der Start mit gehaltenem EXIT und der Weg zurück zu Korgs Original.</p>
+  <p>Mit Version 0.3.1.6 am Gerät bestätigt: der Start mit gehaltenem EXIT und der Weg zurück zu Korgs Original.</p>
   <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Im <a href="#baukasten">Baukasten</a> aus Korgs Datei die Wasptribe-Datei bauen und speichern.</li><li>Die neue <code>SYSTEM.VSB</code> in den System-Ordner der Karte legen. Welcher das ist, steht in der <a href="https://github.com/polo317-wav/wasp-Tribe-/blob/main/docs/flashen.md">Anleitung</a>.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <p>Wer lieber am Rechner baut:</p>
   <pre>npm run setup
@@ -943,6 +967,48 @@ if (gl) film().catch(e => { console.warn("Film:", e); document.documentElement.c
  * finds texts of the page that are missing.
  */
 const TEXTS = {
+  // what is new, compared with the other firmwares
+  "Das ist neu": "What is new",
+  "Wasptribe baut auf Hacktribe und BLECHTRIBE auf. Das hier haben die beiden so nicht eingebaut.": "Wasptribe builds on Hacktribe and BLECHTRIBE. This is what those two do not have built in like this.",
+  "So geht's:": "How to:",
+  "Stabil": "Stable",
+  "Im Test": "In testing",
+  "Stabil, Lines im Test": "Stable, lines in testing",
+  "Stabil, Kick im Test": "Stable, kick in testing",
+  "Zweiter Effekt": "Second effect",
+  "Macht aus einem Part eine Acid-Maschine: Noten gleiten ineinander, Accents werden lauter und schärfer.": "Turns one part into an acid machine: notes glide into each other, accents get louder and sharper.",
+  "Dreh an LINE und du bekommst jedes Mal eine neue Acid-Linie. Zurückdrehen holt die alte.": "Turn LINE and you get a new acid line every time. Turning back brings the old one.",
+  "Seite EUCLID mit den Schlägen im Kreis": "The EUCLID page with its hits in a circle",
+  "Baut Rhythmen für dich: Du sagst, wie viele Schläge, EUCLID verteilt sie gleichmäßig.": "Builds rhythms for you: you say how many hits, EUCLID spreads them evenly.",
+  "Dreh an HITS, bis es rollt. In der Testversion holt TAP acht fertige Acid-Lines dazu, passend zur Tonart.": "Turn HITS until it rolls. In the test version TAP adds eight ready-made acid lines that fit the key.",
+  "Formt eine harte Kick aus einem normalen Sample, mit Knall am Anfang und langem Ausklang.": "Shapes a hard kick from an ordinary sample, with a punch at the start and a long tail.",
+  "Wähl TRIBE, GABBER, FRENCH oder HARDTEK als Start, dann dreh PUNCH, TIME und TAIL.": "Pick TRIBE, GABBER, FRENCH or HARDTEK as a start, then turn PUNCH, TIME and TAIL.",
+  "FX-Seite von WASP 303 mit IFX 2, Amount, Sweep, Time, Random und IFX 1": "The FX page of WASP 303 with IFX 2, Amount, Sweep, Time, Random and IFX 1",
+  "Hinter dem normalen Insert-Effekt sitzt noch einer, zum Beispiel Verzerrung auf Verzerrung.": "Behind the normal insert effect sits another one, for example distortion on top of distortion.",
+  "Such dir bei IFX 2 etwas aus: DRIVE, LOUD, EQ, LPF, HPF oder BPF. Das geht auf dem 303-Part, in der Testversion auch auf dem KICK-Part.": "Choose something under IFX 2: DRIVE, LOUD, EQ, LPF, HPF or BPF. This works on the 303 part, in the test version also on the KICK part.",
+  "Seite WASP INFO mit Schaltern für jede WASP-Seite": "The WASP INFO page with a switch for every WASP page",
+  "Zeigt, wie viel die Seiten rechnen und ob eine abgebrochen ist. So findest du Probleme vor dem Auftritt.": "Shows how hard the pages are working and whether one has stopped. You find problems before the gig.",
+  "Hängt etwas, halt TAP und drück STOP: Dann sind WASP 303, EUCLID und WASP KICK aus.": "If something hangs, hold TAP and press STOP: WASP 303, EUCLID and WASP KICK are then off.",
+  "Drei neue Klangfarben auf den Filtertasten, je als LPF, HPF und BPF. Drück die Filtertaste weiter, bis hinter Acid GABBER, TRIBE und FRENCH kommen. Der Insert-Effekt des Parts bleibt dabei frei.": "Three new flavours on the filter keys, each as LPF, HPF and BPF. Keep pressing the filter key until GABBER, TRIBE and FRENCH come up behind Acid. The part's insert effect stays free.",
+  "Welche Firmware kann was?": "Which firmware can do what?",
+  "303 mit Slides und Accents": "303 with slides and accents",
+  "Rhythmen im Kreis (Euclid)": "Rhythms in a circle (Euclid)",
+  "Eigene Seite für Kicks": "A page of its own for kicks",
+  "Zweiter Effekt hinter dem Insert-Effekt": "Second effect behind the insert effect",
+  "als Plugins": "as plugins",
+  "als Plugin": "as a plugin",
+  "eingebaut": "built in",
+  "eingebaut, im Test": "built in, in testing",
+  "in fertigen Effekten": "in ready-made effects",
+  "fertig oder am Rechner gebaut": "ready-made or built on the computer",
+  "frei wählbar für 303 und Kick": "free choice for 303 and kick",
+  "Blaue Electribe 2": "Blue Electribe 2",
+  "ja, mit weniger Funktionen": "yes, with fewer features",
+  "nein, nur die rote": "no, only the red one",
+  "Stand 26. Dezember 2026, nach den Anleitungen der Projekte. BLECHTRIBE läuft auch ohne Hacktribe. Die Plugins für BLECHTRIBE stammen aus seiner Community.": "As of 26 December 2026, going by the projects' own documentation. BLECHTRIBE also runs without Hacktribe. The plugins for BLECHTRIBE come from its community.",
+  "Die 303 hat ihren eigenen Effekt hinter dem Insert-Effekt: Verzerrer, Loudness, EQ und Filter.": "The 303 has an effect of its own behind the insert effect: distortion, loudness, EQ and filters.",
+  "Mit Version 0.3.1.6 am Gerät bestätigt: der Start mit gehaltenem EXIT und der Weg zurück zu Korgs Original.": "Confirmed on a device with version 0.3.1.6: starting with EXIT held and the way back to Korg's original.",
+  "das ist neu": "what is new",
   // the menu and the film
   "Neue Seite WASP INFO im Menü. TIME zeigt für jede WASP-Seite die höchste Rechenzeit, ausgelassene Bilder und Abbrüche. Ab 5 Millisekunden wird es eng": "New page WASP INFO in the menu. TIME shows the longest computing time of every WASP page, skipped pictures and stops. From 5 milliseconds on it gets tight",
   "PAGES schaltet WASP 303, EUCLID und WASP KICK einzeln ab. TAP halten und STOP drücken schaltet überall alle drei aus, noch einmal wieder ein": "PAGES switches WASP 303, EUCLID and WASP KICK off one by one. Holding TAP and pressing STOP switches all three off anywhere, and on again the next time",
