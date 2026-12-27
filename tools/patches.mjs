@@ -39,7 +39,9 @@ export async function wasptribePatches() {
     if (made.status !== 0) throw new Error(made.stderr || made.stdout);
   }
   const set = json(join(UPSTREAM, "data/patches/blech.json")).patches;
-  const swap = { "assets/blechy/splash.json": json(join(ROOT, "firmware/logo.json")), "data/patches/blech-version.json": versionPatch(), "data/patches/blech-theme.json": json(join(ROOT, "firmware/schrift.json")), "data/patches/power-off.json": json(join(ROOT, "firmware/power-off.json")) };
+  const swap = { "assets/blechy/splash.json": json(join(ROOT, "firmware/logo.json")), "data/patches/blech-version.json": versionPatch(), "data/patches/blech-theme.json": json(join(ROOT, "firmware/schrift.json")), "data/patches/power-off.json": json(join(ROOT, "firmware/power-off.json")),
+    // BLECHTRIBE's own with two instructions more in wh_stopped_go (mov r0, #0 and strb r0, [r4, #0x340] behind its first `bne wh_group_load`): a wheel step, a knob and another wheel step within a tenth of a second left PLAY waiting for a load that never came
+    "data/patches/pattern-switch.json": json(join(ROOT, "firmware/pattern-switch.json")) };
   for (const path of Object.keys(swap)) if (!set.includes(path)) throw new Error(`${path} fehlt im Satz von BLECHTRIBE`);
   const patches = set.map(path => ourFolder(swap[path] ?? json(join(UPSTREAM, path))));
   patches.push(json(join(ROOT, "firmware/filter-types.json")));
