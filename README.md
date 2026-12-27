@@ -73,6 +73,7 @@ Vom Gerät bestätigt mit 0.3.1.6: der Start mit gedrückter EXIT-Taste und der 
 - Behoben: Zurück mit TAP und Hauptrad schrieb nach einem Wechsel von Part oder Pattern manchmal in den falschen Part oder das falsche Pattern. Jetzt vergisst die Seite den letzten Griff beim Wechsel
 - Behoben: Auf NOTES, SLIDE und ACCENT nimmt Zurück jetzt den letzten Druck auf ein Pad zurück, auch bei Akkorden. Vorher verschwand stattdessen eine ältere Änderung, zum Beispiel die ganze Line
 - Behoben: PLAY tat nichts mehr, wenn du bei STOP das Pattern gewechselt, sofort einen Regler bewegt und gleich weitergedreht hast
+- Behoben: SHIFT + PLAY machte das laufende Pattern stumm, wenn du mit dem Rad schon ein anderes gewählt, aber noch nicht bestätigt hattest. Jetzt springt es wie bei Korg sofort dorthin
 - Behoben: WASP INFO führte ab dem zweiten Mal nicht mehr zu EXPORT ALL PATTERN, sondern zu anderen Funktionen der Liste
 - Behoben: EXPORT ALL EFFECTS speicherte bei eingeschalteter WASP KICK deren Modulation auf die Karte. Hast du das vorher gemacht, lösch die Datei KORG/wasptribe/Presets/e2sFx.all von der Karte. Eigene Effekte darin sind dann auch weg
 - Behoben: WASP KICK gibt dem Part seine eigene Modulation jetzt auch nach TAP + STOP oder einem Abbruch zurück. Beim Wiedereinschalten kommt die Kick, wie sie war

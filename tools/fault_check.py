@@ -282,6 +282,16 @@ def _():
     return all(a == 1 and b == 0 and n == 0 for a, b, n in seen), seen
 
 
+@case("23 SHIFT and PLAY while another pattern is shown goes there at once, and it sounds")
+def _():
+    def shift_play():
+        dev.m.send([0, SHIFT, 1, 0, 0]); dev.run(.05); key(PLAY, .1); dev.m.send([0, SHIFT, 0, 0, 0]); dev.run(1)
+    key(PLAY, 1); there = notes(2); turn(1, .1); shift_play(); a = transport(), number(), notes(2)
+    shift_play(); b = transport(), number(), notes(2)
+    key(STOP, .5); c = transport(), notes(2); turn(1, 1); key(MENU, 1); d = transport(), number(), notes(2)
+    return there > 0 and a == (1, 1, there) and b == (1, 1, there) and c == (0, 0) and d == (0, 2, 0), (there, a, b, c, d)
+
+
 @case("16 TAP + STOP works in the menu, and a TAP let go there does not count as held")
 def _():
     dev.menu(KICK); turn(1, .5); out(); key(MENU, .4); panic(); out(); off = mod(0)[0]; dev.menu(KICK); shut = not opened(); out()

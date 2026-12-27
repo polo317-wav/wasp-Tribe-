@@ -40,7 +40,9 @@ export async function wasptribePatches() {
   }
   const set = json(join(UPSTREAM, "data/patches/blech.json")).patches;
   const swap = { "assets/blechy/splash.json": json(join(ROOT, "firmware/logo.json")), "data/patches/blech-version.json": versionPatch(), "data/patches/blech-theme.json": json(join(ROOT, "firmware/schrift.json")), "data/patches/power-off.json": json(join(ROOT, "firmware/power-off.json")),
-    // BLECHTRIBE's own with two instructions more in wh_stopped_go (mov r0, #0 and strb r0, [r4, #0x340] behind its first `bne wh_group_load`): a wheel step, a knob and another wheel step within a tenth of a second left PLAY waiting for a load that never came
+    // BLECHTRIBE's own with two repairs in tools/patch/pattern_switch.py: wh_stopped_go clears [r4, #0x340] (mov r0, #0 and strb behind its first `bne wh_group_load`), or a wheel step, a knob and another
+    // wheel step within a tenth of a second left PLAY waiting for a load that never came; and stop_hook, called by SHIFT and PLAY (return address 0xC00830C4) while a pattern is only viewed, takes it as the
+    // firmware does (behind `bne st_out`: ldrb r0, [sp, #20]; cmp r0, #0xC4; bleq VIEW_TAKE; beq st_flags), or the pattern went silent
     "data/patches/pattern-switch.json": json(join(ROOT, "firmware/pattern-switch.json")) };
   for (const path of Object.keys(swap)) if (!set.includes(path)) throw new Error(`${path} fehlt im Satz von BLECHTRIBE`);
   const patches = set.map(path => ourFolder(swap[path] ?? json(join(UPSTREAM, path))));
