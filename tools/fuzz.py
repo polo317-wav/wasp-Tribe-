@@ -121,6 +121,11 @@ def shrink(seed):
     print(seed, want, len(groups), "groups; again:", play(groups), flush=True)
     if want not in play(groups):
         sys.exit("played from the tape the fault does not come: the tape misses something")
+    for last in (10, 20, 40, 80, 160, 320):                      # often the end alone does it
+        if last < len(groups) and want in play(groups[-last:]):
+            groups = groups[-last:]
+            print("the last", last, "do", flush=True)
+            break
     size = len(groups) // 2
     while size:
         at = 0
@@ -215,6 +220,8 @@ class Session:
 
     def dial(self):
         d = self.r.choice((1, 1, 1, -1, -1, -1, 5, -5, 30, -30, 63, -63))
+        if SHIFT in self.held:                                       # the firmware takes it times ten there and wraps the pattern's number once: over 25 steps in one message, which no hand turns, would lead out of the bank
+            d = max(-20, min(20, d))
         dev.m.send([1, 0, 0, d & 255, 0]); dev.run(self.r.choice((.003, .01, .03, .1)))
         self.look(f"dial {d}")
 

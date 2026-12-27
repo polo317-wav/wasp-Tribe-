@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """The faults found in 0.3.1.8, each with the steps that showed it, on the fast emulator (tools/fast). One line each: ok or FAIL.
     python3 tools/fault_check.py SYSTEM.VSB flash.bin card.img [NAME ...]"""
+import ctypes
 import json
 import os
 import struct
@@ -254,6 +255,31 @@ def _():
     for r in (W303, EUCLID, KICK):
         dev.menu(r); seen.append(opened()); out()
     return all(seen), seen
+
+
+def notes(seconds):
+    """How many notes start: the machine's own list of what goes to the sound engine"""
+    n = dev.lib.event_count(); dev.run(seconds); now = dev.lib.event_count()
+    at = ctypes.cast(dev.lib.at_events(), ctypes.POINTER(ctypes.c_double))
+    return sum(at[i % 4096 * 6 + 1] == 2 for i in range(max(n, now - 4096), now))
+
+
+transport = lambda: dev.u32(dev.u32(0xC03405BC) + 0x308)
+
+
+@case("22 the hour's test does not pause a pattern that runs, and STOP ends it for good")
+def _():
+    seen = []
+    for bars_, tempo, first, wait in ((1, 1200, 0, .3), (4, 1233, 1, .3), (4, 1233, 0, .03), (2, 1500, 1, 1.5)):
+        dev.m.uc.mem_write(pat() + 34, struct.pack("<H", tempo)); bars(bars_)
+        for s in range(0, 64, 4):
+            poke(8, 48 + 12 * s, 1, 72, 84, 1, 61, 0, 0, 0)
+        if first: key(PLAY, .5)
+        dev.menu(INFO)
+        for _ in range(3): key(TAP if OLD else EDITR, .2)
+        turn(1, wait)
+        run = transport(); key(STOP, 3); seen.append((run, transport(), notes(3))); out()
+    return all(a == 1 and b == 0 and n == 0 for a, b, n in seen), seen
 
 
 @case("16 TAP + STOP works in the menu, and a TAP let go there does not count as held")

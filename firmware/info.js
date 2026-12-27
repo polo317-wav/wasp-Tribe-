@@ -22,6 +22,7 @@ let seed = 1;
 let seen = 0;
 let home = 0;
 let sure = 0;
+let ending = 0;
 
 function ask(p, what) {
   return korg.file.frame(box, 100, p * 16 + what);
@@ -148,8 +149,17 @@ function finish() {
   runs = 0;
   tap = 0;
   act(4, 0);
-  korg.stop();
-  // das gespeicherte Pattern kommt zurueck
+  ending = 1;
+  // erst wenn alles steht, kommt das gespeicherte Pattern zurueck: ein Patternwechsel mitten im STOP liess die Noten weiterlaufen
+  korg.after(300, halt);
+}
+
+function halt() {
+  if (korg.transport != 0) korg.stop();
+  korg.after(700, leave);
+}
+
+function leave() {
   korg.pattern(home > 0 ? home - 1 : 1);
   korg.after(1500, back);
 }
@@ -165,6 +175,7 @@ function save2() {
 }
 
 function back() {
+  ending = 0;
   korg.pattern(home);
 }
 
@@ -238,7 +249,7 @@ korg.onEvent("encoder", (index, delta) => {
     korg.after(1000, save2);
     return;
   }
-  if (page == 3 && delta > 0 && runs == 0) {
+  if (page == 3 && delta > 0 && runs == 0 && ending == 0) {
     runs = 1;
     mins = 0;
     next = 0;
@@ -246,7 +257,7 @@ korg.onEvent("encoder", (index, delta) => {
     since = korg.millis();
     seed = since & 0xFFFFFF;
     act(2, 0);
-    korg.play();
+    if (korg.transport == 0 || korg.transport == 2) korg.play();   // PLAY waere im laufenden Pattern Pause
   }
   paint = 1;
 });
