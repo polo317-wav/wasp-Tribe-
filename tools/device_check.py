@@ -9,11 +9,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / ".upstream/tools/emu"), str(ROOT / ".upstream/tools/patch")]
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / ".upstream/tools/emu"), str(ROOT / ".upstream/tools/patch")]
 import ht_osc_cases as osc  # noqa: E402
 import menu_cases as mc  # noqa: E402
 from unicorn import UC_HOOK_CODE  # noqa: E402
 from unicorn.arm_const import UC_ARM_REG_R0  # noqa: E402
+from pages import Hands, open_at  # noqa: E402
 
 payload = Path(sys.argv[1]).read_bytes()[0x100:]
 samples, plugin = (Path(p).read_bytes() for p in sys.argv[2:4])
@@ -66,7 +67,7 @@ picture(dev, "menu")
 rows = []
 for _ in range(10):
     rows.append(mc.texts_of(dev)[0].upper())
-    mc.press(dev, "edit_next")
+    dev.turn(1, wait=0.2)
 check("the menu has BLECHTRIBE's rows and WASP 303", rows[:8] == ["FEATURES", "PLUGINS", "CUSTOMIZATION", "WASP 303", "WASP KICK", "EUCLID", "WASP INFO", "TOOLS"] and rows[8].startswith("WASP 0."), rows)
 mc.goto_plugin(dev)
 check("the card's plugin is loaded", mc.texts_of(dev)[0].upper() == "CARD TOOL", mc.texts_of(dev))
@@ -90,11 +91,12 @@ def pad(n):
     dev.run(0.2)
 
 
+hands = Hands(dev, lambda: dev.u32(open_at(ROOT / ".upstream")))
 def screen(row=0):
     mc.goto_top(dev, 3)
     mc.press(dev, "menu", wait=0.8)
     for _ in range(row):
-        mc.press(dev, "edit_next", wait=0.12)
+        hands.field(1, wait=0.12)
 
 
 knob(9, 80)
@@ -115,7 +117,7 @@ engine = lambda: tuple(dev.read(dev.u32(0xC0348930) + o, 1)[0] for o in (0x25, 0
 tempo = lambda: dev.read(dev.u32(0xC033E6A4) + 4 + 34, 2)
 dev.m.uc.mem_write(dev.a(part + 48), bytes([1, 72, 84, 1, 61, 0, 0, 0]))
 before = line()
-mc.press(dev, "edit_next", wait=0.12)
+hands.field(1, wait=0.12)
 dev.turn(1, wait=0.6)
 picture(dev, "wasp303_line")
 sounding = lambda: [bytes(step(s)) if step(s)[0] else None for s in range(64)]
@@ -204,16 +206,16 @@ check("EUCLID leaves the steps alone until the dial turns", line() == there)
 dev.turn(1, wait=0.3)
 heard_steps = lambda: [step(s)[2] if step(s)[0] else 0 for s in range(16)]
 check("HITS 5 of 16", heard_steps() == circle(16, 5, 0, 0), heard_steps())
-mc.press(dev, "edit_next", wait=0.12)
+hands.field(1, wait=0.12)
 dev.turn(1, wait=0.2)
 dev.turn(1, wait=0.2)
-mc.press(dev, "edit_next", wait=0.12)
+hands.field(1, wait=0.12)
 dev.turn(1, wait=0.2)
 dev.turn(1, wait=0.3)
 check("ROTATE 2 and ACCENT 2", heard_steps() == circle(16, 5, 2, 2) and heard_steps().count(127) == 2, heard_steps())
 picture(dev, "euclid_turned")
-mc.press(dev, "edit_next", wait=0.12)
-mc.press(dev, "edit_next", wait=0.12)                 # BACK
+hands.field(1, wait=0.12)
+hands.field(1, wait=0.12)                 # BACK
 dev.turn(1, wait=0.4)
 check("BACK gives the old steps back", line() == there)
 dev.turn(-1, wait=0.4)
@@ -235,12 +237,12 @@ for n in range(8):
     picture(dev, f"euclid_line_{n + 1}")
     check(f"LINE {n + 1}: notes, accents and slides as written", now_steps() == [written(v) for v in table[n]], now_steps())
 dev.turn(-1, wait=0.5)
-mc.press(dev, "edit_next", wait=0.12)
-mc.press(dev, "edit_next", wait=0.12)                 # ROTATE
+hands.field(1, wait=0.12)
+hands.field(1, wait=0.12)                 # ROTATE
 dev.turn(1, wait=0.6)
 check("ROTATE moves the line by one step", now_steps() == [written(v) for v in table[6][-1:] + table[6][:-1]], now_steps())
 dev.turn(-1, wait=0.5)
-mc.press(dev, "edit_next", wait=0.12)                 # SCALE
+hands.field(1, wait=0.12)                 # SCALE
 dev.turn(1, wait=0.6)
 picture(dev, "euclid_scale")
 MAJOR = (0, 2, 4, 5, 7, 9, 11)
@@ -248,8 +250,8 @@ near = lambda o: next(t for d in range(3) for t in (o - d, o + d) if t % 12 in M
 check("SCALE MAJ: every note of the line moves to the nearest one of C major", now_steps() == [None if v == 0 else (near(v % 32 - 1), bool(v & 32), v > 63) for v in table[6]] and near(10) == 9, now_steps())
 dev.turn(-1, wait=0.6)
 check("SCALE OFF: as written again", now_steps() == [written(v) for v in table[6]], now_steps())
-mc.press(dev, "edit_prev", wait=0.12)
-mc.press(dev, "edit_prev", wait=0.12)                 # MODE EUCL
+hands.field(-1, wait=0.12)
+hands.field(-1, wait=0.12)                 # MODE EUCL
 dev.turn(1, wait=0.6)
 picture(dev, "euclid_line_circle")
 tones, beat_ = [v for v in table[6] if v], circle(16, 5, 2, 2)
@@ -271,8 +273,8 @@ pad(0)
 dev.run(0.6)
 picture(dev, "euclid_part_back")
 check("another part and back: the steps stay, and the page knows the line", [bool(v) for v in now_steps()] == [bool(v) for v in circle(16, 6, 2, 2)])
-mc.press(dev, "edit_prev", wait=0.12)
-mc.press(dev, "edit_prev", wait=0.12)
+hands.field(-1, wait=0.12)
+hands.field(-1, wait=0.12)
 dev.m.uc.mem_write(dev.a(part + 48), bytes(there))
 mc.press(dev, "exit", wait=0.6)
 dev.m.uc.mem_write(dev.a(scale_at), b"\1")              # Ionian: EUCLID starts with the pattern's scale
@@ -361,14 +363,14 @@ check("IFX 2 on the first page sets the second effect and leaves the insert effe
 dev.turn(-1, wait=0.6)
 check("and takes it out again", stage(1)[0] == 0, stage(1))
 mc.press(dev, KEYS["tap"], wait=0.3)
-mc.press(dev, "edit_prev", wait=0.15)                 # IFX 1
+hands.field(-1, wait=0.15)                 # IFX 1
 while ifx() != (1, 2):                                # IFX 3, Distortion
     was = ifx()
     dev.turn(1 if was[0] == 0 or was[1] < 2 else -1, wait=0.15)
     if ifx() == was and was[0]:
         break
 check("IFX 1 on the FX page sets the part's insert effect", ifx() == (1, 2) and stage(0)[0] == 0x0F, (ifx(), stage(0)))
-mc.press(dev, "edit_next", wait=0.15)                 # IFX 2
+hands.field(1, wait=0.15)                 # IFX 2
 check("without an effect its second stage is empty", stage(1)[0] == 0, stage(1))
 # with memory of its own for stage 2 (stage2-memory) every unit may stand behind every other but the ring modulator (0x16)
 own = {i: dev.read(0xC00A80F0 + i * 0x20C + 372, 1)[0] for i in range(100)}
@@ -378,7 +380,7 @@ for name, unit in (("DRIVE", (0x10, 87, 23)), ("LOUD", (5, 100, 0)), ("EQ", (6, 
     check(f"FX {name} behind Distortion: its unit and values", stage(0)[0] == 0x0F and stage(1) == unit, (stage(0), stage(1)))
     if name in ("HPF", "BPF"):
         continue
-    mc.press(dev, "edit_prev", wait=0.15)
+    hands.field(-1, wait=0.15)
     wrong, got = [], 0
     for d in [-1] * 2 + [1] * 73:
         dev.turn(d, wait=0.06)
@@ -391,20 +393,20 @@ for name, unit in (("DRIVE", (0x10, 87, 23)), ("LOUD", (5, 100, 0)), ("EQ", (6, 
     while ifx()[1] != 2:
         dev.turn(-1, wait=0.04)
     dev.run(0.2)
-    mc.press(dev, "edit_next", wait=0.15)
+    hands.field(1, wait=0.15)
 dev.turn(1, wait=0.5)
 check("and nothing comes behind BPF", stage(1)[:1] == (0x0A,), stage(1))
 for _ in range(5):
     dev.turn(-1, wait=0.15)
 dev.run(0.3)
-mc.press(dev, "edit_next", wait=0.2)
+hands.field(1, wait=0.2)
 for _ in range(5):
     dev.turn(1, wait=0.12)
 dev.run(0.4)
 check("DRIVE 10 is Korg's own pair of values", stage(1) == (0x10, 127, 11), stage(1))
 check("the other parts keep their second stage", all(stage(2 * n + 1)[0] != 0x10 for n in range(1, 16)), [hex(stage(2 * n + 1)[0]) for n in range(16)])
-mc.press(dev, "edit_prev", wait=0.2)
-mc.press(dev, "edit_prev", wait=0.2)
+hands.field(-1, wait=0.2)
+hands.field(-1, wait=0.2)
 dev.turn(1, wait=0.6)                                 # IFX 4, Decimator
 check("DRIVE behind the decimator, which crashed before stage2-memory", ifx() == (1, 3) and stage(0)[0] == 9 and stage(1)[0] == 0x10, (ifx(), stage(0), stage(1)))
 for _ in range(2):
@@ -432,7 +434,7 @@ def cutoffs():
 
 
 for _ in range(3):
-    mc.press(dev, "edit_prev", wait=0.12)             # SWEEP
+    hands.field(-1, wait=0.12)             # SWEEP
 for _ in range(10):
     dev.turn(1, wait=0.1)
 got = cutoffs()
@@ -442,8 +444,8 @@ check("and the pattern keeps its cutoff", byte(13) == own, (own, byte(13)))
 for _ in range(10):
     dev.turn(-1, wait=0.1)
 check("without it every note has the part's own", set(cutoffs()) == {own}, got)
-mc.press(dev, "edit_next", wait=0.12)
-mc.press(dev, "edit_next", wait=0.12)                 # RAND
+hands.field(1, wait=0.12)
+hands.field(1, wait=0.12)                 # RAND
 for _ in range(4):
     dev.turn(1, wait=0.1)
 got = cutoffs()
@@ -474,31 +476,31 @@ had1 = (byte(16), stage(1))
 mc.press(dev, KEYS["tap"], wait=0.2)
 closed = bytes(dev.fb())
 for _ in range(4):
-    mc.press(dev, "edit_next", wait=0.12)             # FX
+    hands.field(1, wait=0.12)             # FX
 for _ in range(3):
     dev.turn(1, wait=0.2)
 dev.run(0.4)
 picture(dev, "kick_303")
 dev.turn(-3, wait=0.2)
 for _ in range(4):
-    mc.press(dev, "edit_prev", wait=0.12)
+    hands.field(-1, wait=0.12)
 check("and its FX page says 303 there and takes nothing", bytes(dev.fb()) == closed and (byte(16), stage(1)) == had1, (had1, stage(1)))
 mc.press(dev, KEYS["tap"], wait=0.2)
-mc.press(dev, "edit_next", wait=0.15)
+hands.field(1, wait=0.15)
 dev.turn(1, wait=0.2)                                 # PART 2
-mc.press(dev, "edit_prev", wait=0.15)
+hands.field(-1, wait=0.15)
 dev.turn(1, wait=0.6)
 picture(dev, "kick")
 check("KICK: part 2 carries modulation 8, and that is ours", kb(16) == 7 and bytes(dev.read(MOD8, 9)) == b"WASP KICK", (kb(16), bytes(dev.read(MOD8, 9))))
 for _ in range(6):
-    mc.press(dev, "edit_next", wait=0.12)             # DRIVE
+    hands.field(1, wait=0.12)             # DRIVE
 for _ in range(5):
     dev.turn(1, wait=0.12)
 dev.run(0.5)
 picture(dev, "kick_drive")
 check("KICK DRIVE sits behind the insert effect of part 2 only", stage(3)[0] == 0x10, (stage(2), stage(3)))
 own2 = kb(0x21)
-mc.press(dev, "edit_next", wait=0.12)                 # IFX 2
+hands.field(1, wait=0.12)                 # IFX 2
 dev.turn(1, wait=0.6)
 picture(dev, "kick_ifx2")
 check("KICK IFX 2 on the first page: LOUD, and the insert effect's type stays", stage(3)[0] == 5 and kb(0x21) == own2, (stage(3), kb(0x21), own2))
@@ -507,9 +509,9 @@ check("and back to DRIVE", stage(3)[0] == 0x10, stage(3))
 mc.press(dev, KEYS["tap"], wait=0.2)
 for _ in range(3):
     dev.turn(1, wait=0.1)                             # MOD 2 on the filter
-mc.press(dev, "edit_next", wait=0.12)
+hands.field(1, wait=0.12)
 dev.turn(1, wait=0.1)                                 # SINE
-mc.press(dev, "edit_next", wait=0.12)
+hands.field(1, wait=0.12)
 dev.turn(1, wait=0.6)                                 # RATE 1/16
 picture(dev, "kick_mod2")
 got = list(struct.unpack("9b", bytes(dev.read(0xC06924DD + 9, 9))))
@@ -559,7 +561,7 @@ for name, page, rows_ in (("WASP 303", 3, 8), ("WASP KICK", 4, 8), ("EUCLID", 5,
                 dev.m.send([2, k, 0, 40 + 15 * k, 0])
                 dev.run(0.01)
             dev.run(0.5)
-            mc.press(dev, "edit_next", wait=0.4)      # also shuts the firmware's window of the last knob
+            hands.field(1, wait=0.4)      # also shuts the firmware's window of the last knob
             if band(0, 9, 128) < 0.5:
                 broken.append((turn_, row))
     if name == "WASP 303":
@@ -700,7 +702,7 @@ dev.turn(1, wait=0.2)
 poke(28, time_)
 dev.turn(1, wait=0.5)
 check("too little time for a few frames: WASP 303 goes on", band(0, 9, 128) > 0.5, round(band(0, 9, 128), 2))
-mc.press(dev, "edit_prev", wait=0.2)                  # IFX 2
+hands.field(-1, wait=0.2)                  # IFX 2
 dev.turn(1, wait=0.6)
 was = stage(1)[0]
 poke(24, 60)
@@ -719,7 +721,7 @@ mc.press(dev, "exit", wait=0.4)
 # WASP INFO (firmware/info.js): it has seen that fault; a page switched off gives everything back and does not open; TAP and STOP for all three
 screen()
 dev.turn(1, wait=0.4)
-mc.press(dev, "edit_prev", wait=0.2)
+hands.field(-1, wait=0.2)
 dev.turn(1, wait=0.6)
 was = stage(1)[0]
 mc.press(dev, KEYS["tap"], wait=0.02)

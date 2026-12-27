@@ -1,4 +1,4 @@
-// WASP INFO: was auf den anderen Seiten passiert. TAP blaettert: TIME (hoechste Rechenzeit, ausgelassene Bilder, Abbrueche), PAGES (Seiten
+// WASP INFO: was auf den anderen Seiten passiert. EDIT < und > oder TAP blaettern: TIME (hoechste Rechenzeit, ausgelassene Bilder, Abbrueche), PAGES (Seiten
 // abschalten), LOG (die letzten Abbrueche, bleibt auf der Karte), TEST (eine Stunde Dauertest), INFO. TAP halten und STOP schaltet ueberall
 // alle drei Seiten aus und wieder ein. Der Maschinenteil: firmware/wasp_guard.s, 100 fragt, 101 tut.
 korg.app("WASP INFO", "TOOLS");
@@ -9,6 +9,7 @@ const log = new Array(4);
 let shown = 0;
 let page = 0;
 let row = 0;
+let val = 0;
 let paint = 0;
 let off = 0;
 let tap = 0;
@@ -72,8 +73,9 @@ function drawPages() {
   }
   korg.display.text("ALLE", 3, 39);
   korg.display.text(off == 14 ? "OFF" : "ON", 100, 39);
-  korg.display.text("UEBERALL: TAP + STOP", 3, 55);
-  inv(0, 11 + row * 9, 128, 9);
+  korg.display.text(val ? "RAD: AN, AUS" : "MENU, DANN RAD", 3, 47);
+  korg.display.text("UEBERALL: TAP + STOP", 3, 56);
+  inv(0, 11 + row * 9, val ? 128 : 60, 9);
 }
 
 function drawLog() {
@@ -107,7 +109,8 @@ function drawInfo() {
 function draw() {
   korg.display.clear();
   korg.display.text(page == 0 ? "TIME" : page == 1 ? "PAGES" : page == 2 ? "LOG" : page == 3 ? "TEST" : "INFO", 2, 1);
-  korg.display.textNumber("TAP ", page + 1, 92, 1);
+  korg.display.text("/5", 113, 1);
+  korg.display.number(page + 1, 107, 1);
   inv(0, 0, 128, 9);
   if (page == 0) drawTime();
   if (page == 1) drawPages();
@@ -179,6 +182,7 @@ function robot() {
   }
   let k = rnd(10);
   if (k < 6) act(5, rnd(2));
+  else if (k < 8) act(6, 9);
   else if (k < 9) act(6, 12);
   else { act(6, 3); act(7, 3); }
   if (next % 150 == 0) korg.pattern((korg.read.pattern() + 1) % 250);
@@ -196,6 +200,7 @@ korg.onEvent("open", () => {
   shown = 1;
   page = 0;
   sure = 0;
+  val = 0;
   row = 0;
   korg.keyHold(korg.key.TAP, 1);
   paint = 1;
@@ -215,7 +220,8 @@ korg.onEvent("frame", () => {
 korg.onEvent("encoder", (index, delta) => {
   if (shown == 0 || index != 0 || runs == 1) return;      // waehrend des Tests kommt das Rad von ihm
   if (page == 0) act(2, 0);
-  if (page == 1) {
+  if (page == 1 && val == 0) row = (row + (delta > 0 ? 1 : 3)) % 4;
+  else if (page == 1) {
     let bits = row == 3 ? 14 : 2 << row;
     set(delta > 0 ? off & ~bits : off | bits);
     keep();
@@ -245,6 +251,12 @@ korg.onEvent("encoder", (index, delta) => {
   paint = 1;
 });
 
+function flip(n) {
+  page = (page + n) % 5;
+  sure = 0;
+  val = 0;
+}
+
 korg.onEvent("buttonPress", (key) => {
   if (key == korg.key.TAP) tap = 1;
   if (key == korg.key.STOP) {
@@ -252,13 +264,14 @@ korg.onEvent("buttonPress", (key) => {
     if (tap == 1) { set(off == 14 ? 0 : 14); keep(); paint = 1; tap = 2; return; }
   }
   if (shown == 0 || runs == 1) return;
-  if (key == korg.key.EDIT_RIGHT) row = (row + 1) % 4;
-  if (key == korg.key.EDIT_LEFT) row = (row + 3) % 4;
+  if (key == korg.key.EDIT_RIGHT) flip(1);
+  if (key == korg.key.EDIT_LEFT) flip(4);
+  if (key == korg.key.MENU && page == 1) val = 1 - val;
   paint = 1;
 });
 
 korg.onEvent("buttonRelease", (key) => {
   if (key != korg.key.TAP) return;
-  if (shown == 1 && tap == 1 && runs == 0) { page = (page + 1) % 5; sure = 0; paint = 1; }
+  if (shown == 1 && tap == 1 && runs == 0) { flip(1); paint = 1; }
   tap = 0;
 });

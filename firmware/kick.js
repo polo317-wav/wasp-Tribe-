@@ -1,6 +1,6 @@
 // WASP KICK: ein Part wird zur Kick. PUNCH und TIME sind sein MOD DEPTH und MOD SPEED, denn solange die Kick an ist, traegt er die Modulation 8,
 // deren Datensatz hier gebaut wird: eine schnelle Huellkurve auf Pitch und Pegel, daneben MOD 2 mit eigenem Tempo. TAP: MOD 2 und IFX 2, der zweite
-// Insert-Effekt (nach dem Einschalten immer aus). EDIT waehlt die Kachel, das Hauptrad aendert sie. Der Maschinenteil: firmware/wasp_kick.s.
+// Insert-Effekt (nach dem Einschalten immer aus). Das Hauptrad waehlt die Kachel, nach MENU ihren Wert, EDIT < und > blaettern. Der Maschinenteil: firmware/wasp_kick.s.
 korg.app("WASP KICK", "TOOLS");
 
 const TYPE = 7;
@@ -31,6 +31,7 @@ let loud = 7;
 let shown = 0;
 let page = 0;
 let cell = 0;
+let val = 0;
 let paint = 0;
 let live = 0;
 let mod = 0;
@@ -256,7 +257,7 @@ function draw() {
   head();
   if (page == 0) drawSound();
   else drawMore();
-  inv(cell % 4 * 32 + (cell % 4 > 0 ? 1 : 0), 10 + cell / 4 * 27, cell % 4 > 0 ? 31 : 32, 9);
+  inv(cell % 4 * 32 + (cell % 4 > 0 ? 1 : 0), 10 + cell / 4 * 27, cell % 4 > 0 ? 31 : 32, val ? 26 : 9);
 }
 
 // TAP kurz: naechste Seite. TAP halten: Hilfe, und das Rad nimmt dabei die letzte Aenderung zurueck
@@ -265,9 +266,9 @@ function assist() {
   korg.display.text("HILFE", 2, 1);
   inv(0, 0, 128, 9);
   korg.display.text(page == 0 ? "TYPE GIBT STARTWERTE" : "MOD 2 UND IFX 2", 3, 12);
-  korg.display.text("RAD: WERT", 3, 24);
-  korg.display.text("EDIT: AUSWAHL", 3, 33);
-  korg.display.text("TAP: NAECHSTE SEITE", 3, 42);
+  korg.display.text("RAD: AUSWAHL", 3, 22);
+  korg.display.text("MENU, RAD: WERT", 3, 32);
+  korg.display.text("EDIT < >: SEITE", 3, 42);
   korg.display.text("TAP+RAD: ZURUECK", 3, 51);
 }
 function show() {
@@ -458,6 +459,7 @@ korg.onEvent("open", () => {
   for (let k = 10; k < 34; k += 1) if (k < 12 || k == 15 || k == 16 || k > 17) korg.passKeys(k, 1);   // SHIFT, PART, die Pad-Modi, Filtertasten und Takte bleiben bedienbar
   page = 0;
   cell = 0;
+  val = 0;
   busy = 0;
   tap = 0;
   spot = -1;
@@ -490,25 +492,32 @@ korg.onEvent("encoder", (index, delta) => {
   busy = 0;
   let d = delta > 0 ? 1 : -1;
   if (tap > 0) { tap = 15; restore(); show(); return; }
+  if (val == 0) { cell = (cell + d + 8) % 8; show(); return; }
   remember(page * 8 + cell);
   if (page == 0) turnSound(d, delta);
   else turnMore(d);
   show();
 });
 
+function flip() {
+  page = 1 - page;
+  cell = 0;
+  val = 0;
+}
+
 korg.onEvent("buttonPress", (key) => {
   if (shown == 0) return;
   korg.file.frame(rec, 105, 0);
   busy = 0;
   if (key == korg.key.TAP) { tap = 1; return; }
-  if (key == korg.key.EDIT_RIGHT) cell = (cell + 1) % 8;
-  if (key == korg.key.EDIT_LEFT) cell = (cell + 7) % 8;
+  if (key == korg.key.EDIT_RIGHT || key == korg.key.EDIT_LEFT) flip();
+  if (key == korg.key.MENU) val = 1 - val;
   show();
 });
 
 korg.onEvent("buttonRelease", (key) => {
   if (key != korg.key.TAP || tap == 0) return;
-  if (tap < 14) { page = 1 - page; cell = 0; }
+  if (tap < 14) flip();
   tap = 0;
   show();
 });

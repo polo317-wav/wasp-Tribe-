@@ -37,6 +37,10 @@ export const EDITS = [
     ["SPLASH_NAME_AT, 19", "SPLASH_NAME_AT, 18", 1],
     ["    bl menu_brw_fill\n    ldr r0, [r4, #0x24]\n", "    bl menu_brw_fill\n    bl wm_frame                 ; the list (firmware/wasp_menu.s)\n    ldr r0, [r4, #0x24]\n", 1],
     ["    bl menu_export_fx\n", "    bl k_export_fx              ; firmware/wasp_kick.s\n", 1],
+    // the list WASP: the main dial runs through its rows, EDIT < and > go on by as many as the display shows (WM_ROWS, firmware/wasp_menu.s)
+    ["    cmp r0, #M_LEVEL_PLUGIN\n    beq menu_value_list\n", "    cmp r0, #M_LEVEL_PLUGIN\n    cmpne r0, #1\n    beq menu_value_list\n", 1],
+    ["    ldr r1, [r2, #M_PAGE]\n    add r1, r1, #1\n    cmp r1, r0\n    blo menu_next_step\n", "    ldr r1, [r2, #M_PAGE]\n    ldr r3, [r2, #M_LEVEL]\n    cmp r3, #1\n    bne menu_next_one\n    sub r0, r0, #1\n    cmp r1, r0\n    moveq r1, #0\n    beq menu_next_step\n    add r1, r1, #5\n    cmp r1, r0\n    movhi r1, r0\n    b menu_next_step\nmenu_next_one:\n    add r1, r1, #1\n    cmp r1, r0\n    blo menu_next_step\n", 1],
+    ["    bne menu_prev_step\n    ldr r3, [r2, #M_LEVEL]\n", "    beq menu_prev_first\n    ldr r3, [r2, #M_LEVEL]\n    cmp r3, #1\n    bne menu_prev_step\n    subs r1, r1, #4\n    movle r1, #1\n    b menu_prev_step\nmenu_prev_first:\n    ldr r3, [r2, #M_LEVEL]\n", 1],
     ['"max 12 apps"', '"max 8 apps "', 1],
     ['.asciz "BLECH"', `.asciz "${W}"`, 2],
     // the display lights yellow (red 0x08 and green 0x10) where BLECHTRIBE has the stock white

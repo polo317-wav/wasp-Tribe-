@@ -10,9 +10,10 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / ".upstream/tools/emu"), str(ROOT / ".upstream/tools/patch")]
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / ".upstream/tools/emu"), str(ROOT / ".upstream/tools/patch")]
 import ht_osc_cases as osc  # noqa: E402
 import menu_cases as mc  # noqa: E402
+from pages import Hands, open_at  # noqa: E402
 
 payload = Path(sys.argv[1]).read_bytes()[0x100:]
 samples, plugin = (Path(p).read_bytes() for p in sys.argv[2:4])
@@ -22,10 +23,11 @@ RUNTIME = 0xC01AE000
 HEAD, FRAMES = 0, RUNTIME + 152
 ERRORS = ("OK", "FUEL", "BAD_OPCODE", "BOUNDS", "DIV_ZERO", "STACK", "BAD_JUMP", "TIME", "CALL_DEPTH", "BAD_CONST", "BAD_STRING", "BAD_VAR", "API_UNKNOWN", "API_ARGC", "API_EVENT", "API_ARG", "TRUNCATED")
 PAGES = [("WASP 303", 3, 8), ("WASP KICK", 4, 8), ("EUCLID", 5, 6)]
-KEYS = {"rec": 0, "stop": 1, "play": 2, "tap": 3, "edit<": 8, "edit>": 12, "shift": 10, "part<": 11}
+KEYS = {"rec": 0, "stop": 1, "play": 2, "tap": 3, "edit<": 8, "edit>": 12, "menu": 9, "shift": 10, "part<": 11}
 mc.for_build(payload)
 box = osc.Box(payload, None, data=samples, extra={"KORG/wasptribe/Plugin/e2sPlugin.all": plugin}, seconds=12)
 dev = box.dev
+hands = Hands(dev, lambda: dev.u32(open_at(ROOT / ".upstream")))
 trail, faults = [], {}
 
 
@@ -139,7 +141,8 @@ def ordered():
                     back()
                     for i in (2, 5, 9):
                         knob(i, 0), knob(i, 255)
-                    key("edit>")
+                    hands.field(1)
+                    look("next field")
                 for n in range(16):
                     pad(n), pad(n)
                 key("tap")
@@ -162,9 +165,9 @@ def wild(until):
         n += 1
         k = r.random()
         if k < 0.34:
-            turn(r.choice((1, 1, -1, -1, 5, -5, 30, -30)), r.choice((0.004, 0.01, 0.04, 0.1)))
+            (hands.dial if r.random() < .5 else dev.turn)(r.choice((1, 1, -1, -1, 5, -5, 30, -30)), r.choice((0.004, 0.01, 0.04, 0.1)))
         elif k < 0.48:
-            key(r.choice(("edit>", "edit>", "edit<")), 0.03)
+            key(r.choice(("menu", "menu", "edit>", "edit<")), 0.03)
         elif k < 0.56:
             key("tap", r.choice((0.01, 0.05)))
         elif k < 0.70:

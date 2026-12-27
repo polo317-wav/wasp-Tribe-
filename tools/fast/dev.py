@@ -135,6 +135,6 @@ class Dev:
         for _ in range(20):
             if self.u32(STATE + 4) == row:
                 break
-            self.key(12, .07)
+            self.m.send([1, 0, 0, 1 if self.u32(STATE + 4) < row else 255, 0]); self.run(.07)
         self.key(9, .3)
         return True

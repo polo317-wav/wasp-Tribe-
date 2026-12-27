@@ -1,7 +1,8 @@
 // WASP 303: der eigene Reiter im Menue. MODE ON macht aus OSC EDIT des 303-Parts Glide und spielt Slides und Accents;
-// das macht firmware/wasp_303.s bei jeder Note, hier wird nur eingestellt. EDIT waehlt die Zeile, das Hauptrad aendert sie.
+// das macht firmware/wasp_303.s bei jeder Note, hier wird nur eingestellt. Das Hauptrad waehlt die Kachel, MENU nimmt sie, dann aendert das Rad
+// ihren Wert, MENU noch einmal laesst sie los. EDIT < und > blaettern, TAP auch.
 // TAP: FX, NOTES, SLIDE, ACCENT und zurueck. FX: der eigene Effekt der 303 hinter dem Insert-Effekt (nach dem Einschalten immer aus), und der
-// Cutoff, der von Note zu Note wandert. Auf den Stepseiten setzen die Pads, EDIT waehlt den Step, das Hauptrad seine Note. EXIT schliesst.
+// Cutoff, der von Note zu Note wandert. Auf den Stepseiten setzen die Pads, das Hauptrad waehlt den Step, nach MENU seine Note. EXIT schliesst.
 korg.app("WASP 303", "TOOLS");
 
 const OSC_EDIT = 9;
@@ -15,6 +16,7 @@ let wave = 0;
 let shown = 0;
 let row = 0;
 let page = 0;
+let val = 0;
 let cur = 0;
 let last = 36;
 let held = 0;
@@ -241,7 +243,7 @@ function drawIfx() {
 }
 
 function mark(i) {
-  inv(i % 4 * 32 + (i % 4 > 0 ? 1 : 0), 10 + i / 4 * 27, i % 4 > 0 ? 31 : 32, 9);
+  inv(i % 4 * 32 + (i % 4 > 0 ? 1 : 0), 10 + i / 4 * 27, i % 4 > 0 ? 31 : 32, val ? 26 : 9);
 }
 
 function drawFx() {
@@ -270,7 +272,7 @@ function drawFx() {
 function drawSteps() {
   let bar = cur / 16;
   korg.display.textNumber("PART ", part + 1, 53, 1);
-  korg.display.textNumber("BAR ", bar + 1, 99, 1);
+  korg.display.textNumber("BAR ", bar + 1, 97, 1);
   inv(0, 0, 128, 9);
   korg.display.text("NOTE", 3, 11);
   korg.display.text("SLIDE", 41, 11);
@@ -297,7 +299,9 @@ function drawSteps() {
     if (s == cur) korg.display.rect(x, 54, 5, 1);
   }
   if (korg.seq.getOn(part, cur) == 1) name(korg.seq.getNote(part, cur, 0));
-  korg.display.text("TAP", 109, 57);
+  if (val) inv(0, 56, 30, 8);
+  korg.display.number(page + 1, 109, 57);
+  korg.display.text("/5", 115, 57);
 }
 
 function draw() {
@@ -321,7 +325,7 @@ function draw() {
   if (nr == 0) korg.display.text("NEW", 35, 51);
   else korg.display.number(nr, 35, 51);
   korg.display.text("FX", 67, 38);
-  korg.display.text("TAP", 67, 51);
+  korg.display.text("MENU", 67, 51);
   korg.display.text("IFX 2", 98, 38);
   fxName(98, 51);
   if (on == 1) inv(0, 21, 18, 13);
@@ -334,9 +338,9 @@ function assist() {
   korg.display.text("HILFE", 2, 1);
   inv(0, 0, 128, 9);
   korg.display.text(page == 0 ? "LINE WUERFELT NOTEN" : page == 1 ? "IFX 2 HINTER IFX 1" : page == 2 ? "PAD: STEP AN, AUS" : page == 3 ? "PAD: SLIDE" : "PAD: ACCENT", 3, 12);
-  korg.display.text("RAD: WERT", 3, 24);
-  korg.display.text("EDIT: AUSWAHL", 3, 33);
-  korg.display.text("TAP: NAECHSTE SEITE", 3, 42);
+  korg.display.text("RAD: AUSWAHL", 3, 22);
+  korg.display.text("MENU, RAD: WERT", 3, 32);
+  korg.display.text("EDIT < >: SEITE", 3, 42);
   korg.display.text("TAP+RAD: ZURUECK", 3, 51);
 }
 
@@ -461,6 +465,7 @@ korg.onEvent("frame", () => {
 
 function flip(to) {
   page = to;
+  val = 0;
   pick = -1;
   korg.padHold(page > 1 ? 1 : 0);
   korg.ledHold(page > 1 ? 1 : 0);
@@ -575,11 +580,19 @@ function fxTurn(d) {
   load = 6;
 }
 
+function scroll(d) {
+  let n = korg.current.length * 16;
+  if (page == 1) cell = (cell + d + 8) % 8;
+  else if (page > 1) { cur = (cur + d + n) % n; pick = -1; }
+  else row = (row + d + 8) % 8;
+}
+
 korg.onEvent("encoder", (index, delta) => {
   if (shown == 0 || index != 0) return;
   let d = delta > 0 ? 1 : -1;
   shut();
   if (tap > 0) { tap = 15; restore(); show(); return; }
+  if (val == 0) { scroll(d); show(); return; }
   remember(page == 1 ? 20 + cell : page > 1 ? 100 + cur : row);
   if (page == 1) { fxTurn(d); setup(); show(); return; }
   if (page > 1) { tone(d); show(); return; }
@@ -589,7 +602,6 @@ korg.onEvent("encoder", (index, delta) => {
   if (row == 3) { accent += d; if (accent < 0) accent = 0; if (accent > 4) accent = 4; }
   if (row == 4) { wave += d; if (wave < 1) wave = 1; if (wave > 2) wave = 2; saw = 1; }
   if (row == 5) { line(d); if (nr > 0) start(); }
-  if (row == 6) { flip(1); return; }
   if (row == 7) turnKind(d);
   setup();
   show();
@@ -599,14 +611,11 @@ korg.onEvent("buttonPress", (key) => {
   if (shown == 0) return;
   shut();
   if (key == korg.key.TAP) { tap = 1; return; }
-  let d = 0;
-  if (key == korg.key.EDIT_RIGHT) d = 1;
-  if (key == korg.key.EDIT_LEFT) d = -1;
-  if (d == 0) return;
-  let n = korg.current.length * 16;
-  if (page == 1) cell = (cell + d + 8) % 8;
-  else if (page > 1) { cur = (cur + d + n) % n; pick = -1; }
-  else row = (row + d + 8) % 8;
+  if (key == korg.key.EDIT_RIGHT) flip((page + 1) % 5);
+  if (key == korg.key.EDIT_LEFT) flip((page + 4) % 5);
+  if (key != korg.key.MENU) return;
+  if (page == 0 && row == 6) flip(1);
+  else val = 1 - val;
   show();
 });
 

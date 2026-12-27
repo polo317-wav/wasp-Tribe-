@@ -68,6 +68,8 @@ Vom Gerät bestätigt mit 0.3.1.6: der Start mit gedrückter EXIT-Taste und der 
 
 **0.3.2.0, Testversion** (27. Dezember 2026)
 
+- Neue Bedienung auf allen WASP-Seiten: Das Hauptrad wählt das Feld. MENU nimmt es, dann ändert das Rad seinen Wert, und MENU noch einmal lässt es los. Die Pfeiltasten EDIT < und > wechseln die Seite, TAP blättert weiterhin auch
+- In der Liste WASP im Menü läuft das Hauptrad durch die Zeilen, EDIT < und > springen fünf Zeilen weiter
 - Behoben: Zurück mit TAP und Hauptrad schrieb nach einem Wechsel von Part oder Pattern manchmal in den falschen Part oder das falsche Pattern. Jetzt vergisst die Seite den letzten Griff beim Wechsel
 - Behoben: Auf NOTES, SLIDE und ACCENT nimmt Zurück jetzt den letzten Druck auf ein Pad zurück, auch bei Akkorden. Vorher verschwand stattdessen eine ältere Änderung, zum Beispiel die ganze Line
 - Behoben: PLAY tat nichts mehr, wenn du bei STOP das Pattern gewechselt, sofort einen Regler bewegt und gleich weitergedreht hast
@@ -205,11 +207,23 @@ behalten will, exportiert sie vorher mit Korgs Firmware (DATA UTILITY, EXPORT AL
 Sample-Packer. Dort lassen sich auch mehrere Dateien zusammenführen, etwa deine und eine mit den Samples der blauen
 Electribe. Korgs Samples liegen hier nicht bei.
 
+### Die WASP-Seiten bedienen
+
+| Griff | Wirkung |
+|---|---|
+| Hauptrad | wählt das Feld. Es ändert nichts, solange kein Feld genommen ist |
+| MENU | nimmt das Feld, dann ändert das Hauptrad seinen Wert. Noch einmal MENU lässt es los |
+| EDIT < und > | vorige und nächste Seite. TAP kurz blättert auch weiter |
+| TAP halten | Hilfe. Drehst du dabei am Hauptrad, ist die letzte Änderung zurückgenommen |
+| EXIT | schließt die Seite |
+
+Der Weg dorthin: MENU, zweimal EDIT < bis WASP, MENU, am Hauptrad zur Seite drehen, MENU. Danach reicht MENU, MENU für dieselbe Seite.
+
 ### WASP 303
 
 ![Die tanzende Wespe](docs/lib/wespe.gif) ![Reiter WASP 303](docs/lib/303.png)
 
-Im Menü WASP steht hinter CUSTOMIZATION der Reiter **WASP 303**, ENTER öffnet ihn. EDIT wählt die Kachel, das Hauptrad ändert sie.
+Im Menü WASP steht hinter CUSTOMIZATION der Reiter **WASP 303**, MENU öffnet ihn.
 
 | Kachel | Wirkung |
 |---|---|
@@ -219,10 +233,10 @@ Im Menü WASP steht hinter CUSTOMIZATION der Reiter **WASP 303**, ENTER öffnet 
 | ACC | 0 bis 4: mehr EG INT, kürzeres DECAY, lauter. Mehrere Accents hintereinander steigern sich etwas |
 | SOUND | stellt den Part auf SAW oder PULSE mit Acid LPF, einstimmig |
 | LINE | jede Raste würfelt eine neue Linie über die Steps des Parts. Zurückdrehen holt die vorige, am Ende deine alten Steps. Das geht, bis du die Seite schließt |
-| FX | das Rad oder TAP öffnet die Seite für Effekte |
+| FX | MENU öffnet die Seite für Effekte |
 | IFX 2 | der zweite Effekt, hinter dem Insert-Effekt: OFF oder einer aus der Liste unten. Seine Werte stehen auf der FX-Seite |
 
-**TAP** blättert durch vier weitere Seiten und zurück: FX, NOTES, SLIDE und ACCENT.
+**EDIT >** blättert durch vier weitere Seiten und zurück: FX, NOTES, SLIDE und ACCENT.
 
 ![FX-Seite von WASP 303](docs/lib/303-fx.png)
 
@@ -252,17 +266,17 @@ danach steht IFX 2 wieder auf OFF. SWEEP, TIME und RAND bleiben auf der Karte. S
 
 Auf den drei Step-Seiten:
 
-- NOTES: ein Pad setzt oder wählt einen Step, noch einmal drücken löscht ihn. Das Hauptrad ändert die Tonhöhe
+- NOTES: ein Pad setzt oder wählt einen Step, noch einmal drücken löscht ihn. Nach MENU ändert das Hauptrad die Tonhöhe
 - SLIDE: ein Pad lässt seinen Step in den nächsten gleiten
 - ACCENT: ein Pad betont seinen Step
 
-EDIT geht Step für Step weiter, auch in den nächsten Takt. EXIT schließt, Modus, Part und Accent bleiben auf der Karte. Akkorde
+Das Hauptrad geht Step für Step weiter, auch in den nächsten Takt. EXIT schließt, Modus, Part und Accent bleiben auf der Karte. Akkorde
 behalten ihre Töne. Slide ist im Pattern ein TIE, Accent eine Velocity ab 120: WRITE speichert beides mit. Von Karten-Plugins mit eigenem Bildschirm passen 8 statt 12 ins Menü, vier Plätze brauchen WASP 303, WASP KICK, EUCLID und WASP INFO.
 
 ### WASP KICK
 
-Im Menü WASP hinter WASP 303. Macht aus einem Part eine Kick, immer nur aus einem gleichzeitig. EDIT wählt die Kachel, das Hauptrad ändert
-sie, **TAP** wechselt zwischen den zwei Seiten.
+Im Menü WASP hinter WASP 303. Macht aus einem Part eine Kick, immer nur aus einem gleichzeitig. EDIT < und >
+wechseln zwischen den zwei Seiten.
 
 | Kachel auf Seite 1 | Wirkung |
 |---|---|
@@ -294,12 +308,12 @@ aus. Die Startwerte sind geschätzt und nicht am Gerät gehört.
 
 Im Menü WASP hinter WASP KICK. EUCLID verteilt HITS Schläge so gleichmäßig wie möglich auf STEPS Schritte (2 bis 32) und schreibt sie in die
 Steps des gewählten Parts, über das ganze Pattern. ROTATE verschiebt den Anfang, ACCENT betont einen Teil der Schläge, KEY ist der Grundton, mit Namen und Oktave.
-EDIT wählt die Zeile, das Hauptrad ändert sie, ein Pad im Modus TRIGGER wählt den Part. **BACK** auf ON holt die alten Steps zurück, auf OFF
+Ein Pad im Modus TRIGGER wählt den Part. **BACK** auf ON holt die alten Steps zurück, auf OFF
 wieder die neuen. Das geht, bis du den Part, das Pattern oder die Seite wechselst.
 
 ![Zweite Seite LINES](docs/lib/euclid-lines.png)
 
-**TAP** öffnet die zweite Seite, LINES:
+**EDIT >** öffnet die zweite Seite, LINES:
 
 | Zeile | Wirkung |
 |---|---|
@@ -316,7 +330,7 @@ Slides und Accents klingen nach 303, wenn auf demselben Part WASP 303 läuft: Si
 
 ![Seite WASP INFO](docs/lib/info.png)
 
-Im Menü WASP hinter EUCLID. TAP blättert.
+Im Menü WASP hinter EUCLID. EDIT < und > blättern. Auf PAGES wählt das Hauptrad die Zeile, nach MENU schaltet es sie. Auf den anderen Seiten wirkt es sofort.
 
 | Seite | Was sie zeigt |
 |---|---|

@@ -65,7 +65,7 @@ function* goTo([level, page]) {
   if (u32(mgr() + 0x2c) !== 1) return;
   view.setUint32(m.at_ram() + mgr() + 0x60, 45, true); view.setUint32(state + 0xe0, level, true); view.setUint32(state + 0xe4, 0, true); view.setUint32(state + 4, 0, true);
   yield* key(9); if (level !== 1) return;
-  for (let i = 0; i < 20 && u32(0x1d6e04) !== page; i++) yield* key(12);
+  for (let i = 0; i < 20 && u32(0x1d6e04) !== page; i++) { m.panel(1, 0, 0, u32(0x1d6e04) < page ? 1 : 255, 0); yield 120; }   // the main dial runs through the list
   yield* key(9);
 }
 

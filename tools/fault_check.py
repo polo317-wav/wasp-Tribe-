@@ -9,10 +9,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools/fast"))
+sys.path.insert(0, str(ROOT / "tools"))
 from dev import Dev  # noqa: E402
+from pages import Hands  # noqa: E402
 
 FILES = [Path(p).read_bytes() for p in sys.argv[1:4]]
-ONLY = sys.argv[4:]
+ONLY = [a for a in sys.argv[4:] if a != "--edit"]
 PATTERN, SELECTED, PSEL, PLAYER, APP_OPEN, MODS = 0xC033E6A4, 0xC06B2428, 0xC03487E8, 0xC034029C, 0xC01D6B58, 0xC019FFFC + 0x26C
 REC, STOP, PLAY, TAP, EDITL, MENU, SHIFT, PARTL, EDITR, EXIT, WRITE, PARTR = 0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15
 W303, KICK, EUCLID, INFO = 3, 4, 5, 6
@@ -42,10 +44,14 @@ stage2 = lambda p: dev.read(0xC03478A8 + (2 * p + 1) * 0x72, 1)[0]
 led = lambda k: dev.m.leds.get(k)
 number = lambda: dev.u32(dev.u32(PLAYER) + 0x318)
 opened = lambda: dev.u32(APP_OPEN) != 0
+OLD = "--edit" in sys.argv                                      # a firmware whose EDIT keys choose the field: up to 0.3.1.8
+hands = None if OLD else Hands(dev, lambda: dev.u32(APP_OPEN))
 key, turn = dev.key, dev.turn
 
 
 def edit(n):
+    if not OLD:
+        return hands.field(n)
     for _ in range(abs(n)):
         key(EDITR if n > 0 else EDITL, .06)
 
@@ -167,7 +173,7 @@ def _():
 
 @case("10 WASP KICK: TYPE stays on the 303's part")
 def _():
-    dev.menu(W303); turn(1, .4); out(); dev.menu(KICK); edit(2); a = dev.fb(); turn(1, .4)
+    dev.menu(W303); turn(1, .4); out(); dev.menu(KICK); edit(2); OLD or hands.menu(); a = dev.fb(); turn(1, .4)
     return dev.fb() == a
 
 

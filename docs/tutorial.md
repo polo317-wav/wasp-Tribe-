@@ -46,9 +46,9 @@ Zehn Schritte, im Emulator und am Gerät. Auf der [Webseite](index.html#tutorial
 
 ## 8. WASP 303
 
-**Im Emulator:** Drück WASP 303 öffnen. Geh mit EDIT zu LINE und dreh am Hauptrad: Jede Raste würfelt eine Linie.
+**Im Emulator:** Drück WASP 303 öffnen. Dreh am Hauptrad bis LINE, drück MENU und dreh weiter: Jede Raste würfelt eine Linie.
 
-**Am Gerät:** MENU, zweimal EDIT< (zurück) bis WASP, MENU, dreimal EDIT> bis WASP 303, MENU. Beim nächsten Mal reicht MENU, MENU. TAP blättert zu Noten, Slides und Accents, die Pads setzen sie.
+**Am Gerät:** MENU, zweimal EDIT < bis WASP, MENU, am Hauptrad bis WASP 303, MENU. Beim nächsten Mal reicht MENU, MENU. EDIT > blättert zu Noten, Slides und Accents, die Pads setzen sie.
 
 ## 9. Effekt mit dem Finger
 

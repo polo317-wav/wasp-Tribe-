@@ -1,5 +1,5 @@
 // EUCLID: verteilt HITS Schlaege so gleichmaessig wie moeglich auf STEPS Schritte und schreibt sie in die Steps des gewaehlten Parts.
-// EDIT waehlt die Zeile, das Hauptrad aendert sie, die Pads waehlen den Part. TAP: zweite Seite LINES, acht Acid-Lines, wie geschrieben oder
+// Das Hauptrad waehlt die Zeile, nach MENU ihren Wert, die Pads waehlen den Part. EDIT < und > oder TAP: zweite Seite LINES, acht Acid-Lines, wie geschrieben oder
 // mit ihren Toenen auf dem Kreis. BACK auf beiden Seiten holt die alten Steps zurueck.
 korg.app("EUCLID", "TOOLS");
 
@@ -37,6 +37,7 @@ let job = -1;
 let text = 0;
 let circle = 0;
 let page = 0;
+let val = 0;
 let line = 0;
 let mode = 0;
 let turned = 0;
@@ -237,7 +238,7 @@ function draw() {
     korg.display.text("SCALE", 64, 38);
     korg.display.text(scale == 0 ? "OFF" : scale == 1 ? "MAJ" : scale == 2 ? "MIN" : scale == 3 ? "PHRY" : scale == 4 ? "HARM" : scale == 5 ? "DOR" : scale == 6 ? "BLUE" : "PENT", 101, 38);
   }
-  inv(61, 10 + row * 9, 66, 9);
+  inv(61, 10 + row * 9, val ? 66 : page == 1 && row < 2 ? 28 : row == 3 && page == 1 ? 34 : row == 0 ? 34 : row > 3 ? 28 : 40, 9);
 }
 
 // TAP kurz: naechste Seite. TAP halten: Hilfe, und das Rad nimmt dabei die letzte Aenderung zurueck
@@ -247,9 +248,8 @@ function assist() {
   inv(0, 0, 128, 9);
   korg.display.text(page == 0 ? "PAD WAEHLT DEN PART" : "LINE 1-4 TRIBE, 5-8", 3, 12);
   if (page == 1) korg.display.text("HARD ACID", 3, 21);
-  korg.display.text("RAD: WERT", 3, 33);
-  korg.display.text("EDIT: ZEILE", 60, 33);
-  korg.display.text("TAP: NAECHSTE SEITE", 3, 42);
+  korg.display.text("RAD: ZEILE, DANN MENU", 1, 31);
+  korg.display.text("EDIT < >: SEITE", 3, 41);
   korg.display.text("TAP+RAD: ZURUECK", 3, 51);
 }
 
@@ -318,6 +318,7 @@ korg.onEvent("open", () => {
   now = -1;
   page = 0;
   row = 1;
+  val = 0;
   korg.keyHold(korg.key.TAP, 1);
   tap = 0;
   spot = -1;
@@ -335,6 +336,7 @@ korg.onEvent("encoder", (index, delta) => {
   let d = delta > 0 ? 1 : -1;
   korg.file.frame(old, 105, 0);
   if (tap > 0) { tap = 15; restore(); again(); return; }
+  if (val == 0) { row = (row + d + 6) % 6; show(); return; }
   if (row < 5) remember(page * 8 + row);
   if (row == 5) { if (d > 0) undo(); else write(); show(); return; }
   if (page == 1) {
@@ -365,18 +367,24 @@ korg.onEvent("encoder", (index, delta) => {
   show();
 });
 
+function flip() {
+  page = 1 - page;
+  row = 1 - page;
+  val = 0;
+}
+
 korg.onEvent("buttonPress", (k) => {
   if (shown == 0) return;
   korg.file.frame(old, 105, 0);
   if (k == korg.key.TAP) { tap = 1; return; }
-  if (k == korg.key.EDIT_RIGHT) row = (row + 1) % 6;
-  if (k == korg.key.EDIT_LEFT) row = (row + 5) % 6;
+  if (k == korg.key.EDIT_RIGHT || k == korg.key.EDIT_LEFT) flip();
+  if (k == korg.key.MENU) val = 1 - val;
   show();
 });
 
 korg.onEvent("buttonRelease", (k) => {
   if (k != korg.key.TAP || tap == 0) return;
-  if (tap < 14) { page = 1 - page; row = 1 - page; }
+  if (tap < 14) flip();
   tap = 0;
   again();
 });

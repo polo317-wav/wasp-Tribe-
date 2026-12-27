@@ -221,7 +221,7 @@ class Session:
     def act(self):
         r, k = self.r, self.r.random()
         if k < .28: self.dial()
-        elif k < .40: self.key(r.choice((EDITR, EDITR, EDITL)))
+        elif k < .40: self.key(r.choice((MENU, MENU, EDITR, EDITL)) if dev.u32(APPS_OPEN) else r.choice((EDITR, EDITR, EDITL)))
         elif k < .46: self.key(TAP)
         elif k < .58:
             p, v = r.randrange(16), r.randrange(1, 128)
