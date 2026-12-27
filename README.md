@@ -14,7 +14,7 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: 0.3.1.8, nur im Firmware-Emulator geprüft.** `npm run firmware` gibt nur eine Datei
+> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: 0.3.2.0, nur im Firmware-Emulator geprüft.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.
@@ -66,6 +66,24 @@ Vom Gerät bestätigt mit 0.3.1.6: der Start mit gedrückter EXIT-Taste und der 
 
 ## Update News
 
+**0.3.2.0, Testversion** (27. Dezember 2026)
+
+- Behoben: Zurück mit TAP und Hauptrad schrieb nach einem Wechsel von Part oder Pattern manchmal in den falschen Part oder das falsche Pattern. Jetzt vergisst die Seite den letzten Griff beim Wechsel
+- Behoben: Auf NOTES, SLIDE und ACCENT nimmt Zurück jetzt den letzten Druck auf ein Pad zurück, auch bei Akkorden. Vorher verschwand stattdessen eine ältere Änderung, zum Beispiel die ganze Line
+- Behoben: PLAY tat nichts mehr, wenn du bei STOP das Pattern gewechselt, sofort einen Regler bewegt und gleich weitergedreht hast
+- Behoben: WASP INFO führte ab dem zweiten Mal nicht mehr zu EXPORT ALL PATTERN, sondern zu anderen Funktionen der Liste
+- Behoben: EXPORT ALL EFFECTS speicherte bei eingeschalteter WASP KICK deren Modulation auf die Karte. Hast du das vorher gemacht, lösch die Datei KORG/wasptribe/Presets/e2sFx.all von der Karte. Eigene Effekte darin sind dann auch weg
+- Behoben: WASP KICK gibt dem Part seine eigene Modulation jetzt auch nach TAP + STOP oder einem Abbruch zurück. Beim Wiedereinschalten kommt die Kick, wie sie war
+- Behoben: EXIT direkt nach einem Dreh an LINE ließ eine halbe Line stehen. Sie wird jetzt fertig geschrieben
+- Behoben: TAP + STOP geht jetzt auch bei offenem Menü
+- Behoben: Der Dauertest schaltete WASP-Seiten ab, wenn du WASP INFO dabei geöffnet hast
+- Behoben: WASP 303 findet nach einem Blick auf einen anderen Part mit LINE wieder zu den alten Steps. EUCLID behält auf leeren Parts den gewählten KEY
+- NOTES, SLIDE und ACCENT zeigen oben den Part
+- LOG leert sich erst, wenn du das Rad nach kurzer Pause noch einmal nach links drehst
+
+<details>
+<summary><b>Frühere Versionen</b></summary>
+
 **0.3.1.8, Testversion** (26. Dezember 2026)
 
 - Neue Seite WASP INFO im Menü. TIME zeigt für jede WASP-Seite die höchste Rechenzeit, ausgelassene Bilder und Abbrüche. Ab 5 Millisekunden wird es eng
@@ -75,9 +93,6 @@ Vom Gerät bestätigt mit 0.3.1.6: der Start mit gedrückter EXIT-Taste und der 
 - TAP gedrückt halten zeigt auf WASP 303, WASP KICK und EUCLID eine Hilfe. Drehst du dabei am Hauptrad, ist die letzte Änderung zurückgenommen
 - Testversionen sagen beim Laden, dass sie Testversionen sind
 - Von eigenen Karten-Plugins mit Bildschirm passen jetzt 8 statt 9 ins Menü
-
-<details>
-<summary><b>Frühere Versionen</b></summary>
 
 **0.3.1.7, Testversion** (26. Dezember 2026)
 
@@ -306,12 +321,12 @@ Im Menü WASP hinter EUCLID. TAP blättert.
 | Seite | Was sie zeigt |
 |---|---|
 | TIME | je Seite die höchste Rechenzeit in Millisekunden (MS), ausgelassene Bilder (SKIP) und Abbrüche (STOP). Drehen fängt neu an zu messen. Alle Seiten zusammen haben 5 Millisekunden je Bild |
-| PAGES | jede WASP-Seite einzeln oder alle: ON oder OFF. Eine abgeschaltete Seite rechnet nicht und gibt ihrem Part den eigenen Klang zurück. TAP halten und STOP macht dasselbe überall mit allen dreien |
+| PAGES | jede WASP-Seite einzeln oder alle: ON oder OFF. Eine abgeschaltete Seite rechnet nicht und gibt ihrem Part den eigenen Klang zurück. TAP halten und STOP macht dasselbe überall mit allen dreien, auch im Menü. Nutzt du TAP MOTION, ist das derselbe Griff: STOP bei gehaltenem TAP schaltet die Seiten aus, noch einmal wieder ein |
 | LOG | die letzten vier Abbrüche: Seite, Fehler, Zeile. Bleibt auf der Karte |
 | TEST | eine Stunde Dauertest: Die Electribe spielt, wechselt Patterns und dreht auf allen WASP-Seiten. **Vorher WRITE drücken und leise drehen**, ungespeicherte Änderungen gehen verloren. STOP beendet ihn |
 | INFO | Version, Grundlagen und mit dem Rad nach rechts der Weg zu EXPORT ALL PATTERN: MENU drücken, dann liegen alle Patterns auf der Karte |
 
-**Hilfe und Zurück:** Auf WASP 303, WASP KICK und EUCLID zeigt TAP, länger gehalten, was die Bedienung tut. Drehst du dabei am Hauptrad, ist die letzte Änderung weg.
+**Hilfe und Zurück:** Auf WASP 303, WASP KICK und EUCLID zeigt TAP, länger gehalten, was die Bedienung tut. Drehst du dabei am Hauptrad, ist die letzte Änderung weg. Auf NOTES, SLIDE und ACCENT gilt das auch für den letzten Druck auf ein Pad. Nach einem Wechsel von Part oder Pattern gibt es nichts zurückzunehmen. Korgs eigenes Rückgängig, SHIFT + EDIT<, wirkt erst wieder nach EXIT, WRITE ebenso.
 
 ### Zu den Filtern
 
