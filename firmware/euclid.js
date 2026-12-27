@@ -48,8 +48,9 @@ let scale = 0;
 let tap = 0;
 let spun = 0;
 let spot = -1;
+let alive = 0;
 // Stand vor der letzten Aenderung, fuer Zurueck
-const was = new Array(10);
+const was = new Array(11);
 
 function inv(x, y, w, h) {
   korg.file.frame(old, 103, x + y * 128 + w * 8192 + h * 2097152);
@@ -113,6 +114,7 @@ function keep() {
 // Zu einem anderen Part erst, wenn der letzte seine Line ganz hat
 function take(p) {
   next = -1;
+  spot = -1;                                             // was der Griff davor merkte, gehoert zum Part davor
   part = p;
   keep();
   let m = mem[p * 2];
@@ -266,6 +268,7 @@ function remember(place) {
   was[7] = turned;
   was[8] = scale;
   was[9] = wrote;
+  was[10] = empty;
 }
 
 function restore() {
@@ -280,6 +283,7 @@ function restore() {
   mode = was[6];
   turned = was[7];
   scale = was[8];
+  empty = was[10];
   if (line > 0) learn();
   if (was[9] == 1) write();
   else undo();
@@ -356,7 +360,7 @@ korg.onEvent("encoder", (index, delta) => {
   if (page == 0 && row == 3) acc += d;
   if (acc < 0) acc = 0;
   if (acc > hits) acc = hits;
-  if (row == 4) { note += d; if (note < 0) note = 0; if (note > 127) note = 127; }
+  if (row == 4) { empty = 0; note += d; if (note < 0) note = 0; if (note > 127) note = 127; }
   write();
   show();
 });
@@ -378,6 +382,17 @@ korg.onEvent("buttonRelease", (k) => {
 });
 
 // Der Schritt, der gerade spielt: bei einem Schlag blitzt die Mitte
+// Wer mitten im Schreiben schliesst, bekommt die Line trotzdem ganz: "frame" kommt nur bei offener Seite. Part und Pattern sind dann noch
+// dieselben: ein anderes Pattern setzt job zurueck. War die Seite ausgeschaltet (TAP + STOP), weiss sie das nicht mehr und laesst den Rest.
+function finish() {
+  let t = korg.millis();
+  if (t - alive > 1000) job = -1;
+  alive = t;
+  if (shown == 0 && job >= 0) some();
+}
+
+korg.onEvent("ready", () => { korg.every(40, finish); });
+
 korg.onEvent("step", (s) => {
   if (shown == 0) return;
   let end = korg.parts[part].lastStep;
