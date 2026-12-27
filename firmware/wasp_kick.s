@@ -6,11 +6,12 @@
 .equ K_KEPT, 2                  ; 1: k_was holds the firmware's own record
 .equ K_FX, 4                    ; the unit (0 none), its first fifteen parameters (255: as Korg's record has it)
 .equ K_FX_SIZE, 16
+.equ K_PRE, 20                  ; what the part had before the kick: modulation type + 1 (0: not known), depth, speed
 .equ K_TYPE, 7
 .equ K_RECORD, 0x26C            ; 7 * 0x58 + 4: the firmware's record starts four bytes into the window FX_MODS names
 .equ K_RECORD_SIZE, 0x58
 
-; korg.file.frame(array, 107, place + value * 256): place 0 on, 1 part, 2 the unit, 3 to 17 its parameters. 254 -> the part of a running
+; korg.file.frame(array, 107, place + value * 256): place 0 on, 1 part, 2 the unit, 3 to 17 its parameters, 18 to 20 K_PRE. 254 -> the part of a running
 ; WASP 303 + 1, or 0. 253 -> K_ON as it is here. 255 loads the insert effect of the part `value` again.
 k_put:
     push {r4-r12, lr}
@@ -24,7 +25,7 @@ k_put:
     ldreq r4, =k_state
     ldrbeq r0, [r4, #K_ON]
     beq k_put_done
-    cmp r0, #K_FX_SIZE+2
+    cmp r0, #K_FX_SIZE+2+3
     bhs k_put_out
     ldr r4, =k_state
     cmp r0, #2
@@ -102,6 +103,34 @@ k_mod_out:
     mov r0, #0
     mov r1, #ERR_OK
     pop {r4-r7, pc}
+.pool
+; Presents the firmware's own record where the card's export reads it, and ours again behind it. Clobbers r0 to r3, r12.
+k_swap:
+    ldr r0, =k_state
+    ldrb r0, [r0, #K_KEPT]
+    cmp r0, #0
+    bxeq lr
+    ldr r0, =FX_MODS
+    ldr r1, =K_RECORD
+    add r0, r0, r1
+    ldr r1, =k_was
+    mov r2, #K_RECORD_SIZE
+k_swap_byte:
+    ldrb r3, [r0]
+    ldrb r12, [r1]
+    strb r12, [r0], #1
+    strb r3, [r1], #1
+    subs r2, r2, #1
+    bne k_swap_byte
+    bx lr
+
+; EXPORT ALL EFFECTS (script_menu.s calls it here): modulation 8 goes to the card as the firmware has it, not as our kick.
+k_export_fx:
+    push {r4, lr}
+    bl k_swap
+    bl menu_export_fx
+    bl k_swap
+    pop {r4, pc}
 .pool
 k_was:
     .word 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0

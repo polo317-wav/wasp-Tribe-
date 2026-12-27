@@ -351,7 +351,7 @@ w3_state:
     .byte 0, 16, 0, 0
     .word 1
 k_state:                        ; WASP KICK's (wasp_kick.s), here because the loader above reads it at power-on
-    .word 0, 0, 0, 0, 0
+    .word 0, 0, 0, 0, 0, 0
 
 ; Two units with a delay line (0x11, 0x12, 0x18) would share the part's buffer: they are refused behind each other.
 ; r0 = record, r1 = our unit -> r0 = 1 when its stage 2 is free and what stands on stage 1 bears a unit behind it. The bits are those units on

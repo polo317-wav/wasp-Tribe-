@@ -45,8 +45,12 @@ let tap = 0;
 let turned = 0;
 let spot = -1;
 let hush = 0;
+let punched = 0;
+let timed = 0;
+let home = 0;
+let wait = 0;
 // Stand vor der letzten Aenderung, fuer Zurueck
-const old = new Array(16);
+const old = new Array(20);
 
 function put(place, v) {
   return korg.file.frame(rec, 107, place + v * 256);
@@ -92,6 +96,13 @@ function nudge() {
   korg.parts[kick].modSpeed = d;
 }
 
+// Die alten Werte liegen auch im Maschinenteil (K_PRE): der gibt sie zurueck, wenn die Seite ausgeschaltet wird oder abbricht
+function pre() {
+  put(18, kept ? wasType + 1 : 0);
+  put(19, wasDepth);
+  put(20, wasSpeed);
+}
+
 function off() {
   on = 0;
   put(0, 0);
@@ -102,6 +113,7 @@ function off() {
   }
   korg.file.frame(rec, 109, 0);
   kept = 0;
+  pre();
   mod = 0;
   load = 0;
   if (kind > 0) put(255, kick);
@@ -121,13 +133,14 @@ function begin() {
   wasType = korg.parts[part].modType;
   wasDepth = korg.parts[part].modDepth;
   wasSpeed = korg.parts[part].modSpeed;
-  kept = wasType == TYPE ? 0 : 1;
+  kept = 1;
+  pre();
   record();
   korg.file.frame(rec, 108, 0);
   on = 1;
   put(1, kick);
   put(0, 1);
-  if (kept) { korg.parts[part].modType = TYPE; punch(deep[type], fast[type]); }
+  if (wasType != TYPE) { korg.parts[part].modType = TYPE; punch(deep[type], fast[type]); }
   nudge();
   live = 1;
   if (kind > 0) load = 6;
@@ -135,7 +148,7 @@ function begin() {
 }
 
 function mine() {
-  return on == 1 && kick == part;
+  return on == 1 && kick == part && live == 1;
 }
 
 // Der Part der laufenden 303: hier geht nichts, und die Seite sagt es
@@ -265,7 +278,12 @@ function show() {
 // Laeuft als Timer: "frame" kommt nur, solange die Seite offen ist.
 function watch() {
   if (ready == 0 || on == 0) return;
-  if (put(254, 0) == kick + 1) { off(); show(); return; }
+  if (put(253, 0) == 0) { again(); return; }
+  // die 303 nimmt sich den Part erst, wenn sie dort bleibt: ihr Rad PART laeuft auch nur vorbei
+  wait = put(254, 0) == kick + 1 ? wait + 1 : 0;
+  if (wait > 6) { off(); show(); return; }
+  if (shown == 0 && load > 0) { load = 0; effect(); return; }
+  if (korg.parts[kick].modType == TYPE) { punched = korg.parts[kick].modDepth; timed = korg.parts[kick].modSpeed; home = korg.read.pattern(); }
   let now = korg.parts[kick].modType == TYPE ? 1 : 0;
   if (now == live) return;
   live = now;
@@ -287,6 +305,21 @@ function boot() {
   put(0, 1);
   live = korg.parts[kick].modType == TYPE ? 1 : 0;
   send();
+}
+
+// Die Seite war aus (TAP + STOP oder ein Abbruch), ihr Part hat wieder seinen eigenen Klang. Im selben Pattern kommt die Kick, wie sie war
+function again() {
+  if (live == 1 && home == korg.read.pattern() && korg.parts[kick].modType != TYPE) {
+    let p = part;
+    let depth = punched;
+    let speed = timed;
+    on = 0;
+    part = kick;
+    if (begin() == 1) punch(depth, speed);
+    part = p;
+  } else boot();
+  if (kind > 0) load = 6;
+  show();
 }
 
 // Hoechstens eine Arbeit je Bild
@@ -327,9 +360,9 @@ function turnKind(d) {
 }
 
 function turnSound(d, far) {
-  if (cell == 0) { if (d > 0) begin(); else if (mine()) off(); }
+  if (cell == 0) { if (d > 0) begin(); else if (on == 1 && kick == part) off(); }
   if (cell == 1) part = (part + d + 16) % 16;
-  if (cell == 2) { type = (type + d + 4) % 4; preset(); }
+  if (cell == 2 && !taken()) { type = (type + d + 4) % 4; preset(); }
   if (cell == 3 && begin() == 1) korg.parts[part].modDepth = to(korg.parts[part].modDepth, far, 0, 127);
   if (cell == 4 && begin() == 1) korg.parts[part].modSpeed = to(korg.parts[part].modSpeed, far, 0, 127);
   if (cell == 5) korg.parts[part].decay = to(korg.parts[part].decay, far, 0, 127);
@@ -380,6 +413,8 @@ function remember(place) {
   old[12] = korg.parts[part].modSpeed;
   old[13] = korg.parts[part].decay;
   old[14] = korg.parts[part].ifxOn;
+  old[15] = on == 1 && live == 1 && kick != part ? kick : -1;
+  if (old[15] >= 0) { old[16] = korg.parts[kick].modDepth; old[17] = korg.parts[kick].modSpeed; }
 }
 
 function restore() {
@@ -397,6 +432,7 @@ function restore() {
   tint = old[9];
   loud = old[10];
   if (old[0] == 1 && begin() == 1) punch(old[11], old[12]);
+  if (old[15] >= 0) { part = old[15]; if (begin() == 1) punch(old[16], old[17]); part = old[1]; }   // sie war auf einem anderen Part
   korg.parts[part].decay = old[13];
   if (korg.parts[part].ifxOn != old[14]) korg.parts[part].ifxOn = old[14];
   if (mine()) mod = 2;
@@ -427,7 +463,7 @@ korg.onEvent("open", () => {
   spot = -1;
   korg.keyHold(korg.key.TAP, 1);
   part = on == 1 ? kick : korg.selectedPart < 16 ? korg.selectedPart : 0;
-  if (on == 1 && put(253, 0) == 0) boot();   // nach einem Abbruch der Seite
+  if (ready == 1 && on == 1 && put(253, 0) == 0) again();   // nach einem Abbruch der Seite
   show();
 });
 
@@ -478,4 +514,4 @@ korg.onEvent("buttonRelease", (key) => {
 });
 
 korg.onEvent("knob", (index, value) => { if (shown == 1) show(); });
-korg.onEvent("patternChange", () => { kept = 0; if (shown == 1) show(); });
+korg.onEvent("patternChange", () => { kept = 0; pre(); spot = -1; if (shown == 1) show(); });

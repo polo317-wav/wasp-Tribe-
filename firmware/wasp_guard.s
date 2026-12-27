@@ -13,6 +13,10 @@
 .equ WG_ERROR, 16
 .equ WG_EVENT, 20
 .equ WG_LINE, 24
+.equ WG_MOD_TYPE, 5             ; fields of script_seq_set_part_value_glue
+.equ WG_MOD_SPEED, 6
+.equ WG_MOD_DEPTH, 7
+.equ WG_UTILITY, 15             ; DATA UTILITY's list; its screen keeps the row at +0x20
 
 ; r5 = entry -> r0 = its place in wg_state, or -1 for a plugin of the card. Clobbers r1 to r3.
 wg_page:
@@ -174,13 +178,49 @@ wg_let_kick:
     mov r0, #0
     mov r1, #109
     bl k_mod
+    ldr r6, =k_state
+    ldr r0, =WK_PATTERN_PTR     ; the part's own modulation: only while it still carries ours
+    ldr r0, [r0]
+    cmp r0, #0
+    beq wg_let_effect
+    ldrb r1, [r6, #K_PART]
+    mov r2, #0x330
+    mul r3, r1, r2
+    add r0, r0, r3
+    add r0, r0, #0x800
+    ldrb r0, [r0, #4+16]
+    cmp r0, #K_TYPE
+    bne wg_let_effect
+    ldrb r2, [r6, #K_PRE]
+    subs r2, r2, #1
+    movlt r2, #0
+    mov r0, r1
+    mov r1, #WG_MOD_TYPE
+    bl script_seq_set_part_value_glue
+    ldrb r0, [r6, #K_PART]
+    mov r1, #WG_MOD_DEPTH
+    ldrb r2, [r6, #K_PRE+1]
+    ldrb r3, [r6, #K_PRE]
+    cmp r3, #0
+    moveq r2, #0
+    bl script_seq_set_part_value_glue
+    ldrb r2, [r6, #K_PRE]
+    cmp r2, #0
+    beq wg_let_effect
+    ldrb r0, [r6, #K_PART]
+    mov r1, #WG_MOD_SPEED
+    ldrb r2, [r6, #K_PRE+2]
+    bl script_seq_set_part_value_glue
+wg_let_effect:
+    ldr r6, =k_state
     ldrb r0, [r6, #K_PART]
     bl w3_reload
     pop {pc}
 .pool
 
 ; korg.file.frame(array, 101, what + value * 16): 0 page `value` off, 1 on again, 2 all measurements from the start, 3 opens page `value`,
-; 4 closes the open one, 5 the main dial left (0) or right (1) as an event for the pages only, 6 key `value` the same way, 7 its release, 8 the firmware's screen `value`.
+; 4 closes the open one, 5 the main dial left (0) or right (1) as an event for the pages only, 6 key `value` the same way, 7 its release, 8 the firmware's screen `value`,
+; 9 the list DATA UTILITY, if it is up, back to its first row.
 wg_do:
     push {r4-r7, lr}
     sub sp, sp, #16
@@ -197,6 +237,8 @@ wg_do:
     beq wg_do_reset
     cmp r4, #8
     beq wg_do_screen
+    cmp r4, #9
+    beq wg_do_first
     cmp r7, #WG_PAGES
     bhs wg_do_done
     mov r0, r7
@@ -231,6 +273,23 @@ wg_do_on:
     mvn r2, #1
     and r1, r1, r2
     str r1, [r5, #SCRIPT_ENTRY_HOLDS+12]
+    ldr r2, =WK_PART            ; it hears of its part again: WASP 303 takes its part and its knob back with that
+    ldr r2, [r2]
+    and r1, r2, #15
+    mov r2, #0
+    mov r0, #EV_PART_CHANGE
+    b wg_do_post
+wg_do_first:
+    ldr r1, =SCREEN_MANAGER
+    ldr r1, [r1]
+    cmp r1, #0
+    cmnne r1, #1
+    beq wg_do_done
+    ldr r0, [r1, #0x2c]
+    cmp r0, #WG_UTILITY
+    ldreq r1, [r1, #0x20]
+    moveq r0, #0
+    streq r0, [r1, #0x20]
     b wg_do_done
 wg_do_open:
     bl script_app_open
