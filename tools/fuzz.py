@@ -282,8 +282,10 @@ class Session:
             return
         for key, want in ((STOP, False), (PLAY, True), (STOP, False)):
             dev.m.send([0, key, 1, 0, 0]); dev.run(.05); dev.m.send([0, key, 0, 0, 0]); dev.run(.4)
-            a = dev.u32(0xC031668C); dev.run(1.2)
-            moved = dev.u32(0xC031668C) != a
+            seen = set()                                            # looked at more than twice: a pattern may be on the same step again
+            for _ in range(11):
+                seen.add(dev.u32(STEPNO)); dev.run(.11)
+            moved = len(seen) > 1
             if moved != want:
                 self.note("TRANSPORT", f"key {key}: the step counter {'moves' if moved else 'stands'}")
         for row in (3, 4, 5, 6):
