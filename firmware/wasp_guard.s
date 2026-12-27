@@ -417,3 +417,39 @@ wg_state:
     .word 0, 0, 0, 0, 0, 0, 0, 0
     .word 0, 0, 0, 0, 0, 0, 0, 0
     .word 0, 0, 0, 0, 0, 0, 0, 0
+
+; From the frame hook (the display's task). AUTO SAVE of the BLECH menu: autosave_leave runs in whatever task changes the screen, which is the
+; panel's when SHIFT and a pad leave the menu. Writing the card there while this task writes the pages' values stopped the device
+; ("SDCardDriver.cpp line 465"). So it only notes that the menu was left (byte 0) or entered (byte 1), and the work is done here.
+wasp_leave_frame:
+    push {r4-r6, lr}
+    ldr r6, =wl_state
+    ldr r4, =MENU_STATE
+    ldrb r0, [r6]
+    cmp r0, #0
+    beq wl_entered
+    mov r0, #0
+    strb r0, [r6]
+    bl menu_settings_crc
+    ldr r1, [r4, #M_SNAP]
+    cmp r0, r1
+    beq wl_entered
+    ldr r5, [r4, #M_STATUS]     ; silent: the page shows no status for a save it did not ask for
+    bl menu_settings_save       ; without a card into the flash (M_STATUS 0x45)
+    ldr r0, [r4, #M_STATUS]
+    cmp r0, #1
+    cmpne r0, #0x45
+    streq r5, [r4, #M_STATUS]
+wl_entered:
+    ldrb r0, [r6, #1]
+    cmp r0, #0
+    beq wl_out
+    mov r0, #0
+    strb r0, [r6, #1]
+    bl menu_settings_crc
+    str r0, [r4, #M_SNAP]
+wl_out:
+    pop {r4-r6, pc}
+.pool
+wl_state:
+    .word 0

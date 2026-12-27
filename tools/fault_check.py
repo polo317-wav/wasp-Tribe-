@@ -45,6 +45,7 @@ stage2 = lambda p: dev.read(0xC03478A8 + (2 * p + 1) * 0x72, 1)[0]
 led = lambda k: dev.m.leds.get(k)
 number = lambda: dev.u32(dev.u32(PLAYER) + 0x318)
 opened = lambda: dev.u32(APP_OPEN) != 0
+M_GEN, STORE_PENDING, STORE_FRAME = 0xC01D6E20, 0xC01AE0B8, 0xC01AE0BC
 OLD = "--edit" in sys.argv                                      # a firmware whose EDIT keys choose the field: up to 0.3.1.8
 hands = None if OLD else Hands(dev, lambda: dev.u32(APP_OPEN))
 key, turn = dev.key, dev.turn
@@ -320,6 +321,22 @@ def _():
     key(PARTR); dev.menu(KICK); turn(1, .5); out(); key(PARTL); dev.menu(W303); turn(1, .4); edit(1)
     turn(1, .5); turn(1, 2.5); past = mod(1)[0]; turn(-1, 3); taken = mod(1)[0]
     return past == 7 and taken != 7, (past, taken)
+
+
+@case("24 a key that leaves the menu writes the settings only when the card is free")
+def _():
+    # a setting is changed, then the pages' values go to the card and SHIFT + pad 16 leaves the menu D ms later: once from the panel's task, now one after the other
+    dev.menu(0); turn(-1, .3); made, bad = dev.u32(M_GEN), []
+    for d in range(0, 81, 5):
+        r, w = os.pipe()
+        if os.fork() == 0:
+            dev.m.send([0, SHIFT, 1, 0, 0]); dev.run(.05); dev.m.uc.mem_write(STORE_FRAME, bytes(4)); dev.m.uc.mem_write(STORE_PENDING, bytes((1, 0, 0, 0))); dev.run(d / 1000)
+            dev.m.send([4, 15, 0, 99, 1]); dev.run(.05); dev.m.send([4, 15, 0, 0, 0]); dev.m.send([0, SHIFT, 0, 0, 0]); dev.run(1.5); os.write(w, json.dumps([dev.m.asserts, dev.u32(M_GEN) - made, dev.screen()["number"]]).encode()); os._exit(0)
+        os.close(w)
+        with os.fdopen(r) as p: got = json.loads(p.read() or "[0]")
+        os.wait()
+        if got != [[], 1, 9]: bad.append((d, got))
+    return not bad, bad
 
 
 @case("B5 the step pages show the part")

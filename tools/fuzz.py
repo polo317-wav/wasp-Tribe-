@@ -20,7 +20,7 @@ from dev import Dev  # noqa: E402
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 TRACE = "--trace" in sys.argv
 OUT, FIRST, COUNT, STEPS = Path(args[3]), int(args[4]), int(args[5]), int(args[6]) if len(args) > 6 else 1000
-RUNTIME, PATTERN, SELECTED = 0xC01AE000, 0xC033E6A4, 0xC06B2428
+RUNTIME, PATTERN, SELECTED, TRANSPORT, PSEL = 0xC01AE000, 0xC033E6A4, 0xC06B2428, 0xC03405BC, 0xC03487E8
 FRAMES = RUNTIME + 152
 ERRORS = ("OK", "FUEL", "BAD_OPCODE", "BOUNDS", "DIV_ZERO", "STACK", "BAD_JUMP", "TIME", "CALL_DEPTH", "BAD_CONST", "BAD_STRING", "BAD_VAR",
           "API_UNKNOWN", "API_ARGC", "API_EVENT", "API_ARG", "TRUNCATED")
@@ -108,16 +108,16 @@ def shrink(seed):
         tape = Tape(); s = Session(seed, STEPS); s.tape = tape
         result = s.run()
         with os.fdopen(w, "w") as f:
-            json.dump([[x["kind"] for x in result["found"]], tape.groups], f)
+            json.dump([[x["kind"] for x in result["found"]], tape.groups, tape.now], f)
         os._exit(0)
     os.close(w)
     with os.fdopen(r) as f:
-        kinds, groups = json.load(f)
+        kinds, groups, tail = json.load(f)
     os.wait()
     if not kinds:
         sys.exit("this session has no fault")
     want = kinds[0]
-    groups = groups[:-4]                                         # the check at the end is done anew each time
+    groups = groups[:-4] if len(groups) >= STEPS else groups + [("cut off", tail)]      # the check at the end is done anew each time
     print(seed, want, len(groups), "groups; again:", play(groups), flush=True)
     if want not in play(groups):
         sys.exit("played from the tape the fault does not come: the tape misses something")
@@ -202,6 +202,9 @@ class Session:
             if dev.screen()["number"] == 1 and dev.u32(APPS_OPEN) == 0 and not dev.screen()["window"]:
                 break
             dev.m.send([0, EXIT, 1, 0, 0]); dev.run(.05); dev.m.send([0, EXIT, 0, 0, 0]); dev.run(.25)
+        if dev.screen()["number"] != 1 and dev.u32(dev.u32(TRANSPORT) + 0x308) == 2 and (dev.u32(dev.u32(PSEL) + 0x340) >> 8) & 255:
+            # Korg's own rule (0xC0083D60): in PAUSE with a chosen pattern still waiting no screen changes until PLAY or STOP
+            self.trail.append("paused with a pattern waiting: STOP"); dev.key(STOP, .3); dev.key(EXIT, .3)
         return dev.screen()["number"] == 1 and dev.u32(APPS_OPEN) == 0
 
     def page(self, row):
