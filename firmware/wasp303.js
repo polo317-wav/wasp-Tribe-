@@ -39,8 +39,14 @@ let hush = 0;
 let tap = 0;
 let turned = 0;
 let spot = -1;
+let home = -1;
+let nrs = 0;
+let alive = 0;
 // Stand vor der letzten Aenderung, fuer Zurueck
 const was = new Array(28);
+// ein Step vor dem letzten Griff an ein Pad, und der Step dahinter: SLIDE stellt auch dessen Trigger
+const one = new Array(12);
+const two = new Array(12);
 
 function rnd(n) {
   seed = (seed * 1103 + 12345) & 0xFFFFFF;
@@ -51,7 +57,8 @@ function rnd(n) {
 function setup() {
   korg.file.frame(old, 102, on + part * 2 + accent * 32);
   let want = on == 1 && korg.selectedPart == part ? 1 : 0;
-  if (want != held) { held = want; korg.knobHold(OSC_EDIT, held); }
+  held = want;
+  korg.knobHold(OSC_EDIT, held);                         // jedes Mal: nach TAP + STOP zweimal haelt sie ihn nicht mehr
 }
 
 function slid(s) {
@@ -109,7 +116,9 @@ function sound() {
 function line(d) {
   if (nr + d < 0 || nr + d > 999) return;
   if (nr == 0 && korg.read.patternBytes(old, -1, 0x800 + part * 0x330 + STEPS) == 0) return;
+  if (nr == 0) home = part;                              // zu diesem Part gehoeren die alten Steps
   nr += d;
+  nrs = nr;
   tie = 0;
   job = nr == 0 ? -1 : 0;
   if (nr == 0) korg.seq.writeSteps(old, part, 0);
@@ -260,7 +269,8 @@ function drawFx() {
 
 function drawSteps() {
   let bar = cur / 16;
-  korg.display.textNumber("BAR ", bar + 1, 96, 1);
+  korg.display.textNumber("PART ", part + 1, 53, 1);
+  korg.display.textNumber("BAR ", bar + 1, 99, 1);
   inv(0, 0, 128, 9);
   korg.display.text("NOTE", 3, 11);
   korg.display.text("SLIDE", 41, 11);
@@ -336,7 +346,7 @@ function note(s) {
 
 // Ein neuer Griff an ein Feld merkt sich vorher alles; wer am selben Feld weiterdreht, aendert daran nichts
 function remember(place) {
-  if (place == spot && korg.millis() - turned < 2000) { turned = korg.millis(); return; }
+  if (place == spot && place != 99 && korg.millis() - turned < 2000) { turned = korg.millis(); return; }
   spot = place;
   turned = korg.millis();
   was[0] = on;
@@ -385,6 +395,17 @@ function restore() {
   let place = spot;
   spot = -1;
   part = was[1];
+  nr = part == home ? nrs : 0;
+  if (place == 99) {
+    korg.seq.writeSteps(one, part, was[12]);
+    korg.seq.writeSteps(two, part, after(was[12]));
+    pick = -1;
+    on = was[0];
+    korg.parts[part].voiceAssign = was[26];
+    korg.parts[part].glide = was[14];
+    setup();
+    return;
+  }
   if (place > 99) {
     if (was[13] >= 0 && korg.seq.getOn(part, was[12]) == 1) korg.seq.setStep(part, was[12], was[13], korg.seq.getVelocity(part, was[12]));
     return;
@@ -455,6 +476,15 @@ function tone(d) {
   korg.seq.setStep(part, cur, n, korg.seq.getVelocity(part, cur));
 }
 
+// Wer mitten im Schreiben schliesst, bekommt die Line trotzdem ganz: "frame" kommt nur bei offener Seite. Part und Pattern sind dann noch
+// dieselben: ein anderes Pattern setzt job zurueck. War die Seite ausgeschaltet (TAP + STOP), weiss sie das nicht mehr und laesst den Rest.
+function finish() {
+  let t = korg.millis();
+  if (t - alive > 1000) job = -1;
+  alive = t;
+  if (shown == 0 && job >= 0) some();
+}
+
 korg.onEvent("ready", () => {
   korg.display.popups(0);
   on = korg.store.get(0, 0);
@@ -465,6 +495,7 @@ korg.onEvent("ready", () => {
   stray = korg.store.get(5, 0);
   wander();
   setup();
+  korg.every(40, finish);
 });
 
 korg.onEvent("open", () => {
@@ -477,17 +508,17 @@ korg.onEvent("open", () => {
   flip(0);
   held = 0;
   setup();
-  nr = 0;
   wave = 0;
-  first = korg.millis() & 0xFFFFFF;
+  if (job < 0) { nr = 0; home = -1; first = korg.millis() & 0xFFFFFF; }   // sonst schreibt die letzte Line noch
   korg.keyHold(korg.key.TAP, 1);
-  if (on == 0 && korg.selectedPart < 16) part = korg.selectedPart;
+  if (on == 0 && job < 0 && korg.selectedPart < 16) part = korg.selectedPart;
   last = 36 + korg.current.key;
   show();
 });
 
 korg.onEvent("close", () => {
   shown = 0;
+  if (load > 0) { load = 0; effect(); }
   korg.keyHold(korg.key.TAP, 0);
   if (page > 1) { korg.ledHold(0); korg.padHold(0); }
   page = 0;
@@ -553,7 +584,7 @@ korg.onEvent("encoder", (index, delta) => {
   if (page == 1) { fxTurn(d); setup(); show(); return; }
   if (page > 1) { tone(d); show(); return; }
   if (row == 0) { if (d > 0) start(); else on = 0; }
-  if (row == 1 && job < 0) { part = (part + d + 16) % 16; wave = 0; nr = 0; }
+  if (row == 1 && job < 0) { part = (part + d + 16) % 16; wave = 0; nr = part == home ? nrs : 0; }
   if (row == 2) setGlide(korg.parts[part].glide + delta);
   if (row == 3) { accent += d; if (accent < 0) accent = 0; if (accent > 4) accent = 4; }
   if (row == 4) { wave += d; if (wave < 1) wave = 1; if (wave > 2) wave = 2; saw = 1; }
@@ -592,6 +623,10 @@ korg.onEvent("pad", (index, down, velocity) => {
   let same = s == pick;
   cur = s;
   pick = s;
+  remember(99);
+  was[12] = s;
+  korg.read.patternBytes(one, -1, 0x800 + part * 0x330 + STEPS + s * 12);
+  korg.read.patternBytes(two, -1, 0x800 + part * 0x330 + STEPS + after(s) * 12);
   if (korg.seq.getOn(part, s) == 0) {
     if (page == 2) { korg.seq.setStep(part, s, last, 84); korg.seq.setGate(part, s, 72); }
   } else if (page == 2) {
@@ -615,4 +650,4 @@ korg.onEvent("knob", (index, value) => {
 });
 
 korg.onEvent("partChange", () => { setup(); });
-korg.onEvent("patternChange", () => { nr = 0; job = -1; if (cur >= korg.current.length * 16) cur = 0; setup(); show(); });
+korg.onEvent("patternChange", () => { nr = 0; job = -1; spot = -1; home = -1; if (cur >= korg.current.length * 16) cur = 0; setup(); show(); });
