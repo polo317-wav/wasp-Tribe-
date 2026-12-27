@@ -38,6 +38,9 @@ wasp_keys_input:
     bne wk_pass
     ldrb r5, [r0, #0x0d]
     ldrb r6, [r0, #0x0e]
+    cmp r5, #1                  ; STOP and TAP: BLECHTRIBE tells no plugin of a key while the menu is up, but TAP + STOP is to work there
+    cmpne r5, #3                ; too, and a TAP let go there is not to count as held
+    beq wk_menu
     sub r7, r5, #0x12           ; LPF 0x12, HPF 0x14, BPF 0x16
     tst r7, #1
     bne wk_pass
@@ -68,6 +71,36 @@ wk_down:
     ldrb r1, [r1, r7]
     cmp r1, r0
     bne wk_pass
+    b wk_ours
+wk_menu:
+    ldr r1, =SCREEN_MANAGER
+    ldr r1, [r1]
+    cmp r1, #0
+    cmnne r1, #1
+    beq wk_pass
+    ldr r1, [r1, #0x2c]
+    cmp r1, #MENU_SCREEN
+    bne wk_pass
+    ldr r1, =MENU_STATE
+    ldr r2, [r1, #M_ON]
+    cmp r2, #1
+    bne wk_menu_tell
+    ldr r2, [r1, #M_LEVEL]
+    cmp r2, #M_LEVEL_BLECHY     ; there the runtime tells them itself
+    beq wk_pass
+wk_menu_tell:
+    cmp r6, #0
+    moveq r0, #EV_BUTTON_RELEASE
+    movne r0, #EV_BUTTON_PRESS
+    mov r1, r5
+    mov r2, #0
+    mov r3, #0
+    push {r0-r3}
+    ldr r0, =HOOK_RUNTIME
+    mov r1, sp
+    bl script_ring_post
+    add sp, sp, #16
+    b wk_pass
 wk_ours:
     strb r5, [r4, #S_KEY]
     strb r5, [r4, #S_HELD]

@@ -36,6 +36,7 @@ export const EDITS = [
   ["tools/patch/script_menu.s", [
     ["SPLASH_NAME_AT, 19", "SPLASH_NAME_AT, 18", 1],
     ["    bl menu_brw_fill\n    ldr r0, [r4, #0x24]\n", "    bl menu_brw_fill\n    bl wm_frame                 ; the list (firmware/wasp_menu.s)\n    ldr r0, [r4, #0x24]\n", 1],
+    ["    bl menu_export_fx\n", "    bl k_export_fx              ; firmware/wasp_kick.s\n", 1],
     ['"max 12 apps"', '"max 8 apps "', 1],
     ['.asciz "BLECH"', `.asciz "${W}"`, 2],
     // the display lights yellow (red 0x08 and green 0x10) where BLECHTRIBE has the stock white
@@ -237,7 +238,7 @@ boot_failed:`, 1],
   ["tools/patch/script_store.s", [["    ldr r0, =HOOK_POOL\n    cmp r11, r0", "    ldr r0, =OURS_FROM\n    cmp r11, r0", 1]]],
   // the browser model answers our calls
   ["src/script/sim.mjs", [['        "korg.file.frame": (slots, file, index) => {\n', `        "korg.file.frame": (slots, file, index) => {
-          if (file >= 100) { this.wasp?.push([file, index, Array.from(slots)]); return file === 105 && index > 0 ? 1 : 0; }   // every effect fits behind every other
+          if (file >= 100) { this.wasp?.push([file, index, Array.from(slots)]); if (file === 107 && (index & 255) === 0) this.kickOn = index >> 8; return file === 105 && index > 0 ? 1 : file === 107 && index === 253 ? this.kickOn ?? 0 : 0; }   // every effect fits behind every other; the kick is on as it was told
 `, 1]]],
   // the card folder is KORG/wasptribe; a card with KORG/blechtribe (or hacktribe, electribe sampler) is asked about at the first start
   ["tools/patch/script_file.s", [["GIF_PATH_DIGITS, 26", "GIF_PATH_DIGITS, 25", 1], ["script_file_frame_glue:\n", "script_file_frame_glue:\n    cmp r1, #100\n    bhs w_glue\n    cmp r2, #0x10000\n    movhs r2, #0xFF00\n", 1]]],

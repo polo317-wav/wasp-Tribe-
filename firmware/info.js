@@ -20,6 +20,7 @@ let which = 0;
 let seed = 1;
 let seen = 0;
 let home = 0;
+let sure = 0;
 
 function ask(p, what) {
   return korg.file.frame(box, 100, p * 16 + what);
@@ -83,7 +84,7 @@ function drawLog() {
     why(log[i] >> 3 & 31, 46, 12 + i * 10);
     korg.display.textNumber("Z ", log[i] >> 8, 84, 12 + i * 10);
   }
-  korg.display.text("RAD LINKS: LEEREN", 3, 55);
+  korg.display.text(sure > 0 ? "NOCH MAL: LEEREN" : "RAD LINKS: LEEREN", 3, 55);
 }
 
 function drawTest() {
@@ -142,6 +143,7 @@ function watch() {
 
 function finish() {
   runs = 0;
+  tap = 0;
   act(4, 0);
   korg.stop();
   // das gespeicherte Pattern kommt zurueck
@@ -155,6 +157,7 @@ function save1() {
 }
 
 function save2() {
+  act(9, 0);                                             // die Firmware merkt sich die letzte Funktion dieser Liste
   korg.pressKey(korg.key.EDIT_RIGHT);
 }
 
@@ -192,6 +195,7 @@ korg.onEvent("ready", () => {
 korg.onEvent("open", () => {
   shown = 1;
   page = 0;
+  sure = 0;
   row = 0;
   korg.keyHold(korg.key.TAP, 1);
   paint = 1;
@@ -209,14 +213,18 @@ korg.onEvent("frame", () => {
 });
 
 korg.onEvent("encoder", (index, delta) => {
-  if (shown == 0 || index != 0) return;
+  if (shown == 0 || index != 0 || runs == 1) return;      // waehrend des Tests kommt das Rad von ihm
   if (page == 0) act(2, 0);
   if (page == 1) {
     let bits = row == 3 ? 14 : 2 << row;
     set(delta > 0 ? off & ~bits : off | bits);
     keep();
   }
-  if (page == 2 && delta < 0) { for (let i = 0; i < 4; i += 1) log[i] = 0; keep(); }
+  if (page == 2 && delta < 0 && log[0] != 0) {
+    let t = korg.millis();
+    if (sure == 0) sure = t;
+    else if (t - sure > 600) { sure = 0; for (let i = 0; i < 4; i += 1) log[i] = 0; keep(); }
+  } else sure = 0;
   if (page == 4 && delta > 0) {
     act(4, 0);
     act(8, 14);
@@ -243,13 +251,14 @@ korg.onEvent("buttonPress", (key) => {
     if (runs == 1) { finish(); paint = 1; return; }
     if (tap == 1) { set(off == 14 ? 0 : 14); keep(); paint = 1; tap = 2; return; }
   }
-  if (shown == 0) return;
-  if (key == korg.key.TAP) page = (page + 1) % 5;
+  if (shown == 0 || runs == 1) return;
   if (key == korg.key.EDIT_RIGHT) row = (row + 1) % 4;
   if (key == korg.key.EDIT_LEFT) row = (row + 3) % 4;
   paint = 1;
 });
 
 korg.onEvent("buttonRelease", (key) => {
-  if (key == korg.key.TAP) tap = 0;
+  if (key != korg.key.TAP) return;
+  if (shown == 1 && tap == 1 && runs == 0) { page = (page + 1) % 5; sure = 0; paint = 1; }
+  tap = 0;
 });

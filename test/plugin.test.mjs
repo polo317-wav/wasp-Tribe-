@@ -203,3 +203,32 @@ test("TAP held: the help, and the main dial then takes the last change back", ()
     assert.equal(picture(d), before, `${which} ${cell}: back`);
   }
 });
+
+test("WASP INFO: a fast turn does not empty the log, a second one later does", () => {
+  const [name, source] = apps()[4];
+  const d = new SimDevice({ storage: { load: n => n === name ? { mask: 0x1F, values: Int32Array.from({ length: 16 }, (_, i) => [0, 1 + 7 * 8 + 9 * 256, 3 + 8][i] ?? 0) } : null, save() {} } });
+  assert.equal(d.load(compile(source, { name }).blob).ok, true);
+  assert.deepEqual(d.run(5), []);
+  assert.equal(d.openApp(d.apps[0].id), true);
+  tap(d); d.run(2); tap(d); d.run(3);
+  const log = () => Array.from(d.runtime.scripts[0].store.values).slice(1, 3), full = log();
+  assert.ok(full.every(Boolean));
+  for (let i = 0; i < 6; i++) { d.post("encoder", 0, -1); d.run(1); }
+  assert.deepEqual(log(), full);
+  d.run(25); d.post("encoder", 0, -1); d.run(3);
+  assert.deepEqual(log(), [0, 0]);
+});
+
+test("another pattern: back writes nothing of the last one into it", () => {
+  for (const which of [1, 2, 3]) {
+    const d = open(which);
+    d.run(90);
+    if (which === 1) { for (let i = 0; i < 5; i++) d.post("buttonPress", KEY.RIGHT); }
+    d.post("encoder", 0, 1); d.run(20);
+    d.post("patternChange", 3); d.run(30);
+    const hw = d.hardware ?? d.runtime.hardware, before = Array.from(hw.patternBlock(-1));
+    d.post("buttonPress", KEY.TAP); d.run(3); d.post("encoder", 0, 1); d.run(2); d.post("buttonRelease", KEY.TAP);
+    assert.deepEqual(d.run(30), []);
+    assert.deepEqual(Array.from(hw.patternBlock(-1)), before, `page ${which}`);
+  }
+});
