@@ -421,8 +421,15 @@ wg_state:
 ; From the frame hook (the display's task). AUTO SAVE of the BLECH menu: autosave_leave runs in whatever task changes the screen, which is the
 ; panel's when SHIFT and a pad leave the menu. Writing the card there while this task writes the pages' values stopped the device
 ; ("SDCardDriver.cpp line 465"). So it only notes that the menu was left (byte 0) or entered (byte 1), and the work is done here.
+; PATTERN CONFIRM switched off while the pattern switch still held its browse in STOP (S_STOPPED): its sync_hook kept every later choice from
+; loading, and PLAY waited for that load for good. Off ends the browse.
 wasp_leave_frame:
     push {r4-r6, lr}
+    ldr r0, =PS_SETTING
+    ldr r1, [r0]
+    tst r1, #1                  ; never written (FFFFFFFF) or 1 is on
+    moveq r1, #0
+    streq r1, [r0, #4]          ; S_STOPPED
     ldr r6, =wl_state
     ldr r4, =MENU_STATE
     ldrb r0, [r6]

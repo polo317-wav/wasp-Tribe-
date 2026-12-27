@@ -46,6 +46,7 @@ led = lambda k: dev.m.leds.get(k)
 number = lambda: dev.u32(dev.u32(PLAYER) + 0x318)
 opened = lambda: dev.u32(APP_OPEN) != 0
 M_GEN, STORE_PENDING, STORE_FRAME = 0xC01D6E20, 0xC01AE0B8, 0xC01AE0BC
+CONFIRM = 0xC0180F10                                                   # the setting PATTERN CONFIRM, behind it the browse in STOP
 OLD = "--edit" in sys.argv                                      # a firmware whose EDIT keys choose the field: up to 0.3.1.8
 hands = None if OLD else Hands(dev, lambda: dev.u32(APP_OPEN))
 key, turn = dev.key, dev.turn
@@ -337,6 +338,14 @@ def _():
         os.wait()
         if got != [[], 1, 9]: bad.append((d, got))
     return not bad, bad
+
+
+@case("26 PATTERN CONFIRM switched off after a look at another pattern in STOP: the dial loads again and PLAY plays")
+def _():
+    dev.m.send([2, 0, 0, 90, 0]); dev.run(.3); turn(1, .5); view = dev.u32(CONFIRM + 4); key(PLAY, .5); key(EXIT, .3); key(MENU, .5)
+    dev.m.uc.mem_write(CONFIRM, bytes(4)); dev.run(.3); out(); key(STOP, .5); was = number()
+    turn(1, 1); now = number(); key(PLAY, .6)
+    return view == 1 and now == was + 1 and led(PLAY), (view, was, now, led(PLAY))
 
 
 @case("B5 the step pages show the part")

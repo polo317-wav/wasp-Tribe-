@@ -71,6 +71,7 @@ Vom Gerät bestätigt mit 0.3.1.6: der Start mit gedrückter EXIT-Taste und der 
 - Neue Bedienung auf allen WASP-Seiten: Das Hauptrad wählt das Feld. MENU nimmt es, dann ändert das Rad seinen Wert, und MENU noch einmal lässt es los. Die Pfeiltasten EDIT < und > wechseln die Seite, TAP blättert weiterhin auch
 - In der Liste WASP im Menü läuft das Hauptrad durch die Zeilen, EDIT < und > springen fünf Zeilen weiter
 - Behoben: Das Gerät konnte stehen bleiben, wenn du im Menü WASP eine Einstellung geändert und sofort mit SHIFT und einem Pad auf eine andere Seite gewechselt hast, während eine WASP-Seite gerade auf die Karte schrieb
+- Behoben: Hast du PATTERN CONFIRM ausgeschaltet, lud das Hauptrad im Stopp manchmal kein Pattern mehr, und PLAY tat nichts
 - Behoben: Zurück mit TAP und Hauptrad schrieb nach einem Wechsel von Part oder Pattern manchmal in den falschen Part oder das falsche Pattern. Jetzt vergisst die Seite den letzten Griff beim Wechsel
 - Behoben: Auf NOTES, SLIDE und ACCENT nimmt Zurück jetzt den letzten Druck auf ein Pad zurück, auch bei Akkorden. Vorher verschwand stattdessen eine ältere Änderung, zum Beispiel die ganze Line
 - Behoben: PLAY tat nichts mehr, wenn du bei STOP das Pattern gewechselt, sofort einen Regler bewegt und gleich weitergedreht hast
