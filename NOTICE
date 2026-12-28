@@ -19,4 +19,4 @@ emulator/arm (auf der Webseite docs/arm, ohne live.js): ein eigenes Programm unt
   in einem Worker aus. machine.c, worker.mjs und card.mjs sind nach tools/emu von BLECHTRIBE gebaut (machine.py, sdcard.py, dsp_model.py,
   factorybank.py, fat32.py von Kuhler Buhler, GPL-2.0-only). Die Seite spricht nur über Nachrichten mit ihm.
 
-Webseite: Schriften Dela Gothic One und Hanken Grotesk (SIL OFL 1.1).
+Webseite: Schrift VT323, Copyright 2011 The VT323 Project Authors (SIL OFL 1.1). Die Pixelschrift ist die der Firmware.

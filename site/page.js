@@ -1,8 +1,5 @@
 {
 const $ = id => document.getElementById(id);
-/* the wasp's head from the start image */
-{ const c = $("head").getContext("2d"); c.fillStyle = "#13100a"; for (let p = 0; p < 8; p++) for (let x = 0; x < 128; x++) { const b = parseInt(SPLASH.substr((p * 128 + x) * 2, 2), 16); for (let r = 0; r < 8; r++) if (!(b >> (7 - r) & 1)) c.fillRect(x, p * 8 + r, 1, 1); } }
-
 /* how far a full turn of CUTOFF and RESONANCE reaches: from, to of LPF, HPF and BPF, as in firmware/filter-types.json */
 const RANGES = [
   [[24, 127, 0, 60], [0, 96, 0, 64], [34, 104, 24, 76]],
@@ -33,7 +30,7 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
       li.append(n, t, hear, off, el("small", "", `${secs.toLocaleString("de", { maximumFractionDigits: 2 })} s, ${(s.raw ? s.count : s.channels.length) > 1 ? "Stereo" : "Mono"}`)); ul.append(li);
     }
     const used = list.reduce((n, s) => n + audioBytes(s), 0), bad = list.filter(wrong).length;
-    $("pbar").style.width = Math.min(100, used / MEMORY * 100) + "%"; $("pbar").style.background = used > MEMORY ? "#ff7a59" : "";
+    $("pbar").style.width = Math.min(100, used / MEMORY * 100) + "%"; $("pbar").style.background = used > MEMORY ? "#d62800" : "";
     $("pmem").textContent = `${list.length} Samples, ${size(used)} von 25 MB` + (used > MEMORY ? ". Zu viel: nimm Samples raus oder wandle in Mono." : "") + (bad ? `. ${bad} auf einem Platz, der nicht geht oder doppelt ist: ändern oder neu nummerieren.` : "");
     for (const id of ["prenum", "pemu", "pclear"]) $(id).disabled = !list.length;
     $("psave").disabled = !list.length || bad > 0 || used > MEMORY;
@@ -59,7 +56,7 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
   $("pfiles").onchange = async e => { await take(e.target.files); e.target.value = ""; };
   const drop = $("drop"); drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); }; drop.ondragleave = () => drop.classList.remove("over");
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer.files); };
-  $("prenum").onclick = () => { const seen = new Set(); let from = +$("pfrom").value || 501, rest = 0; for (const s of list) { const slot = nextSlot(seen, from); if (slot === null) { rest++; continue; } s.slot = slot; seen.add(slot); from = slot; } draw(); say(rest ? `${rest} Samples passen nicht mehr.` : "Neu nummeriert. Alte Patterns stellst du unten auf die neuen Plätze um."); };
+  $("prenum").onclick = () => { const seen = new Set(); let from = +$("pfrom").value || 501, rest = 0; for (const s of list) { const slot = nextSlot(seen, from); if (slot === null) { rest++; continue; } s.slot = slot; seen.add(slot); from = slot; } draw(); say(rest ? `${rest} Samples passen nicht mehr.` : "Neu nummeriert. Alte Patterns stellst du bei Patterns umstellen auf die neuen Plätze um."); };
   $("pclear").onclick = () => { list = []; draw(); say(""); };
   $("pemu").onclick = async () => { try { say("Lege die Karte ein ..."); await wasp.samples(buildSampleFile(list)); say(wasp.state.on ? "Im Emulator: Die Karte liegt drin, er startet neu. Deine Samples stehen am Rad SAMPLE/OSC ab 501." : "Die Karte liegt drin. Schalte den Emulator ein, deine Samples stehen am Rad SAMPLE/OSC ab 501."); } catch (e) { say(e.message); } };
   $("psave").onclick = async () => {
@@ -85,16 +82,6 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
   };
   draw(); }
 
-/* the bar on top is the firmware's title band: it names the section you are in, dark on yellow and yellow on dark; MENU opens the list */
-{ const list = $("mlist"), rows = [...list.querySelectorAll("a")], bar = document.querySelector(".top"), parts = rows.map(a => document.querySelector(a.hash)), smooth = window.Lenis && new Lenis({ autoRaf: true, lerp: .13, anchors: true });
-  let at = -2;
-  const where = () => { const y = innerHeight * .4; let i = parts.findLastIndex(e => e.getBoundingClientRect().top < y); if (i === at) return; at = i; $("where").textContent = i < 0 ? "" : rows[i].firstChild.textContent; rows.forEach((a, k) => a.toggleAttribute("aria-current", k === i)); };
-  const ground = () => bar.classList.toggle("lit", !document.elementsFromPoint(innerWidth / 2, 60).some(e => e.matches(".tour,.yellow,.y")));
-  let due = false; const look = () => { due = false; where(); ground(); }; addEventListener("scroll", () => { if (!due) { due = true; requestAnimationFrame(look); } }, { passive: true }); addEventListener("resize", look); look();
-  $("mopen").onclick = () => { list.showModal(); smooth?.stop(); rows[Math.max(0, at)].focus(); }; $("mexit").onclick = () => list.close(); list.onclose = () => smooth?.start();
-  list.onclick = e => { if (e.target === list || e.target.closest("a")) { list.close(); smooth?.start(); } };
-  list.onkeydown = e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); rows[(rows.indexOf(document.activeElement) + d + rows.length) % rows.length].focus(); } }; }
-
 /* tutorial */
 { let now = -1, start = null, timer = 0;
   $("less").innerHTML = TUTORIAL.map(t => `<li><h3>${t.title}</h3><p>${t.here}</p><p><b>Am Gerät:</b> ${t.device}</p></li>`).join("");
@@ -104,7 +91,7 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
     clear(); clearInterval(timer); now = i; const t = TUTORIAL[i], g = $("guide"); g.hidden = !t; if (!t) return;
     g.children[0].textContent = `${i + 1} von ${TUTORIAL.length}: ${t.title}`; g.children[1].textContent = t.here; g.children[2].textContent = `Am Gerät: ${t.device}`;
     $("gnext").textContent = i === TUTORIAL.length - 1 ? "Fertig" : "Weiter";
-    const e = [...document.querySelectorAll(t.aim)].filter(n => !n.hidden).pop(); if (t.when) e.classList.add("aim"); e.scrollIntoView({ block: t.when ? "center" : "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    const e = [...document.querySelectorAll(t.aim)].filter(n => !n.hidden).pop(); window.fenster(e); if (t.when) e.classList.add("aim"); e.scrollIntoView({ block: t.when ? "center" : "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     start = state(); if (t.when) timer = setInterval(() => { if (t.when(state(), start)) { clearInterval(timer); clear(); g.children[1].textContent = "Genau so. Weiter geht's gleich."; timer = setTimeout(() => step(i + 1), 1600); } }, 150);
   }
   $("gstart").onclick = () => step(0); $("gnext").onclick = () => step(now + 1); $("gend").onclick = () => step(-1); }

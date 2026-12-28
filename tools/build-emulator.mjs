@@ -4,7 +4,7 @@
  * Sample-Packer und Tutorial, die Schriften, dazu docs/tutorial.md.
  */
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { PIN, ROOT, UPSTREAM, VERSION } from "./lib.mjs";
@@ -33,34 +33,32 @@ ${plain(read("emulator/src/samplefile.mjs"))}
 ${plain(read("emulator/src/patternfile.mjs"))}
 ${read("site/decode.js")}
 const VERSION = "${VERSION}", STABLE = "${STABLE}", TESTING = ${TESTING}, STAMP = "${stamp}";
-const SPLASH = "${JSON.parse(read("firmware/logo.json")).changes[0].bytes}";
 ${tutorial}
 ${plain(read("emulator/src/demo.mjs"))}
 ${read("emulator/src/face.js")}
+${read("site/fenster.js")}
 ${read("site/page.js")}
-${read("site/film.js")}
 ${plain(read("site/english.mjs"))}
 ${read("site/language.js")}`.replaceAll("</script", "<\\/script");   // must not end the script
 
 const docs = join(ROOT, "docs");
-mkdirSync(join(docs, "lib"), { recursive: true });
-for (const f of readdirSync(join(ROOT, "site/lib"))) copyFileSync(join(ROOT, "site/lib", f), join(docs, "lib", f));
+cpSync(join(ROOT, "site/lib"), join(docs, "lib"), { recursive: true });
 writeFileSync(join(docs, "index.html"), `<!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Wasptribe</title>
 <meta name="description" content="Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar. Emulator, Sample-Packer und Tutorial im Browser.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#c0c0c0">
 <link rel="preload" href="lib/wasp-pixel.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+${read("site/fenster.css")}
 ${read("site/style.css")}
 .emu {
-${read("emulator/src/style.css").replace(":root{color-scheme:dark;", "{")}
+${read("emulator/src/style.css")}
 }
 </style></head>
 <body>
 ${read("site/body.html").replace("{{EMULATOR}}", read("emulator/src/body.html")).replaceAll("{{REPO}}", REPO).replace(/{{(STABLE|TESTTEXT|TEST)}}/g, (_, k) => STAND[k])}
-<script src="lib/lenis.min.js"></script>
 <script>
 ${script}
 </script>

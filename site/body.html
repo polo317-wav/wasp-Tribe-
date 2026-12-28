@@ -1,26 +1,50 @@
-<header class="top"><a class="name" href="#start">WASPTRIBE</a><span class="where" id="where" aria-hidden="true"></span><div class="lang" role="group" aria-label="Sprache"><button data-lang="de" aria-pressed="true" aria-label="Deutsch">DE</button><button data-lang="en" aria-pressed="false" aria-label="Englisch">EN</button></div><button class="open" id="mopen" aria-haspopup="dialog">MENU</button></header>
-<dialog id="mlist" aria-label="Menü der Seite"><div class="mtop"><b>MENU</b><button id="mexit">EXIT</button></div><nav aria-label="Seite"><ul><li><a href="#emulator"><b>Emulator</b><span>echte Firmware</span></a></li><li><a href="#packer"><b>Sample-Packer</b><span>Platz 501 bis 999</span></a></li><li><a href="#baukasten"><b>Baukasten</b><span>3 Schritte</span></a></li><li><a href="#tutorial"><b>Tutorial</b><span>10 Schritte</span></a></li><li><a href="#funktionen"><b>Funktionen</b><span>das ist neu</span></a></li><li><a href="#news"><b>Update News</b><span>{{TEST}}</span></a></li><li><a href="#aufspielen"><b>Aufspielen</b><span>SD-Karte</span></a></li><li><a href="#chopper"><b>WASP CHOPPER</b><span>für die FM-1</span></a></li></ul></nav></dialog>
+<header class="top"><a href="#start"><img src="lib/icons/wespe.png" width="72" height="36" alt="">WASPTRIBE</a><div class="lang" role="group" aria-label="Sprache"><button data-lang="de" aria-pressed="true" aria-label="Deutsch">DE</button><button data-lang="en" aria-pressed="false" aria-label="Englisch">EN</button></div></header>
+<dialog id="mlist" data-name="WASPTRIBE" aria-label="Menü der Seite"><nav aria-label="Seite"><ul>
+  <li><a href="#emulator"><img src="lib/icons/emu.png" width="16" height="16" alt="">Emulator</a></li>
+  <li><a href="#packer"><img src="lib/icons/ordner.png" width="16" height="16" alt="">Sample-Packer</a></li>
+  <li><a href="#baukasten"><img src="lib/icons/bau.png" width="16" height="16" alt="">Baukasten</a></li>
+  <li><a href="#tutorial"><img src="lib/icons/buch.png" width="16" height="16" alt="">Tutorial</a></li>
+  <li><a href="#funktionen"><img src="lib/icons/stern.png" width="16" height="16" alt="">Funktionen</a></li>
+  <li><a href="#news"><img src="lib/icons/news.png" width="16" height="16" alt="">Update News</a></li>
+  <li><a href="#aufspielen"><img src="lib/icons/disk.png" width="16" height="16" alt="">Aufs Gerät</a></li>
+  <li><a href="{{REPO}}/issues/new?template=fehler.yml"><img src="lib/icons/kaefer.png" width="16" height="16" alt="">Fehler melden</a></li>
+  <li class="weg"><a href="https://polo317-wav.github.io/wasp-chopper/emulator/"><img src="lib/icons/wespe.png" width="72" height="36" alt="">WASP CHOPPER</a></li>
+</ul></nav></dialog>
 <main>
-<section class="tour" id="start">
-  <div class="stage">
-    <canvas id="swarm" aria-hidden="true"></canvas>
-    <div class="hero"><canvas id="head" width="128" height="64" role="img" aria-label="WASP-Graffiti mit Wespenkopf in Pixelgrafik, das Startbild von Wasptribe"></canvas>
-    <div class="copy" id="copy"><h1>Wasptribe</h1><p>Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.</p><div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div></div></div>
-  <ol class="steps" id="steps">
-    <li><img src="lib/303.png" width="512" height="256" alt="Seite WASP 303 mit Mode, Part, Glide, Accent, Sound, Line, FX und IFX 2"><h2>Acid würfeln</h2><p>WASP 303 baut den Sound und schreibt die Linie dazu, mit Slides und Accents.</p></li>
-    <li><img src="lib/303-fx.png" width="512" height="256" alt="FX-Seite von WASP 303 mit IFX 2, Amount, Tone, Volume, Sweep, Time, Random und IFX 1"><h2>Nochmal verzerren</h2><p>Die 303 hat ihren eigenen Effekt hinter dem Insert-Effekt: Verzerrer, Loudness, EQ und Filter.</p></li>
-    <li><img src="lib/euclid.png" width="512" height="256" alt="Reiter EUCLID mit den Schlägen im Kreis"><h2>Im Kreis denken</h2><p>EUCLID verteilt Schläge gleichmäßig auf 2 bis 32 Schritte. Auf der zweiten Seite kommen acht Acid-Lines dazu.</p></li>
-    <li><img src="lib/kick.png" width="512" height="256" alt="Seite WASP KICK mit Kick, Part, Type, Punch, Time, Tail, Drive und IFX 2"><h2>Kicks formen</h2><p>WASP KICK gibt einem Part PUNCH, TIME und TAIL, dazu eine zweite Modulation und einen zweiten Effekt.</p></li>
-    <li class="you"><img src="lib/wespe.gif" width="512" height="256" alt="Die Wespe tanzt auf dem Display"><h2>Jetzt du</h2><p>Direkt hier drunter wartet der Emulator.</p></li>
-  </ol>
-  </div>
+<section class="titel" id="start">
+  <picture><source media="(prefers-reduced-motion: reduce) and (max-width: 700px) and (orientation: portrait)" srcset="lib/titel/hoch.png"><source media="(prefers-reduced-motion: reduce)" srcset="lib/titel/breit.png"><source media="(max-width: 700px) and (orientation: portrait)" srcset="lib/titel/hoch.gif"><img src="lib/titel/breit.gif" width="480" height="145" alt="Wespenkopf und WASP-Graffiti drehen sich in Chrom über schwarz-weißen Ringen, daneben eine Kugel mit Wespenstreifen und zwei Chromkugeln"></picture>
+  <h1>WASPTRIBE</h1>
 </section>
-<aside class="alpha" aria-label="Hinweis zur Alpha"><strong>Alpha: Die Firmware wird noch getestet</strong><p>Wasptribe läuft seit dem 24. Dezember 2026 auf einer echten Electribe, bisher auf einer einzigen. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p><div class="cta"><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a><a class="btn" href="{{REPO}}/issues/new?template=fehler.yml">Fehler melden</a></div></aside>
-<section id="emulator" aria-label="Emulator"><div class="emu">{{EMULATOR}}</div>
+<div class="lauf"><div><span>+++ <b>{{STABLE}} ist da</b></span><span>+++ <b>Neue Bedienung auf allen WASP-Seiten</b></span><span>+++ <b>Sample-Packer: Patterns auf neue Plätze umstellen</b></span><span>+++ <b>Der Packer nimmt jetzt auch eine ZIP</b></span><span aria-hidden="true">+++ <b>{{STABLE}} ist da</b></span><span aria-hidden="true">+++ <b>Neue Bedienung auf allen WASP-Seiten</b></span><span aria-hidden="true">+++ <b>Sample-Packer: Patterns auf neue Plätze umstellen</b></span><span aria-hidden="true">+++ <b>Der Packer nimmt jetzt auch eine ZIP</b></span></div></div>
+<div class="desk">
+<nav class="icons" aria-label="Schreibtisch">
+  <a href="#emulator"><img src="lib/icons/emu-d.png" width="18" height="18" alt=""><b>Emulator</b></a>
+  <a href="#packer"><img src="lib/icons/ordner-d.png" width="18" height="18" alt=""><b>Sample-Packer</b></a>
+  <a href="#baukasten"><img src="lib/icons/bau-d.png" width="18" height="18" alt=""><b>Baukasten</b></a>
+  <a href="#tutorial"><img src="lib/icons/buch-d.png" width="18" height="18" alt=""><b>Tutorial</b></a>
+  <a href="#funktionen"><img src="lib/icons/stern-d.png" width="18" height="18" alt=""><b>Funktionen</b></a>
+  <a href="#news"><img src="lib/icons/news-d.png" width="18" height="18" alt=""><b>Update News</b></a>
+  <a href="#aufspielen"><img src="lib/icons/disk-d.png" width="18" height="18" alt=""><b>Aufs Gerät</b></a>
+  <a href="{{REPO}}/issues/new?template=fehler.yml"><img src="lib/icons/kaefer-d.png" width="18" height="18" alt=""><b>Fehler melden</b></a>
+</nav>
+<div class="wins">
+<section class="win half" id="willkommen">
+  <div class="tb"><img src="lib/icons/emu.png" width="16" height="16" alt=""><h2>Willkommen</h2></div>
+  <p class="big">Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.</p>
+  <div class="cta"><a class="btn go" href="#emulator">Im Browser spielen</a><a class="btn" href="#packer">Samples packen</a></div>
+</section>
+<aside class="win half" aria-label="Hinweis zur Alpha">
+  <div class="tb"><img src="lib/icons/kaefer.png" width="16" height="16" alt=""><h2>Alpha</h2></div>
+  <div class="melde"><img src="lib/icons/warnung.png" width="32" height="32" alt="Achtung"><strong>Die Firmware wird noch getestet</strong><p>Wasptribe läuft seit dem 24. Dezember 2026 auf einer echten Electribe, bisher auf einer einzigen. Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Ausprobieren im Browser ist gefahrlos.</p></div>
+  <div class="cta"><a class="btn" href="#aufspielen">Vor dem Aufspielen lesen</a><a class="btn" href="{{REPO}}/issues/new?template=fehler.yml">Fehler melden</a></div>
+</aside>
+<section class="win" id="emulator">
+  <div class="tb"><img src="lib/icons/emu.png" width="16" height="16" alt=""><h2>Emulator</h2></div>
+<div class="emu">{{EMULATOR}}</div>
 <div id="guide" role="status" hidden><h3></h3><p></p><p class="dev"></p><div class="cta"><button class="btn go" id="gnext">Weiter</button><button class="btn" id="gend">Beenden</button></div></div></section>
 
-<section class="band dark" id="packer">
-  <h2>Sample-Packer</h2>
+<section class="win half wide" id="packer">
+  <div class="tb"><img src="lib/icons/ordner.png" width="16" height="16" alt=""><h2>Sample-Packer</h2></div>
   <p class="lead">Zieh deine Samples rein, vergib Plätze und Namen, speicher die <code>e2sSample.all</code> für die Karte. Alles passiert in deinem Browser, nichts wird hochgeladen.</p>
   <div class="pack">
     <label class="drop" id="drop"><strong>Samples hierher ziehen oder antippen</strong><span>WAV, MP3, FLAC, OGG, M4A oder eine ZIP, auch viele auf einmal. Auch mehrere e2sSample.all auf einmal, zum Beispiel deine und die mit den Samples der blauen Electribe: Doppelte Plätze löst der Packer selbst.</span><input id="pfiles" type="file" multiple accept="audio/*,.wav,.all,.zip" aria-label="Samples, ZIP oder e2sSample.all wählen"></label>
@@ -28,22 +52,24 @@
       <label>Neue Samples ab Platz<input id="pfrom" type="number" min="501" max="999" value="501" inputmode="numeric"></label>
       <label>Kanäle<select id="pmono"><option value="keep">so lassen</option><option value="mono">in Mono wandeln, halber Platz</option></select></label>
     </div>
-    <div><div class="mem"><i id="pbar"></i></div><p id="pmem" style="margin:6px 0 0"></p></div>
+    <div><div class="blocks"><i id="pbar"></i></div><p id="pmem" style="margin:6px 0 0"></p></div>
     <ul id="plist"></ul>
     <div class="cta"><button class="btn go" id="psave" disabled>e2sSample.all speichern</button><button class="btn" id="prenum" disabled>Neu nummerieren</button><button class="btn" id="pemu" disabled>In den Emulator</button><button class="btn" id="pclear" disabled>Liste leeren</button></div>
     <p class="note" id="pmsg" role="status"></p>
   </div>
-  <div class="pack" id="umstellen">
-    <h3>Patterns auf die Plätze umstellen</h3>
-    <p>Liegen die Samples jetzt auf anderen Plätzen, spielen alte Patterns falsche Klänge. Leg oben die passenden Samples rein und such die Plätze aus. Dann wähl hier deine Pattern-Datei: Die Seite stellt jeden Part auf den neuen Platz seines Samples. Deine Datei bleibt, wie sie ist, du bekommst eine neue.</p>
+</section>
+<section class="win half" id="umstellen">
+  <div class="tb"><img src="lib/icons/tausch.png" width="16" height="16" alt=""><h2>Patterns umstellen</h2></div>
+  <div class="pack">
+    <p>Liegen die Samples jetzt auf anderen Plätzen, spielen alte Patterns falsche Klänge. Leg im Sample-Packer die passenden Samples rein und such die Plätze aus. Dann wähl hier deine Pattern-Datei: Die Seite stellt jeden Part auf den neuen Platz seines Samples. Deine Datei bleibt, wie sie ist, du bekommst eine neue.</p>
     <div class="opts"><label>Die Patterns kommen von<select id="tfrom"><option value="korg">Korgs Original, Sampler</option><option value="blue">Korgs Original, Groovebox</option><option value="hack">Hacktribe</option><option value="hack">BLECHTRIBE mit Hacktribe</option><option value="korg">BLECHTRIBE ohne Hacktribe, Sampler</option><option value="blue">BLECHTRIBE ohne Hacktribe, Groovebox</option><option value="hack">Wasptribe</option></select></label></div>
     <div class="cta"><label class="btn go pick">Pattern-Datei wählen<input id="tfile" type="file" aria-label="Pattern-Datei der Electribe 2 wählen"></label></div>
     <p class="note" id="tmsg" role="status"></p>
   </div>
 </section>
 
-<section class="band" id="baukasten">
-  <h2>Baukasten</h2>
+<section class="win" id="baukasten">
+  <div class="tb"><img src="lib/icons/bau.png" width="16" height="16" alt=""><h2>Baukasten</h2></div>
   <p class="lead">Bau dir Wasptribe direkt im Browser und stell dir deine Effekte und Modulationen selbst zusammen. Alles passiert auf deinem Gerät, nichts wird hochgeladen.</p>
   <ol class="kit">
   <li><h3>Firmware bauen</h3>
@@ -85,15 +111,15 @@
   </ol>
 </section>
 
-<section class="band yellow" id="tutorial">
-  <h2>Tutorial</h2>
+<section class="win" id="tutorial">
+  <div class="tb"><img src="lib/icons/buch.png" width="16" height="16" alt=""><h2>Tutorial</h2></div>
   <p class="lead">Zehn kurze Schritte im Emulator. Die Seite zeigt dir, was zu drücken ist, und geht von selbst weiter. Unter jedem Schritt steht, wie es am Gerät geht.</p>
   <p><button class="btn go" id="gstart">Tutorial starten</button></p>
   <ol class="less" id="less"></ol>
 </section>
 
-<section class="band dark" id="funktionen">
-  <h2>Das ist neu</h2>
+<section class="win" id="funktionen">
+  <div class="tb"><img src="lib/icons/stern.png" width="16" height="16" alt=""><h2>Das ist neu</h2></div>
   <p class="lead">Wasptribe baut auf Hacktribe und BLECHTRIBE auf. Das hier haben die beiden so nicht eingebaut.</p>
   <ul class="only">
   <li><img src="lib/303.png" width="512" height="256" loading="lazy" alt="Seite WASP 303 mit Mode, Part, Glide, Accent, Sound, Line, FX und IFX 2"><div><h3>WASP 303</h3><p>Macht aus einem Part eine Acid-Maschine: Noten gleiten ineinander, Accents werden lauter und schärfer.</p><p class="do"><b>So geht's:</b> <span>Dreh an LINE und du bekommst jedes Mal eine neue Acid-Linie. Zurückdrehen holt die alte.</span></p><p class="state">Stabil</p></div></li>
@@ -121,8 +147,9 @@
   <div class="feat"><div class="slots" id="slotmap"></div><div><h3>Samples wie bei Hacktribe</h3><p>Vorne liegen Korgs und Hacktribes Oszillatoren, deine eigenen Samples auf 501 bis 999. Deine Hacktribe-Patterns und deine Sample-Datei passen damit weiter.</p></div></div>
 </section>
 
-<section class="band" id="news">
-  <h2>Update News</h2>
+<section class="win half" id="news">
+  <div class="tb"><img src="lib/icons/news.png" width="16" height="16" alt=""><h2>Update News</h2></div>
+  <div class="blatt sunk" tabindex="0" role="group" aria-label="Update News">
   <div class="new"><div><b>0.3.2.0</b><span>Stabil, 28. Dezember 2026.</span></div>
   <div class="groups"><h3>Am Gerät</h3><ul><li>Neue Bedienung auf allen WASP-Seiten: Das Hauptrad wählt das Feld. MENU nimmt es, dann ändert das Rad seinen Wert, und MENU noch einmal lässt es los. Die Pfeiltasten EDIT ‹ und › wechseln die Seite, TAP blättert weiterhin auch</li><li>In der Liste WASP im Menü läuft das Hauptrad durch die Zeilen, EDIT ‹ und › springen fünf Zeilen weiter</li><li>Behoben: Das Gerät konnte stehen bleiben, wenn du im Menü WASP eine Einstellung geändert und sofort mit SHIFT und einem Pad auf eine andere Seite gewechselt hast, während eine WASP-Seite gerade auf die Karte schrieb</li><li>Behoben: Hast du PATTERN CONFIRM ausgeschaltet, lud das Hauptrad im Stopp manchmal kein Pattern mehr, und PLAY tat nichts</li><li>Behoben: Zurück mit TAP und Hauptrad schrieb nach einem Wechsel von Part oder Pattern manchmal in den falschen Part oder das falsche Pattern. Jetzt vergisst die Seite den letzten Griff beim Wechsel</li><li>Behoben: Auf NOTES, SLIDE und ACCENT nimmt Zurück jetzt den letzten Druck auf ein Pad zurück, auch bei Akkorden. Vorher verschwand stattdessen eine ältere Änderung, zum Beispiel die ganze Line</li><li>Behoben: PLAY tat nichts mehr, wenn du bei STOP das Pattern gewechselt, sofort einen Regler bewegt und gleich weitergedreht hast</li><li>Behoben: SHIFT + PLAY machte das laufende Pattern stumm, wenn du mit dem Rad schon ein anderes gewählt, aber noch nicht bestätigt hattest. Jetzt springt es wie bei Korg sofort dorthin</li><li>Behoben: WASP INFO führte ab dem zweiten Mal nicht mehr zu EXPORT ALL PATTERN, sondern zu anderen Funktionen der Liste</li><li>Behoben: EXPORT ALL EFFECTS speicherte bei eingeschalteter WASP KICK deren Modulation auf die Karte. Hast du das vorher gemacht, lösch die Datei KORG/wasptribe/Presets/e2sFx.all von der Karte. Eigene Effekte darin sind dann auch weg</li><li>Behoben: WASP KICK gibt dem Part seine eigene Modulation jetzt auch nach TAP + STOP oder einem Abbruch zurück. Beim Wiedereinschalten kommt die Kick, wie sie war</li><li>Behoben: EXIT direkt nach einem Dreh an LINE ließ eine halbe Line stehen. Sie wird jetzt fertig geschrieben</li><li>Behoben: TAP + STOP geht jetzt auch bei offenem Menü</li><li>Behoben: Der Dauertest schaltete WASP-Seiten ab, wenn du WASP INFO dabei geöffnet hast</li><li>Behoben: WASP 303 findet nach einem Blick auf einen anderen Part mit LINE wieder zu den alten Steps. EUCLID behält auf leeren Parts den gewählten KEY</li><li>NOTES, SLIDE und ACCENT zeigen oben den Part</li><li>LOG leert sich erst, wenn du das Rad nach kurzer Pause noch einmal nach links drehst</li></ul><h3>Auf der Webseite</h3><ul><li>Neu im Sample-Packer: Patterns umstellen. Verschiebst du Samples, stellt die Seite deine Pattern-Datei auf die neuen Plätze um, auch Patterns der blauen Electribe 2</li><li>Der Sample-Packer nimmt jetzt auch eine ZIP</li><li>Der Baukasten baut Wasptribe mit Hacktribe jetzt auch für die Groovebox, die blaue Electribe 2. Nur zum Testen: Auf einer echten Groovebox lief sie noch nicht</li></ul></div></div>
   <details class="older"><summary>Frühere Versionen</summary>
@@ -147,14 +174,15 @@
   <div class="new"><div><b>0.3.0.3</b><span>Alpha, 23. Dezember 2026. Der erste halböffentliche Release.</span></div>
   <div class="groups"><h3>Klang</h3><ul><li>WASP 303 mit eigenem Reiter im Menü: OSC EDIT wird Glide, dazu Slides, Accents und gewürfelte Acid-Linien</li><li>Alle Oszillatoren, Effekte, Grooves und Skalen von Hacktribe und alle Funktionen von BLECHTRIBE</li></ul><h3>Am Gerät</h3><ul><li>Neuer Reiter Wellenform: der aktuelle Part und der ganze Track</li><li>Gelbes Display und das WASP-Graffiti als Startbild</li><li>Die Wespe tanzt im Tempo: ein Bild je Sechzehntel, je schneller der Beat, desto schneller sie. Beim Ausschalten sagt sie Tschüss</li><li>Eigener Kartenordner KORG/wasptribe. Beim ersten Start übernimmt Wasptribe auf Wunsch deine Samples, Patterns, Plugins und Einstellungen</li><li>Menü wie bei BLECHTRIBE, eigene Samples wie bei Hacktribe auf 501 bis 999</li></ul><h3>Auf der Webseite</h3><ul><li>Emulator: führt die echte Firmware im Browser aus, mit Ton und allen Tasten</li><li>Sample-Packer: packt und vereint Samples in eine e2sSample.all</li><li>Baukasten: baut die Firmware aus Korgs Datei und macht eigene Insert-Effekte, Master-Effekte und Modulationen für die Karte</li><li>Tutorial in zehn Schritten</li></ul></div></div>
   </details>
+  </div>
 </section>
 
-<section class="band yellow" id="aufspielen">
-  <h2>Aufs Gerät</h2>
-  <p class="warn"><b>Auf eigene Gefahr.</b> Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Wasptribe lief bisher nur auf einer einzigen Electribe. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde.</p>
+<section class="win half wide" id="aufspielen">
+  <div class="tb"><img src="lib/icons/disk.png" width="16" height="16" alt=""><h2>Aufs Gerät</h2></div>
+  <div class="melde"><img src="lib/icons/warnung.png" width="32" height="32" alt="Achtung"><p class="warn"><b>Auf eigene Gefahr.</b> Eine Firmware, die nicht startet, kann das Gerät lahmlegen. Wasptribe lief bisher nur auf einer einzigen Electribe. Die Datei aus dem Baukasten ist genau die, die im Firmware-Emulator geprüft wurde.</p></div>
   <div class="stand"><div><b>STABIL</b><strong>{{STABLE}}</strong><p>Läuft auf einer echten Electribe. Nimm diese zum Aufspielen.</p></div><div><b>TEST</b><strong>{{TEST}}</strong><p>{{TESTTEXT}}</p></div></div>
   <p>Mit Version 0.3.1.6 am Gerät bestätigt: der Start mit gehaltenem EXIT und der Weg zurück zu Korgs Original.</p>
-  <ol class="how"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Im <a href="#baukasten">Baukasten</a> aus Korgs Datei die Wasptribe-Datei bauen und speichern.</li><li>Die neue <code>SYSTEM.VSB</code> in den System-Ordner der Karte legen. Welcher das ist, steht in der <a href="{{REPO}}/blob/main/docs/flashen.md">Anleitung</a>.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
+  <ol class="schritte"><li>Ganze SD-Karte sichern und Korgs originale <code>SYSTEM.VSB</code> 2.02 für den Sampler bereitlegen.</li><li>Im <a href="#baukasten">Baukasten</a> aus Korgs Datei die Wasptribe-Datei bauen und speichern.</li><li>Die neue <code>SYSTEM.VSB</code> in den System-Ordner der Karte legen. Welcher das ist, steht in der <a href="{{REPO}}/blob/main/docs/flashen.md">Anleitung</a>.</li><li>Netzteil dran, DATA UTILITY, SOFTWARE UPDATE. Nicht ausschalten, bis es fertig ist.</li></ol>
   <p>Wer lieber am Rechner baut:</p>
   <pre>npm run setup
 npm run firmware -- /pfad/SYSTEM.VSB</pre>
@@ -163,10 +191,17 @@ npm run firmware -- /pfad/SYSTEM.VSB</pre>
   <p>Hast du eine rote Electribe 2 Sampler? Dann probier Wasptribe aus und schreib, was geklappt hat. Die Liste zum Abhaken ist schon drin. Du brauchst ein Konto bei GitHub.</p>
   <div class="cta"><a class="btn go" href="{{REPO}}/issues/new?template=test.yml">Test eintragen</a><a class="btn" href="{{REPO}}/issues/new?template=fehler.yml">Fehler melden</a></div>
 </section>
-<section class="band" id="chopper">
-  <h2>WASP CHOPPER</h2>
-  <p>Meine andere Firmware, für den <b>M-VAVE FM&#8209;1</b>. Aktuell ist Version <b id="chv">0.9.3.0</b> (Beta).</p>
-  <div class="cta"><a class="btn go" href="https://polo317-wav.github.io/wasp-chopper/emulator/">WASP CHOPPER ansehen</a><a class="btn" href="https://github.com/polo317-wav/wasp-chopper">Zu WASP CHOPPER auf GitHub</a></div>
+
+<section class="win" id="ring">
+  <div class="tb"><img src="lib/icons/ring.png" width="16" height="16" alt=""><h2>WASP-Webring</h2></div>
+  <p id="chopper">Meine andere Firmware, für den <b>M-VAVE FM&#8209;1</b>. Aktuell ist Version <b id="chv">0.9.4.0</b> (Beta).</p>
+  <div class="cta"><a class="btn" href="https://polo317-wav.github.io/wasp-chopper/emulator/">&lt;&lt; Zurück</a><a class="ringer" href="https://polo317-wav.github.io/wasp-chopper/emulator/"><img src="lib/icons/wespe.png" width="72" height="36" alt="">WASP CHOPPER</a><a class="btn" href="https://polo317-wav.github.io/wasp-chopper/emulator/">Weiter &gt;&gt;</a></div>
+  <p class="nur"><a href="https://github.com/polo317-wav/wasp-chopper">Zu WASP CHOPPER auf GitHub</a></p>
 </section>
+</div></div>
 </main>
-<footer><p>Wasptribe baut auf <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">BLECHTRIBE</a>, <a href="https://github.com/bangcorrupt/hacktribe">Hacktribe</a> und <a href="https://github.com/bangcorrupt/freetribe">Freetribe</a> auf. AGPL-3.0. Der Klang im Browser ist ein Nachbau, am Gerät klingt es anders. Kein Produkt von Korg.</p></footer>
+<footer class="foot">
+  <ul class="b88"><li><a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">BLECHTRIBE<span>Kuhler Buhler</span></a></li><li><a href="https://github.com/bangcorrupt/hacktribe">Hacktribe<span>bangcorrupt</span></a></li><li><a href="https://github.com/bangcorrupt/freetribe">Freetribe<span>bangcorrupt</span></a></li></ul>
+  <p>Wasptribe baut auf <a href="https://github.com/KuhlerBuhler/kuhlers-gelumpe">BLECHTRIBE</a>, <a href="https://github.com/bangcorrupt/hacktribe">Hacktribe</a> und <a href="https://github.com/bangcorrupt/freetribe">Freetribe</a> auf. AGPL-3.0. Der Klang im Browser ist ein Nachbau, am Gerät klingt es anders. Kein Produkt von Korg. <a href="{{REPO}}">Quellcode auf GitHub</a></p>
+</footer>
+<div class="task"><button type="button" id="mopen" aria-haspopup="dialog" aria-expanded="false"><img src="lib/icons/wespe.png" width="72" height="36" alt="">Menü</button><nav aria-label="Taskleiste"><a href="#emulator"><img src="lib/icons/emu.png" width="16" height="16" alt=""><span>Emulator</span></a><a href="#packer"><img src="lib/icons/ordner.png" width="16" height="16" alt=""><span>Sample-Packer</span></a><a href="#news"><img src="lib/icons/news.png" width="16" height="16" alt=""><span>Update News</span></a><a href="#aufspielen"><img src="lib/icons/disk.png" width="16" height="16" alt=""><span>Aufs Gerät</span></a></nav><span class="uhr">{{STABLE}}</span></div>
