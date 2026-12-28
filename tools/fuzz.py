@@ -292,10 +292,18 @@ class Session:
             return
         for key, want in ((STOP, False), (PLAY, True), (STOP, False)):
             dev.m.send([0, key, 1, 0, 0]); dev.run(.05); dev.m.send([0, key, 0, 0, 0]); dev.run(.4)
+            if key == STOP:                                         # the end of WASP INFO's TEST loads the pattern again, about 2.6 s: PLAY only counts behind it, but the load has to end
+                still, left = 0, 60
+                while still < 15 and left:
+                    dev.run(.1); left -= 1
+                    still = 0 if dev.u32(dev.u32(PSEL) + 0x340) & 255 or dev.u32(dev.u32(TRANSPORT) + 0x308) else still + 1
+                if not left:
+                    self.note("TRANSPORT", "key 1: six seconds later it still plays or loads")
+                continue
             seen = set()                                            # looked at more than twice: a pattern may be on the same step again
             for _ in range(11):
                 seen.add(dev.u32(STEPNO)); dev.run(.11)
-            moved = len(seen) > 1
+            moved = len(seen) > 1 and dev.u32(dev.u32(TRANSPORT) + 0x308) == 1
             if moved != want:
                 self.note("TRANSPORT", f"key {key}: the step counter {'moves' if moved else 'stands'}")
         for row in (3, 4, 5, 6):
