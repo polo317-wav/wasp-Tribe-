@@ -1,6 +1,6 @@
 /** The guided tour: one list for the page (site/page.js) and for docs/tutorial.md. `when` gets the state now and at the start of the step. */
 export const TUTORIAL = [
-  { title: "Einschalten", here: "Wähle die ZIP oder die SYSTEM.VSB. Beim ersten Mal legt der Emulator einen Beat an.", aim: "#lcd,#need", when: s => s.ready, device: "Den Ein-Knopf hinten halten, bis der Wespenkopf kommt." },
+  { title: "Einschalten", here: "Wähle die ZIP oder die SYSTEM.VSB. Beim ersten Mal legt der Emulator einen Beat an.", aim: "#lcd,#need", when: s => s.ready, device: "Den Ein-Knopf hinten halten, bis das WASP-Graffiti kommt." },
   { title: "Starten", here: "Drück PLAY. Der Beat läuft.", aim: "#play", when: s => s.playing, device: "PLAY startet, STOP hält an. SHIFT + PLAY springt an den Anfang." },
   { title: "Einen Part anspielen", here: "Drück TRIGGER und tippe auf Pad 1. Das ist die Kick, das Pad leuchtet blau.", aim: "#m-trigger", when: s => s.trigger && s.part === 0, device: "Taste TRIGGER, dann ein Pad. Jedes der 16 Pads ist ein Part mit eigenem Klang." },
   { title: "Schritte setzen", here: "Drück SEQUENCER und tippe ein Pad an. Rot heißt: hier spielt der Part.", aim: "#m-steps", when: (s, a) => s.seq && s.steps !== a.steps, device: "Taste SEQUENCER, dann die Pads. Die Tasten 1 bis 4 wechseln den Takt." },

@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/splash.png" alt="Wespenkopf in Pixelgrafik, das Startbild von Wasptribe" width="520"></p>
+<p align="center"><img src="docs/splash.png" alt="WASP-Graffiti mit Wespenkopf in Pixelgrafik, das Startbild von Wasptribe" width="520"></p>
 
 <h1 align="center">WASPTRIBE</h1>
 
@@ -187,7 +187,7 @@ Klang:
 Am Gerät:
 
 - Neuer Reiter Wellenform: der aktuelle Part und der ganze Track
-- Gelbes Display und ein Wespenkopf als Startbild
+- Gelbes Display und das WASP-Graffiti als Startbild
 - Die Wespe tanzt im Tempo: ein Bild je Sechzehntel, je schneller der Beat, desto schneller sie. Beim Ausschalten sagt sie Tschüss
 - Eigener Kartenordner KORG/wasptribe. Beim ersten Start übernimmt Wasptribe auf Wunsch deine Samples, Patterns, Plugins und Einstellungen
 - Menü wie bei BLECHTRIBE, eigene Samples wie bei Hacktribe auf 501 bis 999

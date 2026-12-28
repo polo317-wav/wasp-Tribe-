@@ -52,8 +52,8 @@ async function film() {
 
   /* how the display is looked at, by stop: up from the table, round, where on the screen (halves of it), its width against the screen's */
   const wide = () => innerWidth > 820 && innerWidth > innerHeight;
-  const LOOK = [[[46, -22, .34, .36, .56], [58, 16, .36, 0, .6], [44, -22, .36, 0, .62], [70, 9, .36, .02, .58], [36, -26, .36, -.02, .64], [66, 0, 0, .28, .74]],
-    [[46, -20, 0, .34, 1.04], [62, 12, 0, .36, .94], [50, -16, 0, .36, .94], [72, 8, 0, .36, .92], [34, -22, 0, .36, 1], [66, 0, 0, .3, 1.7]]];
+  const LOOK = [[[46, -22, .36, .5, .46], [58, 16, .36, 0, .6], [44, -22, .36, 0, .62], [70, 9, .36, .02, .58], [36, -26, .36, -.02, .64], [66, 0, 0, .28, .74]],
+    [[46, -20, -.03, .34, .86], [62, 12, 0, .36, .94], [50, -16, 0, .36, .94], [72, 8, 0, .36, .92], [34, -22, 0, .36, 1], [66, 0, 0, .3, 1.7]]];
   const FOV = Math.tan(14 * Math.PI / 180); let W = 1, H = 1, seen = false, now = 0, born = 0, last = 0, cam = null; const finger = [64, 32, 0], aim = [64, 32, 0];
   function size() { const r = Math.min(devicePixelRatio, 2); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * r; cv.height = H * r; gl.viewport(0, 0, cv.width, cv.height); }
   /* eye on a ball round the middle of the display: right, up and back of it, then the screen */

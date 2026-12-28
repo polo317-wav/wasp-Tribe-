@@ -6,7 +6,7 @@ Zehn Schritte, im Emulator und am Gerät. Auf der [Webseite](index.html#tutorial
 
 **Im Emulator:** Wähle die ZIP oder die SYSTEM.VSB. Beim ersten Mal legt der Emulator einen Beat an.
 
-**Am Gerät:** Den Ein-Knopf hinten halten, bis der Wespenkopf kommt.
+**Am Gerät:** Den Ein-Knopf hinten halten, bis das WASP-Graffiti kommt.
 
 ## 2. Starten
 

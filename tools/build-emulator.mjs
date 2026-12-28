@@ -32,7 +32,7 @@ const script = `${plain(read("emulator/src/drumkit.mjs"))}
 ${plain(read("emulator/src/samplefile.mjs"))}
 ${read("site/decode.js")}
 const VERSION = "${VERSION}", STABLE = "${STABLE}", TESTING = ${TESTING}, STAMP = "${stamp}";
-const SPLASH = "${JSON.parse(read("firmware/splash.json")).changes[0].bytes}";
+const SPLASH = "${JSON.parse(read("firmware/logo.json")).changes[0].bytes}";
 ${tutorial}
 ${plain(read("emulator/src/demo.mjs"))}
 ${read("emulator/src/face.js")}
