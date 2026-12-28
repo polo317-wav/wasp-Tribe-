@@ -205,6 +205,9 @@ class Session:
         if dev.screen()["number"] != 1 and dev.u32(dev.u32(TRANSPORT) + 0x308) == 2 and (dev.u32(dev.u32(PSEL) + 0x340) >> 8) & 255:
             # Korg's own rule (0xC0083D60): in PAUSE with a chosen pattern still waiting no screen changes until PLAY or STOP
             self.trail.append("paused with a pattern waiting: STOP"); dev.key(STOP, .3); dev.key(EXIT, .3)
+        if dev.u32(dev.u32(TRANSPORT) + 0x308) in (10, 11, 12):                    # Korg's own sampling ("Now Sampling!"): EXIT does nothing there, STOP ends it (the same with Korg's file)
+            self.trail.append("sampling: STOP"); dev.key(STOP, 2)
+            for _ in range(4): dev.key(EXIT, .3)
         return dev.screen()["number"] == 1 and dev.u32(APPS_OPEN) == 0
 
     def page(self, row):
