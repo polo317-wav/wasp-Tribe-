@@ -30,6 +30,7 @@ const stamp = ["machine.wasm", "worker.mjs", "card.mjs"].reduce((h, f) => h.upda
 const tutorial = plain(read("emulator/src/tutorial.mjs"));
 const script = `${plain(read("emulator/src/drumkit.mjs"))}
 ${plain(read("emulator/src/samplefile.mjs"))}
+${plain(read("emulator/src/patternfile.mjs"))}
 ${read("site/decode.js")}
 const VERSION = "${VERSION}", STABLE = "${STABLE}", TESTING = ${TESTING}, STAMP = "${stamp}";
 const SPLASH = "${JSON.parse(read("firmware/logo.json")).changes[0].bytes}";

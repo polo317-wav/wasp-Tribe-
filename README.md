@@ -85,6 +85,8 @@ Vom Gerät bestätigt mit 0.3.1.6: der Start mit gedrückter EXIT-Taste und der 
 - Behoben: WASP 303 findet nach einem Blick auf einen anderen Part mit LINE wieder zu den alten Steps. EUCLID behält auf leeren Parts den gewählten KEY
 - NOTES, SLIDE und ACCENT zeigen oben den Part
 - LOG leert sich erst, wenn du das Rad nach kurzer Pause noch einmal nach links drehst
+- Neu im Sample-Packer: Patterns umstellen. Verschiebst du Samples, stellt die Seite deine Pattern-Datei auf die neuen Plätze um, auch Patterns der blauen Electribe 2
+- Der Sample-Packer nimmt jetzt auch eine ZIP
 
 <details>
 <summary><b>Frühere Versionen</b></summary>

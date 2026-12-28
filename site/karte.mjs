@@ -106,5 +106,5 @@ export function card({ $, el, built, effects }) {
     } catch (e) { say(`Das hat nicht geklappt: ${e.message}`); }
     busy(false);
   };
-  const packed = () => window.waspPacked && add("e2sSample.all", window.waspPacked); window.addEventListener("wasp-packed", packed); draw(); packed(); return { add, draw };
+  const packed = () => { if (window.waspPacked) add("e2sSample.all", window.waspPacked); if (window.waspPatterns) add(...window.waspPatterns); }; window.addEventListener("wasp-packed", packed); draw(); packed(); return { add, draw };
 }

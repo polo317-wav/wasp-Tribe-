@@ -39,23 +39,27 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
     $("psave").disabled = !list.length || bad > 0 || used > MEMORY;
   }
   async function take(files) {
-    const failed = [], notes = []; let n = 0, i = 0; files = [...files].sort((a, b) => a.name.localeCompare(b.name, "de", { numeric: true }));
+    const failed = [], notes = []; let n = 0, i = 0, own = 0; files = [...files];
+    for (const f of files.filter(f => /\.zip$/i.test(f.name))) { files.splice(files.indexOf(f), 1); say(`Packe ${f.name} aus ...`); try { files.push(...(await unpack(f)).filter(e => /\.(wav|aiff?|mp3|flac|ogg|m4a|all)$/i.test(e.name))); } catch (e) { failed.push(`${f.name}: ${e.message}`); } }
+    files = files.sort((a, b) => a.name.localeCompare(b.name, "de", { numeric: true }));
     for (const f of files) {
       say(`Lese ${++i} von ${files.length}: ${f.name}`);
       try {
-        if (/\.all$/i.test(f.name)) { const r = readSampleFile(new Uint8Array(await f.arrayBuffer())); let moved = 0; for (const s of r.list) { if (!allowed(s.slot) || list.some(o => o.slot === s.slot)) { const slot = nextSlot(new Set(list.map(o => o.slot)), +$("pfrom").value || 501); if (slot !== null) { s.slot = slot; moved++; } } list.push(s); n++; } if (moved) notes.push(`${moved} Samples aus ${f.name} auf freie Plätze gelegt.`); if (r.bad.length) failed.push(`${r.bad.length} Einträge aus ${f.name} sind kaputt`); continue; }
+        if (/\.all$/i.test(f.name)) { const r = readSampleFile(new Uint8Array(await f.arrayBuffer())); let moved = 0; for (const s of r.list) { s.was = s.slot; if (!allowed(s.slot) || list.some(o => o.slot === s.slot)) { const slot = nextSlot(new Set(list.map(o => o.slot)), +$("pfrom").value || 501); if (slot !== null) { s.slot = slot; moved++; } } list.push(s); n++; } if (moved) notes.push(`${moved} Samples aus ${f.name} auf freie Plätze gelegt.`); if (r.bad.length) failed.push(`${r.bad.length} Einträge aus ${f.name} sind kaputt`); continue; }
+        const blue = blueSound(f.name); if (blue?.own) { own++; continue; }
         const w = await decode(f), slot = nextSlot(new Set(list.map(s => s.slot)), +$("pfrom").value || 501);
         if (slot === null) { failed.push("alle Plätze sind voll"); break; }
         if ($("pmono").value === "mono" && w.channels.length > 1) w.channels = [w.channels[0].map((v, k) => (v + w.channels[1][k]) / 2)];
-        list.push({ slot, name: cleanName(f.name.replace(/\.\w+$/, "")), ...w }); n++;
+        list.push({ slot, name: cleanName(blue ? blue.name : f.name.replace(/\.\w+$/, "")), blue: blue?.number, ...w }); n++;
       } catch (e) { failed.push(`${f.name}: ${e.message}`); }
     }
+    if (own) notes.push(`${own} Oszillatoren der blauen weggelassen, die macht das Gerät selbst.`);
     draw(); say(`${n} dazugekommen.${notes.length ? " " + notes.join(" ") : ""}${failed.length ? " Nicht geklappt: " + failed.join("; ") : ""}`);
   }
   $("pfiles").onchange = async e => { await take(e.target.files); e.target.value = ""; };
   const drop = $("drop"); drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); }; drop.ondragleave = () => drop.classList.remove("over");
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer.files); };
-  $("prenum").onclick = () => { const seen = new Set(); let from = +$("pfrom").value || 501, rest = 0; for (const s of list) { const slot = nextSlot(seen, from); if (slot === null) { rest++; continue; } s.slot = slot; seen.add(slot); from = slot; } draw(); say(rest ? `${rest} Samples passen nicht mehr.` : "Neu nummeriert. Alte Patterns zeigen jetzt vielleicht auf andere Samples."); };
+  $("prenum").onclick = () => { const seen = new Set(); let from = +$("pfrom").value || 501, rest = 0; for (const s of list) { const slot = nextSlot(seen, from); if (slot === null) { rest++; continue; } s.slot = slot; seen.add(slot); from = slot; } draw(); say(rest ? `${rest} Samples passen nicht mehr.` : "Neu nummeriert. Alte Patterns stellst du unten auf die neuen Plätze um."); };
   $("pclear").onclick = () => { list = []; draw(); say(""); };
   $("pemu").onclick = async () => { try { say("Lege die Karte ein ..."); await wasp.samples(buildSampleFile(list)); say(wasp.state.on ? "Im Emulator: Die Karte liegt drin, er startet neu. Deine Samples stehen am Rad SAMPLE/OSC ab 501." : "Die Karte liegt drin. Schalte den Emulator ein, deine Samples stehen am Rad SAMPLE/OSC ab 501."); } catch (e) { say(e.message); } };
   $("psave").onclick = async () => {
@@ -64,6 +68,17 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
       const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = "e2sSample.all"; a.click(); window.waspPacked = data; dispatchEvent(new Event("wasp-packed")); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
       say(done);
     } catch (e) { say(`Nicht gespeichert: ${e.message ?? e}`); }
+  };
+  const told = t => { $("tmsg").textContent = t; };
+  $("tfile").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try {
+      if (list.some(wrong)) throw new Error("Im Packer liegt ein Sample auf einem Platz, der nicht geht oder doppelt ist");
+      const r = movePatterns(new Uint8Array(await f.arrayBuffer()), list, { korg: $("tfrom").value === "korg", fileName: f.name }), data = new Blob([r.bytes], { type: "application/octet-stream" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = r.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); window.waspPatterns = [r.name, data]; dispatchEvent(new Event("wasp-packed"));
+      const names = r.missing.slice(0, 5).map(n => r.blue ? `${n} ${BLUE[n - 1] ?? ""}`.trim() : n).join(", ") + (r.missing.length > 5 ? " ..." : "");
+      told([`${r.count} Patterns gespeichert, ${r.moved} Parts umgestellt.`, r.near ? `${r.near} Parts nutzen X oder VPM der blauen: Sie bekommen den ähnlichsten Klang von Hacktribe.` : "", r.missing.length ? `Diese Klänge liegen nicht im Packer und bleiben stumm: ${names}` : ""].filter(Boolean).join(" "));
+    } catch (e) { told(`Nicht umgestellt: ${e.message ?? e}`); }
   };
   draw(); }
 

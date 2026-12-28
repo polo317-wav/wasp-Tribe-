@@ -264,7 +264,7 @@ nav #play.go{background:var(--y);color:#000}
   <h2>Sample-Packer</h2>
   <p class="lead">Zieh deine Samples rein, vergib Plätze und Namen, speicher die <code>e2sSample.all</code> für die Karte. Alles passiert in deinem Browser, nichts wird hochgeladen.</p>
   <div class="pack">
-    <label class="drop" id="drop"><strong>Samples hierher ziehen oder antippen</strong><span>WAV, MP3, FLAC, OGG, M4A, auch viele auf einmal. Auch mehrere e2sSample.all auf einmal, zum Beispiel deine und die mit den Samples der blauen Electribe: Doppelte Plätze löst der Packer selbst.</span><input id="pfiles" type="file" multiple accept="audio/*,.wav,.all" aria-label="Samples oder e2sSample.all wählen"></label>
+    <label class="drop" id="drop"><strong>Samples hierher ziehen oder antippen</strong><span>WAV, MP3, FLAC, OGG, M4A oder eine ZIP, auch viele auf einmal. Auch mehrere e2sSample.all auf einmal, zum Beispiel deine und die mit den Samples der blauen Electribe: Doppelte Plätze löst der Packer selbst.</span><input id="pfiles" type="file" multiple accept="audio/*,.wav,.all,.zip" aria-label="Samples, ZIP oder e2sSample.all wählen"></label>
     <div class="opts">
       <label>Neue Samples ab Platz<input id="pfrom" type="number" min="501" max="999" value="501" inputmode="numeric"></label>
       <label>Kanäle<select id="pmono"><option value="keep">so lassen</option><option value="mono">in Mono wandeln, halber Platz</option></select></label>
@@ -273,6 +273,13 @@ nav #play.go{background:var(--y);color:#000}
     <ul id="plist"></ul>
     <div class="cta"><button class="btn go" id="psave" disabled>e2sSample.all speichern</button><button class="btn" id="prenum" disabled>Neu nummerieren</button><button class="btn" id="pemu" disabled>In den Emulator</button><button class="btn" id="pclear" disabled>Liste leeren</button></div>
     <p class="note" id="pmsg" role="status"></p>
+  </div>
+  <div class="pack" id="umstellen">
+    <h3>Patterns auf die Plätze umstellen</h3>
+    <p>Liegen die Samples jetzt auf anderen Plätzen, spielen alte Patterns falsche Klänge. Leg oben die passenden Samples rein und such die Plätze aus. Dann wähl hier deine Pattern-Datei: Die Seite stellt jeden Part auf den neuen Platz seines Samples. Deine Datei bleibt, wie sie ist, du bekommst eine neue.</p>
+    <div class="opts"><label>Die Patterns kommen von<select id="tfrom"><option value="hack">Hacktribe, BLECHTRIBE oder Wasptribe</option><option value="korg">Korgs Original, rot oder blau</option></select></label></div>
+    <div class="cta"><label class="btn go pick">Pattern-Datei wählen<input id="tfile" type="file" aria-label="Pattern-Datei der Electribe 2 wählen"></label></div>
+    <p class="note" id="tmsg" role="status"></p>
   </div>
 </section>
 
@@ -356,7 +363,7 @@ nav #play.go{background:var(--y);color:#000}
 <section class="band" id="news">
   <h2>Update News</h2>
   <div class="new"><div><b>0.3.2.0</b><span>Testversion, 28. Dezember 2026. Stabil bleibt 0.3.0.9.</span></div>
-  <div class="groups"><h3>Am Gerät</h3><ul><li>Neue Bedienung auf allen WASP-Seiten: Das Hauptrad wählt das Feld. MENU nimmt es, dann ändert das Rad seinen Wert, und MENU noch einmal lässt es los. Die Pfeiltasten EDIT ‹ und › wechseln die Seite, TAP blättert weiterhin auch</li><li>In der Liste WASP im Menü läuft das Hauptrad durch die Zeilen, EDIT ‹ und › springen fünf Zeilen weiter</li><li>Behoben: Das Gerät konnte stehen bleiben, wenn du im Menü WASP eine Einstellung geändert und sofort mit SHIFT und einem Pad auf eine andere Seite gewechselt hast, während eine WASP-Seite gerade auf die Karte schrieb</li><li>Behoben: Hast du PATTERN CONFIRM ausgeschaltet, lud das Hauptrad im Stopp manchmal kein Pattern mehr, und PLAY tat nichts</li><li>Behoben: Zurück mit TAP und Hauptrad schrieb nach einem Wechsel von Part oder Pattern manchmal in den falschen Part oder das falsche Pattern. Jetzt vergisst die Seite den letzten Griff beim Wechsel</li><li>Behoben: Auf NOTES, SLIDE und ACCENT nimmt Zurück jetzt den letzten Druck auf ein Pad zurück, auch bei Akkorden. Vorher verschwand stattdessen eine ältere Änderung, zum Beispiel die ganze Line</li><li>Behoben: PLAY tat nichts mehr, wenn du bei STOP das Pattern gewechselt, sofort einen Regler bewegt und gleich weitergedreht hast</li><li>Behoben: SHIFT + PLAY machte das laufende Pattern stumm, wenn du mit dem Rad schon ein anderes gewählt, aber noch nicht bestätigt hattest. Jetzt springt es wie bei Korg sofort dorthin</li><li>Behoben: WASP INFO führte ab dem zweiten Mal nicht mehr zu EXPORT ALL PATTERN, sondern zu anderen Funktionen der Liste</li><li>Behoben: EXPORT ALL EFFECTS speicherte bei eingeschalteter WASP KICK deren Modulation auf die Karte. Hast du das vorher gemacht, lösch die Datei KORG/wasptribe/Presets/e2sFx.all von der Karte. Eigene Effekte darin sind dann auch weg</li><li>Behoben: WASP KICK gibt dem Part seine eigene Modulation jetzt auch nach TAP + STOP oder einem Abbruch zurück. Beim Wiedereinschalten kommt die Kick, wie sie war</li><li>Behoben: EXIT direkt nach einem Dreh an LINE ließ eine halbe Line stehen. Sie wird jetzt fertig geschrieben</li><li>Behoben: TAP + STOP geht jetzt auch bei offenem Menü</li><li>Behoben: Der Dauertest schaltete WASP-Seiten ab, wenn du WASP INFO dabei geöffnet hast</li><li>Behoben: WASP 303 findet nach einem Blick auf einen anderen Part mit LINE wieder zu den alten Steps. EUCLID behält auf leeren Parts den gewählten KEY</li><li>NOTES, SLIDE und ACCENT zeigen oben den Part</li><li>LOG leert sich erst, wenn du das Rad nach kurzer Pause noch einmal nach links drehst</li></ul></div></div>
+  <div class="groups"><h3>Am Gerät</h3><ul><li>Neue Bedienung auf allen WASP-Seiten: Das Hauptrad wählt das Feld. MENU nimmt es, dann ändert das Rad seinen Wert, und MENU noch einmal lässt es los. Die Pfeiltasten EDIT ‹ und › wechseln die Seite, TAP blättert weiterhin auch</li><li>In der Liste WASP im Menü läuft das Hauptrad durch die Zeilen, EDIT ‹ und › springen fünf Zeilen weiter</li><li>Behoben: Das Gerät konnte stehen bleiben, wenn du im Menü WASP eine Einstellung geändert und sofort mit SHIFT und einem Pad auf eine andere Seite gewechselt hast, während eine WASP-Seite gerade auf die Karte schrieb</li><li>Behoben: Hast du PATTERN CONFIRM ausgeschaltet, lud das Hauptrad im Stopp manchmal kein Pattern mehr, und PLAY tat nichts</li><li>Behoben: Zurück mit TAP und Hauptrad schrieb nach einem Wechsel von Part oder Pattern manchmal in den falschen Part oder das falsche Pattern. Jetzt vergisst die Seite den letzten Griff beim Wechsel</li><li>Behoben: Auf NOTES, SLIDE und ACCENT nimmt Zurück jetzt den letzten Druck auf ein Pad zurück, auch bei Akkorden. Vorher verschwand stattdessen eine ältere Änderung, zum Beispiel die ganze Line</li><li>Behoben: PLAY tat nichts mehr, wenn du bei STOP das Pattern gewechselt, sofort einen Regler bewegt und gleich weitergedreht hast</li><li>Behoben: SHIFT + PLAY machte das laufende Pattern stumm, wenn du mit dem Rad schon ein anderes gewählt, aber noch nicht bestätigt hattest. Jetzt springt es wie bei Korg sofort dorthin</li><li>Behoben: WASP INFO führte ab dem zweiten Mal nicht mehr zu EXPORT ALL PATTERN, sondern zu anderen Funktionen der Liste</li><li>Behoben: EXPORT ALL EFFECTS speicherte bei eingeschalteter WASP KICK deren Modulation auf die Karte. Hast du das vorher gemacht, lösch die Datei KORG/wasptribe/Presets/e2sFx.all von der Karte. Eigene Effekte darin sind dann auch weg</li><li>Behoben: WASP KICK gibt dem Part seine eigene Modulation jetzt auch nach TAP + STOP oder einem Abbruch zurück. Beim Wiedereinschalten kommt die Kick, wie sie war</li><li>Behoben: EXIT direkt nach einem Dreh an LINE ließ eine halbe Line stehen. Sie wird jetzt fertig geschrieben</li><li>Behoben: TAP + STOP geht jetzt auch bei offenem Menü</li><li>Behoben: Der Dauertest schaltete WASP-Seiten ab, wenn du WASP INFO dabei geöffnet hast</li><li>Behoben: WASP 303 findet nach einem Blick auf einen anderen Part mit LINE wieder zu den alten Steps. EUCLID behält auf leeren Parts den gewählten KEY</li><li>NOTES, SLIDE und ACCENT zeigen oben den Part</li><li>LOG leert sich erst, wenn du das Rad nach kurzer Pause noch einmal nach links drehst</li></ul><h3>Auf der Webseite</h3><ul><li>Neu im Sample-Packer: Patterns umstellen. Verschiebst du Samples, stellt die Seite deine Pattern-Datei auf die neuen Plätze um, auch Patterns der blauen Electribe 2</li><li>Der Sample-Packer nimmt jetzt auch eine ZIP</li></ul></div></div>
   <details class="older"><summary>Frühere Versionen</summary>
   <div class="new"><div><b>0.3.1.8</b><span>Testversion, 26. Dezember 2026.</span></div>
   <div class="groups"><h3>Am Gerät</h3><ul><li>Neue Seite WASP INFO im Menü. TIME zeigt für jede WASP-Seite die höchste Rechenzeit, ausgelassene Bilder und Abbrüche. Ab 5 Millisekunden wird es eng</li><li>PAGES schaltet WASP 303, EUCLID und WASP KICK einzeln ab. TAP halten und STOP drücken schaltet überall alle drei aus, noch einmal wieder ein</li><li>LOG merkt sich die letzten vier Abbrüche mit Seite, Fehler und Zeile, auch nach dem Ausschalten</li><li>TEST lässt die Electribe eine Stunde allein durch alle WASP-Seiten drehen. Vorher WRITE drücken und leise drehen, STOP beendet ihn</li><li>TAP gedrückt halten zeigt auf WASP 303, WASP KICK und EUCLID eine Hilfe. Drehst du dabei am Hauptrad, ist die letzte Änderung zurückgenommen</li><li>Testversionen sagen beim Laden, dass sie Testversionen sind</li><li>Von eigenen Karten-Plugins mit Bildschirm passen jetzt 8 statt 9 ins Menü</li></ul></div></div>
@@ -561,6 +568,79 @@ function buildSampleFile(samples) {
   ascii(out, 0, "e2s sample all\x1a");
   let at = HEADER;
   for (const [slot, bytes] of parts) { v.setUint32(16 + 4 * (slot - 1), at, true); out.set(bytes, at); at += bytes.length; }
+  return out;
+}
+
+/**
+ * Pattern files moved onto the slots of the sample packer. A part names its oscillator or sample by its number (16 bit, counted from 0); on the
+ * blue Electribe 2, on Korg's red one and with Hacktribe the same number is another sound. Everything else in a pattern counts the same in all
+ * three (filters, modulation, insert effects; measured in the firmware 2.02), so only these two bytes of a part change, and the file's mark.
+ */
+const HEAD = 0x10100, HEAD_ONE = 0x100, SIZE = 0x4000, PARTS = 16, PART = 0x800, NEXT = 0x330, OSC = 8;
+/** The blue one's oscillators in its order, as its display names them. */
+const BLUE = "SubBeef|Lazy|Echoes|Lay|Hardstyle|Hardcore|Southpaw|8BitGrime|Noiz|HiKnock|LoKnock|Tronica|HiClicky|LoClicky|Subsonic|Threed|Lololow|Risky|ShortBoom|AttackEight|PureEight|UltraEight|SnipEight|ShortNine|PureNine|BoostNine|Harder|BitBreak|Finger|Filthy|Visual|Breaker|Urban|Roomy|Studio|Twinkling|Hippy|Ringy|Womp|Hip|Jungle|EastCoast|Jazz|Rock|Warm|Breaks|80'sR&B1|80'sR&B2|80'sR&B3|DDD1|DoncaMatic|BeatVox1|BeatVox2|BeatVox3|Reverse1|Reverse2|Aftertaste|Sharp|Toofer|Clpsnr|Bosh|Wide|BreaksLofi|Beach|Hefty|Goodie|Steady|Tech|Lay|LoNine|HiNine|CompNine|PureEight|BodyEight|TrapEight|Shortate|LeanSnare|Seventy|DDD1|Nuxx|Oldie|Bigger|80'sR&B1|80'sR&B2|Jazz1|Jazz2|Snappy|Ambee|Verdy|Tubeverb|Open1|Open2|Oldskool|Hoppy|Ringy|OldBreaks|Piccolo|Jungla|EastCoast|D'n'B|Ambig|Juggler|DoncaMatic|Whip|Arcade|RimVox|Parched|Rimmy|AmbiRim|SnareVox|Waffle|Blast|Reverse1|Reverse2|PureEight|AmbEight|DirtySouth|PureNine|Mixed|Trap|Small|Clapper|Doubler|EastCoast|Liteclap|DDD1|Crispy|B.Boy|Crumbles|FingerSnap|NineClose1|NineOpen1|NineClose2|NineOpen2|EightClose1|EightOpen1|EightOpen2|CompClose|CompOpen|EastClose|EastOpen|DDD1Close|DDD1Open|WarmClose|WarmOpen|ZeeClose|ZeeOpen|RoomyClose|RoomyOpen|RockClose|RockOpen|JazzClose|JazzOpen|HoppyClose|HoppyOpen|PhaseClose|PhaseOpen|NuHopClose|NuHopOpen|RightClose|RightOpen|NoizClose|NoizOpen|GranClose|GranOpen|Ambi|Crackle|Hippy|Pump|Voice1|Voice2|Reverse|NineCym|HiCymbal|DoncaMatic|EastCoast|Rock|Synth|WhiteNoiz|RevCrash|NineRide|JazzRide1|JazzRide2|RockRide|ZeeRide|RevRide|Real Hi|Real MidHi|Real MidLo|Real Lo|Driven|Zee Hi|Zee Lo|OldSkool|Crunchy|E.Tom|Synth Hi1|Synth Mid1|Synth Lo1|Synth Hi2|Synth Lo2|TomEight|Conga1|Conga2|Conga3|Conga4|Conga5|Bongo1|Bongo2|Bongo3|Bongo4|Bongo5|Bongo6|Djembe1|Djembe2|Djembe3|Djembe4|Darbuka1|Darbuka2|Darbuka3|Darbuka4|Timbales Hi|Timbales Lo|CowBell1|CowBell2|CowBell3|Tambourine1|Tambourine2|Clave|Guiro|Cabasa|Shaker|WaveDrum1|WaveDrum2|WaveDrum3|WaveDrum4|WaveDrum5|WaveDrum6|WaveDrum7|WaveDrum8|ShakerHit|RimPerc|Wavestation|RimNine|RimEight|SynthShake|CowbellEight|DoncaCongaS|DoncaCongaL|DoncaMaracas|DoncaClaves|DoncaW.block|Synthclave|ClickRoll|GlitchDmg|MouthPop|Droplet|Rave|Whoo|Ohooo|ComOn|Nahh|Ahaa..|Haa|Baaa|Grun|Ahaaw|Paa|Hey|Doh|GlitchEey|BotVox1|BotVox2|NoizyVox|Noiser|Botox|ShockSonar|Quark|ebPerc|Needle|SqueakyBum|SynSiren|Bubble|Burp|Lux|Squirt|Degraded|Flyby|SonicDrop|LoZap|SubBang|Stabium|Futurize|LilChord|Ploinky|Strippa|BigChords|StarBurst|WishWash|BangPop|RegulatePop|TigerPad|LofiSynth|BlastBass|BenderBass|RockHit1|RockHit2|FormantBass|SynGrowl|BrassHit1|BrassHit2|StringsHit1|StringsHit2|BadOrch|CarmOrch|Sho2DOrch|V2Orch|Suspended|Jazz|Jazzy|Hop|OldBrass|Record|Rave|Oldie|SAW|BOOST-SAW|PULSE|TRIANGLE|SINE|DUAL-SAW|DUAL-SQU|DUAL-TRI|DUAL-SINE|OCT-SAW|OCT-SQU|OCT-TRI|OCT-SINE|UNI-SAW|UNI-SQU|UNI-TRI|UNI-SINE|SYNC-SAW|SYNC-SQU|SYNC-TRI|SYNC-SINE|CHIP-TRI 1|CHIP-TRI 2|CHIP-PULSE|CHIP-NOISE|RING-SAW|RING-SQU|RING-TRI|RING-SINE|X-SAW 1|X-SAW 2|X-SQUARE 1|X-SQUARE 2|X-TRI 1|X-TRI 2|X-SINE 1|X-SINE 2|VPM-SAW|VPM-SQUARE|VPM-TRI|VPM-SINE 1|VPM-SINE 2|VPM-SINE 3|VPM-SINE 4|SYN-SINE 1|SYN-SINE 2|SYN-SINE 3|SYN-SINE 4|SYN-SINE 5|SYN-SINE 6|SYN-SINE 7|HPF NOISE|LPF NOISE|LOFI NOISE|RES NOISE|M1 Piano|E.P.Roads|E.P.Wurly|Clav|M1 Organ|Brass Ens.|Tenor Sax|Alto Sax|Strings Ens.|Strings Pizz|Vox Pop Ah|Vox Pad|Vox Helium|A.Bass|E.Bass Finger|E.Bass Pick|E.Bass Slap|E.Bass Dist.|A.Guitar|E.Guitar1|E.Guitar2|Kalimba|Metal Bell|GamelanWave|Bell1|Bell2|Bell3|Bell4|Audio In".split("|");
+/** Those the chip makes itself, and where Hacktribe has them. X and VPM have other knobs there: the closest one. */
+const BLUE_OWN = {326:1,328:2,329:3,330:4,331:19,332:20,333:21,334:22,335:23,336:24,337:25,338:26,339:5,340:6,341:7,342:8,343:9,344:10,345:11,346:12,347:27,348:28,349:29,350:30,351:31,352:32,353:33,354:34,355:48,356:45,357:70,358:75,359:97,360:102,361:139,362:129,363:143,364:177,365:210,366:242,367:244,368:247,369:246,377:13,378:14,379:15,380:16,409:17};
+const NEAR = new Set([...Array(8).keys()].map(i => 355 + i).concat([363, 364, 365, 366, 367, 368, 369]));
+
+/** The blue one's number in the name of a WAV, "12 Tronica Kick.wav": { number, name, own } or null. */
+function blueSound(file) {
+  const m = /^(\d{1,3})[ _.-]+(.+)\.\w+$/.exec(file), name = m && BLUE[m[1] - 1], plain = t => t.toLowerCase().replace(/[^a-z0-9]/g, "");
+  return name && plain(m[2]).startsWith(plain(name)) ? { number: +m[1], name, own: +m[1] in BLUE_OWN } : null;
+}
+
+function readPatternFile(input) {
+  const bytes = Uint8Array.from(input), text = (at, n) => String.fromCharCode(...bytes.subarray(at, at + n)), kind = text(16, 9), one = bytes.length === HEAD_ONE + SIZE, from = one ? HEAD_ONE : HEAD;
+  if (text(0, 4) !== "KORG" || !["electribe", "e2sampler"].includes(kind) || bytes.length <= from || (bytes.length - from) % SIZE) throw new Error("Das ist keine Pattern-Datei der Electribe 2");
+  const starts = []; for (let at = from; at < bytes.length; at += SIZE) { if (text(at, 4) !== "PTST" || text(at + 15356, 4) !== "PTED") throw new Error(`Pattern ${starts.length + 1} in der Datei ist kaputt`); starts.push(at); }
+  return { bytes, starts, one, blue: kind === "electribe" };
+}
+
+/**
+ * The file with every part on the slot its sound has in the packer. samples: [{ slot, name, was, blue }], was: the slot in the e2sSample.all it
+ * came from, blue: its number on the blue one. korg: a red file is from Korg's own firmware, whose samples begin at 19.
+ * Returns { bytes, name, count, moved, near, missing: [number on the old device, ...] }.
+ */
+function movePatterns(input, samples, { korg = false, fileName = "" } = {}) {
+  const file = readPatternFile(input), v = new DataView(file.bytes.buffer), to = new Map(), missing = new Map(), sorted = [...samples].sort((a, b) => (a.was ?? a.slot) - (b.was ?? b.slot));
+  let moved = 0, near = 0;
+  if (file.blue) {
+    const seen = new Map();                                    // some names are there twice: the first belongs to the first
+    BLUE.forEach((name, i) => {
+      if (BLUE_OWN[i + 1]) { to.set(i + 1, BLUE_OWN[i + 1]); return; }
+      const short = name.slice(0, 15).trim(), nth = seen.get(short) ?? 0; seen.set(short, nth + 1);
+      const hit = sorted.find(s => s.blue === i + 1) ?? sorted.filter(s => !s.blue && s.was && s.name === short)[nth];
+      if (hit) to.set(i + 1, hit.slot);
+    });
+  } else for (const s of sorted) if (s.was && !to.has(s.was) && (korg || s.was > 500)) to.set(s.was, s.slot);
+  for (const start of file.starts) for (let p = 0; p < PARTS; p++) {
+    const at = start + PART + p * NEXT + OSC, old = v.getUint16(at, true) + 1; let slot = to.get(old);
+    if (!slot) {
+      if (file.blue || (korg && old > 18 && old < 422) || old > 500) missing.set(old, (missing.get(old) ?? 0) + 1);
+      if (!file.blue && !(korg && old > 18 && old < 422)) continue;
+      slot = 500 + old;                                        // an empty place of the own samples, not some other sound
+    }
+    if (file.blue && NEAR.has(old)) near++;
+    if (slot !== old) { v.setUint16(at, slot - 1, true); moved++; }
+  }
+  if (file.blue) [..."e2sampler"].forEach((c, i) => { file.bytes[16 + i] = c.charCodeAt(0); });
+  const name = file.one ? fileName.replace(/\.e2s?pat$/i, "") + ".e2spat" : "electribe_sampler_allpattern.e2sallpat";
+  return { bytes: file.bytes, name, blue: file.blue, count: file.starts.length, moved, near, missing: [...missing.keys()].sort((a, b) => a - b) };
+}
+
+/** Every file in a ZIP (a sample pack), as File objects. */
+async function unpack(file) {
+  const b = new Uint8Array(await file.arrayBuffer()), v = new DataView(b.buffer), out = []; let end = b.length - 22;
+  while (end >= 0 && v.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < 0) throw new Error("Die ZIP ist kaputt");
+  for (let n = v.getUint16(end + 10, true), at = v.getUint32(end + 16, true); n > 0; n--) {
+    const how = v.getUint16(at + 10, true), size = v.getUint32(at + 20, true), long = v.getUint16(at + 28, true), local = v.getUint32(at + 42, true), path = new TextDecoder().decode(b.subarray(at + 46, at + 46 + long)), name = path.split("/").pop();
+    at += 46 + long + v.getUint16(at + 30, true) + v.getUint16(at + 32, true);
+    if (!name || name.startsWith(".") || path.startsWith("__MACOSX")) continue;
+    const from = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true), data = b.subarray(from, from + size);
+    if (how !== 0 && how !== 8) throw new Error("Die ZIP ist mit einem Verfahren gepackt, das der Browser nicht kennt");
+    out.push(new File([how ? await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer() : data], name));
+  }
   return out;
 }
 
@@ -813,23 +893,27 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
     $("psave").disabled = !list.length || bad > 0 || used > MEMORY;
   }
   async function take(files) {
-    const failed = [], notes = []; let n = 0, i = 0; files = [...files].sort((a, b) => a.name.localeCompare(b.name, "de", { numeric: true }));
+    const failed = [], notes = []; let n = 0, i = 0, own = 0; files = [...files];
+    for (const f of files.filter(f => /\.zip$/i.test(f.name))) { files.splice(files.indexOf(f), 1); say(`Packe ${f.name} aus ...`); try { files.push(...(await unpack(f)).filter(e => /\.(wav|aiff?|mp3|flac|ogg|m4a|all)$/i.test(e.name))); } catch (e) { failed.push(`${f.name}: ${e.message}`); } }
+    files = files.sort((a, b) => a.name.localeCompare(b.name, "de", { numeric: true }));
     for (const f of files) {
       say(`Lese ${++i} von ${files.length}: ${f.name}`);
       try {
-        if (/\.all$/i.test(f.name)) { const r = readSampleFile(new Uint8Array(await f.arrayBuffer())); let moved = 0; for (const s of r.list) { if (!allowed(s.slot) || list.some(o => o.slot === s.slot)) { const slot = nextSlot(new Set(list.map(o => o.slot)), +$("pfrom").value || 501); if (slot !== null) { s.slot = slot; moved++; } } list.push(s); n++; } if (moved) notes.push(`${moved} Samples aus ${f.name} auf freie Plätze gelegt.`); if (r.bad.length) failed.push(`${r.bad.length} Einträge aus ${f.name} sind kaputt`); continue; }
+        if (/\.all$/i.test(f.name)) { const r = readSampleFile(new Uint8Array(await f.arrayBuffer())); let moved = 0; for (const s of r.list) { s.was = s.slot; if (!allowed(s.slot) || list.some(o => o.slot === s.slot)) { const slot = nextSlot(new Set(list.map(o => o.slot)), +$("pfrom").value || 501); if (slot !== null) { s.slot = slot; moved++; } } list.push(s); n++; } if (moved) notes.push(`${moved} Samples aus ${f.name} auf freie Plätze gelegt.`); if (r.bad.length) failed.push(`${r.bad.length} Einträge aus ${f.name} sind kaputt`); continue; }
+        const blue = blueSound(f.name); if (blue?.own) { own++; continue; }
         const w = await decode(f), slot = nextSlot(new Set(list.map(s => s.slot)), +$("pfrom").value || 501);
         if (slot === null) { failed.push("alle Plätze sind voll"); break; }
         if ($("pmono").value === "mono" && w.channels.length > 1) w.channels = [w.channels[0].map((v, k) => (v + w.channels[1][k]) / 2)];
-        list.push({ slot, name: cleanName(f.name.replace(/\.\w+$/, "")), ...w }); n++;
+        list.push({ slot, name: cleanName(blue ? blue.name : f.name.replace(/\.\w+$/, "")), blue: blue?.number, ...w }); n++;
       } catch (e) { failed.push(`${f.name}: ${e.message}`); }
     }
+    if (own) notes.push(`${own} Oszillatoren der blauen weggelassen, die macht das Gerät selbst.`);
     draw(); say(`${n} dazugekommen.${notes.length ? " " + notes.join(" ") : ""}${failed.length ? " Nicht geklappt: " + failed.join("; ") : ""}`);
   }
   $("pfiles").onchange = async e => { await take(e.target.files); e.target.value = ""; };
   const drop = $("drop"); drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); }; drop.ondragleave = () => drop.classList.remove("over");
   drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer.files); };
-  $("prenum").onclick = () => { const seen = new Set(); let from = +$("pfrom").value || 501, rest = 0; for (const s of list) { const slot = nextSlot(seen, from); if (slot === null) { rest++; continue; } s.slot = slot; seen.add(slot); from = slot; } draw(); say(rest ? `${rest} Samples passen nicht mehr.` : "Neu nummeriert. Alte Patterns zeigen jetzt vielleicht auf andere Samples."); };
+  $("prenum").onclick = () => { const seen = new Set(); let from = +$("pfrom").value || 501, rest = 0; for (const s of list) { const slot = nextSlot(seen, from); if (slot === null) { rest++; continue; } s.slot = slot; seen.add(slot); from = slot; } draw(); say(rest ? `${rest} Samples passen nicht mehr.` : "Neu nummeriert. Alte Patterns stellst du unten auf die neuen Plätze um."); };
   $("pclear").onclick = () => { list = []; draw(); say(""); };
   $("pemu").onclick = async () => { try { say("Lege die Karte ein ..."); await wasp.samples(buildSampleFile(list)); say(wasp.state.on ? "Im Emulator: Die Karte liegt drin, er startet neu. Deine Samples stehen am Rad SAMPLE/OSC ab 501." : "Die Karte liegt drin. Schalte den Emulator ein, deine Samples stehen am Rad SAMPLE/OSC ab 501."); } catch (e) { say(e.message); } };
   $("psave").onclick = async () => {
@@ -838,6 +922,17 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
       const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = "e2sSample.all"; a.click(); window.waspPacked = data; dispatchEvent(new Event("wasp-packed")); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
       say(done);
     } catch (e) { say(`Nicht gespeichert: ${e.message ?? e}`); }
+  };
+  const told = t => { $("tmsg").textContent = t; };
+  $("tfile").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try {
+      if (list.some(wrong)) throw new Error("Im Packer liegt ein Sample auf einem Platz, der nicht geht oder doppelt ist");
+      const r = movePatterns(new Uint8Array(await f.arrayBuffer()), list, { korg: $("tfrom").value === "korg", fileName: f.name }), data = new Blob([r.bytes], { type: "application/octet-stream" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = r.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); window.waspPatterns = [r.name, data]; dispatchEvent(new Event("wasp-packed"));
+      const names = r.missing.slice(0, 5).map(n => r.blue ? `${n} ${BLUE[n - 1] ?? ""}`.trim() : n).join(", ") + (r.missing.length > 5 ? " ..." : "");
+      told([`${r.count} Patterns gespeichert, ${r.moved} Parts umgestellt.`, r.near ? `${r.near} Parts nutzen X oder VPM der blauen: Sie bekommen den ähnlichsten Klang von Hacktribe.` : "", r.missing.length ? `Diese Klänge liegen nicht im Packer und bleiben stumm: ${names}` : ""].filter(Boolean).join(" "));
+    } catch (e) { told(`Nicht umgestellt: ${e.message ?? e}`); }
   };
   draw(); }
 
@@ -1114,13 +1209,18 @@ const TEXTS = {
   // packer
   "Zieh deine Samples rein, vergib Plätze und Namen, speicher die": "Drop in your samples, give them slots and names, and save", "für die Karte. Alles passiert in deinem Browser, nichts wird hochgeladen.": "for the card. Everything happens in your browser, nothing is uploaded.",
   "Samples hierher ziehen oder antippen": "Drop samples here or tap",
-  "WAV, MP3, FLAC, OGG, M4A, auch viele auf einmal. Auch mehrere e2sSample.all auf einmal, zum Beispiel deine und die mit den Samples der blauen Electribe: Doppelte Plätze löst der Packer selbst.": "WAV, MP3, FLAC, OGG, M4A, many at once if you like. Several e2sSample.all files work too, for example yours and the one with the blue Electribe's samples: the packer sorts out double slots.",
-  "Samples oder e2sSample.all wählen": "Choose samples or e2sSample.all", "Neue Samples ab Platz": "New samples from slot", "Kanäle": "Channels", "so lassen": "leave as they are", "in Mono wandeln, halber Platz": "convert to mono, half the space",
+  "WAV, MP3, FLAC, OGG, M4A oder eine ZIP, auch viele auf einmal. Auch mehrere e2sSample.all auf einmal, zum Beispiel deine und die mit den Samples der blauen Electribe: Doppelte Plätze löst der Packer selbst.": "WAV, MP3, FLAC, OGG, M4A or a ZIP, many at once if you like. Several e2sSample.all files work too, for example yours and the one with the blue Electribe's samples: the packer sorts out double slots.",
+  "Samples, ZIP oder e2sSample.all wählen": "Choose samples, a ZIP or e2sSample.all", "Neue Samples ab Platz": "New samples from slot", "Kanäle": "Channels", "so lassen": "leave as they are", "in Mono wandeln, halber Platz": "convert to mono, half the space",
   "e2sSample.all speichern": "Save e2sSample.all", "Neu nummerieren": "Renumber", "In den Emulator": "Send to emulator", "Liste leeren": "Clear list", "Hören": "Listen", "Weg": "Remove",
   "Lege die Karte ein ...": "Inserting the card ...", "Im Emulator: Die Karte liegt drin, er startet neu. Deine Samples stehen am Rad SAMPLE/OSC ab 501.": "The card is in the emulator, which now restarts. Your samples are on the SAMPLE/OSC dial from 501.",
   "Die Karte liegt drin. Schalte den Emulator ein, deine Samples stehen am Rad SAMPLE/OSC ab 501.": "The card is in. Switch the emulator on, your samples are on the SAMPLE/OSC dial from 501.",
   "Gespeichert. Datei nach KORG/wasptribe/Sample/ auf die Karte legen, die alte vorher sichern, neu einschalten.": "Saved. Put the file into KORG/wasptribe/Sample/ on the card, back up the old one first, then switch on again.",
-  "alle Plätze sind voll": "all slots are full", "Neu nummeriert. Alte Patterns zeigen jetzt vielleicht auf andere Samples.": "Renumbered. Old patterns may now point to other samples.",
+  "alle Plätze sind voll": "all slots are full", "Neu nummeriert. Alte Patterns stellst du unten auf die neuen Plätze um.": "Renumbered. Further down you can move old patterns to the new slots.",
+  "Patterns auf die Plätze umstellen": "Move patterns to the slots", "Die Patterns kommen von": "The patterns come from", "Hacktribe, BLECHTRIBE oder Wasptribe": "Hacktribe, BLECHTRIBE or Wasptribe", "Korgs Original, rot oder blau": "Korg's original, red or blue", "Pattern-Datei wählen": "Choose a pattern file", "Pattern-Datei der Electribe 2 wählen": "Choose a pattern file of the Electribe 2",
+  "Liegen die Samples jetzt auf anderen Plätzen, spielen alte Patterns falsche Klänge. Leg oben die passenden Samples rein und such die Plätze aus. Dann wähl hier deine Pattern-Datei: Die Seite stellt jeden Part auf den neuen Platz seines Samples. Deine Datei bleibt, wie sie ist, du bekommst eine neue.": "When the samples lie on other slots, old patterns play the wrong sounds. Put the matching samples in above and choose their slots. Then choose your pattern file here: the page sets every part to the new slot of its sample. Your file stays as it is, you get a new one.",
+  "Im Packer liegt ein Sample auf einem Platz, der nicht geht oder doppelt ist": "A sample in the packer is on a slot that does not work or is used twice",
+  "Neu im Sample-Packer: Patterns umstellen. Verschiebst du Samples, stellt die Seite deine Pattern-Datei auf die neuen Plätze um, auch Patterns der blauen Electribe 2": "New in the sample packer: moving patterns. When you move samples, the page sets your pattern file to the new slots, patterns of the blue Electribe 2 included",
+  "Der Sample-Packer nimmt jetzt auch eine ZIP": "The sample packer now takes a ZIP too",
   // builder
   "Bau dir Wasptribe direkt im Browser und stell dir deine Effekte und Modulationen selbst zusammen. Alles passiert auf deinem Gerät, nichts wird hochgeladen.": "Build Wasptribe right in the browser and put together your own effects and modulations. Everything happens on your device, nothing is uploaded.",
   "1. Firmware bauen": "1. Build the firmware", "Nimm Korgs ZIP „electribe sampler System v2.02“ oder die": "Take Korg's ZIP \"electribe sampler System v2.02\" or the", "daraus. Die Seite macht daraus Wasptribe und gibt die Datei nur heraus, wenn sie genau der geprüften entspricht.": "from it. The page turns it into Wasptribe and only hands out the file if it matches the checked one exactly.",
@@ -1303,8 +1403,10 @@ const PATTERNS = [
   [/^Wasptribe ([\d.]+) ist fertig\. .*$/, "Wasptribe $1 is ready. Its checksum is the same as that of the file checked in the emulator. It is still an alpha: read \"Onto the device\" before you install it."],
   [/^(\d+) Samples liegen auf der Karte\.$/, "$1 samples are on the card."], [/^(\d+) Samples passen nicht mehr\.$/, "$1 samples no longer fit."], [/^(\d+) Einträge geladen\.$/, "$1 entries loaded."],
   [/^(\d+) Samples, ([\d.,]+) von 25 MB(\. Zu viel: .*?Mono\.)?(?:\. (\d+) auf einem Platz.*)?$/, (_, n, mb, much, bad) => `${n} samples, ${mb.replace(",", ".")} of 25 MB${much ? ". Too much: remove samples or convert to mono." : ""}${bad ? `. ${bad} in a slot that does not work or is taken twice: change it or renumber.` : ""}`],
+  [/^(\d+) Patterns gespeichert, (\d+) Parts umgestellt\.(?: (\d+) Parts nutzen X oder VPM der blauen: .*?Hacktribe\.)?(?: Diese Klänge liegen nicht im Packer und bleiben stumm: (.*))?$/, (_, a, b, c, d) => `${a} patterns saved, ${b} parts moved.${c ? ` ${c} parts use X or VPM of the blue one: they get the closest sound of Hacktribe.` : ""}${d ? ` These sounds are not in the packer and stay silent: ${d}` : ""}`],
+  [/^Nicht umgestellt: (.*)$/, "Not moved: $1"], [/^Packe (.*) aus \.\.\.$/, "Unpacking $1 ..."],
   [/^Lese (\d+) von (\d+): (.*)$/, "Reading $1 of $2: $3"], [/^(\d+) von (\d+): (.*)$/, "$1 of $2: $3"], [/^Am Gerät: (.*)$/, "On the device: $1"],
-  [/^(\d+) dazugekommen\.(.*)$/, (_, n, rest) => `${n} added.${rest.replace(/(\d+) Samples aus (\S+) auf freie Plätze gelegt\./g, "$1 samples from $2 moved to free slots.").replace("Nicht geklappt:", "Did not work:").replace("alle Plätze sind voll", "all slots are full").replace(/(\d+) Einträge aus (\S+) sind kaputt/g, "$1 entries from $2 are broken")}`],
+  [/^(\d+) dazugekommen\.(.*)$/, (_, n, rest) => `${n} added.${rest.replace(/(\d+) Samples aus (\S+) auf freie Plätze gelegt\./g, "$1 samples from $2 moved to free slots.").replace(/(\d+) Oszillatoren der blauen weggelassen, die macht das Gerät selbst\./, "$1 oscillators of the blue one left out, the device makes them itself.").replace("Nicht geklappt:", "Did not work:").replace("alle Plätze sind voll", "all slots are full").replace(/(\d+) Einträge aus (\S+) sind kaputt/g, "$1 entries from $2 are broken")}`],
   [/^Nicht gespeichert: (.*)$/, "Not saved: $1"], [/^Kein Ton: (.*)$/, "No sound: $1"], [/^Angehalten: (.*?)(?: Zeile (\d+))?$/, (_, t, n) => `Stopped: ${t}${n ? ` line ${n}` : ""}`], [/^Der Emulator startet hier nicht: (.*)$/, "The emulator does not start here: $1"],
   [/^([\d.,]+) s, (Stereo|Mono)$/, (_, s, m) => `${s.replace(",", ".")} s, ${m.toLowerCase()}`], [/^([LHB]PF): CUTOFF (\d+) bis (\d+), RESONANCE (\d+) bis (\d+)$/, "$1: CUTOFF $2 to $3, RESONANCE $4 to $5"], [/^Platz von (.*)$/, "Slot of $1"], [/^Name auf Platz (\d+)$/, "Name in slot $1"],
   [/^(\d+) frei( \(geändert\))?$/, "$1 free"], [/^(\d+ .*) \(geändert\)$/, "$1 (changed)"], [/^Nummer (\S+)$/, "Number $1"], [/^Verbindung (\d+)$/, "Connection $1"], [/^Baustein (\d+)$/, "Building block $1"], [/^([12]): (.+)$/, "$1: $2"],
