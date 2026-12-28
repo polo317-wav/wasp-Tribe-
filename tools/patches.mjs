@@ -96,10 +96,12 @@ export async function loadingAnimation() {
   return encodeAnimation({ progress }).bytes;
 }
 
+/** What the file for the blue Electribe 2 has on top. */
+export const bluePatch = () => json(join(ROOT, "firmware/osc-blau.json"));
 /** The whole of it on a copy of the user's SYSTEM.VSB: what applyPatches returns. */
-export async function applyWasptribe(vsb) {
+export async function applyWasptribe(vsb, { blue = false } = {}) {
   const { applyPatches } = await import(upstream("src/patch.mjs"));
   const { withLoadingAnim } = await import(upstream("src/patcher.mjs"));
-  const res = await applyPatches(vsb, await wasptribePatches());
+  const res = await applyPatches(vsb, [...await wasptribePatches(), ...(blue ? [bluePatch()] : [])]);
   return res.ok ? withLoadingAnim(res, await loadingAnimation()) : res;
 }

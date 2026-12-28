@@ -4,6 +4,9 @@
  * folder (samples, pattern backups, plugins, settings) is copied over, and nothing that is there already is replaced without asking.
  */
 export const HOME = "wasptribe", NOW = { "electribe sampler": "Korgs Original", hacktribe: "Hacktribe", blechtribe: "BLECHTRIBE", wasptribe: "Wasptribe" };
+/** For the blue Electribe 2: what runs on it now, the folder it looks into and the mark it takes. Korg's blue firmware only takes a file marked blue, Sampler code only one marked Sampler; a wrong one is refused before anything is written. */
+export const NOW_BLUE = { "electribe": ["Korgs Original", "electribe", true], "blechtribe-synth": ["BLECHTRIBE (Klang 1 ist SubBeef)", "blechtribe", true], "hacktribe": ["Hacktribe", "hacktribe", false], "blechtribe": ["BLECHTRIBE (Klang 1 ist SAW)", "blechtribe", false], "wasptribe": ["Wasptribe", "wasptribe", false] };
+const marked = (b, blue) => { if (!blue) return b; const out = Uint8Array.from(b); out[0x12] = 0x00; out[0x2e] = 0x23; return out; };
 const FOLDERS = ["Sample", "Plugin", "Presets", "Gif", "System"], FIRMWARE = "SYSTEM.VSB", BEFORE = "SYSTEM_vorher.VSB";
 
 /** Where a file belongs in KORG/wasptribe, null when the Electribe has no use for it. */
@@ -18,9 +21,11 @@ export function placeOf(name) {
   return null;
 }
 /** The files of the card: [path below KORG, content]. The new firmware goes where the one in use looks for it, and into our own folder. */
-export function plan({ firmware, files, now }) {
+export function plan({ firmware, files, now, blue = false, back = null }) {
+  const [, folder, mark] = blue ? NOW_BLUE[now] : [, now, false];
   const out = [...files].map(([to, data]) => [`${HOME}/${to}`, data]);
-  if (firmware) for (const dir of new Set([now, HOME])) out.push([`${dir}/System/${FIRMWARE}`, firmware]);
+  if (firmware) for (const dir of new Set([folder, HOME])) out.push([`${dir}/System/${FIRMWARE}`, dir === folder ? marked(firmware, mark) : firmware]);
+  if (back) out.push([`${HOME}/Rueckweg/${FIRMWARE}`, back]);
   return out;
 }
 
@@ -47,11 +52,13 @@ async function put(dir, name, data) {
 const equal = async (file, data) => { const n = data.size ?? data.length; if (file.size !== n) return false; const a = new Uint8Array(await file.arrayBuffer()), b = data.arrayBuffer ? new Uint8Array(await data.arrayBuffer()) : data; for (let i = 0; i < n; i++) if (a[i] !== b[i]) return false; return true; };
 
 /** Writes onto the card. `root` is the card or its folder KORG; ask(names) says whether these files may be replaced. Returns what was done. */
-export async function toCard(root, { firmware, files, now, ask, say = () => {} }) {
-  const korg = /^KORG$/i.test(root.name) ? root : await folder(root, "KORG"), old = now === HOME ? null : await find(korg, now);
+export async function toCard(root, { firmware, files, now, ask, blue = false, back = null, say = () => {} }) {
+  // what the blue one's own firmware keeps in its folder is of another kind: nothing of it is copied
+  const [, at0, mark] = blue ? NOW_BLUE[now] : [, now, false]; if (back) files = new Map([...files, [`Rueckweg/${FIRMWARE}`, back]]);
+  const korg = /^KORG$/i.test(root.name) ? root : await folder(root, "KORG"), old = at0 === HOME || mark ? null : await find(korg, at0);
   const home = await folder(korg, HOME), done = { copied: 0, kept: 0, written: 0, replaced: 0, saved: false }; for (const f of FOLDERS) await folder(home, f);
   // the person's own files first: they win over what lies in the old folder
-  const want = plan({ firmware: null, files, now }).map(([p, d]) => [p.split("/").slice(1), d]), differ = [];
+  const want = plan({ firmware: null, files, now: HOME }).map(([p, d]) => [p.split("/").slice(1), d]), differ = [];
   const at = async (path, make) => { let d = home; for (const n of path.slice(0, -1)) { d = make ? await folder(d, n) : await find(d, n); if (!d) return null; } return d; };
   for (const [path, data] of want) { const h = await at(path).then(d => d && find(d, path.at(-1))); if (h && !(await equal(await h.getFile(), data))) differ.push(path.at(-1)); }
   if (differ.length && !(await ask(differ))) return null;
@@ -64,24 +71,26 @@ export async function toCard(root, { firmware, files, now, ask, say = () => {} }
     say(name); await put(to, name, await h.getFile()); done.copied++;
   } };
   if (old?.kind === "directory") await over(old, home, true);
-  if (firmware) for (const dir of new Set([HOME, now])) {
+  if (firmware) for (const dir of new Set([HOME, at0])) {
+    const mine = dir === at0 ? marked(firmware, mark) : firmware;
     const sys = await folder(await folder(korg, dir), "System"), h = await find(sys, FIRMWARE); say(FIRMWARE);
-    if (h) { const f = await h.getFile(); if (await equal(f, firmware)) continue; if (!(await find(sys, BEFORE))) { await put(sys, BEFORE, f); done.saved = true; } }
-    await put(sys, FIRMWARE, firmware);
+    if (h) { const f = await h.getFile(); if (await equal(f, mine)) continue; if (!(await find(sys, BEFORE))) { await put(sys, BEFORE, f); done.saved = true; } }
+    await put(sys, FIRMWARE, mine);
   }
   return done;
 }
 
 /** The step on the page. `built()` gives the firmware made above, `effects()` the e2sFx.all made above, null when there is none. */
-export function card({ $, el, built, effects }) {
+export function card({ $, el, built, effects, blue = () => false, back = () => null }) {
   const files = new Map(), say = t => { $("cmsg").textContent = t; }, direct = typeof window.showDirectoryPicker === "function";
-  for (const [k, t] of Object.entries(NOW)) $("cnow").append(el("option", { value: k, textContent: t })); $("cnow").value = "hacktribe";
+  let shown = null; const choose = () => { if (shown === blue()) return; shown = blue(); $("cnow").textContent = ""; for (const [k, t] of Object.entries(shown ? NOW_BLUE : NOW)) $("cnow").append(el("option", { value: k, textContent: shown ? t[0] : t })); $("cnow").value = shown ? "electribe" : "hacktribe"; };
+  const alone = n => blue() && n === "electribe" ? " Im Ordner KORG/electribe/System darf keine BOOT.VSB, USER.VSB oder PCM.VSB liegen." : "";
   $("cwrite").hidden = $("chow").hidden = !direct; $("cwhy").hidden = direct;
   const all = () => { const m = new Map(files), fx = effects(); if (fx && !m.has("Presets/e2sFx.all")) m.set("Presets/e2sFx.all", fx); return m; };
   const mb = d => { const n = d.size ?? d.length; return n > 1e6 ? `${(n / 1e6).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1e3))} kB`; };
   function draw() {
-    const ul = $("clist"), fw = built(); ul.textContent = ""; const row = (name, data, off) => ul.append(el("li", {}, el("span", { textContent: `${name}, ${mb(data)}` }), ...(off ? [el("button", { className: "btn", textContent: "Weg", "aria-label": `${name} weg`, onclick: off })] : [])));
-    if (fw) row(FIRMWARE, fw.bytes); for (const [to, data] of all()) row(to, data, files.has(to) ? () => { files.delete(to); draw(); } : null);
+    choose(); const ul = $("clist"), fw = built(); ul.textContent = ""; const row = (name, data, off) => ul.append(el("li", {}, el("span", { textContent: `${name}, ${mb(data)}` }), ...(off ? [el("button", { className: "btn", textContent: "Weg", "aria-label": `${name} weg`, onclick: off })] : [])));
+    if (fw) row(FIRMWARE, fw.bytes); if (back()) row(`Rueckweg/${FIRMWARE}`, back()); for (const [to, data] of all()) row(to, data, files.has(to) ? () => { files.delete(to); draw(); } : null);
     $("cnone").hidden = ul.children.length > 0; $("czip").disabled = !ul.children.length;
   }
   function add(name, data) { const to = placeOf(name); if (!to) return false; files.set(to, data); draw(); return true; }
@@ -91,18 +100,18 @@ export function card({ $, el, built, effects }) {
     let root; try { root = await window.showDirectoryPicker({ id: "karte", mode: "readwrite" }); } catch (e) { if (e.name !== "AbortError") say("Der Browser lässt diesen Ordner nicht zu. Wähl auf der Karte den Ordner KORG."); return; }
     busy(true);
     try {
-      const now = $("cnow").value, r = await toCard(root, { firmware: built()?.bytes ?? null, files: all(), now, say: n => say(`Schreibe ${n} ... Karte nicht rausziehen.`), ask: names => window.confirm(`Auf der Karte liegt schon etwas anderes. Ersetzen? ${names.join(", ")}`) });
-      if (!r) say("Nichts geschrieben."); else say(`Fertig. ${r.copied} Dateien aus dem Ordner von ${NOW[now]} übernommen, ${r.written} neu dazugelegt, ${r.kept} waren schon da.${r.saved ? ` Die alte Firmware liegt daneben als ${BEFORE}.` : ""} Karte jetzt sicher auswerfen.`);
+      const now = $("cnow").value, r = await toCard(root, { firmware: built()?.bytes ?? null, files: all(), now, blue: blue(), back: back(), say: n => say(`Schreibe ${n} ... Karte nicht rausziehen.`), ask: names => window.confirm(`Auf der Karte liegt schon etwas anderes. Ersetzen? ${names.join(", ")}`) });
+      if (!r) say("Nichts geschrieben."); else say(`Fertig. ${r.copied} Dateien aus dem Ordner von ${blue() ? NOW_BLUE[now][0] : NOW[now]} übernommen, ${r.written} neu dazugelegt, ${r.kept} waren schon da.${r.saved ? ` Die alte Firmware liegt daneben als ${BEFORE}.` : ""} Karte jetzt sicher auswerfen.${alone(now)}`);
     } catch (e) { say(e.name === "NotAllowedError" ? "Der Browser darf nicht auf die Karte schreiben. Erlaub es und versuch es noch einmal." : e.name === "QuotaExceededError" ? "Die Karte ist voll." : `Das hat nicht geklappt: ${e.message}`); }
     busy(false);
   };
   $("czip").onclick = async () => {
     busy(true); say("Packe die ZIP ...");
     try {
-      const out = plan({ firmware: built()?.bytes ?? null, files: all(), now: $("cnow").value }), have = new Set(out.map(([p]) => p.split("/").slice(0, 2).join("/")));
+      const out = plan({ firmware: built()?.bytes ?? null, files: all(), now: $("cnow").value, blue: blue(), back: back() }), have = new Set(out.map(([p]) => p.split("/").slice(0, 2).join("/")));
       const list = FOLDERS.filter(f => !have.has(`${HOME}/${f}`)).map(f => [`KORG/${HOME}/${f}/`, new Uint8Array()]); for (const [p, d] of out) list.push([`KORG/${p}`, d.arrayBuffer ? new Uint8Array(await d.arrayBuffer()) : d]);
       const a = el("a", { href: URL.createObjectURL(zip(list)), download: "Wasptribe-SD-Karte.zip" }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
-      say("Entpack die ZIP und kopier den Ordner KORG auf die Karte. Vorhandene Ordner zusammenführen, nicht ersetzen.");
+      say("Entpack die ZIP und kopier den Ordner KORG auf die Karte. Vorhandene Ordner zusammenführen, nicht ersetzen." + alone($("cnow").value));
     } catch (e) { say(`Das hat nicht geklappt: ${e.message}`); }
     busy(false);
   };

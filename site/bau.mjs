@@ -3,7 +3,7 @@
  * types for the card. Patcher, formats, rules and the catalog are BLECHTRIBE's (AGPL-3.0), bundled by tools/build-emulator.mjs into bau.js.
  */
 import { applyPatches } from "@up/src/patch.mjs";
-import { convertStock, withLoadingAnim, HACKTRIBE_SHA256 } from "@up/src/patcher.mjs";
+import { convertStock, samplerHead, korgBlueForSampler, withLoadingAnim, HACKTRIBE_SHA256 } from "@up/src/patcher.mjs";
 import { buildOf, hardwareOf } from "@up/src/firmware.mjs";
 import { isZip, unzipEntry } from "@up/src/zip.mjs";
 import { collectionEntry, buildCollection, parseCollection, firmwarePresets, COLLECTION_FILE } from "@up/src/fx-collection.mjs";
@@ -31,18 +31,25 @@ const hex = async b => [...new Uint8Array(await crypto.subtle.digest("SHA-256", 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), copy = o => JSON.parse(JSON.stringify(o));
 
 /* ---------- the firmware out of Korg's file */
-export async function buildFirmware(file, { patches, hacktribe, say = () => {} }) {
+export async function buildFirmware(file, { patches, hacktribe, blue = false, say = () => {} }) {
   let b = file; if (isZip(b)) { const e = await unzipEntry(b); if (!e) throw new Error("In der ZIP ist keine SYSTEM.VSB."); b = e.bytes; }
-  if (b.length !== 0x200100 || hardwareOf(b) !== "red") throw new Error("Das ist keine SYSTEM.VSB der roten Electribe 2 Sampler.");
+  if (b.length !== 0x200100) throw new Error("Das ist keine SYSTEM.VSB der Electribe 2.");
+  if (await hex(samplerHead(b)) === HACKTRIBE_SHA256) b = samplerHead(b);              // Hacktribe as made for the blue one
+  else if (hardwareOf(b) !== "red") {
+    if (!blue) throw new Error("Das ist die Datei der Groovebox, du hast Sampler gewählt. Stell oben die richtige Electribe ein.");
+    const back = await korgBlueForSampler(b); if (!back.ok) throw new Error("Das ist eine Datei der Groovebox, aber nicht Korgs Original 2.02. Nimm Korgs Datei für den Sampler.");
+    return { back: back.bytes };                                                            // no base for Hacktribe, but the way back
+  }
   if (buildOf(b) === "stock") {
     say("Mache aus Korgs Datei erst Hacktribe ...");
     const made = await convertStock(b, await hacktribe()); if (!made.ok) throw new Error("Nimm Korgs Original in Version 2.02. Mit dieser Datei geht es nicht."); b = made.bytes;
   } else if (await hex(b) !== HACKTRIBE_SHA256) throw new Error("Diese Datei ist schon umgebaut. Nimm Korgs originale SYSTEM.VSB 2.02 oder das unveränderte Hacktribe.");
   say("Baue Wasptribe ein ...");
-  const set = await patches(), res = await applyPatches(b, set.patches); if (!res.ok) throw new Error(res.reasons.join(" "));
+  const set = await patches(); if (blue && !set.blue) throw new Error("Für die Groovebox gibt es diese Version nicht.");
+  const res = await applyPatches(b, blue ? [...set.patches, set.bluePatch] : set.patches); if (!res.ok) throw new Error(res.reasons.join(" "));
   const done = await withLoadingAnim(res, Uint8Array.from(atob(set.anim), c => c.charCodeAt(0)));
-  if (await hex(done.bytes) !== set.sha256) throw new Error("Das Ergebnis ist nicht die geprüfte Datei. Lade die Seite neu und versuch es noch einmal.");
-  return { bytes: done.bytes, version: set.version };
+  if (await hex(done.bytes) !== (blue ? set.blue : set.sha256)) throw new Error("Das Ergebnis ist nicht die geprüfte Datei. Lade die Seite neu und versuch es noch einmal.");
+  return { bytes: done.bytes, version: set.version, blue };
 }
 const get = async url => { const r = await fetch(url); if (!r.ok) throw new Error(`${url} lässt sich nicht laden (${r.status})`); return r; };
 
@@ -63,23 +70,30 @@ export function makeCollection(vsb, places) {
 }
 
 export function start({ hacktribeUrl, stable, release }) {
-  let vsb = null, own = [], kind = "ifx", slot = 1, work = null, places = [], built = null, setCache, sd = null;
+  let vsb = null, own = [], kind = "ifx", slot = 1, work = null, places = [], built = null, back = null, setCache, sd = null;
   try { places = JSON.parse(localStorage.getItem("wasptribe.bau") ?? "[]").filter(p => KINDS[p.kind] && p.preset?.name); } catch { places = []; }
   const keep = () => { try { localStorage.setItem("wasptribe.bau", JSON.stringify(places)); } catch { /* it stays until the page closes */ } };
   const say = t => { $("bmsg").textContent = t; }, sayFx = t => { $("fxmsg").textContent = t; };
   /* the version that ran on a device comes first; one that is newer is for testers */
   const which = $("bver"); $("bpick").hidden = stable === release;
   which.append(el("option", { value: "stable.json", textContent: `${stable} (stabil)` }), ...(stable === release ? [] : [el("option", { value: "bau.json", textContent: `${release} (Test)` })]));
-  which.onchange = () => { setCache = null; built = null; $("bsave").disabled = $("bemu").disabled = true; say(""); };
+  const isBlue = () => $("bhw").value === "blue", fresh = () => { built = null; $("bsave").disabled = $("bemu").disabled = true; say(""); };
+  which.onchange = () => { setCache = null; fresh(); };
+  $("bhw").onchange = () => { fresh(); $("bblue").hidden = !isBlue(); $("bsave").hidden = isBlue(); $("bback").hidden = !isBlue(); sd.draw(); };
   const patches = async () => (setCache ??= await (await get(which.value)).json());
   const hacktribe = async () => new Uint8Array(await (await get(hacktribeUrl)).arrayBuffer());
 
   $("bfile").onchange = async e => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return; $("bsave").disabled = $("bemu").disabled = true;
-    try { built = await buildFirmware(new Uint8Array(await f.arrayBuffer()), { patches, hacktribe, say }); say(`Wasptribe ${built.version} ist fertig. Die Prüfsumme ist dieselbe wie bei der Datei, die im Emulator geprüft wurde. Sie ist noch eine Alpha: Lies erst „Aufs Gerät“, bevor du sie aufspielst.`); $("bsave").disabled = $("bemu").disabled = false; await use(built.bytes); sd.draw(); }
+    try {
+      const made = await buildFirmware(new Uint8Array(await f.arrayBuffer()), { patches, hacktribe, blue: isBlue(), say });
+      if (made.back) { back = made.back; $("bback").disabled = false; if (built) $("bemu").disabled = false; sd.draw(); say(built ? "Das ist Korgs Original der Groovebox. Daraus entsteht dein Rückweg, er kommt mit auf die Karte." : "Das ist Korgs Original der Groovebox. Daraus entsteht dein Rückweg, er kommt mit auf die Karte. Für Wasptribe wähl jetzt noch Korgs Datei für den Sampler."); return; }
+      built = made; if (built.blue) { say(`Wasptribe ${built.version} für die Groovebox ist fertig und gleicht der Datei, die im Emulator geprüft wurde. Auf einer echten Groovebox lief sie noch nie. Weiter bei „Alles auf die SD-Karte“: Dort sagst du, was jetzt auf dem Gerät läuft.${back ? "" : ` ${"Wähl vorher auch Korgs Datei der Groovebox, dann hast du den Rückweg."}`}`); $("bemu").disabled = false; await use(built.bytes); sd.draw(); return; }
+      say(`Wasptribe ${built.version} ist fertig. Die Prüfsumme ist dieselbe wie bei der Datei, die im Emulator geprüft wurde. Sie ist noch eine Alpha: Lies erst „Aufs Gerät“, bevor du sie aufspielst.`); $("bsave").disabled = $("bemu").disabled = false; await use(built.bytes); sd.draw(); }
     catch (x) { say(x instanceof TypeError ? "Das hat nicht geklappt. Bist du online?" : x.message); }
   };
   $("bsave").onclick = () => save("SYSTEM.VSB", built.bytes);
+  $("bback").onclick = () => save("SYSTEM.VSB", back);
   $("bemu").onclick = async () => { await window.wasp.start(new File([built.bytes], "SYSTEM.VSB")); $("emulator").scrollIntoView(); };
 
   async function use(bytes) {
@@ -152,6 +166,6 @@ export function start({ hacktribeUrl, stable, release }) {
   };
   $("fxuse").onclick = async () => { const b = await window.wasp.firmware(); if (!b || !(await use(b))) sayFx("Im Emulator liegt noch keine Firmware."); };
   window.wasp.firmware().then(b => b && use(b)); window.addEventListener("wasp-firmware", async () => { const b = await window.wasp.firmware(); if (b) use(b); });
-  sd = card({ $, el, built: () => built, effects: () => { try { return vsb && places.length ? makeCollection(vsb, places) : null; } catch { return null; } } });
+  sd = card({ $, el, blue: isBlue, back: () => isBlue() ? back : null, built: () => built, effects: () => { try { return vsb && places.length ? makeCollection(vsb, places) : null; } catch { return null; } } });
   window.bau = { card: sd, get places() { return places; }, get work() { return work; } };
 }

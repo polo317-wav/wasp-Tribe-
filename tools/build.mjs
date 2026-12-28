@@ -48,27 +48,32 @@ if (base.build === "stock") {
 const result = await applyWasptribe(hacktribe);
 if (!result.ok) { console.error(`Nicht gebaut:\n  ${result.reasons.join("\n  ")}`); process.exit(1); }
 
-mkdirSync(dist, { recursive: true });
-const untested = join(dist, "UNGEPRUEFT.tmp");
-writeFileSync(untested, result.bytes);
-const basePath = join(dist, "basis.tmp");
-writeFileSync(basePath, hacktribe);
+// For the blue Electribe 2 with Hacktribe: the same and firmware/osc-blau.json. Its own check runs on the blue one's flash.
+const blue = await applyWasptribe(hacktribe, { blue: true });
+if (!blue.ok) { console.error(`Groovebox nicht gebaut:\n  ${blue.reasons.join("\n  ")}`); process.exit(1); }
 
-console.log(`Prüfung im Emulator (${full ? "alles, kann Stunden dauern" : "kurz, einige Minuten"}) ...`);
+mkdirSync(dist, { recursive: true });
+const untested = join(dist, "UNGEPRUEFT.tmp"), untestedBlue = join(dist, "UNGEPRUEFT_BLAU.tmp"), basePath = join(dist, "basis.tmp"), outBlue = join(dist, "SYSTEM_Groovebox.VSB");
 const python = join(UPSTREAM, process.platform === "win32" ? "tools/emu/.venv/Scripts/python.exe" : "tools/emu/.venv/bin/python");
 const spans = (list, flag) => list.flatMap(([at, n]) => [flag, `0x${at.toString(16)}:${n}`]);
 const verbose = args.includes("--verbose");
-const check = spawnSync(python, ["tools/emu/check.py", "--base", basePath, "--patched", untested,
-  ...spans(result.allow, "--allow"), ...spans(result.allowCode, "--allow-code"), ...(full ? [] : ["--quick"])], { cwd: UPSTREAM, encoding: "utf8", maxBuffer: 1 << 28, stdio: verbose ? "inherit" : ["ignore", "pipe", "pipe"] });
-rmSync(basePath, { force: true });
-if (check.status !== 0) {
-  rmSync(untested, { force: true });
-  console.error("\nPrüfung NICHT bestanden. Es gibt keine neue Datei zum Aufspielen.");
+writeFileSync(basePath, hacktribe);
+for (const [name, made, path, more] of [["Sampler", result, untested, []], ["Groovebox", blue, untestedBlue, ["--hardware", "blue"]]]) {
+  writeFileSync(path, made.bytes);
+  console.log(`Prüfung im Emulator, ${name} (${full ? "alles, kann Stunden dauern" : "kurz, einige Minuten"}) ...`);
+  const check = spawnSync(python, ["tools/emu/check.py", "--base", basePath, "--patched", path, ...more,
+    ...spans(made.allow, "--allow"), ...spans(made.allowCode, "--allow-code"), ...(full ? [] : ["--quick"])], { cwd: UPSTREAM, encoding: "utf8", maxBuffer: 1 << 28, stdio: verbose ? "inherit" : ["ignore", "pipe", "pipe"] });
+  if (check.status === 0) continue;
+  for (const f of [basePath, untested, untestedBlue]) rmSync(f, { force: true });
+  console.error(`\nPrüfung NICHT bestanden (${name}). Es gibt keine neue Datei zum Aufspielen.`);
   if (!verbose) console.error(whyNot(check));
   if (existsSync(out)) console.error("dist/SYSTEM.VSB ist noch die von einem früheren Lauf.");
   process.exit(1);
 }
+rmSync(basePath, { force: true });
+renameSync(untestedBlue, outBlue);
 renameSync(untested, out);
 // the page builds the same file and compares (site/bau.mjs)
-writeFileSync(join(ROOT, "firmware/checked.json"), JSON.stringify({ version: VERSION, sha256: createHash("sha256").update(result.bytes).digest("hex") }) + "\n");
-console.log(`\nWasptribe ${VERSION} liegt in dist/SYSTEM.VSB. Vor dem Aufspielen: docs/flashen.md lesen.`);
+const sum = b => createHash("sha256").update(b).digest("hex");
+writeFileSync(join(ROOT, "firmware/checked.json"), JSON.stringify({ version: VERSION, sha256: sum(result.bytes), blue: sum(blue.bytes) }) + "\n");
+console.log(`\nWasptribe ${VERSION} liegt in dist/SYSTEM.VSB, die Datei für die Groovebox mit Hacktribe in dist/SYSTEM_Groovebox.VSB. Vor dem Aufspielen: docs/flashen.md lesen.`);

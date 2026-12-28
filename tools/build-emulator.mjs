@@ -8,7 +8,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFi
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { PIN, ROOT, UPSTREAM, VERSION } from "./lib.mjs";
-import { loadingAnimation, wasptribePatches } from "./patches.mjs";
+import { bluePatch, loadingAnimation, wasptribePatches } from "./patches.mjs";
 import { TUTORIAL } from "../emulator/src/tutorial.mjs";
 
 const read = path => readFileSync(join(ROOT, path), "utf8");
@@ -85,7 +85,7 @@ const { build } = createRequire(join(UPSTREAM, "package.json"))("esbuild");
 await build({ entryPoints: [join(ROOT, "site/bau.mjs")], bundle: true, format: "esm", minify: true, charset: "utf8", target: "es2022", outfile: join(docs, "bau.js"), alias: { "@up": UPSTREAM }, legalComments: "none", banner: { js: "// Wasptribe, AGPL-3.0-only, mit Teilen von BLECHTRIBE (Kuhler Buhler, AGPL-3.0). Quelle: site/bau.mjs" }, logLevel: "error" });
 const checked = JSON.parse(read("firmware/checked.json"));
 if (checked.version !== VERSION) console.warn(`Achtung: firmware/checked.json ist von ${checked.version}. Erst npm run firmware, dann npm run emulator.`);
-const bau = JSON.stringify({ ...checked, anim: Buffer.from(await loadingAnimation()).toString("base64"), patches: await wasptribePatches() });
+const bau = JSON.stringify({ ...checked, bluePatch: bluePatch(), anim: Buffer.from(await loadingAnimation()).toString("base64"), patches: await wasptribePatches() });
 writeFileSync(join(docs, "bau.json"), bau);
 if (!TESTING) writeFileSync(join(docs, "stable.json"), bau);     // stays as it is while a test version is out
 else if (!existsSync(join(docs, "stable.json"))) throw new Error("docs/stable.json fehlt: einmal mit stable = release bauen");

@@ -38,6 +38,24 @@ Plätzen der Werks-Samples: alte Patterns klingen dann anders. Deine Samples kom
 Was die Webseite oder App von BLECHTRIBE für die Karte speichert, legst du ab jetzt in `KORG/wasptribe/`. Nur Doom liest weiter
 aus `KORG/blechtribe/Doom/`.
 
+## Groovebox (blau oder grau) mit Hacktribe
+
+**Nur zum Testen:** im Firmware-Emulator geprüft, noch auf keiner echten Groovebox. Die Groovebox wird damit zum Sampler, ihre Werksklänge sind weg, bis du sie als Samples dazulegst.
+
+Der Baukasten der Webseite macht das: Stell „Deine Electribe 2“ auf Groovebox, wähl Korgs Datei der Groovebox (dein Rückweg) und Korgs Datei für den Sampler. Bei „Alles auf die
+SD-Karte“ sagst du, was jetzt läuft. Die Datei bekommt dann die passende Kennung und den passenden Ordner:
+
+| Jetzt auf der Groovebox | Ordner | Kennung |
+|---|---|---|
+| Korgs Original | `KORG/electribe/System/` | Groovebox |
+| BLECHTRIBE mit Werksklängen | `KORG/blechtribe/System/` | Groovebox |
+| Hacktribe | `KORG/hacktribe/System/` | Sampler |
+| BLECHTRIBE mit Hacktribe | `KORG/blechtribe/System/` | Sampler |
+| Wasptribe | `KORG/wasptribe/System/` | Sampler |
+
+Eine falsche Kennung lehnt das Gerät mit „Invalid File“ ab und schreibt nichts. **Zurück zu Korg:** `KORG/wasptribe/Rueckweg/SYSTEM.VSB` nach `KORG/wasptribe/System/` kopieren, dann SOFTWARE UPDATE.
+Alte Patterns stellt der Sample-Packer auf die neuen Plätze um.
+
 ## Wenn etwas nicht stimmt
 
 **EXIT beim Einschalten halten:** die Umbauten bleiben aus, das Gerät startet fast wie das Original. Dann Korgs `SYSTEM.VSB`

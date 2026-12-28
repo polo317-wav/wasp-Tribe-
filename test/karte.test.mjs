@@ -5,7 +5,7 @@ import { writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { placeOf, toCard, zip } from "../site/karte.mjs";
+import { placeOf, plan, toCard, zip } from "../site/karte.mjs";
 
 const bytes = t => new TextEncoder().encode(t);
 function dir(name, tree = {}) {
@@ -38,4 +38,16 @@ test("the ZIP unpacks with its folders", async () => {
   const at = mkdtempSync(join(tmpdir(), "karte-")), z = join(at, "a.zip"); writeFileSync(z, Buffer.from(await zip([["KORG/wasptribe/Gif/", new Uint8Array()], ["KORG/wasptribe/System/SYSTEM.VSB", bytes("neu")]]).arrayBuffer()));
   const out = execFileSync("python3", ["-I", "-c", "import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); print(z.testzip(), [(i.filename,i.is_dir()) for i in z.infolist()], z.read('KORG/wasptribe/System/SYSTEM.VSB'))", z]).toString().trim(); rmSync(at, { recursive: true });
   assert.equal(out, "None [('KORG/wasptribe/Gif/', True), ('KORG/wasptribe/System/SYSTEM.VSB', False)] b'neu'");
+});
+
+test("the blue one: the file is marked for the firmware that runs, our own folder takes the Sampler's mark, nothing of Korg's blue folder is copied", async () => {
+  const fw = new Uint8Array(0x40).fill(7), back = bytes("korg blau"); fw[0x12] = 0x53; fw[0x2e] = 0x24; const mark = d => [d[0x12], d[0x2e]];
+  for (const [now, folder, want] of [["electribe", "electribe", [0, 0x23]], ["blechtribe-synth", "blechtribe", [0, 0x23]], ["hacktribe", "hacktribe", [0x53, 0x24]], ["blechtribe", "blechtribe", [0x53, 0x24]], ["wasptribe", "wasptribe", [0x53, 0x24]]]) {
+    const out = new Map(plan({ firmware: fw, files: new Map(), now, blue: true, back }));
+    assert.deepEqual(mark(out.get(`${folder}/System/SYSTEM.VSB`)), want, now); assert.deepEqual(mark(out.get("wasptribe/System/SYSTEM.VSB")), [0x53, 0x24]); assert.equal(out.get("wasptribe/Rueckweg/SYSTEM.VSB"), back);
+    const c = dir("KARTE", { KORG: { [folder]: { "x.e2allpat": bytes("blau") } } }); await toCard(c, { firmware: fw, files: new Map(), now, blue: true, back, ask: () => assert.fail("asked") });
+    const sys = p => c.kids.get("KORG").kids.get(p).kids.get("System").kids.get("SYSTEM.VSB").data; assert.deepEqual(mark(sys(folder)), want, now); assert.deepEqual(mark(sys("wasptribe")), [0x53, 0x24]); assert.equal(read(c, "KORG/wasptribe/Rueckweg/SYSTEM.VSB"), "korg blau");
+    if (want[0] === 0) assert.equal(read(c, "KORG/wasptribe/x.e2allpat"), undefined);
+  }
+  assert.deepEqual(mark(fw), [0x53, 0x24]);
 });

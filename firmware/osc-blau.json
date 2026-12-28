@@ -1,0 +1,37 @@
+{
+ "format": "gelumpe-patch",
+ "version": 1,
+ "id": "wasp-osc-blau",
+ "name": "Kurze Oszillator-Liste fuer die blaue Electribe 2",
+ "builds": [
+  "hacktribe"
+ ],
+ "changes": [
+  {
+   "file": 1372416,
+   "bytes": "03402de9a8c09fe50c0054e11500002aa0c09fe500c09ce500005ce30200000a18c09ce5020a1ce30e00001a88c09fe584c28ce01300dce5000050e30900001a12c0dce532005ce30600002a6cc09fe5a402a0e100c19ce71f0004e20110a0e311001ce10380bde80c005ce10380bde800402de9e1ffffeb0040bde80100001a690f54e31eff2fe101c0a0e300005ce31eff2fe1000050e31eff2f0100402de9d6ffffeb0040bde80000a013000050e31eff2fe112010000f8e633c08cb047c0c4f014c000000000fc7ffffdfffbefffdf7ffffffe7bfffffffffefffffffdffffffc3ffffff0300",
+   "expect": "c80a17673aa3c620f955b53433262f72c351eecccd3679f0a3c50b7e4ee77f13",
+   "note": "the code and one bit for each oscillator"
+  },
+  {
+   "file": 265828,
+   "bytes": "c13804eb",
+   "expect": "4d0c0c540dae2851204f52c055eaefa83d77cb5caa8e113cec709e2630663264",
+   "note": "the OSC dial: a hidden oscillator is passed over like one behind the table"
+  },
+  {
+   "file": 266008,
+   "bytes": "9d3804eb",
+   "expect": "bc6af13b64b078874699db341acef932e72c93eabad7abba11544746a1917788",
+   "note": "SHIFT and the OSC dial, forwards: a hidden one is no first of its group"
+  },
+  {
+   "file": 266172,
+   "bytes": "743804eb",
+   "expect": "bc6af13b64b078874699db341acef932e72c93eabad7abba11544746a1917788",
+   "note": "the same backwards"
+  }
+ ],
+ "startPhase": [],
+ "ram": []
+}
