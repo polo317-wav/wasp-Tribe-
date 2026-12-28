@@ -14,7 +14,7 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: 0.3.2.0, nur im Firmware-Emulator geprüft.** `npm run firmware` gibt nur eine Datei
+> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: 0.3.2.0, startet auf dem Gerät, gründlich geprüft bisher nur im Firmware-Emulator.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.
@@ -66,7 +66,7 @@ Vom Gerät bestätigt mit 0.3.1.6: der Start mit gedrückter EXIT-Taste und der 
 
 ## Update News
 
-**0.3.2.0, Testversion** (27. Dezember 2026)
+**0.3.2.0, Testversion** (28. Dezember 2026)
 
 - Neue Bedienung auf allen WASP-Seiten: Das Hauptrad wählt das Feld. MENU nimmt es, dann ändert das Rad seinen Wert, und MENU noch einmal lässt es los. Die Pfeiltasten EDIT < und > wechseln die Seite, TAP blättert weiterhin auch
 - In der Liste WASP im Menü läuft das Hauptrad durch die Zeilen, EDIT < und > springen fünf Zeilen weiter
