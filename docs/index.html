@@ -277,7 +277,7 @@ nav #play.go{background:var(--y);color:#000}
   <div class="pack" id="umstellen">
     <h3>Patterns auf die Plätze umstellen</h3>
     <p>Liegen die Samples jetzt auf anderen Plätzen, spielen alte Patterns falsche Klänge. Leg oben die passenden Samples rein und such die Plätze aus. Dann wähl hier deine Pattern-Datei: Die Seite stellt jeden Part auf den neuen Platz seines Samples. Deine Datei bleibt, wie sie ist, du bekommst eine neue.</p>
-    <div class="opts"><label>Die Patterns kommen von<select id="tfrom"><option value="hack">Hacktribe, BLECHTRIBE oder Wasptribe</option><option value="korg">Korgs Original, rot oder blau</option></select></label></div>
+    <div class="opts"><label>Die Patterns kommen von<select id="tfrom"><option value="korg">Korgs Original, Sampler</option><option value="blue">Korgs Original, Groovebox</option><option value="hack">Hacktribe</option><option value="hack">BLECHTRIBE mit Hacktribe</option><option value="korg">BLECHTRIBE ohne Hacktribe, Sampler</option><option value="blue">BLECHTRIBE ohne Hacktribe, Groovebox</option><option value="hack">Wasptribe</option></select></label></div>
     <div class="cta"><label class="btn go pick">Pattern-Datei wählen<input id="tfile" type="file" aria-label="Pattern-Datei der Electribe 2 wählen"></label></div>
     <p class="note" id="tmsg" role="status"></p>
   </div>
@@ -930,7 +930,10 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
     try {
       if (list.some(wrong)) throw new Error("Im Packer liegt ein Sample auf einem Platz, der nicht geht oder doppelt ist");
-      const r = movePatterns(new Uint8Array(await f.arrayBuffer()), list, { korg: $("tfrom").value === "korg", fileName: f.name }), data = new Blob([r.bytes], { type: "application/octet-stream" });
+      const input = new Uint8Array(await f.arrayBuffer()), from = $("tfrom").value, blue = readPatternFile(input).blue;
+      if (from === "blue" && !blue) throw new Error("Diese Datei kommt nicht von einer Groovebox ohne Hacktribe. Stell oben ein, woher sie kommt");
+      if (from !== "blue" && blue) throw new Error("Diese Datei kommt von einer Groovebox ohne Hacktribe. Stell das oben ein");
+      const r = movePatterns(input, list, { korg: from === "korg", fileName: f.name }), data = new Blob([r.bytes], { type: "application/octet-stream" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = r.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); window.waspPatterns = [r.name, data]; dispatchEvent(new Event("wasp-packed"));
       const names = r.missing.slice(0, 5).map(n => r.blue ? `${n} ${BLUE[n - 1] ?? ""}`.trim() : n).join(", ") + (r.missing.length > 5 ? " ..." : "");
       told([`${r.count} Patterns gespeichert, ${r.moved} Parts umgestellt.`, r.near ? `${r.near} Parts nutzen X oder VPM der blauen: Sie bekommen den ähnlichsten Klang von Hacktribe.` : "", r.missing.length ? `Diese Klänge liegen nicht im Packer und bleiben stumm: ${names}` : ""].filter(Boolean).join(" "));
@@ -1218,7 +1221,8 @@ const TEXTS = {
   "Die Karte liegt drin. Schalte den Emulator ein, deine Samples stehen am Rad SAMPLE/OSC ab 501.": "The card is in. Switch the emulator on, your samples are on the SAMPLE/OSC dial from 501.",
   "Gespeichert. Datei nach KORG/wasptribe/Sample/ auf die Karte legen, die alte vorher sichern, neu einschalten.": "Saved. Put the file into KORG/wasptribe/Sample/ on the card, back up the old one first, then switch on again.",
   "alle Plätze sind voll": "all slots are full", "Neu nummeriert. Alte Patterns stellst du unten auf die neuen Plätze um.": "Renumbered. Further down you can move old patterns to the new slots.",
-  "Patterns auf die Plätze umstellen": "Move patterns to the slots", "Die Patterns kommen von": "The patterns come from", "Hacktribe, BLECHTRIBE oder Wasptribe": "Hacktribe, BLECHTRIBE or Wasptribe", "Korgs Original, rot oder blau": "Korg's original, red or blue", "Pattern-Datei wählen": "Choose a pattern file", "Pattern-Datei der Electribe 2 wählen": "Choose a pattern file of the Electribe 2",
+  "Patterns auf die Plätze umstellen": "Move patterns to the slots", "Die Patterns kommen von": "The patterns come from", "Korgs Original, Sampler": "Korg's original, sampler", "Korgs Original, Groovebox": "Korg's original, groovebox", "BLECHTRIBE mit Hacktribe": "BLECHTRIBE with Hacktribe", "BLECHTRIBE ohne Hacktribe, Sampler": "BLECHTRIBE without Hacktribe, sampler", "BLECHTRIBE ohne Hacktribe, Groovebox": "BLECHTRIBE without Hacktribe, groovebox",
+  "Diese Datei kommt nicht von einer Groovebox ohne Hacktribe. Stell oben ein, woher sie kommt": "This file is not from a groovebox without Hacktribe. Set above where it comes from", "Diese Datei kommt von einer Groovebox ohne Hacktribe. Stell das oben ein": "This file is from a groovebox without Hacktribe. Set that above", "Pattern-Datei wählen": "Choose a pattern file", "Pattern-Datei der Electribe 2 wählen": "Choose a pattern file of the Electribe 2",
   "Liegen die Samples jetzt auf anderen Plätzen, spielen alte Patterns falsche Klänge. Leg oben die passenden Samples rein und such die Plätze aus. Dann wähl hier deine Pattern-Datei: Die Seite stellt jeden Part auf den neuen Platz seines Samples. Deine Datei bleibt, wie sie ist, du bekommst eine neue.": "When the samples lie on other slots, old patterns play the wrong sounds. Put the matching samples in above and choose their slots. Then choose your pattern file here: the page sets every part to the new slot of its sample. Your file stays as it is, you get a new one.",
   "Im Packer liegt ein Sample auf einem Platz, der nicht geht oder doppelt ist": "A sample in the packer is on a slot that does not work or is used twice",
   "Neu im Sample-Packer: Patterns umstellen. Verschiebst du Samples, stellt die Seite deine Pattern-Datei auf die neuen Plätze um, auch Patterns der blauen Electribe 2": "New in the sample packer: moving patterns. When you move samples, the page sets your pattern file to the new slots, patterns of the blue Electribe 2 included",

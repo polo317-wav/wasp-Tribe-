@@ -74,7 +74,10 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
     try {
       if (list.some(wrong)) throw new Error("Im Packer liegt ein Sample auf einem Platz, der nicht geht oder doppelt ist");
-      const r = movePatterns(new Uint8Array(await f.arrayBuffer()), list, { korg: $("tfrom").value === "korg", fileName: f.name }), data = new Blob([r.bytes], { type: "application/octet-stream" });
+      const input = new Uint8Array(await f.arrayBuffer()), from = $("tfrom").value, blue = readPatternFile(input).blue;
+      if (from === "blue" && !blue) throw new Error("Diese Datei kommt nicht von einer Groovebox ohne Hacktribe. Stell oben ein, woher sie kommt");
+      if (from !== "blue" && blue) throw new Error("Diese Datei kommt von einer Groovebox ohne Hacktribe. Stell das oben ein");
+      const r = movePatterns(input, list, { korg: from === "korg", fileName: f.name }), data = new Blob([r.bytes], { type: "application/octet-stream" });
       const a = document.createElement("a"); a.href = URL.createObjectURL(data); a.download = r.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); window.waspPatterns = [r.name, data]; dispatchEvent(new Event("wasp-packed"));
       const names = r.missing.slice(0, 5).map(n => r.blue ? `${n} ${BLUE[n - 1] ?? ""}`.trim() : n).join(", ") + (r.missing.length > 5 ? " ..." : "");
       told([`${r.count} Patterns gespeichert, ${r.moved} Parts umgestellt.`, r.near ? `${r.near} Parts nutzen X oder VPM der blauen: Sie bekommen den ähnlichsten Klang von Hacktribe.` : "", r.missing.length ? `Diese Klänge liegen nicht im Packer und bleiben stumm: ${names}` : ""].filter(Boolean).join(" "));
