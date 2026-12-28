@@ -14,7 +14,7 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.0.9. Testversion: 0.3.2.0, startet auf dem Gerät, gründlich geprüft bisher nur im Firmware-Emulator.** `npm run firmware` gibt nur eine Datei
+> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.2.0, dort zwei Dauertests ohne Absturz.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.
@@ -29,10 +29,10 @@ Wasptribe baut auf Hacktribe und BLECHTRIBE auf. Das hier haben die beiden so ni
 | | |
 |---|---|
 | <img src="docs/lib/303.png" width="300" alt="Seite WASP 303 mit Mode, Part, Glide, Accent, Sound, Line, FX und IFX 2"> | **WASP 303** (Stabil)<br>Macht aus einem Part eine Acid-Maschine: Noten gleiten ineinander, Accents werden lauter und schärfer.<br><br>**So geht's:** Dreh an LINE und du bekommst jedes Mal eine neue Acid-Linie. Zurückdrehen holt die alte. |
-| <img src="docs/lib/euclid.png" width="300" alt="Seite EUCLID mit den Schlägen im Kreis"> | **EUCLID** (Stabil, Lines im Test)<br>Baut Rhythmen für dich: Du sagst, wie viele Schläge, EUCLID verteilt sie gleichmäßig.<br><br>**So geht's:** Dreh an HITS, bis es rollt. In der Testversion holt TAP acht fertige Acid-Lines dazu, passend zur Tonart. |
-| <img src="docs/lib/kick.png" width="300" alt="Seite WASP KICK mit Kick, Part, Type, Punch, Time, Tail, Drive und IFX 2"> | **WASP KICK** (Im Test)<br>Formt eine harte Kick aus einem normalen Sample, mit Knall am Anfang und langem Ausklang.<br><br>**So geht's:** Wähl TRIBE, GABBER, FRENCH oder HARDTEK als Start, dann dreh PUNCH, TIME und TAIL. |
-| <img src="docs/lib/303-fx.png" width="300" alt="FX-Seite von WASP 303 mit IFX 2, Amount, Sweep, Time, Random und IFX 1"> | **Zweiter Effekt** (Stabil, Kick im Test)<br>Hinter dem normalen Insert-Effekt sitzt noch einer, zum Beispiel Verzerrung auf Verzerrung.<br><br>**So geht's:** Such dir bei IFX 2 etwas aus: DRIVE, LOUD, EQ, LPF, HPF oder BPF. Das geht auf dem 303-Part, in der Testversion auch auf dem KICK-Part. |
-| <img src="docs/lib/info-pages.png" width="300" alt="Seite WASP INFO mit Schaltern für jede WASP-Seite"> | **WASP INFO** (Im Test)<br>Zeigt, wie viel die Seiten rechnen und ob eine abgebrochen ist. So findest du Probleme vor dem Auftritt.<br><br>**So geht's:** Hängt etwas, halt TAP und drück STOP: Dann sind WASP 303, EUCLID und WASP KICK aus. |
+| <img src="docs/lib/euclid.png" width="300" alt="Seite EUCLID mit den Schlägen im Kreis"> | **EUCLID** (Stabil)<br>Baut Rhythmen für dich: Du sagst, wie viele Schläge, EUCLID verteilt sie gleichmäßig.<br><br>**So geht's:** Dreh an HITS, bis es rollt. TAP holt acht fertige Acid-Lines dazu, passend zur Tonart. |
+| <img src="docs/lib/kick.png" width="300" alt="Seite WASP KICK mit Kick, Part, Type, Punch, Time, Tail, Drive und IFX 2"> | **WASP KICK** (Stabil)<br>Formt eine harte Kick aus einem normalen Sample, mit Knall am Anfang und langem Ausklang.<br><br>**So geht's:** Wähl TRIBE, GABBER, FRENCH oder HARDTEK als Start, dann dreh PUNCH, TIME und TAIL. |
+| <img src="docs/lib/303-fx.png" width="300" alt="FX-Seite von WASP 303 mit IFX 2, Amount, Sweep, Time, Random und IFX 1"> | **Zweiter Effekt** (Stabil)<br>Hinter dem normalen Insert-Effekt sitzt noch einer, zum Beispiel Verzerrung auf Verzerrung.<br><br>**So geht's:** Such dir bei IFX 2 etwas aus: DRIVE, LOUD, EQ, LPF, HPF oder BPF. Das geht auf dem 303-Part, auch auf dem KICK-Part. |
+| <img src="docs/lib/info-pages.png" width="300" alt="Seite WASP INFO mit Schaltern für jede WASP-Seite"> | **WASP INFO** (Stabil)<br>Zeigt, wie viel die Seiten rechnen und ob eine abgebrochen ist. So findest du Probleme vor dem Auftritt.<br><br>**So geht's:** Hängt etwas, halt TAP und drück STOP: Dann sind WASP 303, EUCLID und WASP KICK aus. |
 
 **Neun Filter mehr** (Stabil): Drei neue Klangfarben auf den Filtertasten, je als LPF, HPF und BPF. Drück die Filtertaste weiter, bis hinter Acid GABBER, TRIBE und FRENCH kommen. Der Insert-Effekt des Parts bleibt dabei frei. GABBER lässt die Kick dick, TRIBE rollt und pfeift, FRENCH schneidet und kreischt.
 
@@ -66,7 +66,7 @@ Vom Gerät bestätigt mit 0.3.1.6: der Start mit gedrückter EXIT-Taste und der 
 
 ## Update News
 
-**0.3.2.0, Testversion** (28. Dezember 2026)
+**0.3.2.0, stabil** (28. Dezember 2026)
 
 - Neue Bedienung auf allen WASP-Seiten: Das Hauptrad wählt das Feld. MENU nimmt es, dann ändert das Rad seinen Wert, und MENU noch einmal lässt es los. Die Pfeiltasten EDIT < und > wechseln die Seite, TAP blättert weiterhin auch
 - In der Liste WASP im Menü läuft das Hauptrad durch die Zeilen, EDIT < und > springen fünf Zeilen weiter
