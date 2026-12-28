@@ -409,6 +409,6 @@ AGPL-3.0, Herkunft der Teile in [NOTICE](NOTICE). Kein Produkt von Korg, Nutzung
 
 ## Mehr von mir
 
-[WASP CHOPPER](https://github.com/polo317-wav/wasp-chopper): Firmware für den M-VAVE FM-1, aktuell Version 0.9.4.0 (Beta). [Webseite mit Emulator](https://polo317-wav.github.io/wasp-chopper/emulator/).
+[WASP CHOPPER](https://github.com/polo317-wav/wasp-chopper): Firmware für den M-VAVE FM-1, aktuell Version 1.0 (Beta). [Webseite mit Emulator](https://polo317-wav.github.io/wasp-chopper/emulator/).
 
 Die Webseite nutzt die Schrift VT323 von Peter Hull (SIL OFL 1.1). Die Pixelschrift ist unsere eigene, gebaut aus `firmware/schrift.mjs` mit `tools/webfont.py`. Das Titelbild rechnet `emulator/src/titelbild/titelbild.py` aus dem Repo von [WASP CHOPPER](https://github.com/polo317-wav/wasp-chopper), von dort kommen auch `site/fenster.css`, `site/fenster.js` und die Symbole: Beide Seiten teilen sich das Aussehen.

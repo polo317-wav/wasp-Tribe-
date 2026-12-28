@@ -451,7 +451,7 @@ npm run firmware -- /pfad/SYSTEM.VSB</pre>
 
 <section class="win" id="ring">
   <div class="tb"><img src="lib/icons/ring.png" width="16" height="16" alt=""><h2>WASP-Webring</h2></div>
-  <p id="chopper">Meine andere Firmware, für den <b>M-VAVE FM&#8209;1</b>. Aktuell ist Version <b id="chv">0.9.4.0</b> (Beta).</p>
+  <p id="chopper">Meine andere Firmware, für den <b>M-VAVE FM&#8209;1</b>. Aktuell ist Version <b id="chv">1.0</b> (Beta).</p>
   <div class="cta"><a class="btn" href="https://polo317-wav.github.io/wasp-chopper/emulator/">&lt;&lt; Zurück</a><a class="ringer" href="https://polo317-wav.github.io/wasp-chopper/emulator/"><img src="lib/icons/wespe.png" width="72" height="36" alt="">WASP CHOPPER</a><a class="btn" href="https://polo317-wav.github.io/wasp-chopper/emulator/">Weiter &gt;&gt;</a></div>
   <p class="nur"><a href="https://github.com/polo317-wav/wasp-chopper">Zu WASP CHOPPER auf GitHub</a></p>
 </section>
@@ -1026,7 +1026,7 @@ $("slotmap").innerHTML = [["Platz 1 bis 999", [["osc", 60, "18"], ["osc", 256, "
   $("gstart").onclick = () => step(0); $("gnext").onclick = () => step(now + 1); $("gend").onclick = () => step(-1); }
 }
 /* WASP CHOPPER's version as its own site names it; the one in the page stays if that cannot be read */
-fetch("/wasp-chopper/emulator/fw/firmware.json").then(r => r.json()).then(j => { if (/^\d+(\.\d+){2,3}$/.test(j.version)) document.getElementById("chv").textContent = j.version; }).catch(() => {});
+fetch("/wasp-chopper/emulator/fw/firmware.json").then(r => r.json()).then(j => { if (/^\d+(\.\d+){1,3}$/.test(j.version)) document.getElementById("chv").textContent = j.version; }).catch(() => {});
 
 /**
  * The page in English. The German page is the source: every text node and every label is looked up here, whole and with single spaces.
