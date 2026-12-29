@@ -129,6 +129,10 @@ code, pre, kbd { font-family: var(--tx); font-size: 1em; }
 #mlist ul { list-style: none; margin: 0; padding: 0; } #mlist li { animation: none; } #mlist a { display: flex; justify-content: flex-start; align-items: center; flex-wrap: nowrap; gap: 12px; min-height: 46px; padding: 0 14px 0 10px; color: #000; text-decoration: none; } #mlist a img { width: 32px; height: 32px; image-rendering: pixelated; } #mlist .weg { border-top: 1px solid #808080; box-shadow: inset 0 1px 0 #fff; margin-top: 4px; padding-top: 4px; } #mlist .weg a { font: 400 20px/1 var(--px); } #mlist .weg img { width: 32px; height: 16px; }
 #mlist a:is(:hover, :focus, :focus-visible) { background: #000; color: var(--y); outline: 0; } #mlist a[aria-current]::before { content: none; } #mlist a[aria-current] { text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .lauf div, .blink { animation: none; } }
+/* the intro lies over the page until it ends */
+#intro { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; overflow: hidden; } #intro::backdrop { background: #000; } html:has(#intro[open]) { overflow: hidden; }
+#intro video { display: block; width: 100%; height: calc(100% - 72px - var(--safe)); object-fit: contain; image-rendering: pixelated; background: #000; }
+#intro p { position: absolute; inset: auto 0 calc(14px + var(--safe)); margin: 0; max-width: none; display: flex; justify-content: center; gap: 10px; } #intro button { min-height: 44px; padding: 6px 16px; background: var(--g); color: #000; font: 400 18px/1.15 var(--px); border: 2px solid; border-color: var(--up); box-shadow: var(--bevel); border-radius: 0; cursor: pointer; } #intro button:active { border-color: var(--down); box-shadow: var(--sunk); } #intro button:focus-visible { outline: 3px solid var(--y); outline-offset: 2px; }
 
 /* ---- WASPTRIBE: was nur diese Seite hat. Der gemeinsame Look steht in fenster.css, der Emulator in emulator/src/style.css ---- */
 @font-face { font-family: "Wasp Pixel"; src: url(lib/wasp-pixel.woff2) format("woff2"); font-display: block; }
@@ -215,8 +219,24 @@ nav button{flex:1;min-height:52px}nav #play.go{background:var(--y)}
   <li><a href="#news"><img src="lib/icons/news.png" width="16" height="16" alt="">Update News</a></li>
   <li><a href="#aufspielen"><img src="lib/icons/disk.png" width="16" height="16" alt="">Aufs Gerät</a></li>
   <li><a href="https://github.com/polo317-wav/wasp-Tribe-/issues/new?template=fehler.yml"><img src="lib/icons/kaefer.png" width="16" height="16" alt="">Fehler melden</a></li>
+  <li><a href="#start" id="inoch"><img src="lib/icons/emu.png" width="16" height="16" alt="">Intro ansehen</a></li>
   <li class="weg"><a href="https://polo317-wav.github.io/wasp-chopper/emulator/"><img src="lib/icons/wespe.png" width="72" height="36" alt="">WASP CHOPPER</a></li>
 </ul></nav></dialog>
+<dialog id="intro" aria-label="Intro von WASP Firmware"><video muted playsinline preload="none" width="640" height="360" aria-hidden="true"></video><p><button type="button" id="iton" aria-pressed="false">Ton an</button><button type="button" id="iweg">Überspringen</button></p></dialog>
+<script>
+/* The intro: once per browser, never with reduced motion, data saving or a link into the page. Silent at first, because browsers want a tap before any sound. */
+{ const box = document.getElementById("intro"), film = box.firstChild, ton = document.getElementById("iton"), KEY = "wasptribe.intro"; let wait = 0;
+  const seen = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const zu = () => { if (box.open) box.close(); };
+  const los = loud => { film.src = `lib/intro/${innerHeight > innerWidth ? "hoch" : "quer"}.mp4`; laut(loud); box.showModal(); clearTimeout(wait); wait = setTimeout(zu, 6000); film.play().catch(e => { if (e.name !== "AbortError") zu(); }); };
+  const laut = an => { film.muted = !an; ton.setAttribute("aria-pressed", String(an)); ton.textContent = an ? "Ton aus" : "Ton an"; };
+  film.onplaying = () => clearTimeout(wait); film.onended = film.onerror = zu; document.getElementById("iweg").onclick = zu;
+  ton.onclick = () => { const an = film.muted; laut(an); if (an) { film.currentTime = 0; film.play().catch(zu); } };
+  box.onclose = () => { clearTimeout(wait); film.pause(); film.removeAttribute("src"); film.load(); try { localStorage.setItem(KEY, "1"); } catch { /* it comes again next time */ } };
+  document.getElementById("inoch").onclick = e => { e.preventDefault(); document.getElementById("mlist").close?.(); scrollTo({ top: 0, behavior: "instant" }); los(true); };
+  if (!seen() && !location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches && !navigator.connection?.saveData) los(false);
+}
+</script>
 <main>
 <section class="titel" id="start">
   <picture><source media="(prefers-reduced-motion: reduce) and (max-width: 700px) and (orientation: portrait)" srcset="lib/titel/hoch.png"><source media="(prefers-reduced-motion: reduce)" srcset="lib/titel/breit.png"><source media="(max-width: 700px) and (orientation: portrait)" srcset="lib/titel/hoch.gif"><img src="lib/titel/breit.gif" width="480" height="145" alt="Wespenkopf und WASP-Graffiti drehen sich in Chrom über schwarz-weißen Ringen, daneben eine Kugel mit Wespenstreifen und zwei Chromkugeln"></picture>
@@ -407,7 +427,7 @@ nav button{flex:1;min-height:52px}nav #play.go{background:var(--y)}
   <div class="tb"><img src="lib/icons/news.png" width="16" height="16" alt=""><h2>Update News</h2></div>
   <div class="blatt sunk" tabindex="0" role="group" aria-label="Update News">
   <div class="new"><div><b>0.4.0</b><span>29. Dezember 2026.</span></div>
-  <div class="groups"><h3>Am Gerät</h3><ul><li>Sampler: Testversion (stabil). Der gleiche Stand schaffte auf einer echten Electribe zwei Dauertests ohne Absturz</li><li>Neue Bedienung auf allen WASP-Seiten: Das Hauptrad wählt das Feld. MENU nimmt es, dann ändert das Rad seinen Wert, und MENU noch einmal lässt es los. Die Pfeiltasten EDIT ‹ und › wechseln die Seite, TAP blättert weiterhin auch</li><li>Viele Fehler behoben, zum Beispiel ein Stehenbleiben beim schnellen Seitenwechsel und ein stummes Pattern nach SHIFT + PLAY</li></ul><h3>Auf der Webseite</h3><ul><li>Es gibt nur noch eine Version für alles: 0.4.0</li><li>Emulator: Mit den Tasten ‹ OSC und OSC › wechselst du den Oszillator oder das Sample. Gedrückt halten blättert weiter</li><li>Sample-Packer: Er stellt deine Pattern-Datei auf die neuen Plätze um und nimmt auch eine ZIP</li><li>Groovebox: Testversion (ungetestet). Der Baukasten baut sie mit Hacktribe, auf einer echten Groovebox lief sie noch nicht</li></ul></div></div>
+  <div class="groups"><h3>Am Gerät</h3><ul><li>Sampler: Testversion (stabil). Der gleiche Stand schaffte auf einer echten Electribe zwei Dauertests ohne Absturz</li><li>Neue Bedienung auf allen WASP-Seiten: Das Hauptrad wählt das Feld. MENU nimmt es, dann ändert das Rad seinen Wert, und MENU noch einmal lässt es los. Die Pfeiltasten EDIT ‹ und › wechseln die Seite, TAP blättert weiterhin auch</li><li>Viele Fehler behoben, zum Beispiel ein Stehenbleiben beim schnellen Seitenwechsel und ein stummes Pattern nach SHIFT + PLAY</li></ul><h3>Auf der Webseite</h3><ul><li>Es gibt nur noch eine Version für alles: 0.4.0</li><li>Neu: ein Intro beim ersten Besuch, mit Ton auf Tipp. Im Menü kannst du es noch einmal ansehen</li><li>Emulator: Mit den Tasten ‹ OSC und OSC › wechselst du den Oszillator oder das Sample. Gedrückt halten blättert weiter</li><li>Sample-Packer: Er stellt deine Pattern-Datei auf die neuen Plätze um und nimmt auch eine ZIP</li><li>Groovebox: Testversion (ungetestet). Der Baukasten baut sie mit Hacktribe, auf einer echten Groovebox lief sie noch nicht</li></ul></div></div>
   </div>
 </section>
 
@@ -1053,6 +1073,8 @@ const TEXTS = {
   "Stand 26. Dezember 2026, nach den Anleitungen der Projekte. BLECHTRIBE läuft auch ohne Hacktribe. Die Plugins für BLECHTRIBE stammen aus seiner Community.": "As of 26 December 2026, going by the projects' own documentation. BLECHTRIBE also runs without Hacktribe. The plugins for BLECHTRIBE come from its community.",
   "Sampler: Testversion (stabil). Der gleiche Stand schaffte auf einer echten Electribe zwei Dauertests ohne Absturz": "Sampler: test version (stable). The same build passed two endurance tests on a real Electribe without a crash",
   "Viele Fehler behoben, zum Beispiel ein Stehenbleiben beim schnellen Seitenwechsel und ein stummes Pattern nach SHIFT + PLAY": "Many bugs fixed, for example a freeze when changing pages quickly and a silent pattern after SHIFT + PLAY",
+  "Neu: ein Intro beim ersten Besuch, mit Ton auf Tipp. Im Menü kannst du es noch einmal ansehen": "New: an intro on your first visit, tap for sound. You can watch it again from the menu",
+  "Intro von WASP Firmware": "WASP Firmware intro", "Ton an": "Sound on", "Ton aus": "Sound off", "Überspringen": "Skip", "Intro ansehen": "Watch the intro",
   "Es gibt nur noch eine Version für alles: 0.4.0": "There is only one version for everything now: 0.4.0",
   "Sample-Packer: Er stellt deine Pattern-Datei auf die neuen Plätze um und nimmt auch eine ZIP": "Sample packer: it moves your pattern file to the new slots and takes a ZIP too",
   "Groovebox: Testversion (ungetestet). Der Baukasten baut sie mit Hacktribe, auf einer echten Groovebox lief sie noch nicht": "Groovebox: test version (untested). The builder makes it with Hacktribe, it has not run on a real groovebox yet",

@@ -72,6 +72,7 @@ Mit einer früheren Version am Gerät bestätigt: der Start mit gedrückter EXIT
 - Groovebox: Testversion (ungetestet). Der Baukasten baut sie mit Hacktribe, auf einer echten Groovebox lief sie noch nicht
 - Emulator: Mit den Tasten ‹ OSC und OSC › wechselst du den Oszillator oder das Sample. Gedrückt halten blättert weiter
 - Webseite: Es gibt nur noch eine Version für alles, 0.4.0. Die älteren stehen nur noch hier im Verlauf
+- Neu: ein Intro beim ersten Besuch, mit Ton auf Tipp. Im Menü kannst du es noch einmal ansehen
 
 **0.3.2.0** (28. Dezember 2026)
 

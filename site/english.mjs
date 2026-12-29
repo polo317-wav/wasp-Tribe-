@@ -44,6 +44,8 @@ export const TEXTS = {
   "Stand 26. Dezember 2026, nach den Anleitungen der Projekte. BLECHTRIBE läuft auch ohne Hacktribe. Die Plugins für BLECHTRIBE stammen aus seiner Community.": "As of 26 December 2026, going by the projects' own documentation. BLECHTRIBE also runs without Hacktribe. The plugins for BLECHTRIBE come from its community.",
   "Sampler: Testversion (stabil). Der gleiche Stand schaffte auf einer echten Electribe zwei Dauertests ohne Absturz": "Sampler: test version (stable). The same build passed two endurance tests on a real Electribe without a crash",
   "Viele Fehler behoben, zum Beispiel ein Stehenbleiben beim schnellen Seitenwechsel und ein stummes Pattern nach SHIFT + PLAY": "Many bugs fixed, for example a freeze when changing pages quickly and a silent pattern after SHIFT + PLAY",
+  "Neu: ein Intro beim ersten Besuch, mit Ton auf Tipp. Im Menü kannst du es noch einmal ansehen": "New: an intro on your first visit, tap for sound. You can watch it again from the menu",
+  "Intro von WASP Firmware": "WASP Firmware intro", "Ton an": "Sound on", "Ton aus": "Sound off", "Überspringen": "Skip", "Intro ansehen": "Watch the intro",
   "Es gibt nur noch eine Version für alles: 0.4.0": "There is only one version for everything now: 0.4.0",
   "Sample-Packer: Er stellt deine Pattern-Datei auf die neuen Plätze um und nimmt auch eine ZIP": "Sample packer: it moves your pattern file to the new slots and takes a ZIP too",
   "Groovebox: Testversion (ungetestet). Der Baukasten baut sie mit Hacktribe, auf einer echten Groovebox lief sie noch nicht": "Groovebox: test version (untested). The builder makes it with Hacktribe, it has not run on a real groovebox yet",
