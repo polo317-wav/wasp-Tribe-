@@ -1,6 +1,6 @@
 # Wasptribe aufspielen und zurück
 
-**Eigene Gefahr.** Wasptribe ist eine Alpha und läuft bisher auf einer einzigen echten Electribe. Dort hat die stabile Version 0.3.2.0 zwei Dauertests ohne Absturz überstanden. Der Start mit EXIT und der Rückweg zu Korgs Original sind am Gerät mit 0.3.1.6 bestätigt. Eine Firmware, die nicht startet, kann das Gerät
+**Eigene Gefahr.** Wasptribe ist eine Alpha und läuft bisher auf einer einzigen echten Electribe. Version 0.4.0 ist eine Testversion. Für den Sampler gilt sie als stabil: Der gleiche Stand hat dort zwei Dauertests ohne Absturz überstanden. Der Start mit EXIT und der Rückweg zu Korgs Original sind mit einer früheren Version am Gerät bestätigt. Eine Firmware, die nicht startet, kann das Gerät
 unbrauchbar machen, bis man es über JTAG rettet.
 
 ## Vorher
@@ -40,7 +40,7 @@ aus `KORG/blechtribe/Doom/`.
 
 ## Groovebox (blau oder grau) mit Hacktribe
 
-**Nur zum Testen:** im Firmware-Emulator geprüft, noch auf keiner echten Groovebox. Die Groovebox wird damit zum Sampler, ihre Werksklänge sind weg, bis du sie als Samples dazulegst.
+**Testversion (ungetestet):** nur im Firmware-Emulator geprüft, noch auf keiner echten Groovebox. Die Groovebox wird damit zum Sampler, ihre Werksklänge sind weg, bis du sie als Samples dazulegst.
 
 Der Baukasten der Webseite macht das: Stell „Deine Electribe 2“ auf Groovebox, wähl Korgs Datei der Groovebox (dein Rückweg) und Korgs Datei für den Sampler. Bei „Alles auf die
 SD-Karte“ sagst du, was jetzt läuft. Die Datei bekommt dann die passende Kennung und den passenden Ordner:

@@ -14,7 +14,7 @@ Firmware-Umbau für die **Korg Electribe 2 Sampler (rot)** auf Basis von
 [BLECHTRIBE](https://github.com/KuhlerBuhler/kuhlers-gelumpe), [Hacktribe](https://github.com/bangcorrupt/hacktribe) und
 [Freetribe](https://github.com/bangcorrupt/freetribe), dazu ein Emulator mit Ton für den Browser.
 
-> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Stabil: 0.3.2.0, dort zwei Dauertests ohne Absturz.** `npm run firmware` gibt nur eine Datei
+> **Alpha. Wasptribe läuft auf einer echten Electribe, bisher auf einer einzigen. Version 0.4.0 ist eine Testversion. Für den Sampler gilt sie als stabil: Der gleiche Stand schaffte dort zwei Dauertests ohne Absturz. Für die Groovebox ist sie ungetestet.** `npm run firmware` gibt nur eine Datei
 > heraus, wenn die Prüfung im Emulator besteht.
 
 Gabber, Tribe und Acid für die Electribe 2 Sampler. Mit eigener 303, im Browser spielbar.
@@ -43,12 +43,12 @@ Wasptribe baut auf Hacktribe und BLECHTRIBE auf. Das hier haben die beiden so ni
 | Filter auf den Tasten | 16 | 16 | **25** |
 | 303 mit Slides und Accents | nein | als Plugins | **eingebaut** |
 | Rhythmen im Kreis (Euclid) | nein | als Plugin | **eingebaut** |
-| Eigene Seite für Kicks | nein | nein | **eingebaut, im Test** |
+| Eigene Seite für Kicks | nein | nein | **eingebaut** |
 | Zweiter Effekt hinter dem Insert-Effekt | in fertigen Effekten | fertig oder am Rechner gebaut | **frei wählbar für 303 und Kick** |
 | Oszillatoren | 256 extra | 76 extra, mit Hacktribe 256 | **256 extra** |
 | Extra Grooves und Skalen | ja | mit Hacktribe | **ja** |
 | Plugins, zweiter Master-Effekt | nein | ja | **ja** |
-| Blaue Electribe 2 | ja | ja, mit weniger Funktionen | **nein, nur die rote** |
+| Blaue Electribe 2 | ja | ja, mit weniger Funktionen | **mit Hacktribe, ungetestet** |
 
 Stand 26. Dezember 2026, nach den Anleitungen der Projekte. BLECHTRIBE läuft auch ohne Hacktribe. Die Plugins für BLECHTRIBE stammen aus seiner Community.
 
@@ -60,13 +60,20 @@ Dazu kommen das gelbe Display, eine eigene Pixelschrift, das WASP-Graffiti beim 
 1.0 heißt: WASP 303, EUCLID, GABBER, TRIBE und FRENCH auf den Filtertasten und die Kick-Seite, alles am Gerät geprüft. Dazu gehören der
 Start mit EXIT und der Weg zurück zu Korgs Original, und Tests auf mehr als einer Electribe. Alles andere kommt danach.
 
-**Stabil** heißt eine Version erst, wenn sie auf einer echten Electribe gelaufen ist. Neuere stehen als **Test** daneben.
+Auf der Webseite gibt es immer nur eine Version, die neueste. **Stabil** heißt sie für ein Gerät erst, wenn sie auf einem echten gelaufen ist.
 
-Vom Gerät bestätigt mit 0.3.1.6: der Start mit gedrückter EXIT-Taste und der Weg zurück zu Korgs Original.
+Mit einer früheren Version am Gerät bestätigt: der Start mit gedrückter EXIT-Taste und der Weg zurück zu Korgs Original.
 
 ## Update News
 
-**0.3.2.0, stabil** (28. Dezember 2026)
+**0.4.0** (29. Dezember 2026)
+
+- Sampler: Testversion (stabil). Der gleiche Stand schaffte auf einer echten Electribe zwei Dauertests ohne Absturz
+- Groovebox: Testversion (ungetestet). Der Baukasten baut sie mit Hacktribe, auf einer echten Groovebox lief sie noch nicht
+- Emulator: Mit den Tasten ‹ OSC und OSC › wechselst du den Oszillator oder das Sample. Gedrückt halten blättert weiter
+- Webseite: Es gibt nur noch eine Version für alles, 0.4.0. Die älteren stehen nur noch hier im Verlauf
+
+**0.3.2.0** (28. Dezember 2026)
 
 - Neue Bedienung auf allen WASP-Seiten: Das Hauptrad wählt das Feld. MENU nimmt es, dann ändert das Rad seinen Wert, und MENU noch einmal lässt es los. Die Pfeiltasten EDIT < und > wechseln die Seite, TAP blättert weiterhin auch
 - In der Liste WASP im Menü läuft das Hauptrad durch die Zeilen, EDIT < und > springen fünf Zeilen weiter

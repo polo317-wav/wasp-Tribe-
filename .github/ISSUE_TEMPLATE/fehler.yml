@@ -8,7 +8,7 @@ body:
     validations: { required: true }
   - type: input
     id: version
-    attributes: { label: Version, description: "Steht am Gerät unten im Menü WASP / at the bottom of the WASP menu", placeholder: 0.3.2.0 }
+    attributes: { label: Version, description: "Steht am Gerät unten im Menü WASP / at the bottom of the WASP menu", placeholder: 0.4.0 }
     validations: { required: true }
   - type: textarea
     id: was

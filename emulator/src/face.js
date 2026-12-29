@@ -36,7 +36,7 @@ let ownKit; const kit = () => (ownKit ??= buildSampleFile(drumKit(44100).map(s =
 function off() { on = ready = false; down.clear(); worker?.terminate(); worker = null; node?.port.postMessage({ reset: 1 }); last.leds = new Uint8Array(96); box.classList.add("off"); show({ screen: new Uint8Array(1024), leds: last.leds, light: [0, 0, 0] }); }
 const before = (v, w) => { const a = v.split(".").map(Number), b = w.split(".").map(Number); for (let i = 0; i < 4; i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) < (b[i] ?? 0); return false; }; const older = v => before(v, VERSION), KICK_SINCE = "0.3.1.0";
 function heard(m) {
-  if (m.screen) { show(m); if (m.booted && !ready) { ready = true; say(version ? (version === STABLE && TESTING ? `Wasptribe ${version} läuft, die stabile Version. PLAY startet den Beat. Zum Ausprobieren gibt es im Baukasten die Testversion ${VERSION}.` : older(version) ? `Hier läuft noch Wasptribe ${version}. Neu ist ${VERSION}: Hol sie dir im Baukasten und wähle sie über Andere Firmware.` : `Wasptribe ${version} läuft. PLAY startet den Beat.`) : "Diese Firmware ist kein Wasptribe, darum fehlen WASP 303 und Wespe. PLAY startet den Beat."); } }
+  if (m.screen) { show(m); if (m.booted && !ready) { ready = true; say(version ? (older(version) ? `Hier läuft noch Wasptribe ${version}. Neu ist ${VERSION}: Hol sie dir im Baukasten und wähle sie über Andere Firmware.` : `Wasptribe ${version} läuft. PLAY startet den Beat.`) : "Diese Firmware ist kein Wasptribe, darum fehlen WASP 303 und Wespe. PLAY startet den Beat."); } }
   if (m.heads) { last.heads = m.heads; last.steps = m.steps; chosen = m.part; knobs(); }
   if (m.flash) keep("flash", m.flash);
   if (m.off) { off(); say("Ausgeschaltet."); }
@@ -115,6 +115,8 @@ for (const e of keys) {
   if (k === 10) hold(e, () => { since = performance.now(); if (latch) { since = -1e9; return; } press(10, 1); e.classList.add("down"); }, () => { if (performance.now() - since < 350) { latch = true; e.setAttribute("aria-pressed", "true"); } else { latch = true; shiftOff(); } });
   else hold(e, () => press(k, 1), () => { press(k, 0); shiftOff(); });
 }
+/* the SAMPLE/OSC dial as two keys, one step each; held they go on */
+for (const e of box.querySelectorAll("[data-osc]")) { let run = 0; const step = () => send(1, 1, 0, +e.dataset.osc & 255, 0); hold(e, () => { clearInterval(run); step(); const from = performance.now(); run = setInterval(() => { if (performance.now() - from > 450) step(); }, 110); }, () => { clearInterval(run); shiftOff(); }); }
 pads.forEach((e, i) => hold(e, () => send(4, i, 0, 100, 1), () => { send(4, i, 0, 0, 0); shiftOff(); }));
 
 /* knobs: the firmware takes raw 0 to 255; encoders send steps */

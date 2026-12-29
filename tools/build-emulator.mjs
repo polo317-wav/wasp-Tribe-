@@ -4,7 +4,7 @@
  * Sample-Packer und Tutorial, die Schriften, dazu docs/tutorial.md.
  */
 import { createHash } from "node:crypto";
-import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { PIN, ROOT, UPSTREAM, VERSION } from "./lib.mjs";
@@ -12,9 +12,7 @@ import { bluePatch, loadingAnimation, wasptribePatches } from "./patches.mjs";
 import { TUTORIAL } from "../emulator/src/tutorial.mjs";
 
 const read = path => readFileSync(join(ROOT, path), "utf8");
-const { repo, stable: STABLE } = JSON.parse(read("package.json")), REPO = `https://github.com/${repo}`;
-// STABLE ran on a real device; anything newer is offered as a test version until package.json says otherwise
-const TESTING = STABLE !== VERSION, STAND = { STABLE, TEST: TESTING ? VERSION : "keine", TESTTEXT: TESTING ? "Nur im Firmware-Emulator geprüft. Für Tester, die den Rückweg kennen." : "Neue Versionen stehen erst hier, bevor sie stabil heißen." };
+const { repo } = JSON.parse(read("package.json")), REPO = `https://github.com/${repo}`;
 const plain = code => code.replace(/^import .*$/gm, "").replace(/^export /gm, "");
 const engine = read("emulator/src/engine.mjs");
 const live = `// Wasptribe, AGPL-3.0-only: emulator/src/engine.mjs and live.mjs
@@ -32,7 +30,7 @@ const script = `${plain(read("emulator/src/drumkit.mjs"))}
 ${plain(read("emulator/src/samplefile.mjs"))}
 ${plain(read("emulator/src/patternfile.mjs"))}
 ${read("site/decode.js")}
-const VERSION = "${VERSION}", STABLE = "${STABLE}", TESTING = ${TESTING}, STAMP = "${stamp}";
+const VERSION = "${VERSION}", STAMP = "${stamp}";
 ${tutorial}
 ${plain(read("emulator/src/demo.mjs"))}
 ${read("emulator/src/face.js")}
@@ -58,13 +56,13 @@ ${read("emulator/src/style.css")}
 }
 </style></head>
 <body>
-${read("site/body.html").replace("{{EMULATOR}}", read("emulator/src/body.html")).replaceAll("{{REPO}}", REPO).replace(/{{(STABLE|TESTTEXT|TEST)}}/g, (_, k) => STAND[k])}
+${read("site/body.html").replace("{{EMULATOR}}", read("emulator/src/body.html")).replaceAll("{{REPO}}", REPO).replaceAll("{{VERSION}}", VERSION)}
 <script>
 ${script}
 </script>
 <script type="module">
 // loaded when the section comes near
-new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { o.disconnect(); import("./bau.js?v=${VERSION}").then(m => m.start({ hacktribeUrl: "https://raw.githubusercontent.com/bangcorrupt/hacktribe/${PIN.hacktribe}/patch/hacktribe-2.patch", stable: "${STABLE}", release: "${VERSION}" })); } }, { rootMargin: "800px" }).observe(document.getElementById("baukasten"));
+new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { o.disconnect(); import("./bau.js?v=${VERSION}").then(m => m.start({ hacktribeUrl: "https://raw.githubusercontent.com/bangcorrupt/hacktribe/${PIN.hacktribe}/patch/hacktribe-2.patch", release: "${VERSION}" })); } }, { rootMargin: "800px" }).observe(document.getElementById("baukasten"));
 </script>
 </body></html>
 `);
@@ -85,6 +83,4 @@ const checked = JSON.parse(read("firmware/checked.json"));
 if (checked.version !== VERSION) console.warn(`Achtung: firmware/checked.json ist von ${checked.version}. Erst npm run firmware, dann npm run emulator.`);
 const bau = JSON.stringify({ ...checked, bluePatch: bluePatch(), anim: Buffer.from(await loadingAnimation()).toString("base64"), patches: await wasptribePatches() });
 writeFileSync(join(docs, "bau.json"), bau);
-if (!TESTING) writeFileSync(join(docs, "stable.json"), bau);     // stays as it is while a test version is out
-else if (!existsSync(join(docs, "stable.json"))) throw new Error("docs/stable.json fehlt: einmal mit stable = release bauen");
 console.log(`docs/ gebaut (Wasptribe ${VERSION})`);

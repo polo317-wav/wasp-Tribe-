@@ -69,18 +69,14 @@ export function makeCollection(vsb, places) {
   return buildCollection({ build: buildOf(vsb), entries });
 }
 
-export function start({ hacktribeUrl, stable, release }) {
+export function start({ hacktribeUrl, release }) {
   let vsb = null, own = [], kind = "ifx", slot = 1, work = null, places = [], built = null, back = null, setCache, sd = null;
   try { places = JSON.parse(localStorage.getItem("wasptribe.bau") ?? "[]").filter(p => KINDS[p.kind] && p.preset?.name); } catch { places = []; }
   const keep = () => { try { localStorage.setItem("wasptribe.bau", JSON.stringify(places)); } catch { /* it stays until the page closes */ } };
   const say = t => { $("bmsg").textContent = t; }, sayFx = t => { $("fxmsg").textContent = t; };
-  /* the version that ran on a device comes first; one that is newer is for testers */
-  const which = $("bver"); $("bpick").hidden = stable === release;
-  which.append(el("option", { value: "stable.json", textContent: `${stable} (stabil)` }), ...(stable === release ? [] : [el("option", { value: "bau.json", textContent: `${release} (Test)` })]));
   const isBlue = () => $("bhw").value === "blue", fresh = () => { built = null; $("bsave").disabled = $("bemu").disabled = true; say(""); };
-  which.onchange = () => { setCache = null; fresh(); };
   $("bhw").onchange = () => { fresh(); $("bblue").hidden = !isBlue(); $("bsave").hidden = isBlue(); $("bback").hidden = !isBlue(); sd.draw(); };
-  const patches = async () => (setCache ??= await (await get(which.value)).json());
+  const patches = async () => (setCache ??= await (await get(`bau.json?v=${release}`)).json());
   const hacktribe = async () => new Uint8Array(await (await get(hacktribeUrl)).arrayBuffer());
 
   $("bfile").onchange = async e => {
