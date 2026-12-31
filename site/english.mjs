@@ -4,6 +4,31 @@
  * finds texts of the page that are missing.
  */
 export const TEXTS = {
+  // the announcement of 0.4.1
+  "Bald: Version 0.4.1": "Coming soon: version 0.4.1",
+  "Bald: 0.4.1 mit WASP LIVE und WASP STAB": "Coming soon: 0.4.1 with WASP LIVE and WASP STAB",
+  "Wasptribe wird zum Live-Instrument.": "Wasptribe becomes a live instrument.",
+  "0.4.1 wird gerade getestet, zum Laden ist sie noch nicht da. Das kommt für den Sampler:": "0.4.1 is being tested and can't be downloaded yet. This is coming for the Sampler:",
+  "Seite WASP LIVE mit DROP, FILL, RISE und Mute-Ständen auf den Pads": "WASP LIVE page with DROP, FILL, RISE and mute states on the pads",
+  "Macht aus den 16 Pads ein Pult für den Auftritt, mit Mute-Ständen, Tempo-Fahrt und großer Anzeige.": "Turns the 16 pads into a desk for playing live, with mute states, a tempo ramp and a large display.",
+  "Halt DROP und Kick und Bass sind weg. Loslassen holt sie zurück. RISE öffnet den Bass, FILL spielt einen Wirbel.": "Hold DROP and kick and bass are gone. Let go and they return. RISE opens the bass, FILL plays a roll.",
+  "Seite MUTES von WASP LIVE mit einem Feld für jeden der 16 Parts": "MUTES page of WASP LIVE with a field for each of the 16 parts",
+  "Parts stumm schalten": "Mute parts",
+  "Auf der Seite MUTES ist jedes Pad ein Part. Helle Felder spielen, dunkle sind stumm.": "On the MUTES page every pad is a part. Bright fields play, dark ones are muted.",
+  "Tipp auf ein Pad und der Part ist weg. Das Hauptrad ändert dabei das Tempo.": "Tap a pad and the part is gone. The main dial changes the tempo meanwhile.",
+  "Seite WASP STAB mit Klang, Helligkeit, Länge, Dive, Speed und Edge": "WASP STAB page with sound, brightness, length, dive, speed and edge",
+  "Acht Rave-Klänge für einen Part, von HOOVER bis DONK. Deine Noten bleiben.": "Eight rave sounds for one part, from HOOVER to DONK. Your notes stay.",
+  "Dreh an SOUND, bis es passt. OLD ganz links holt deinen alten Klang zurück.": "Turn SOUND until it fits. OLD on the far left brings your old sound back.",
+  "Menü WASP mit kleinen Bildern vor KICK, 303, STAB, EUCLID und LIVE und einem Tribal daneben": "WASP menu with small pictures before KICK, 303, STAB, EUCLID and LIVE and a tribal beside them",
+  "Neuer Look": "New look",
+  "Titel auf einer Klinge mit Dornen, kleine Bilder im Menü und ein Tribal. Auch Korgs eigene Seiten bekommen den Look.": "Titles on a blade with thorns, small pictures in the menu and a tribal. Korg's own pages get the look too.",
+  "EXIT bringt dich von jeder WASP-Seite zurück in dieses Menü.": "EXIT takes you back to this menu from every WASP page.",
+  "Und außerdem": "And also",
+  "SHIFT halten und CUTOFF, RESONANCE oder DECAY drehen: Alle Parts gehen mit. Loslassen stellt alles genau zurück": "Hold SHIFT and turn CUTOFF, RESONANCE or DECAY: all parts move along. Letting go puts everything back exactly",
+  "SHIFT + 1 halten holt den gespeicherten Klang zurück": "Holding SHIFT + 1 brings the saved sound back",
+  "WASP KICK stimmt die Kick auf einen Ton und merkt sich vier eigene Kicks": "WASP KICK tunes the kick to a note and remembers four kicks of your own",
+  "EUCLID bekommt zehn neue Acid-Lines und vier Plätze für eigene": "EUCLID gets ten new acid lines and four places for your own",
+  "Behoben: ein seltener Hänger beim Start mit STEP JUMP, dazu Fehler bei PLAY und IFX 2": "Fixed: a rare freeze when starting with STEP JUMP, and faults with PLAY and IFX 2",
   // the guestbook
   "Gästebuch": "Guestbook",
   "Wie findest du Wasptribe?": "How do you like Wasptribe?",
