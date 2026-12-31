@@ -169,6 +169,24 @@ code, pre, kbd { font-family: var(--tx); font-size: 1em; }
 @keyframes aim { 50% { outline-color: #fbd200; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
+/* Gästebuch: links schreiben, rechts lesen. Dieselbe Datei liegt bei WASP CHOPPER und bei Wasptribe */
+.gb-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px 24px; align-items: start; }
+.gb-form { display: grid; gap: 14px; } .gb-form .cta { margin: 0; } .gb-form :is(h3, p) { margin: 0; } .gb-form label { display: grid; gap: 6px; color: #000; }
+.win .gb-form textarea { width: 100%; min-height: 128px; resize: vertical; }
+.gb-wahl { border: 0; margin: 0; padding: 0; min-width: 0; } .gb-wahl legend { padding: 0; margin: 0 0 6px; color: #000; }
+.gb-sterne { position: relative; display: inline-block; width: 80px; height: 16px; background: url("lib/icons/stern-leer.png") 0 0 / 16px 16px repeat-x; image-rendering: pixelated; vertical-align: middle; flex: none; }
+.gb-sterne > i { position: absolute; inset: 0 auto 0 0; background: url("lib/icons/stern.png") 0 0 / 16px 16px repeat-x; image-rendering: pixelated; }
+.gb-sterne.gross { width: 160px; height: 32px; background-size: 32px 32px; } .gb-sterne.gross > i { background-size: 32px 32px; }
+.gb-wahl .gb-sterne { display: flex; width: 240px; height: 48px; background-size: 48px 48px; } .gb-wahl .gb-sterne > i { background-size: 48px 48px; pointer-events: none; }
+.win .gb-wahl input[type="radio"] { position: relative; width: 48px; height: 48px; margin: 0; background: none; border: 0; box-shadow: none; cursor: pointer; } .win .gb-wahl input[type="radio"]:focus-visible { outline: 2px dotted #000; outline-offset: -2px; }
+.gb-note { display: block; color: #000; } .gb-note:empty { display: none; } .gb-note.bad { color: #a01800; }
+.gb-buch { background: #fff; color: #000; border: 2px solid; border-color: var(--down); box-shadow: var(--sunk); padding: 12px 14px; min-height: 180px; box-sizing: border-box; }
+.gb-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; } .gb-kopf p { margin: 0; } .gb-kopf b { font: 400 24px/1 var(--px); }
+.gb-buch ul { list-style: none; margin: 0; padding: 0; } .gb-buch li { margin: 12px 0 0; padding: 12px 0 0; border-top: 2px dotted #808080; overflow-wrap: anywhere; } .gb-buch li p { margin: 6px 0 0; white-space: pre-line; }
+.gb-wer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } .gb-wer > a { font: 400 18px/1.2 var(--px); } .gb-wer time { color: #444; margin-left: auto; } .gb-antwort { display: inline-block; margin-top: 6px; }
+.gb-buch :is(a) { color: #0000c8; } .gb-buch button { margin: 16px 0 0; } .gb-buch [hidden] { display: none; }
+@media (max-width: 900px) { .gb-grid { grid-template-columns: minmax(0, 1fr); } }
+
 .emu {
 #machine>div,#machine>section{padding:0 0 16px}#machine>section{border-top:2px groove #fff;padding-top:16px}
 h3{margin:0 0 10px}p{margin:0 0 12px;max-width:62ch}
@@ -214,6 +232,7 @@ nav button{flex:1;min-height:52px}nav #play.go{background:var(--y)}
   <li><a href="#funktionen"><img src="lib/icons/stern.png" width="16" height="16" alt="">Funktionen</a></li>
   <li><a href="#news"><img src="lib/icons/news.png" width="16" height="16" alt="">Update News</a></li>
   <li><a href="#aufspielen"><img src="lib/icons/disk.png" width="16" height="16" alt="">Aufs Gerät</a></li>
+  <li><a href="#gaestebuch"><img src="lib/icons/gast.png" width="16" height="16" alt="">Gästebuch</a></li>
   <li><a href="https://github.com/polo317-wav/wasp-Tribe-/issues/new?template=fehler.yml"><img src="lib/icons/kaefer.png" width="16" height="16" alt="">Fehler melden</a></li>
   <li class="weg"><a href="https://polo317-wav.github.io/wasp-chopper/emulator/"><img src="lib/icons/wespe.png" width="72" height="36" alt="">WASP CHOPPER</a></li>
 </ul></nav></dialog>
@@ -232,6 +251,7 @@ nav button{flex:1;min-height:52px}nav #play.go{background:var(--y)}
   <a href="#funktionen"><img src="lib/icons/stern-d.png" width="18" height="18" alt=""><b>Funktionen</b></a>
   <a href="#news"><img src="lib/icons/news-d.png" width="18" height="18" alt=""><b>Update News</b></a>
   <a href="#aufspielen"><img src="lib/icons/disk-d.png" width="18" height="18" alt=""><b>Aufs Gerät</b></a>
+  <a href="#gaestebuch"><img src="lib/icons/gast-d.png" width="18" height="18" alt=""><b>Gästebuch</b></a>
   <a href="https://github.com/polo317-wav/wasp-Tribe-/issues/new?template=fehler.yml"><img src="lib/icons/kaefer-d.png" width="18" height="18" alt=""><b>Fehler melden</b></a>
 </nav>
 <div class="wins">
@@ -424,6 +444,21 @@ npm run firmware -- /pfad/SYSTEM.VSB</pre>
   <h3>Hilf beim Testen</h3>
   <p>Hast du eine rote Electribe 2 Sampler? Dann probier Wasptribe aus und schreib, was geklappt hat. Die Liste zum Abhaken ist schon drin. Du brauchst ein Konto bei GitHub.</p>
   <div class="cta"><a class="btn go" href="https://github.com/polo317-wav/wasp-Tribe-/issues/new?template=test.yml">Test eintragen</a><a class="btn" href="https://github.com/polo317-wav/wasp-Tribe-/issues/new?template=fehler.yml">Fehler melden</a></div>
+</section>
+
+<section class="win" id="gaestebuch" aria-labelledby="gb-h" data-repo="polo317-wav/wasp-Tribe-" data-form="gaestebuch.yml">
+  <div class="tb"><img src="lib/icons/gast.png" width="16" height="16" alt=""><h2 id="gb-h">Gästebuch</h2></div>
+  <div class="gb-grid">
+    <div class="gb-form">
+      <h3>Wie findest du Wasptribe?</h3>
+      <fieldset class="gb-wahl"><legend>Deine Sterne</legend><span class="gb-sterne"><i id="gbBalken" style="width:0"></i><input type="radio" name="gbStern" value="1" aria-label="1 Stern"><input type="radio" name="gbStern" value="2" aria-label="2 Sterne"><input type="radio" name="gbStern" value="3" aria-label="3 Sterne"><input type="radio" name="gbStern" value="4" aria-label="4 Sterne"><input type="radio" name="gbStern" value="5" aria-label="5 Sterne"></span></fieldset>
+      <label>Dein Kommentar<textarea id="gbText" rows="4" maxlength="600" placeholder="Was gefällt dir, was fehlt dir?"></textarea></label>
+      <div class="cta"><a class="btn go" id="gbGo" href="https://github.com/polo317-wav/wasp-Tribe-/issues/new?template=gaestebuch.yml" target="_blank" rel="noopener">Auf GitHub eintragen</a></div>
+      <output class="gb-note" id="gbNote" role="status" data-selbst></output>
+      <p>Du brauchst dafür ein Konto bei GitHub. Dein Eintrag ist dort und hier öffentlich.</p>
+    </div>
+    <div class="gb-buch" data-selbst><div class="gb-kopf" id="gbKopf" aria-live="polite"></div><ul id="gbListe"></ul><button type="button" id="gbMehr" hidden></button></div>
+  </div>
 </section>
 
 <section class="win" id="ring">
@@ -906,6 +941,72 @@ list.onclick = (e) => { if (e.target === list || e.target.closest("a")) list.clo
 list.onkeydown = (e) => { const all = [...list.querySelectorAll("a")], d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); all[(all.indexOf(document.activeElement) + d + all.length) % all.length].focus(); } };
 }
 
+/* Gästebuch: Kommentare mit 1 bis 5 Sternen. Dieselbe Datei liegt bei WASP CHOPPER und bei Wasptribe. Jeder Eintrag ist ein offenes
+ * Issue im Projekt auf GitHub, dessen Titel mit „Gästebuch“ oder „Guestbook“ beginnt, die Sterne stehen im Titel. Wer dort eines
+ * schließt, nimmt den Eintrag von der Seite. Die Seite liest nur; geschrieben wird bei GitHub. Alles Fremde kommt als reiner Text hinein */
+{
+const box = document.getElementById("gaestebuch"), $g = id => document.getElementById(id), REPO = box.dataset.repo, GH = `https://github.com/${REPO}`;
+const en = () => document.documentElement.lang === "en", T = (de, eng) => (en() ? eng : de), KOPF = /^\s*(gästebuch|guestbook)/i, STUFE = 6;
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+const zahl = n => n.toLocaleString(en() ? "en" : "de", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+let rows = null, state = "warten", shown = STUFE, note = null, stars = 0, sent = false;
+
+const lies = i => {
+  const s = i.title.match(/★/g)?.length ?? +(i.title.match(/([1-5])\s*(?:\/|von|of)\s*5/i)?.[1] ?? 0);
+  let t = (i.body ?? "").replace(/<!--[\s\S]*?-->/g, "").replace(/^\s*#+ .*$/gm, "").replace(/^_No response_$/gm, "").replace(/!\[[^\]]*\]\([^)]*\)|<img[^>]*>/gi, "").replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim();
+  if (t.length > 700) t = t.slice(0, 700).trimEnd() + " …";
+  return { name: i.user?.login ?? "?", stars: Math.min(5, s), text: t, date: new Date(i.created_at), url: `${GH}/issues/${i.number}`, answers: i.comments };
+};
+const reihe = (n, big) => { const e = el("span", "gb-sterne" + (big ? " gross" : "")), i = el("i"); i.style.width = `${n * 20}%`; e.setAttribute("role", "img"); e.setAttribute("aria-label", T(`${Number.isInteger(n) ? n : zahl(n)} von 5 Sternen`, `${Number.isInteger(n) ? n : zahl(n)} of 5 stars`)); e.append(i); return e; };
+
+function draw() {
+  const kopf = $g("gbKopf"), list = $g("gbListe"), more = $g("gbMehr");
+  kopf.textContent = ""; list.textContent = ""; more.hidden = true;
+  if (state !== "da") {
+    kopf.append(el("p", "", state === "fehler" ? T("Die Einträge lassen sich gerade nicht laden.", "The entries cannot be loaded right now.") : T("Lade die Einträge …", "Loading the entries …")));
+    if (state === "fehler") { const a = el("a", "", T("Auf GitHub ansehen", "See them on GitHub")); a.href = `${GH}/issues`; kopf.append(a); }
+    return;
+  }
+  if (!rows.length) { kopf.append(el("p", "", T("Noch kein Eintrag. Schreib den ersten!", "No entry yet. Write the first one!"))); return; }
+  const last = new Map(); for (const r of rows) if (r.stars && !last.has(r.name)) last.set(r.name, r.stars);   // (one voice each: the newest)
+  if (last.size) { const m = [...last.values()].reduce((a, b) => a + b, 0) / last.size; kopf.append(reihe(m, true), el("b", "", zahl(m))); }
+  kopf.append(el("span", "", rows.length === 1 ? T("1 Eintrag", "1 entry") : T(`${rows.length} Einträge`, `${rows.length} entries`)));
+  for (const r of rows.slice(0, shown)) {
+    const li = el("li"), top = el("div", "gb-wer"), who = el("a", "", r.name), when = el("time", "", r.date.toLocaleDateString(en() ? "en-GB" : "de", { day: "numeric", month: "long", year: "numeric" }));
+    who.href = r.url; when.dateTime = r.date.toISOString();
+    top.append(who); if (r.stars) top.append(reihe(r.stars)); top.append(when);
+    li.append(top); if (r.text) li.append(el("p", "", r.text));
+    if (r.answers) { const a = el("a", "gb-antwort", r.answers === 1 ? T("1 Antwort lesen", "Read 1 reply") : T(`${r.answers} Antworten lesen`, `Read ${r.answers} replies`)); a.href = r.url; li.append(a); }
+    list.append(li);
+  }
+  more.hidden = rows.length <= shown; more.textContent = T("Mehr Einträge", "More entries");
+}
+const say = (de, eng, bad) => { note = [de, eng, bad]; const s = $g("gbNote"); s.textContent = T(de, eng); s.classList.toggle("bad", !!bad); };
+async function load(fresh) {
+  try {
+    const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=open&per_page=100`, fresh ? { cache: "no-store" } : {});
+    if (!r.ok) throw new Error(r.status);
+    rows = (await r.json()).filter(i => !i.pull_request && KOPF.test(i.title)).map(lies).sort((a, b) => b.date - a.date);
+    state = "da";
+  } catch { if (!rows) state = "fehler"; }
+  draw();
+}
+for (const r of box.querySelectorAll(".gb-wahl input")) r.addEventListener("change", () => { stars = +r.value; $g("gbBalken").style.width = `${stars * 20}%`; if (note?.[2]) say("", ""); });
+$g("gbGo").addEventListener("click", e => {
+  if (!stars) { e.preventDefault(); say("Wähl zuerst 1 bis 5 Sterne.", "Pick 1 to 5 stars first.", true); box.querySelector(".gb-wahl input").focus(); return; }
+  const q = new URLSearchParams({ title: `${T("Gästebuch", "Guestbook")}: ${"★".repeat(stars)}${"☆".repeat(5 - stars)}` });
+  if (box.dataset.form) q.set("template", box.dataset.form);
+  q.set(box.dataset.form ? "text" : "body", $g("gbText").value.trim());
+  $g("gbGo").href = `${GH}/issues/new?${q}`; sent = true;
+  say("GitHub öffnet sich mit deinem Eintrag. Drück dort noch auf „Create“, dann steht er hier.", "GitHub opens with your entry. Press “Create” there, then it shows up here.");
+});
+$g("gbMehr").addEventListener("click", () => { const n = shown; shown += STUFE; draw(); $g("gbListe").children[n]?.querySelector("a").focus(); });
+document.addEventListener("visibilitychange", () => { if (sent && !document.hidden) load(true); });   // (back from GitHub: the own entry is there)
+new MutationObserver(() => { draw(); if (note) say(...note); }).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+new IntersectionObserver((seen, o) => { if (seen.some(e => e.isIntersecting)) { o.disconnect(); load(); } }, { rootMargin: "500px" }).observe(box);
+draw();
+}
+
 {
 const $ = id => document.getElementById(id);
 /* how far a full turn of CUTOFF and RESONANCE reaches: from, to of LPF, HPF and BPF, as in firmware/filter-types.json */
@@ -1013,6 +1114,19 @@ fetch("/wasp-chopper/emulator/fw/firmware.json").then(r => r.json()).then(j => {
  * finds texts of the page that are missing.
  */
 const TEXTS = {
+  // the guestbook
+  "Gästebuch": "Guestbook",
+  "Wie findest du Wasptribe?": "How do you like Wasptribe?",
+  "Deine Sterne": "Your stars",
+  "1 Stern": "1 star",
+  "2 Sterne": "2 stars",
+  "3 Sterne": "3 stars",
+  "4 Sterne": "4 stars",
+  "5 Sterne": "5 stars",
+  "Dein Kommentar": "Your comment",
+  "Was gefällt dir, was fehlt dir?": "What do you like, what is missing?",
+  "Auf GitHub eintragen": "Sign on GitHub",
+  "Du brauchst dafür ein Konto bei GitHub. Dein Eintrag ist dort und hier öffentlich.": "You need a GitHub account for this. Your entry is public there and here.",
   // what is new, compared with the other firmwares
   "Das ist neu": "What is new",
   "Wasptribe baut auf Hacktribe und BLECHTRIBE auf. Das hier haben die beiden so nicht eingebaut.": "Wasptribe builds on Hacktribe and BLECHTRIBE. This is what those two do not have built in like this.",
@@ -1303,6 +1417,7 @@ function english(text) {
     seen[name] = to; ours.set(node, seen); set(to);
   };
   const one = n => {
+    if ((n.nodeType === 1 ? n : n.parentElement)?.closest("[data-selbst]")) return;                                // writes both languages itself (gaeste.js)
     if (n.nodeType === 3) { if (!/^(SCRIPT|STYLE|PRE|CODE|TEXTAREA)$/.test(n.parentNode?.nodeName)) put(n, "text", n.data, t => { n.data = t; }); return; }
     if (n.nodeType === 1) for (const a of LABELS) put(n, a, n.getAttribute(a), t => n.setAttribute(a, t));
   };

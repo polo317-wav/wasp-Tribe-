@@ -7,6 +7,7 @@
   <li><a href="#funktionen"><img src="lib/icons/stern.png" width="16" height="16" alt="">Funktionen</a></li>
   <li><a href="#news"><img src="lib/icons/news.png" width="16" height="16" alt="">Update News</a></li>
   <li><a href="#aufspielen"><img src="lib/icons/disk.png" width="16" height="16" alt="">Aufs Gerät</a></li>
+  <li><a href="#gaestebuch"><img src="lib/icons/gast.png" width="16" height="16" alt="">Gästebuch</a></li>
   <li><a href="{{REPO}}/issues/new?template=fehler.yml"><img src="lib/icons/kaefer.png" width="16" height="16" alt="">Fehler melden</a></li>
   <li class="weg"><a href="https://polo317-wav.github.io/wasp-chopper/emulator/"><img src="lib/icons/wespe.png" width="72" height="36" alt="">WASP CHOPPER</a></li>
 </ul></nav></dialog>
@@ -25,6 +26,7 @@
   <a href="#funktionen"><img src="lib/icons/stern-d.png" width="18" height="18" alt=""><b>Funktionen</b></a>
   <a href="#news"><img src="lib/icons/news-d.png" width="18" height="18" alt=""><b>Update News</b></a>
   <a href="#aufspielen"><img src="lib/icons/disk-d.png" width="18" height="18" alt=""><b>Aufs Gerät</b></a>
+  <a href="#gaestebuch"><img src="lib/icons/gast-d.png" width="18" height="18" alt=""><b>Gästebuch</b></a>
   <a href="{{REPO}}/issues/new?template=fehler.yml"><img src="lib/icons/kaefer-d.png" width="18" height="18" alt=""><b>Fehler melden</b></a>
 </nav>
 <div class="wins">
@@ -167,6 +169,21 @@ npm run firmware -- /pfad/SYSTEM.VSB</pre>
   <h3>Hilf beim Testen</h3>
   <p>Hast du eine rote Electribe 2 Sampler? Dann probier Wasptribe aus und schreib, was geklappt hat. Die Liste zum Abhaken ist schon drin. Du brauchst ein Konto bei GitHub.</p>
   <div class="cta"><a class="btn go" href="{{REPO}}/issues/new?template=test.yml">Test eintragen</a><a class="btn" href="{{REPO}}/issues/new?template=fehler.yml">Fehler melden</a></div>
+</section>
+
+<section class="win" id="gaestebuch" aria-labelledby="gb-h" data-repo="polo317-wav/wasp-Tribe-" data-form="gaestebuch.yml">
+  <div class="tb"><img src="lib/icons/gast.png" width="16" height="16" alt=""><h2 id="gb-h">Gästebuch</h2></div>
+  <div class="gb-grid">
+    <div class="gb-form">
+      <h3>Wie findest du Wasptribe?</h3>
+      <fieldset class="gb-wahl"><legend>Deine Sterne</legend><span class="gb-sterne"><i id="gbBalken" style="width:0"></i><input type="radio" name="gbStern" value="1" aria-label="1 Stern"><input type="radio" name="gbStern" value="2" aria-label="2 Sterne"><input type="radio" name="gbStern" value="3" aria-label="3 Sterne"><input type="radio" name="gbStern" value="4" aria-label="4 Sterne"><input type="radio" name="gbStern" value="5" aria-label="5 Sterne"></span></fieldset>
+      <label>Dein Kommentar<textarea id="gbText" rows="4" maxlength="600" placeholder="Was gefällt dir, was fehlt dir?"></textarea></label>
+      <div class="cta"><a class="btn go" id="gbGo" href="{{REPO}}/issues/new?template=gaestebuch.yml" target="_blank" rel="noopener">Auf GitHub eintragen</a></div>
+      <output class="gb-note" id="gbNote" role="status" data-selbst></output>
+      <p>Du brauchst dafür ein Konto bei GitHub. Dein Eintrag ist dort und hier öffentlich.</p>
+    </div>
+    <div class="gb-buch" data-selbst><div class="gb-kopf" id="gbKopf" aria-live="polite"></div><ul id="gbListe"></ul><button type="button" id="gbMehr" hidden></button></div>
+  </div>
 </section>
 
 <section class="win" id="ring">

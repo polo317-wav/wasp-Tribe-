@@ -6,6 +6,7 @@
     seen[name] = to; ours.set(node, seen); set(to);
   };
   const one = n => {
+    if ((n.nodeType === 1 ? n : n.parentElement)?.closest("[data-selbst]")) return;                                // writes both languages itself (gaeste.js)
     if (n.nodeType === 3) { if (!/^(SCRIPT|STYLE|PRE|CODE|TEXTAREA)$/.test(n.parentNode?.nodeName)) put(n, "text", n.data, t => { n.data = t; }); return; }
     if (n.nodeType === 1) for (const a of LABELS) put(n, a, n.getAttribute(a), t => n.setAttribute(a, t));
   };

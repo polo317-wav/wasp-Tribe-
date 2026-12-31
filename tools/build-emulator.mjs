@@ -35,6 +35,7 @@ ${tutorial}
 ${plain(read("emulator/src/demo.mjs"))}
 ${read("emulator/src/face.js")}
 ${read("site/fenster.js")}
+${read("site/gaeste.js")}
 ${read("site/page.js")}
 ${plain(read("site/english.mjs"))}
 ${read("site/language.js")}`.replaceAll("</script", "<\\/script");   // must not end the script
@@ -51,6 +52,7 @@ writeFileSync(join(docs, "index.html"), `<!DOCTYPE html>
 <style>
 ${read("site/fenster.css")}
 ${read("site/style.css")}
+${read("site/gaeste.css")}
 .emu {
 ${read("emulator/src/style.css")}
 }

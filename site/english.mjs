@@ -4,6 +4,19 @@
  * finds texts of the page that are missing.
  */
 export const TEXTS = {
+  // the guestbook
+  "Gästebuch": "Guestbook",
+  "Wie findest du Wasptribe?": "How do you like Wasptribe?",
+  "Deine Sterne": "Your stars",
+  "1 Stern": "1 star",
+  "2 Sterne": "2 stars",
+  "3 Sterne": "3 stars",
+  "4 Sterne": "4 stars",
+  "5 Sterne": "5 stars",
+  "Dein Kommentar": "Your comment",
+  "Was gefällt dir, was fehlt dir?": "What do you like, what is missing?",
+  "Auf GitHub eintragen": "Sign on GitHub",
+  "Du brauchst dafür ein Konto bei GitHub. Dein Eintrag ist dort und hier öffentlich.": "You need a GitHub account for this. Your entry is public there and here.",
   // what is new, compared with the other firmwares
   "Das ist neu": "What is new",
   "Wasptribe baut auf Hacktribe und BLECHTRIBE auf. Das hier haben die beiden so nicht eingebaut.": "Wasptribe builds on Hacktribe and BLECHTRIBE. This is what those two do not have built in like this.",

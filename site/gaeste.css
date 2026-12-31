@@ -1,0 +1,17 @@
+/* Gästebuch: links schreiben, rechts lesen. Dieselbe Datei liegt bei WASP CHOPPER und bei Wasptribe */
+.gb-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 20px 24px; align-items: start; }
+.gb-form { display: grid; gap: 14px; } .gb-form .cta { margin: 0; } .gb-form :is(h3, p) { margin: 0; } .gb-form label { display: grid; gap: 6px; color: #000; }
+.win .gb-form textarea { width: 100%; min-height: 128px; resize: vertical; }
+.gb-wahl { border: 0; margin: 0; padding: 0; min-width: 0; } .gb-wahl legend { padding: 0; margin: 0 0 6px; color: #000; }
+.gb-sterne { position: relative; display: inline-block; width: 80px; height: 16px; background: url("lib/icons/stern-leer.png") 0 0 / 16px 16px repeat-x; image-rendering: pixelated; vertical-align: middle; flex: none; }
+.gb-sterne > i { position: absolute; inset: 0 auto 0 0; background: url("lib/icons/stern.png") 0 0 / 16px 16px repeat-x; image-rendering: pixelated; }
+.gb-sterne.gross { width: 160px; height: 32px; background-size: 32px 32px; } .gb-sterne.gross > i { background-size: 32px 32px; }
+.gb-wahl .gb-sterne { display: flex; width: 240px; height: 48px; background-size: 48px 48px; } .gb-wahl .gb-sterne > i { background-size: 48px 48px; pointer-events: none; }
+.win .gb-wahl input[type="radio"] { position: relative; width: 48px; height: 48px; margin: 0; background: none; border: 0; box-shadow: none; cursor: pointer; } .win .gb-wahl input[type="radio"]:focus-visible { outline: 2px dotted #000; outline-offset: -2px; }
+.gb-note { display: block; color: #000; } .gb-note:empty { display: none; } .gb-note.bad { color: #a01800; }
+.gb-buch { background: #fff; color: #000; border: 2px solid; border-color: var(--down); box-shadow: var(--sunk); padding: 12px 14px; min-height: 180px; box-sizing: border-box; }
+.gb-kopf { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; } .gb-kopf p { margin: 0; } .gb-kopf b { font: 400 24px/1 var(--px); }
+.gb-buch ul { list-style: none; margin: 0; padding: 0; } .gb-buch li { margin: 12px 0 0; padding: 12px 0 0; border-top: 2px dotted #808080; overflow-wrap: anywhere; } .gb-buch li p { margin: 6px 0 0; white-space: pre-line; }
+.gb-wer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; } .gb-wer > a { font: 400 18px/1.2 var(--px); } .gb-wer time { color: #444; margin-left: auto; } .gb-antwort { display: inline-block; margin-top: 6px; }
+.gb-buch :is(a) { color: #0000c8; } .gb-buch button { margin: 16px 0 0; } .gb-buch [hidden] { display: none; }
+@media (max-width: 900px) { .gb-grid { grid-template-columns: minmax(0, 1fr); } }

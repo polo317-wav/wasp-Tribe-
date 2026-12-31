@@ -1,0 +1,7 @@
+name: Gästebuch / Guestbook
+description: Deine Sterne und ein Kommentar, erscheint auf der Webseite. English is fine too.
+title: "Gästebuch: ★★★★★"
+body:
+  - type: textarea
+    id: text
+    attributes: { label: Dein Kommentar / Your comment, description: "Die Sterne stehen oben im Titel / the stars are in the title above" }
